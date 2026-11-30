@@ -1,7 +1,7 @@
 /*
- * KAELITH69 shared cross-document transitions.
- * This static site uses native multi-page navigation, so the browser owns
- * the handoff. The shared header is the only persistent named element.
+ * KAELITH69 shared cross-document transitions and conditional loading state.
+ * Native navigation owns page handoff. The loader appears only when a document
+ * is still loading after a short grace period.
  */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -51,5 +51,60 @@
       opacity: 1;
       transform: translateY(0);
     }
+  }
+}
+
+/* A quiet orbital indicator, shown only for genuinely slow document loads. */
+html.cj-loading-visible body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: var(--cobalt, #F1EBDD);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 360ms cubic-bezier(.22, .61, .36, 1), visibility 0s linear 360ms;
+}
+
+html.cj-loading-visible body::after {
+  content: "";
+  position: fixed;
+  z-index: 9999;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1px solid color-mix(in srgb, var(--navy, #171717) 24%, transparent);
+  border-top-color: var(--cyan, #FF4D00);
+  border-right-color: var(--lime, #D9F04A);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: cj-loader-orbit 900ms linear infinite;
+  transition: opacity 260ms ease;
+}
+
+html.cj-loading-dismiss body::before,
+html.cj-loading-dismiss body::after {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes cj-loader-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.cj-loading-visible body::after {
+    animation: none;
+  }
+
+  html.cj-loading-visible body::before,
+  html.cj-loading-dismiss body::before,
+  html.cj-loading-dismiss body::after {
+    transition: none;
   }
 }
