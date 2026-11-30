@@ -886,23 +886,26 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 .transition-screen{
   position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
   overflow:hidden;isolation:isolate;
+  background:var(--cobalt);
+  color:var(--navy);opacity:1;visibility:visible;pointer-events:auto;
+  transition:opacity .8s cubic-bezier(.22,.61,.36,1),visibility 0s linear .8s;
+}
+.transition-screen::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
   background:
     radial-gradient(circle at 76% 24%,rgba(36,75,255,.09),transparent 30%),
     radial-gradient(circle at 16% 82%,rgba(232,63,120,.08),transparent 25%),
-    var(--cobalt);
-  color:var(--navy);opacity:1;visibility:visible;pointer-events:auto;
-  transition:opacity .28s cubic-bezier(.22,.61,.36,1),visibility .28s ease;
+    repeating-linear-gradient(0deg,transparent 0 4px,rgba(23,23,23,.025) 5px);
+  mix-blend-mode:multiply;transition:opacity .85s cubic-bezier(.2,.72,.2,1);
 }
-.transition-screen::before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.42;
-  background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(23,23,23,.025) 5px);
-  mix-blend-mode:multiply;
-}
+.transition-screen.is-active::before{opacity:.42}
 .transition-screen::after{
   content:"";position:absolute;z-index:-1;left:50%;top:50%;
   width:min(90vw,1120px);aspect-ratio:1;border:1px solid rgba(23,23,23,.1);
   border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
+  opacity:0;transition:opacity 1s cubic-bezier(.2,.72,.2,1);
 }
+.transition-screen.is-active::after{opacity:1}
 .transition-screen:not(.is-active){opacity:0;visibility:hidden;pointer-events:none}
 .transition-frame{
   position:relative;width:min(90vw,1120px);min-height:min(88svh,760px);
@@ -999,36 +1002,55 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   padding:16px 0;border-top:1px solid rgba(23,23,23,.24);
   color:rgba(23,23,23,.6);font-size:9px;
 }
-.transition-screen.is-active .transition-deck{animation:transition-deck-enter .72s cubic-bezier(.2,.72,.2,1) both}
-.transition-screen.is-active .vinyl-record{animation:loading-record-spin 2.07s linear infinite}
+.transition-screen.is-active .transition-topline,
+.transition-screen.is-active .transition-bottomline{
+  animation:transition-copy-enter .8s cubic-bezier(.2,.72,.2,1) both;
+}
+.transition-screen.is-active .transition-topline{animation-delay:.12s}
+.transition-screen.is-active .transition-bottomline{animation-delay:.52s}
+.transition-screen.is-active .transition-deck{
+  animation:transition-deck-enter 1.25s cubic-bezier(.18,.68,.25,1) .38s both;
+}
+.transition-screen.is-active:not(.is-spinning) .vinyl-record{
+  animation:transition-record-spinup 1.45s cubic-bezier(.12,.72,.18,1) 1.15s both;
+}
+.transition-screen.is-active.is-spinning .vinyl-record{
+  animation:loading-record-spin 5.2s linear infinite;
+}
 .transition-screen.is-active .record-tonearm{
-  animation:transition-tonearm-drop .48s cubic-bezier(.2,.72,.2,1) .12s both;
+  animation:transition-tonearm-drop .9s cubic-bezier(.2,.72,.2,1) .68s both;
 }
 .transition-screen.is-active .transition-copy>*{
-  animation:transition-copy-enter .48s cubic-bezier(.2,.72,.2,1) both;
+  animation:transition-copy-enter .68s cubic-bezier(.2,.72,.2,1) both;
 }
-.transition-screen.is-active .transition-copy>*:nth-child(1){animation-delay:.14s}
-.transition-screen.is-active .transition-copy>*:nth-child(2){animation-delay:.2s}
-.transition-screen.is-active .transition-copy>*:nth-child(3){animation-delay:.27s}
-.transition-screen.is-active .transition-copy>*:nth-child(4){animation-delay:.34s}
+.transition-screen.is-active .transition-copy>*:nth-child(1){animation-delay:.78s}
+.transition-screen.is-active .transition-copy>*:nth-child(2){animation-delay:.98s}
+.transition-screen.is-active .transition-copy>*:nth-child(3){animation-delay:1.18s}
+.transition-screen.is-active .transition-copy>*:nth-child(4){animation-delay:1.38s}
+.transition-screen.is-active .transition-copy>*:nth-child(5){animation-delay:1.52s}
 .transition-screen.is-complete .vinyl-record{animation-play-state:paused!important}
 .transition-screen.is-complete .record-tonearm{
-  animation:none;transform:rotate(-24deg) translateY(-7px);transition:transform .13s ease-out;
+  animation:none;transform:rotate(-24deg) translateY(-7px);
+  transition:transform .46s cubic-bezier(.2,.72,.2,1);
 }
 @keyframes loading-record-spin{
   from{transform:translate(-50%,-50%) rotate(0deg)}
   to{transform:translate(-50%,-50%) rotate(360deg)}
 }
+@keyframes transition-record-spinup{
+  from{transform:translate(-50%,-50%) rotate(0deg)}
+  to{transform:translate(-50%,-50%) rotate(360deg)}
+}
 @keyframes transition-deck-enter{
-  from{opacity:0;transform:translateY(22px) scale(.94)}
+  from{opacity:0;transform:translateY(28px) scale(.92)}
   to{opacity:1;transform:translateY(0) scale(1)}
 }
 @keyframes transition-tonearm-drop{
-  from{transform:rotate(-22deg) translateY(-8px)}
+  from{transform:rotate(-22deg) translateY(-10px)}
   to{transform:rotate(-7deg) translateY(0)}
 }
 @keyframes transition-copy-enter{
-  from{opacity:0;transform:translateY(13px)}
+  from{opacity:0;transform:translateY(16px)}
   to{opacity:1;transform:translateY(0)}
 }
 @media(max-width:700px){
@@ -1308,9 +1330,16 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   const progressFill = document.getElementById("transition-progress-fill");
   const progressValue = document.getElementById("transition-progress-value");
   if (!overlay || !counter) return;
-  const STEP_MS = 30;
-  const COMPLETE_HOLD_MS = 140;
+  const STEP_MS = 55;
+  const COMPLETE_HOLD_MS = 420;
+  const COUNT_START_DELAY_MS = 1200;
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const record = overlay.querySelector(".vinyl-record");
+  if (record) record.addEventListener("animationend", event => {
+    if (event.animationName === "transition-record-spinup" && overlay.classList.contains("is-active")) {
+      overlay.classList.add("is-spinning");
+    }
+  });
   const setProgress = value => {
     const percentage = Math.round(value / 69 * 100);
     if (progress) progress.setAttribute("aria-valuenow",String(percentage));
@@ -1348,13 +1377,13 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
       if (value === 69) { overlay.classList.add("is-complete"); resolve(true); return; }
       window.setTimeout(tick,STEP_MS);
     };
-    window.setTimeout(tick,STEP_MS);
+    window.setTimeout(tick,COUNT_START_DELAY_MS);
   });
   const run = async action => {
     if (running) { if (action) pendingAction = action; return; }
     running = true;
     const runId = ++sequence;
-    overlay.classList.remove("is-complete");
+    overlay.classList.remove("is-complete","is-spinning");
     overlay.classList.add("is-active");
     overlay.setAttribute("aria-hidden","false");
     if (main) main.setAttribute("aria-busy","true");
