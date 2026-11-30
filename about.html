@@ -938,6 +938,107 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
  .principle-grid{grid-template-columns:1fr;gap:26px}
 }
 
+
+/* Floating cosmic navigation */
+.site-header{
+  height:76px;
+  padding:0 var(--gutter);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  position:absolute;
+  inset:0 0 auto;
+  z-index:50;
+}
+.wordmark{
+  position:relative;
+  z-index:1;
+  font:900 17px/1 var(--body);
+  letter-spacing:-.01em;
+}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:5px;
+  border:1px solid rgba(23,23,23,.12);
+  border-radius:999px;
+  background:rgba(248,245,237,.82);
+  box-shadow:0 8px 28px rgba(23,23,23,.09),inset 0 1px rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  color:var(--navy);
+  font-size:12px;
+  font-weight:700;
+}
+.nav a{
+  min-height:42px;
+  padding:0 17px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  border-radius:999px;
+  color:var(--navy);
+  background:transparent;
+  transition:color .2s ease,background-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.nav a:not(.nav-contact):hover{
+  color:var(--blue);
+  background:rgba(36,75,255,.07);
+  transform:translateY(-1px);
+}
+.nav a[aria-current="page"]:not(.nav-contact){
+  color:var(--blue);
+  background:rgba(36,75,255,.08);
+}
+.nav .nav-contact{
+  min-height:42px;
+  padding:0 18px 0 19px;
+  background:var(--blue);
+  color:#fff;
+  box-shadow:0 3px 9px rgba(36,75,255,.2),inset 0 1px rgba(255,255,255,.22);
+}
+.nav .nav-contact:hover{
+  background:#173DEB;
+  color:#fff;
+  transform:translateY(-2px);
+  box-shadow:0 7px 15px rgba(36,75,255,.25),inset 0 1px rgba(255,255,255,.22);
+}
+.nav .nav-contact:active{transform:translateY(0) scale(.98)}
+.nav-contact-icon{
+  display:block;
+  width:15px;
+  height:15px;
+  flex:none;
+  transition:transform .2s ease;
+}
+.nav .nav-contact:hover .nav-contact-icon{transform:translate(2px,-2px)}
+.nav a:focus-visible{
+  outline:2px solid var(--cyan);
+  outline-offset:3px;
+}
+@media(max-width:760px){
+  .site-header{height:68px;gap:12px}
+  .wordmark{font-size:15px}
+  .nav{gap:2px;padding:4px;font-size:11px}
+  .nav a{min-height:38px;padding:0 12px}
+  .nav .nav-contact{min-height:38px;padding:0 14px}
+  .nav-contact-icon{width:14px;height:14px}
+}
+@media(max-width:420px){
+  .site-header{padding-inline:16px;gap:8px}
+  .wordmark{font-size:13px;letter-spacing:-.035em}
+  .nav{gap:1px;padding:3px;font-size:10px}
+  .nav a{min-height:35px;padding:0 9px}
+  .nav .nav-contact{min-height:35px;padding:0 10px;gap:5px}
+  .nav-contact-icon{width:12px;height:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav a,.nav-contact-icon{transition:none}
+}
+
 </style>
 </head><body>
 <div class="transition-screen is-active" id="page-transition" role="status" aria-live="polite" aria-label="Loading" aria-hidden="false">
@@ -951,9 +1052,9 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 <header class="site-header">
 <a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
 <nav class="nav" aria-label="Main navigation">
-<a href="work.html" >Work</a>
+<a href="work.html">Work</a>
 <a href="about.html" aria-current="page">About</a>
-<a class="nav-contact"  href="contact.html">Contact <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h16v11H4z" stroke="currentColor" stroke-width="1.8"/><path d="m5 7.5 7 5.5 7-5.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></a>
+<a class="nav-contact" href="contact.html">Contact <svg class="nav-contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </nav>
 </header>
 <main>
