@@ -1,0 +1,26 @@
+/* KAELITH69 shared page transition identity */
+.transition-screen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:var(--cobalt,#F1EBDD);color:var(--navy,#171717);opacity:1;visibility:visible;pointer-events:none}
+html:not(.transition-intro-pending) .transition-screen{display:none}
+.transition-stage{position:relative;width:min(76vw,480px);aspect-ratio:1;display:grid;place-items:center}
+.transition-screen .vinyl-record{position:relative;left:auto;top:auto;width:min(68vw,310px);aspect-ratio:1;border-radius:50%;transform:none;background:repeating-radial-gradient(circle at center,#171717 0 2px,#292929 3px 5px,#171717 6px 8px);border:9px solid #171717;box-shadow:12px 12px 0 var(--blue,#244BFF),20px 20px 0 var(--magenta,#E83F78);animation:kaelith-record-spin 1.8s linear infinite}
+.transition-screen .vinyl-record:before{content:"";position:absolute;inset:13%;border:2px solid rgba(241,235,221,.42);border-radius:50%}
+.transition-screen .vinyl-label{position:absolute;inset:34%;display:grid;place-items:center;border-radius:50%;background:var(--cyan,#FF4D00);border:3px solid var(--navy,#171717)}
+.transition-screen .vinyl-label:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--cobalt,#F1EBDD)}
+.transition-screen .vinyl-label-mark{font:900 clamp(20px,4vw,32px)/1 Impact,"Arial Narrow",sans-serif;letter-spacing:-.06em;color:var(--navy,#171717)}
+.transition-screen .record-tonearm{position:absolute;z-index:2;top:7%;right:8%;width:31%;height:67%;border-top:9px solid var(--navy,#171717);border-right:9px solid var(--navy,#171717);border-radius:0 24px 0 0;transform:rotate(-9deg);transform-origin:top right;animation:kaelith-arm-drop .55s .18s cubic-bezier(.2,.8,.2,1) both}
+.transition-screen .tonearm-head{position:absolute;right:-14px;bottom:-8px;width:25px;height:36px;border-radius:3px;background:var(--lime,#D9F04A);border:3px solid var(--navy,#171717);transform:rotate(18deg)}
+@keyframes kaelith-record-spin{to{transform:rotate(360deg)}}
+@keyframes kaelith-arm-drop{from{transform:rotate(-24deg)}to{transform:rotate(-9deg)}}
+.wordmark{display:inline-flex;align-items:center;gap:9px;view-transition-name:kaelith-brand}
+.wordmark-disc{display:inline-block;width:19px;height:19px;flex:none;border-radius:50%;border:3px solid var(--navy);background:repeating-radial-gradient(circle at center,var(--navy) 0 1px,var(--magenta) 2px 3px,var(--navy) 4px 5px);box-shadow:2px 2px 0 var(--blue);vertical-align:middle}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:kaelith-page-out .22s ease both}
+::view-transition-new(root){animation:kaelith-page-in .34s cubic-bezier(.2,.75,.25,1) both}
+::view-transition-old(kaelith-brand){animation:kaelith-brand-out .28s ease both}
+::view-transition-new(kaelith-brand){animation:kaelith-brand-in .34s cubic-bezier(.2,.75,.25,1) both}
+@keyframes kaelith-page-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes kaelith-page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes kaelith-brand-out{to{opacity:.5;transform:scale(.88)}}
+@keyframes kaelith-brand-in{from{opacity:.5;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+@media(max-width:600px){.transition-stage{width:88vw}.transition-screen .vinyl-record{width:min(70vw,280px)}.transition-screen .record-tonearm{right:2%;top:12%;width:34%}}
+@media(prefers-reduced-motion:reduce){.transition-screen .vinyl-record,.transition-screen .record-tonearm{animation:none!important}::view-transition-old(root),::view-transition-new(root),::view-transition-old(kaelith-brand),::view-transition-new(kaelith-brand){animation:none!important}}
