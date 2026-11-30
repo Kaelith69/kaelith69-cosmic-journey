@@ -1181,4 +1181,44 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   });
 })();
 </script>
+
+<script>
+/* Keep the navigation pinned even when the browser scrolls the body element
+   instead of the document element. The absolute top follows the real scroll
+   offset, so its viewport position remains zero. */
+(() => {
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+
+  let frame = 0;
+  const getScrollOffset = () => Math.max(
+    window.scrollY || 0,
+    window.pageYOffset || 0,
+    document.documentElement ? document.documentElement.scrollTop || 0 : 0,
+    document.body ? document.body.scrollTop || 0 : 0
+  );
+
+  const syncHeader = () => {
+    frame = 0;
+    const offset = getScrollOffset();
+    header.style.position = "absolute";
+    header.style.top = offset + "px";
+    header.style.left = "0";
+    header.style.right = "0";
+    header.style.bottom = "auto";
+  };
+
+  const scheduleSync = () => {
+    if (frame) return;
+    frame = window.requestAnimationFrame(syncHeader);
+  };
+
+  window.addEventListener("scroll", scheduleSync, { passive: true });
+  document.addEventListener("scroll", scheduleSync, { passive: true, capture: true });
+  window.addEventListener("resize", scheduleSync, { passive: true });
+  window.addEventListener("pageshow", scheduleSync);
+  syncHeader();
+})();
+</script>
+
 </body></html>
