@@ -994,15 +994,20 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
     repeating-linear-gradient(0deg,transparent 0 4px,rgba(23,23,23,.025) 5px);
   mix-blend-mode:multiply;transition:opacity .85s cubic-bezier(.2,.72,.2,1);
 }
-.transition-screen.is-active::before{opacity:.42}
+.transition-screen.is-active::before{
+  opacity:.42;animation:transition-backdrop-enter .85s cubic-bezier(.2,.72,.2,1) both;
+}
 .transition-screen::after{
   content:"";position:absolute;z-index:-1;left:50%;top:50%;
   width:min(90vw,1120px);aspect-ratio:1;border:1px solid rgba(23,23,23,.1);
   border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
   opacity:0;transition:opacity 1s cubic-bezier(.2,.72,.2,1);
 }
-.transition-screen.is-active::after{opacity:1}
+.transition-screen.is-active::after{
+  opacity:1;animation:transition-orbit-enter .95s cubic-bezier(.2,.72,.2,1) .12s both;
+}
 .transition-screen:not(.is-active){opacity:0;visibility:hidden;pointer-events:none}
+.transition-screen.is-active{transition-delay:0s,0s}
 .transition-frame{
   position:relative;width:min(90vw,1120px);min-height:min(88svh,760px);
   display:flex;flex-direction:column;justify-content:space-between;
@@ -1130,12 +1135,20 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   transition:transform .46s cubic-bezier(.2,.72,.2,1);
 }
 @keyframes loading-record-spin{
-  from{transform:translate(-50%,-50%) rotate(0deg)}
-  to{transform:translate(-50%,-50%) rotate(360deg)}
+  from{transform:translate(-50%,-50%) rotate(55deg)}
+  to{transform:translate(-50%,-50%) rotate(415deg)}
 }
 @keyframes transition-record-spinup{
   from{transform:translate(-50%,-50%) rotate(0deg)}
-  to{transform:translate(-50%,-50%) rotate(360deg)}
+  to{transform:translate(-50%,-50%) rotate(55deg)}
+}
+@keyframes transition-backdrop-enter{
+  from{opacity:0}
+  to{opacity:.42}
+}
+@keyframes transition-orbit-enter{
+  from{opacity:0;transform:translate(-50%,-50%) scale(.96)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
 @keyframes transition-deck-enter{
   from{opacity:0;transform:translateY(28px) scale(.92)}
