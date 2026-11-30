@@ -1,6 +1,5 @@
 (() => {
   const root = document.documentElement;
-  const main = document.querySelector("main");
   const SHOW_AFTER_MS = 180;
   const FADE_OUT_MS = 380;
 
@@ -8,9 +7,16 @@
   let showTimer = 0;
   let removeTimer = 0;
 
+  const setMainBusy = busy => {
+    const main = document.querySelector("main");
+    if (!main) return;
+    if (busy) main.setAttribute("aria-busy", "true");
+    else main.removeAttribute("aria-busy");
+  };
+
   const clearLoadingState = () => {
     root.classList.remove("cj-loading-visible", "cj-loading-dismiss");
-    if (main) main.removeAttribute("aria-busy");
+    setMainBusy(false);
   };
 
   const finish = () => {
@@ -24,7 +30,7 @@
     }
 
     root.classList.add("cj-loading-dismiss");
-    if (main) main.removeAttribute("aria-busy");
+    setMainBusy(false);
 
     removeTimer = window.setTimeout(() => {
       clearLoadingState();
@@ -36,7 +42,7 @@
     showTimer = window.setTimeout(() => {
       if (finished) return;
       root.classList.add("cj-loading-visible");
-      if (main) main.setAttribute("aria-busy", "true");
+      setMainBusy(true);
     }, SHOW_AFTER_MS);
 
     window.addEventListener("load", finish, { once: true });
