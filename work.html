@@ -1179,8 +1179,12 @@ body.record-focus-open::before{
 }
 
 
-/* Floating cosmic navigation */
+/* Floating cosmic navigation, pinned to the viewport */
 .site-header{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
   height:76px;
   padding:0 var(--gutter);
   display:flex;
