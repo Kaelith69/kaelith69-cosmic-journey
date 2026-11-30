@@ -1,0 +1,140 @@
+/* Shared Cosmic Journey page transition */
+:root {
+  --page-transition-ink: #0b1020;
+  --page-transition-blue: #7896ff;
+  --page-transition-cyan: #54dbe8;
+  --page-transition-pink: #e85a9b;
+  --page-transition-duration: 760ms;
+}
+
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow: hidden;
+  isolation: isolate;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.page-transition.is-covering,
+.page-transition.is-covered,
+.page-transition.is-revealing {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.page-transition__wipe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(220vw, 220vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(120, 150, 255, .25), transparent 35%),
+    radial-gradient(circle at 70% 72%, rgba(232, 90, 155, .16), transparent 31%),
+    radial-gradient(circle at 50% 50%, #111a32 0%, var(--page-transition-ink) 68%);
+  box-shadow:
+    inset 0 0 0 1px rgba(153, 174, 255, .22),
+    0 24px 100px rgba(5, 9, 22, .16);
+  transform: translate(-50%, -50%) scale(0);
+  transform-origin: center;
+  transition: transform var(--page-transition-duration) cubic-bezier(.76, 0, .24, 1);
+  will-change: transform;
+}
+
+.page-transition.is-covering .page-transition__wipe,
+.page-transition.is-covered .page-transition__wipe {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.page-transition.is-covered .page-transition__wipe {
+  transition: none;
+}
+
+.page-transition.is-revealing .page-transition__wipe {
+  transform: translate(-50%, -50%) scale(0);
+}
+
+.page-transition__mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.82);
+  transition:
+    opacity 300ms ease,
+    transform 460ms cubic-bezier(.2, .72, .2, 1);
+  pointer-events: none;
+}
+
+.page-transition.is-covering .page-transition__mark,
+.page-transition.is-covered .page-transition__mark {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.page-transition.is-revealing .page-transition__mark {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.72);
+  transition-delay: 120ms;
+}
+
+.page-transition__ring {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(172, 190, 255, .48);
+  border-radius: 50%;
+  box-shadow: 0 0 28px rgba(87, 127, 255, .12);
+}
+
+.page-transition__core {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--page-transition-cyan);
+  box-shadow: 0 0 16px rgba(84, 219, 232, .72);
+}
+
+.page-transition__satellite-orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: page-transition-orbit 4.8s linear infinite;
+}
+
+.page-transition__satellite-orbit::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--page-transition-pink);
+  box-shadow: 0 0 12px rgba(232, 90, 155, .56);
+  transform: translateX(-50%);
+}
+
+@keyframes page-transition-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition__wipe {
+    transition-duration: 1ms !important;
+  }
+
+  .page-transition__mark {
+    transition-duration: 1ms !important;
+  }
+
+  .page-transition__satellite-orbit {
+    animation: none !important;
+  }
+}
