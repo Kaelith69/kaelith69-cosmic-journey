@@ -978,32 +978,179 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 .vinyl-label-mark{position:relative;z-index:1;color:#FFF5F5}
 
 
-/* Full screen page transition turntable */
+/* Cosmic Journey shared page transition */
 .transition-screen{
   position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
-  overflow:hidden;background:#070B16;color:#EAF0FF;
-  opacity:1;visibility:visible;pointer-events:auto;
-  transition:opacity .22s ease,visibility .22s ease;
+  overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(circle at 76% 24%,rgba(36,75,255,.09),transparent 30%),
+    radial-gradient(circle at 16% 82%,rgba(232,63,120,.08),transparent 25%),
+    var(--cobalt);
+  color:var(--navy);opacity:1;visibility:visible;pointer-events:auto;
+  transition:opacity .28s cubic-bezier(.22,.61,.36,1),visibility .28s ease;
+}
+.transition-screen::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.42;
+  background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(23,23,23,.025) 5px);
+  mix-blend-mode:multiply;
+}
+.transition-screen::after{
+  content:"";position:absolute;z-index:-1;left:50%;top:50%;
+  width:min(90vw,1120px);aspect-ratio:1;border:1px solid rgba(23,23,23,.1);
+  border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
 }
 .transition-screen:not(.is-active){opacity:0;visibility:hidden;pointer-events:none}
-.transition-stage{position:relative;width:min(76vw,560px);aspect-ratio:1.35;display:grid;place-items:center}
-.vinyl-record{
-  position:absolute;left:12%;top:50%;width:min(68%,360px);aspect-ratio:1;
-  border-radius:50%;transform:translateY(-50%);transform-origin:center;
+.transition-frame{
+  position:relative;width:min(90vw,1120px);min-height:min(88svh,760px);
+  display:flex;flex-direction:column;justify-content:space-between;
 }
-.vinyl-label{position:absolute;inset:34%;display:grid;place-items:center;border-radius:50%}
-.vinyl-label:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%}
-.vinyl-label-mark{font:900 clamp(16px,3vw,27px)/1 Arial,Helvetica,sans-serif;letter-spacing:-.08em}
+.transition-topline,.transition-bottomline{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  color:var(--navy);font:800 10px/1.3 var(--body);letter-spacing:.14em;text-transform:uppercase;
+}
+.transition-topline{padding:18px 0;border-bottom:1px solid rgba(23,23,23,.24)}
+.transition-wordmark{font-size:13px;letter-spacing:-.02em}
+.transition-edition{color:rgba(23,23,23,.58);text-align:center}
+.transition-edition span,.transition-bottomline strong{color:var(--cyan)}
+.transition-index{color:var(--blue)}
+.transition-stage{
+  position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(270px,.9fr);
+  align-items:center;gap:clamp(24px,5vw,76px);
+  min-height:clamp(390px,63vh,570px);padding:clamp(28px,5vh,54px) 0;
+}
+.transition-deck{
+  position:relative;width:min(100%,480px);aspect-ratio:1;margin:auto;
+  display:grid;place-items:center;isolation:isolate;
+}
+.transition-deck::before,.transition-deck::after{
+  content:"";position:absolute;inset:4%;border:1px solid rgba(23,23,23,.24);border-radius:50%;
+}
+.transition-deck::after{inset:11%;border-style:dashed;opacity:.62}
+.transition-orbit{
+  position:absolute;inset:-3%;border:1px solid rgba(36,75,255,.32);
+  border-radius:50%;transform:rotate(-24deg) scaleY(.82);
+}
+.transition-orbit::before{
+  content:"";position:absolute;width:9px;height:9px;left:15%;top:13%;
+  border-radius:50%;background:var(--cyan);box-shadow:0 0 0 5px rgba(255,77,0,.12);
+}
+.transition-screen .vinyl-record{
+  position:absolute;left:50%;top:50%;width:76%;aspect-ratio:1;border-radius:50%;
+  transform:translate(-50%,-50%);transform-origin:center;
+  box-shadow:inset 0 0 0 2px #030405,inset 0 0 0 4px rgba(255,255,255,.12),
+    inset 0 0 28px rgba(0,0,0,.92),0 24px 54px rgba(23,23,23,.24);
+}
+.transition-screen .vinyl-label{
+  position:absolute;inset:34%;display:grid;place-items:center;border-radius:50%;
+  background:var(--magenta);color:var(--navy);
+  box-shadow:0 0 0 8px #050505,0 0 0 10px rgba(23,23,23,.16);
+}
+.transition-screen .vinyl-label:after{
+  content:"";position:absolute;width:5px;height:5px;border-radius:50%;
+  background:var(--navy);box-shadow:none;
+}
+.transition-screen .vinyl-label-mark{
+  position:relative;z-index:1;color:var(--navy);
+  font:900 clamp(17px,2.7vw,29px)/1 var(--display);letter-spacing:-.07em;
+}
 .record-tonearm{
-  position:absolute;z-index:2;top:12%;right:9%;width:34%;height:65%;
-  border-top:10px solid #8291B0;border-right:10px solid #8291B0;
-  border-radius:0 28px 0 0;transform:rotate(-9deg);transform-origin:top right;
+  position:absolute;z-index:3;top:10%;right:12%;width:34%;height:66%;
+  border-top:10px solid var(--navy);border-right:10px solid var(--navy);
+  border-radius:0 28px 0 0;transform:rotate(-22deg);transform-origin:top right;
 }
-.tonearm-head{position:absolute;right:-15px;bottom:-8px;width:28px;height:42px;border-radius:4px;background:#35D6E8;transform:rotate(18deg)}
+.tonearm-head{
+  position:absolute;right:-15px;bottom:-8px;width:28px;height:42px;
+  border-radius:4px;background:var(--cyan);transform:rotate(18deg);
+  box-shadow:3px 4px 0 rgba(23,23,23,.16);
+}
+.transition-copy{position:relative;z-index:4;max-width:440px}
+.transition-kicker{
+  margin:0 0 17px;color:var(--cyan);font:800 10px/1.4 var(--body);
+  letter-spacing:.17em;text-transform:uppercase;
+}
+.transition-title{
+  margin:0;color:var(--navy);font:900 clamp(62px,8.7vw,116px)/.76 var(--display);
+  letter-spacing:-.035em;text-transform:uppercase;
+}
+.transition-title span{color:var(--blue)}
+.transition-subtitle{
+  margin:24px 0 34px;color:rgba(23,23,23,.68);
+  font:700 11px/1.6 var(--body);letter-spacing:.12em;text-transform:uppercase;
+}
+.transition-progress-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px;
+  font:800 9px/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase;
+}
+.transition-progress-label{color:rgba(23,23,23,.55)}
+.transition-progress-value{color:var(--blue);font-size:12px;font-variant-numeric:tabular-nums}
+.transition-progress-track{
+  height:6px;overflow:hidden;background:rgba(23,23,23,.14);
+  border:1px solid rgba(23,23,23,.14);
+}
+.transition-progress-fill{
+  display:block;width:100%;height:100%;background:var(--blue);
+  transform:scaleX(0);transform-origin:left center;transition:transform .04s linear;
+}
+.transition-bottomline{
+  padding:16px 0;border-top:1px solid rgba(23,23,23,.24);
+  color:rgba(23,23,23,.6);font-size:9px;
+}
+.transition-screen.is-active .transition-deck{animation:transition-deck-enter .72s cubic-bezier(.2,.72,.2,1) both}
 .transition-screen.is-active .vinyl-record{animation:loading-record-spin 2.07s linear infinite}
+.transition-screen.is-active .record-tonearm{
+  animation:transition-tonearm-drop .48s cubic-bezier(.2,.72,.2,1) .12s both;
+}
+.transition-screen.is-active .transition-copy>*{
+  animation:transition-copy-enter .48s cubic-bezier(.2,.72,.2,1) both;
+}
+.transition-screen.is-active .transition-copy>*:nth-child(1){animation-delay:.14s}
+.transition-screen.is-active .transition-copy>*:nth-child(2){animation-delay:.2s}
+.transition-screen.is-active .transition-copy>*:nth-child(3){animation-delay:.27s}
+.transition-screen.is-active .transition-copy>*:nth-child(4){animation-delay:.34s}
 .transition-screen.is-complete .vinyl-record{animation-play-state:paused!important}
-@keyframes loading-record-spin{from{transform:translateY(-50%) rotate(0deg)}to{transform:translateY(-50%) rotate(360deg)}}
-@media(max-width:600px){.transition-stage{width:92vw;aspect-ratio:1.2}.vinyl-record{width:72%;left:5%}.record-tonearm{width:35%;right:2%;top:16%}}
+.transition-screen.is-complete .record-tonearm{
+  animation:none;transform:rotate(-24deg) translateY(-7px);transition:transform .13s ease-out;
+}
+@keyframes loading-record-spin{
+  from{transform:translate(-50%,-50%) rotate(0deg)}
+  to{transform:translate(-50%,-50%) rotate(360deg)}
+}
+@keyframes transition-deck-enter{
+  from{opacity:0;transform:translateY(22px) scale(.94)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes transition-tonearm-drop{
+  from{transform:rotate(-22deg) translateY(-8px)}
+  to{transform:rotate(-7deg) translateY(0)}
+}
+@keyframes transition-copy-enter{
+  from{opacity:0;transform:translateY(13px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:700px){
+  .transition-frame{width:calc(100% - 44px);min-height:90svh}
+  .transition-topline{padding:15px 0}
+  .transition-edition{display:none}
+  .transition-stage{
+    grid-template-columns:minmax(0,1fr);gap:10px;min-height:0;
+    padding:22px 0 30px;
+  }
+  .transition-deck{width:min(70vw,330px)}
+  .transition-copy{width:100%;max-width:none}
+  .transition-kicker{margin-bottom:12px}
+  .transition-title{font-size:clamp(48px,13vw,76px);line-height:.78}
+  .transition-subtitle{margin:15px 0 22px;font-size:9px}
+  .transition-bottomline{font-size:8px;letter-spacing:.09em}
+  .record-tonearm{top:9%;right:12%;width:35%;height:66%}
+}
+@media(max-width:380px){
+  .transition-frame{width:calc(100% - 36px)}
+  .transition-deck{width:min(66vw,270px)}
+  .transition-bottomline span:first-child{max-width:150px}
+}
+@media(prefers-reduced-motion:reduce){
+  .transition-screen,.transition-screen *{animation:none!important;transition:none!important}
+}
 
 
 /* Expanded home page */
@@ -1297,12 +1444,38 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 
 </style>
 </head><body>
-<div class="transition-screen is-active" id="page-transition" role="status" aria-live="polite" aria-label="Loading" aria-hidden="false">
-  <div class="transition-stage" aria-hidden="true">
-    <div class="vinyl-record">
-      <div class="vinyl-label"><span class="vinyl-label-mark" id="vinyl-counter" aria-label="K0">K0</span></div>
+<div class="transition-screen is-active" id="page-transition" role="status" aria-live="polite" aria-label="Loading page transition" aria-hidden="false">
+  <div class="transition-frame">
+    <div class="transition-topline" aria-hidden="true">
+      <span class="transition-wordmark">KAELITH69</span>
+      <span class="transition-edition">COSMIC JOURNEY <span>///</span> PAGE TRANSFER</span>
+      <span class="transition-index">SIDE A / 069</span>
     </div>
-    <div class="record-tonearm"><span class="tonearm-head"></span></div>
+    <div class="transition-stage" aria-hidden="true">
+      <div class="transition-deck">
+        <span class="transition-orbit"></span>
+        <div class="vinyl-record">
+          <div class="vinyl-label"><span class="vinyl-label-mark" id="vinyl-counter" aria-label="K0">K0</span></div>
+        </div>
+        <div class="record-tonearm"><span class="tonearm-head"></span></div>
+      </div>
+      <div class="transition-copy">
+        <p class="transition-kicker">A NEW PAGE IS SPINNING UP</p>
+        <h2 class="transition-title">COSMIC<br>JOURNEY<span>.</span></h2>
+        <p class="transition-subtitle">TUNING INTO THE NEXT CHAPTER</p>
+        <div class="transition-progress-meta">
+          <span class="transition-progress-label">TRANSITION PROGRESS</span>
+          <span class="transition-progress-value" id="transition-progress-value">00%</span>
+        </div>
+        <div class="transition-progress-track" id="transition-progress" role="progressbar" aria-label="Page transition progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="transition-progress-fill" id="transition-progress-fill"></span>
+        </div>
+      </div>
+    </div>
+    <div class="transition-bottomline" aria-hidden="true">
+      <span>AN INDEPENDENT DIGITAL UNIVERSE</span>
+      <span>PLEASE STAND BY <strong>///</strong></span>
+    </div>
   </div>
 </div>
 <header class="site-header">
@@ -1369,9 +1542,19 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   const overlay = document.getElementById("page-transition");
   const main = document.querySelector("main");
   const counter = document.getElementById("vinyl-counter");
+  const progress = document.getElementById("transition-progress");
+  const progressFill = document.getElementById("transition-progress-fill");
+  const progressValue = document.getElementById("transition-progress-value");
   if (!overlay || !counter) return;
   const STEP_MS = 30;
   const COMPLETE_HOLD_MS = 140;
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const setProgress = value => {
+    const percentage = Math.round(value / 69 * 100);
+    if (progress) progress.setAttribute("aria-valuenow",String(percentage));
+    if (progressFill) progressFill.style.transform = "scaleX(" + percentage / 100 + ")";
+    if (progressValue) progressValue.textContent = String(percentage).padStart(2,"0") + "%";
+  };
   const pageNames = ["index.html","work.html","about.html","contact.html"];
   const destinationKey = "kaelith69-transition-destination";
   let running = false, pendingAction = null, sequence = 0;
@@ -1387,11 +1570,21 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
     let value = 0;
     counter.textContent = "K0";
     counter.setAttribute("aria-label","K0");
+    setProgress(0);
+    if (motionQuery.matches) {
+      counter.textContent = "K69";
+      counter.setAttribute("aria-label","K69");
+      setProgress(69);
+      overlay.classList.add("is-complete");
+      resolve(true);
+      return;
+    }
     const tick = () => {
       if (runId !== sequence) { resolve(false); return; }
       value += 1;
       counter.textContent = "K" + value;
       counter.setAttribute("aria-label","K" + value);
+      setProgress(value);
       if (value === 69) { overlay.classList.add("is-complete"); resolve(true); return; }
       window.setTimeout(tick,STEP_MS);
     };
