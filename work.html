@@ -1179,106 +1179,143 @@ body.record-focus-open::before{
 }
 
 
-/* Floating cosmic navigation, pinned to the viewport */
-.site-header{
-  position:fixed;
-  top:0;
-  left:0;
-  right:0;
-  height:76px;
-  padding:0 var(--gutter);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:24px;
-  z-index:1000;
-}
-.wordmark{
-  position:relative;
-  z-index:1;
-  font:900 17px/1 var(--body);
-  letter-spacing:-.01em;
-}
+
+/* iOS Liquid Glass navigation pill, adapted to the Cosmic Journey palette */
 .nav{
-  display:flex;
-  align-items:center;
-  gap:4px;
-  padding:5px;
-  border:1px solid rgba(23,23,23,.12);
-  border-radius:999px;
-  background:rgba(248,245,237,.82);
-  box-shadow:0 8px 28px rgba(23,23,23,.09),inset 0 1px rgba(255,255,255,.72);
-  -webkit-backdrop-filter:blur(16px);
-  backdrop-filter:blur(16px);
-  color:var(--navy);
-  font-size:12px;
-  font-weight:700;
-}
-.nav a{
-  min-height:42px;
-  padding:0 17px;
+  --ang:135deg;
+  --mx:28%;
+  --my:22%;
+  --spec:.55;
+  position:relative;
+  isolation:isolate;
   display:inline-flex;
   align-items:center;
-  justify-content:center;
-  gap:9px;
+  gap:2px;
+  padding:6px;
+  border:0;
   border-radius:999px;
   color:var(--navy);
   background:transparent;
-  transition:color .2s ease,background-color .2s ease,transform .2s ease,box-shadow .2s ease;
+  box-shadow:
+    0 0 0 .5px rgba(255,255,255,.52),
+    0 1px 3px rgba(15,22,110,.10),
+    0 12px 26px -8px rgba(18,26,118,.28),
+    0 30px 54px -22px rgba(18,26,118,.26);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  font-size:12px;
+  font-weight:700;
+  pointer-events:auto;
+  overflow:visible;
 }
-.nav a:not(.nav-contact):hover{
-  color:var(--blue);
-  background:rgba(36,75,255,.07);
-  transform:translateY(-1px);
+.nav__glass,
+.nav__tint,
+.nav__spec,
+.nav__rim{
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
 }
-.nav a[aria-current="page"]:not(.nav-contact){
-  color:var(--blue);
-  background:rgba(36,75,255,.08);
+.nav__glass{
+  z-index:-4;
+  -webkit-backdrop-filter:blur(18px) saturate(1.85) brightness(1.05);
+  backdrop-filter:blur(18px) saturate(1.85) brightness(1.05);
 }
+.nav__tint{
+  z-index:-3;
+  background:linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(232,236,255,.52) 54%,rgba(208,214,248,.58) 100%);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.92),inset 0 -1.5px 1.5px rgba(255,255,255,.34),inset 0 0 22px rgba(255,255,255,.28),inset -10px -12px 22px -14px rgba(48,58,185,.25);
+}
+.nav__spec{
+  z-index:-2;
+  opacity:var(--spec);
+  background:radial-gradient(135px 58px at var(--mx) var(--my),rgba(255,255,255,.86),rgba(255,255,255,0) 70%);
+  mix-blend-mode:soft-light;
+}
+.nav__rim{
+  z-index:-1;
+  padding:1.25px;
+  background:linear-gradient(var(--ang),rgba(255,255,255,.98) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.12) 64%,rgba(255,255,255,.78) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+.nav__pill{
+  position:absolute;
+  left:0;
+  top:6px;
+  width:40px;
+  height:42px;
+  border-radius:999px;
+  pointer-events:none;
+  z-index:1;
+  opacity:0;
+  transform:translate3d(0,0,0);
+  will-change:transform,width;
+  background:linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.50) 50%,rgba(236,240,255,.72) 100%);
+  box-shadow:inset 0 2px 1.5px rgba(255,255,255,.98),inset 0 -1.5px 2px rgba(255,255,255,.62),inset 0 0 16px rgba(255,255,255,.55),inset -6px -8px 14px -9px rgba(48,58,185,.22),0 1px 3px rgba(18,28,130,.16),0 7px 18px -5px rgba(20,32,140,.22);
+  transition:opacity .25s ease;
+}
+.nav__pill::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:radial-gradient(82% 68% at 50% 10%,rgba(255,255,255,.98),rgba(255,255,255,0) 72%);
+  pointer-events:none;
+}
+.nav__pill[data-ready]{opacity:1}
+.nav a{
+  position:relative;
+  z-index:2;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  height:42px;
+  padding:0 17px;
+  border-radius:999px;
+  color:rgba(10,11,20,.68);
+  background:transparent;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:color .25s ease,transform .35s cubic-bezier(.22,1,.36,1);
+}
+.nav a:hover,.nav a[aria-current="page"]{color:#0a0b14}
+.nav a[aria-current="page"]{transform:scale(1.02)}
+.nav a:active{transform:scale(.985)}
+.nav a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .nav .nav-contact{
-  min-height:42px;
-  padding:0 18px 0 19px;
-  background:var(--blue);
+  margin-left:2px;
   color:#fff;
-  box-shadow:0 3px 9px rgba(36,75,255,.2),inset 0 1px rgba(255,255,255,.22);
+  background:radial-gradient(120% 90% at 50% -30%,rgba(255,255,255,.42),rgba(255,255,255,0) 60%),linear-gradient(180deg,#4d66ff,#243dff 45%,#162ad9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.54),inset 0 -3px 8px rgba(0,10,130,.4),inset 0 0 0 .5px rgba(255,255,255,.2),0 6px 14px -5px rgba(30,50,255,.55);
 }
-.nav .nav-contact:hover{
-  background:#173DEB;
-  color:#fff;
-  transform:translateY(-2px);
-  box-shadow:0 7px 15px rgba(36,75,255,.25),inset 0 1px rgba(255,255,255,.22);
-}
-.nav .nav-contact:active{transform:translateY(0) scale(.98)}
-.nav-contact-icon{
-  display:block;
-  width:15px;
-  height:15px;
-  flex:none;
-  transition:transform .2s ease;
-}
+.nav .nav-contact:hover,.nav .nav-contact[aria-current="page"]{color:#fff}
+.nav-contact-icon{display:block;width:15px;height:15px;flex:none;transition:transform .35s cubic-bezier(.34,1.45,.5,1)}
 .nav .nav-contact:hover .nav-contact-icon{transform:translate(2px,-2px)}
-.nav a:focus-visible{
-  outline:2px solid var(--cyan);
-  outline-offset:3px;
-}
 @media(max-width:760px){
-  .site-header{height:68px;gap:12px}
-  .wordmark{font-size:15px}
-  .nav{gap:2px;padding:4px;font-size:11px}
-  .nav a{min-height:38px;padding:0 12px}
-  .nav .nav-contact{min-height:38px;padding:0 14px}
-  .nav-contact-icon{width:14px;height:14px}
+  .nav{gap:1px;padding:4px;font-size:11px}
+  .nav a{height:38px;padding:0 12px}
+  .nav__pill{top:4px;height:38px}
+  .nav .nav-contact{padding:0 13px}
 }
 @media(max-width:420px){
-  .site-header{padding-inline:16px;gap:8px}
-  .wordmark{font-size:13px;letter-spacing:-.035em}
-  .nav{gap:1px;padding:3px;font-size:10px}
-  .nav a{min-height:35px;padding:0 9px}
-  .nav .nav-contact{min-height:35px;padding:0 10px;gap:5px}
+  .nav{gap:0;padding:3px;font-size:10px}
+  .nav a{height:35px;padding:0 9px}
+  .nav__pill{top:3px;height:35px}
+  .nav .nav-contact{padding:0 10px;gap:5px}
   .nav-contact-icon{width:12px;height:12px}
+}
+@media(prefers-reduced-transparency:reduce){
+  .nav__glass{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .nav__tint{background:rgba(245,246,255,.96)}
+  .nav__pill{background:#fff}
 }
 @media(prefers-reduced-motion:reduce){
   .nav a,.nav-contact-icon{transition:none}
+  .nav__pill{display:none}
 }
 
 </style>
@@ -1294,9 +1331,14 @@ body.record-focus-open::before{
 <header class="site-header">
 <a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
 <nav class="nav" aria-label="Main navigation">
-<a href="work.html" aria-current="page">Work</a>
-<a href="about.html">About</a>
-<a class="nav-contact" href="contact.html">Contact <svg class="nav-contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<span class="nav__glass" aria-hidden="true"></span>
+<span class="nav__tint" aria-hidden="true"></span>
+<span class="nav__spec" aria-hidden="true"></span>
+<span class="nav__rim" aria-hidden="true"></span>
+<span class="nav__pill" aria-hidden="true"></span>
+<a href="work.html" data-nav-tab aria-current="page">Work</a>
+<a href="about.html" data-nav-tab>About</a>
+<a class="nav-contact" href="contact.html" data-nav-tab>Contact <svg class="nav-contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </nav>
 </header>
 <main>
@@ -1705,5 +1747,83 @@ body.record-focus-open::before{
   }
   loadRepositories();
 })();</script>
+
+
+<script>
+/* Lightweight liquid glass indicator. No scroll listeners or layout writes during scrolling. */
+(() => {
+  const nav = document.querySelector('.nav');
+  if (!nav) return;
+  const pill = nav.querySelector('.nav__pill');
+  const tabs = [...nav.querySelectorAll('[data-nav-tab]')];
+  if (!pill || !tabs.length) return;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let target = null;
+  let x = 0, width = 0, vx = 0, vw = 0, raf = 0;
+  let hoverTab = null;
+
+  const measure = () => {
+    const item = hoverTab || tabs.find(a => a.hasAttribute('aria-current')) || tabs[0];
+    const navRect = nav.getBoundingClientRect();
+    const rect = item.getBoundingClientRect();
+    target = { x: rect.left - navRect.left, width: rect.width };
+    if (reduceMotion) {
+      x = target.x; width = target.width;
+      pill.style.width = width + 'px';
+      pill.style.transform = 'translate3d(' + x + 'px,0,0)';
+      pill.setAttribute('data-ready','');
+    } else if (!raf) {
+      raf = requestAnimationFrame(animate);
+    }
+  };
+
+  const animate = () => {
+    raf = 0;
+    if (!target) return;
+    const dx = target.x - x;
+    const dw = target.width - width;
+    vx = (vx + dx * 0.19) * 0.72;
+    vw = (vw + dw * 0.19) * 0.72;
+    x += vx; width += vw;
+    pill.style.width = Math.max(24,width) + 'px';
+    pill.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+    pill.setAttribute('data-ready','');
+    if (Math.abs(dx) > 0.12 || Math.abs(dw) > 0.12 || Math.abs(vx) > 0.12 || Math.abs(vw) > 0.12) {
+      raf = requestAnimationFrame(animate);
+    } else {
+      x = target.x; width = target.width; vx = vw = 0;
+      pill.style.width = width + 'px';
+      pill.style.transform = 'translate3d(' + x + 'px,0,0)';
+    }
+  };
+
+  tabs.forEach(tab => {
+    tab.addEventListener('mouseenter', () => { hoverTab = tab; measure(); });
+    tab.addEventListener('focus', () => { hoverTab = tab; measure(); });
+  });
+  nav.addEventListener('mouseleave', () => { hoverTab = null; measure(); });
+  nav.addEventListener('focusout', event => {
+    if (!nav.contains(event.relatedTarget)) { hoverTab = null; measure(); }
+  });
+
+  nav.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    const rect = nav.getBoundingClientRect();
+    nav.style.setProperty('--mx', ((event.clientX - rect.left) / rect.width * 100).toFixed(1) + '%');
+    nav.style.setProperty('--my', ((event.clientY - rect.top) / rect.height * 100).toFixed(1) + '%');
+    nav.style.setProperty('--spec', '.8');
+    nav.style.setProperty('--ang', (Math.atan2(event.clientY - rect.top - rect.height/2, event.clientX - rect.left - rect.width/2) * 180 / Math.PI + 90).toFixed(1) + 'deg');
+  }, { passive:true });
+  nav.addEventListener('pointerleave', () => {
+    nav.style.setProperty('--spec','.55');
+    nav.style.setProperty('--ang','135deg');
+  }, { passive:true });
+
+  window.addEventListener('resize', measure, {passive:true});
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  measure();
+})();
+</script>
 
 </body></html>
