@@ -55,7 +55,7 @@
 }
 
 /* A quiet orbital indicator, shown only for genuinely slow document loads. */
-html.cj-loading-visible body::before {
+html.cj-loading-visible::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -67,7 +67,7 @@ html.cj-loading-visible body::before {
   transition: opacity 360ms cubic-bezier(.22, .61, .36, 1), visibility 0s linear 360ms;
 }
 
-html.cj-loading-visible body::after {
+html.cj-loading-visible::after {
   content: "";
   position: fixed;
   z-index: 9999;
@@ -76,7 +76,7 @@ html.cj-loading-visible body::after {
   width: 34px;
   height: 34px;
   margin: -17px 0 0 -17px;
-  border: 1px solid color-mix(in srgb, var(--navy, #171717) 24%, transparent);
+  border: 1px solid rgba(23, 23, 23, .24);
   border-top-color: var(--cyan, #FF4D00);
   border-right-color: var(--lime, #D9F04A);
   border-radius: 50%;
@@ -85,8 +85,8 @@ html.cj-loading-visible body::after {
   transition: opacity 260ms ease;
 }
 
-html.cj-loading-dismiss body::before,
-html.cj-loading-dismiss body::after {
+html.cj-loading-dismiss::before,
+html.cj-loading-dismiss::after {
   opacity: 0;
   visibility: hidden;
 }
@@ -98,13 +98,13 @@ html.cj-loading-dismiss body::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.cj-loading-visible body::after {
+  html.cj-loading-visible::after {
     animation: none;
   }
 
-  html.cj-loading-visible body::before,
-  html.cj-loading-dismiss body::before,
-  html.cj-loading-dismiss body::after {
+  html.cj-loading-visible::before,
+  html.cj-loading-dismiss::before,
+  html.cj-loading-dismiss::after {
     transition: none;
   }
 }
