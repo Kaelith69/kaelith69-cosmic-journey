@@ -1196,23 +1196,23 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   pointer-events:none;
 }
 .nav__glass{
-  z-index:-4;
+  z-index:0;
   -webkit-backdrop-filter:blur(18px) saturate(1.85) brightness(1.05);
   backdrop-filter:blur(18px) saturate(1.85) brightness(1.05);
 }
 .nav__tint{
-  z-index:-3;
+  z-index:1;
   background:linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(232,236,255,.52) 54%,rgba(208,214,248,.58) 100%);
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.92),inset 0 -1.5px 1.5px rgba(255,255,255,.34),inset 0 0 22px rgba(255,255,255,.28),inset -10px -12px 22px -14px rgba(48,58,185,.25);
 }
 .nav__spec{
-  z-index:-2;
+  z-index:2;
   opacity:var(--spec);
   background:radial-gradient(135px 58px at var(--mx) var(--my),rgba(255,255,255,.86),rgba(255,255,255,0) 70%);
   mix-blend-mode:soft-light;
 }
 .nav__rim{
-  z-index:-1;
+  z-index:3;
   padding:1.25px;
   background:linear-gradient(var(--ang),rgba(255,255,255,.98) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.12) 64%,rgba(255,255,255,.78) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
@@ -1227,7 +1227,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   height:42px;
   border-radius:999px;
   pointer-events:none;
-  z-index:1;
+  z-index:4;
   opacity:0;
   transform:translate3d(0,0,0);
   will-change:transform,width;
@@ -1246,7 +1246,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 .nav__pill[data-ready]{opacity:1}
 .nav a{
   position:relative;
-  z-index:2;
+  z-index:5;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -1292,8 +1292,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   .nav__pill{background:#fff}
 }
 @media(prefers-reduced-motion:reduce){
-  .nav a,.nav-contact-icon{transition:none}
-  .nav__pill{display:none}
+  .nav a,.nav-contact-icon,.nav__pill{transition:none}
 }
 
 </style>
@@ -1867,79 +1866,149 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 
 
 <script>
-/* Lightweight liquid glass indicator. No scroll listeners or layout writes during scrolling. */
+/* Liquid Glass navigation indicator. The initial state is placed without animation. */
 (() => {
   const nav = document.querySelector('.nav');
   if (!nav) return;
+
   const pill = nav.querySelector('.nav__pill');
   const tabs = [...nav.querySelectorAll('[data-nav-tab]')];
   if (!pill || !tabs.length) return;
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let target = null;
-  let x = 0, width = 0, vx = 0, vw = 0, raf = 0;
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let hoverTab = null;
+  let target = null;
+  let x = 0;
+  let width = 0;
+  let vx = 0;
+  let vw = 0;
+  let raf = 0;
+  let initialized = false;
 
-  const measure = () => {
-    const item = hoverTab || tabs.find(a => a.hasAttribute('aria-current')) || tabs[0];
-    const navRect = nav.getBoundingClientRect();
-    const rect = item.getBoundingClientRect();
-    target = { x: rect.left - navRect.left, width: rect.width };
-    if (reduceMotion) {
-      x = target.x; width = target.width;
-      pill.style.width = width + 'px';
-      pill.style.transform = 'translate3d(' + x + 'px,0,0)';
-      pill.setAttribute('data-ready','');
-    } else if (!raf) {
-      raf = requestAnimationFrame(animate);
-    }
+  const activeTab = () =>
+    hoverTab || tabs.find(tab => tab.hasAttribute('aria-current')) || tabs[0];
+
+  const applyPosition = () => {
+    pill.style.width = Math.max(1, width) + 'px';
+    pill.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+    pill.setAttribute('data-ready', '');
   };
 
   const animate = () => {
     raf = 0;
     if (!target) return;
+
     const dx = target.x - x;
     const dw = target.width - width;
-    vx = (vx + dx * 0.19) * 0.72;
-    vw = (vw + dw * 0.19) * 0.72;
-    x += vx; width += vw;
-    pill.style.width = Math.max(24,width) + 'px';
-    pill.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
-    pill.setAttribute('data-ready','');
-    if (Math.abs(dx) > 0.12 || Math.abs(dw) > 0.12 || Math.abs(vx) > 0.12 || Math.abs(vw) > 0.12) {
+
+    vx = (vx + dx * 0.20) * 0.70;
+    vw = (vw + dw * 0.20) * 0.70;
+    x += vx;
+    width += vw;
+    applyPosition();
+
+    if (
+      Math.abs(dx) > 0.12 ||
+      Math.abs(dw) > 0.12 ||
+      Math.abs(vx) > 0.12 ||
+      Math.abs(vw) > 0.12
+    ) {
       raf = requestAnimationFrame(animate);
-    } else {
-      x = target.x; width = target.width; vx = vw = 0;
-      pill.style.width = width + 'px';
-      pill.style.transform = 'translate3d(' + x + 'px,0,0)';
+      return;
     }
+
+    x = target.x;
+    width = target.width;
+    vx = 0;
+    vw = 0;
+    applyPosition();
+  };
+
+  const measure = (instant = false) => {
+    const item = activeTab();
+    const navRect = nav.getBoundingClientRect();
+    const rect = item.getBoundingClientRect();
+
+    target = {
+      x: rect.left - navRect.left,
+      width: rect.width
+    };
+
+    if (!initialized || instant || motionQuery.matches) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      x = target.x;
+      width = target.width;
+      vx = 0;
+      vw = 0;
+      initialized = true;
+      applyPosition();
+      return;
+    }
+
+    if (!raf) raf = requestAnimationFrame(animate);
   };
 
   tabs.forEach(tab => {
-    tab.addEventListener('mouseenter', () => { hoverTab = tab; measure(); });
-    tab.addEventListener('focus', () => { hoverTab = tab; measure(); });
+    tab.addEventListener('mouseenter', () => {
+      hoverTab = tab;
+      measure();
+    });
+    tab.addEventListener('focus', () => {
+      hoverTab = tab;
+      measure();
+    });
   });
-  nav.addEventListener('mouseleave', () => { hoverTab = null; measure(); });
+
+  nav.addEventListener('mouseleave', () => {
+    hoverTab = null;
+    measure();
+  });
+
   nav.addEventListener('focusout', event => {
-    if (!nav.contains(event.relatedTarget)) { hoverTab = null; measure(); }
+    if (!nav.contains(event.relatedTarget)) {
+      hoverTab = null;
+      measure();
+    }
   });
 
   nav.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
+
     const rect = nav.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
     nav.style.setProperty('--mx', ((event.clientX - rect.left) / rect.width * 100).toFixed(1) + '%');
     nav.style.setProperty('--my', ((event.clientY - rect.top) / rect.height * 100).toFixed(1) + '%');
     nav.style.setProperty('--spec', '.8');
-    nav.style.setProperty('--ang', (Math.atan2(event.clientY - rect.top - rect.height/2, event.clientX - rect.left - rect.width/2) * 180 / Math.PI + 90).toFixed(1) + 'deg');
-  }, { passive:true });
-  nav.addEventListener('pointerleave', () => {
-    nav.style.setProperty('--spec','.55');
-    nav.style.setProperty('--ang','135deg');
-  }, { passive:true });
+    nav.style.setProperty(
+      '--ang',
+      (Math.atan2(
+        event.clientY - rect.top - rect.height / 2,
+        event.clientX - rect.left - rect.width / 2
+      ) * 180 / Math.PI + 90).toFixed(1) + 'deg'
+    );
+  }, { passive: true });
 
-  window.addEventListener('resize', measure, {passive:true});
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-  measure();
+  nav.addEventListener('pointerleave', () => {
+    nav.style.setProperty('--spec', '.55');
+    nav.style.setProperty('--ang', '135deg');
+  }, { passive: true });
+
+  window.addEventListener('resize', () => measure(true), { passive: true });
+  window.addEventListener('pageshow', () => measure(true));
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => measure(true));
+  }
+
+  if (motionQuery.addEventListener) {
+    motionQuery.addEventListener('change', () => measure(true));
+  } else if (motionQuery.addListener) {
+    motionQuery.addListener(() => measure(true));
+  }
+
+  measure(true);
 })();
 </script>
 
