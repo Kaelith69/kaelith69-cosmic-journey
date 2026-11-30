@@ -939,8 +939,12 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 }
 
 
-/* Floating cosmic navigation */
+/* Floating cosmic navigation, pinned to the viewport */
 .site-header{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
   height:76px;
   padding:0 var(--gutter);
   display:flex;
