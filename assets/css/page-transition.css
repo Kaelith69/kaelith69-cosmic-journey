@@ -54,6 +54,17 @@
   }
 }
 
+/* Work has its own dark canvas, so its loader keeps that exact surface. */
+html:has(.work).cj-loading-visible::before {
+  background: #080D1B;
+}
+
+html:has(.work).cj-loading-visible::after {
+  border-color: rgba(234, 240, 255, .24);
+  border-top-color: #00D5E8;
+  border-right-color: #C6F36B;
+}
+
 /* A quiet orbital indicator, shown only for genuinely slow document loads. */
 html.cj-loading-visible::before {
   content: "";
