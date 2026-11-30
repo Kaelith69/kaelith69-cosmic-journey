@@ -20,7 +20,7 @@
       if (busy) main.setAttribute("aria-busy", "true");
       else main.removeAttribute("aria-busy");
     }
-    overlay.setAttribute("aria-hidden", busy ? "false" : "true");
+    overlay.setAttribute("aria-hidden", "true");
   };
 
   const setPhase = phase => {
