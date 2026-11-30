@@ -105,6 +105,10 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
+}
+
+.page-transition.is-covering .page-transition__satellite-orbit,
+.page-transition.is-covered .page-transition__satellite-orbit {
   animation: page-transition-orbit 4.8s linear infinite;
 }
 
