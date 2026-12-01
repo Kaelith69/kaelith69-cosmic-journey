@@ -1686,11 +1686,13 @@ let REPOS=[];
 const FEATURED_PROJECTS=[
   {
     name:"Swarm2.0",
+    title:"Swarm 2.0",
     lang:"Python",
     desc:"A local first hybrid AI assistant with four tier model routing, on device RAG, SQLite memory and optional cloud reasoning."
   },
   {
     name:"wrdlink",
+    title:"WRDLINK",
     lang:"TypeScript",
     desc:"A Reddit word strategy game with server validated moves, breadth first search hints, persistent campaigns, daily challenges and verified score sharing."
   },
@@ -1706,6 +1708,7 @@ const FEATURED_PROJECTS=[
   },
   {
     name:"modglow",
+    title:"ModGlow",
     lang:"TypeScript",
     desc:"A moderator only Reddit tool that turns formatted announcements into polished image comments, with validated ownership, safe editing and deletion, and a tested SVG to PNG rendering pipeline."
   },
@@ -1900,7 +1903,7 @@ async function loadRepositories(){
       const repo=byName.get(featured.name.toLowerCase());
       if(!repo||repo.fork)return null;
       return {
-        name:repo.name,
+        name:featured.title||repo.name,
         desc:featured.desc,
         lang:featured.lang,
         updated:(repo.updated_at||repo.pushed_at||"").slice(0,10),
