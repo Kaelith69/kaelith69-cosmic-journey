@@ -1339,7 +1339,6 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 (() => {
   const heading=document.querySelector(".hero h1");
   const hero=document.querySelector(".hero");
-  const loader=document.getElementById("page-transition");
   if(!heading||!hero||heading.dataset.physicsFallReady) return;
 
   const sourceText=[...heading.childNodes].find(node=>
@@ -1637,14 +1636,13 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   };
 
   let startRequested=false;
-  window.startKaelithFall=()=>{
-    if(loader&&loader.dataset.loaderFinished!=="true") return;
+  const startKaelithFall=()=>{
     if(startRequested) return;
     startRequested=true;
     window.setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(startFall)),260);
   };
 
-  if(!loader||loader.dataset.loaderFinished==="true") window.startKaelithFall();
+  startKaelithFall();
 })();
 </script>
 
