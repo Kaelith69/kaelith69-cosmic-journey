@@ -12,7 +12,6 @@
     "<text data-hundreds x='-34' y='0' text-anchor='middle' dominant-baseline='central' fill='#EAF0FF' font-family=\"'JetBrains Mono',monospace\" font-weight='800' font-size='34' opacity='0'>1</text>",
     "<g transform='translate(-12, 0)'><text data-tens x='0' y='0' text-anchor='middle' dominant-baseline='central' fill='#F2F0E6' font-family=\"'JetBrains Mono',monospace\" font-weight='800' font-size='34'>0</text></g>",
     "<g data-right-eye transform='translate(12, 0)'><text data-ones x='0' y='0' text-anchor='middle' dominant-baseline='central' fill='#F2F0E6' font-family=\"'JetBrains Mono',monospace\" font-weight='800' font-size='34'>0</text></g>",
-    "<text data-percent x='33' y='-6' text-anchor='middle' dominant-baseline='central' fill='#35D6E8' font-family=\"'JetBrains Mono',monospace\" font-weight='700' font-size='14'>%</text>",
     "</g><path data-smile d='M 56 56 Q 60 56 64 56' fill='none' stroke='#35D6E8' stroke-width='3' stroke-linecap='square'/>",
     "</svg>",
   ].join("");
@@ -31,7 +30,6 @@
     const hundreds = query("[data-hundreds]");
     const tens = query("[data-tens]");
     const ones = query("[data-ones]");
-    const percent = query("[data-percent]");
     const digits = query("[data-digits]");
     const rightEye = query("[data-right-eye]");
     const smile = query("[data-smile]");
@@ -136,13 +134,11 @@
         tens.textContent = value[0];
         ones.textContent = value[1];
         hundreds.setAttribute("opacity", "0");
-        percent.setAttribute("opacity", String(1 - morph));
       } else {
         tens.textContent = "0";
         ones.textContent = "0";
         hundreds.setAttribute("opacity", String(clamp(1 - morph * 1.4, 0, 1)));
         hundreds.setAttribute("x", String(lerp(-34, -22, morph)));
-        percent.setAttribute("opacity", String(clamp(1 - morph * 1.6, 0, 1)));
       }
 
       digits.setAttribute("transform", "translate(" + lerp(56, 60, morph) + ", 31)");
