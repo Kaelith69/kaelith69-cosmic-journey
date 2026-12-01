@@ -1437,7 +1437,15 @@ body.record-focus-open::before{
       const title = document.createElement("span");
       title.className = "record-sleeve-title";
       title.textContent = repo.name.replace(/[-_]+/g," ");
-      face.append(art,title);
+      const details = document.createElement("span");
+      details.className = "record-sleeve-details";
+      if (repo.description) {
+        const description = document.createElement("span");
+        description.className = "record-detail-description";
+        description.textContent = repo.description;
+        details.append(description);
+      }
+      face.append(art,title,details);
       disc.append(center);
       vinyl.append(disc);
       button.append(vinyl,face);
