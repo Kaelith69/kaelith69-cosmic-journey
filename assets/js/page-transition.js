@@ -18,6 +18,7 @@
   let lastFrame = 0;
   let progress = 0;
   let morph = 0;
+  let finishCountAt = null;
   let smileFinishedAt = null;
   let frameId = 0;
   let blinkTimer = 0;
@@ -87,6 +88,7 @@
     frameId = blinkTimer = removeTimer = 0;
     progress = 0;
     morph = 0;
+    finishCountAt = null;
     smileFinishedAt = null;
     lastFrame = 0;
     blinked = blinking = false;
@@ -137,31 +139,25 @@
     const elapsed = now - startedAt;
     const dt = lastFrame ? Math.min(now - lastFrame, 50) : 16;
     lastFrame = now;
+    let smileProgress = 0;
 
-    const countPhase = easeInOut(elapsed / COUNT_DURATION);
-    const countTarget = waitingForLoad ? 92 * countPhase : 100 * countPhase;
-
-    if (waitingForLoad) {
-      progress = Math.min(92, countTarget);
+    if (navigateAfterAnimation) {
+      progress = 100 * easeInOut(elapsed / COUNT_DURATION);
+      smileProgress = easeInOut((elapsed - COUNT_DURATION) / SMILE_DURATION);
+    } else {
+      progress = Math.min(92, 92 * easeInOut(elapsed / COUNT_DURATION));
       if (pageLoaded && elapsed >= COUNT_DURATION) {
-        waitingForLoad = false;
-        startedAt = now - COUNT_DURATION;
+        if (finishCountAt === null) finishCountAt = now;
+        progress = 92 + 8 * easeInOut((now - finishCountAt) / FINAL_COUNT_DURATION);
+        smileProgress = easeInOut(
+          (now - finishCountAt - FINAL_COUNT_DURATION) / SMILE_DURATION
+        );
       }
-    } else if (pageLoaded || navigateAfterAnimation) {
-      const completeAt = COUNT_DURATION;
-      const finalPhase = easeInOut((elapsed - completeAt) / FINAL_COUNT_DURATION);
-      progress = 92 + 8 * finalPhase;
     }
 
     const count = Math.round(progress);
     fill.style.width = count + "%";
     loader.setAttribute("aria-label", "Loading page, " + count + " percent");
-
-    let smileProgress = 0;
-    if (!waitingForLoad && count >= 100) {
-      const morphStartedAt = COUNT_DURATION + FINAL_COUNT_DURATION;
-      smileProgress = easeInOut((elapsed - morphStartedAt) / SMILE_DURATION);
-    }
 
     if (count < 100) {
       const value = String(count).padStart(2, "0");
@@ -180,7 +176,6 @@
     }
 
     digits.setAttribute("transform", "translate(" + lerp(56, 60, smileProgress) + ",31)");
-
     const half = lerp(4, 22, progress / 100) + smileProgress * 3;
     const anchorY = lerp(56, 52, progress / 100);
     const dip = lerp(0, 18, progress / 100) + smileProgress * 4;
@@ -283,7 +278,7 @@
     }
   })();
 
-  if (!skipEntryLoader) {
+  if (!skipEntryLoader && !reducedMotion.matches) {
     const showEntryLoader = () => start({ waitForLoad: true });
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", showEntryLoader, { once: true });
