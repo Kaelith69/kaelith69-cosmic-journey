@@ -1483,7 +1483,7 @@ body.reading #repository-library .book.on{visibility:hidden}
 <section id="repository-library" class="repository-library" aria-label="The Repository Library">
 <div class="wrap">
   <div class="top"><div><h1>The Repository Library</h1>
-  <p class="sub">Every repo is a comic issue. Fatter issue, more stars. Yank one off the shelf to see the cover!</p></div></div>
+  <p class="sub">Six carefully selected projects. Different problems, different stacks. Pull one from the shelf and see what is inside.</p></div></div>
   <div class="case" id="case"></div>
   <section class="desk" id="desk" aria-live="polite"></section>
 </div>
@@ -1681,8 +1681,40 @@ lastW=caseEl.clientWidth;showEmpty();build();
 <script>
 (()=>{
 
-// Edit this list with your own repositories.
+// Six curated projects selected for technical depth and variety.
 let REPOS=[];
+const FEATURED_PROJECTS=[
+  {
+    name:"Swarm2.0",
+    lang:"Python",
+    desc:"A local first hybrid AI assistant with four tier model routing, on device RAG, SQLite memory and optional cloud reasoning."
+  },
+  {
+    name:"wrdlink",
+    lang:"TypeScript",
+    desc:"A Reddit word strategy game with server validated moves, breadth first search hints, persistent campaigns, daily challenges and verified score sharing."
+  },
+  {
+    name:"CineCommon",
+    lang:"Kotlin",
+    desc:"A native Android movie app built with Jetpack Compose and Room, with discovery, reviews, watchlists, custom lists, badges and edit history."
+  },
+  {
+    name:"NutriVision",
+    lang:"TypeScript",
+    desc:"An AI assisted nutrition PWA with image based meal estimates, nutrition targets, local meal history, photo storage and analytics. Image analysis uses Gemini."
+  },
+  {
+    name:"A.R.T.E.M.I.S.S",
+    lang:"Python",
+    desc:"A Telegram group moderation bot that classifies images, samples video and GIF frames, tracks violations in SQLite and provides a live admin dashboard."
+  },
+  {
+    name:"ConverToe",
+    lang:"Python",
+    desc:"A desktop media converter with drag and drop, FFmpeg video and audio processing, Pillow image conversion and progress reporting."
+  }
+];
 const PER_ROW=3;
 const COLS=["#5d6b8f","#6a7a9c","#4f5f84","#7b86a3","#5a6788","#6c7391","#8590ab","#4b5878","#5f7a8a","#7a6f8f","#6e8196","#566385"];
 const DARKCOLS=["#1b46c4","#0a7a9c","#5a3cc8","#b97a00","#0f8a72","#b8326f"];
@@ -1863,18 +1895,27 @@ async function loadRepositories(){
     const response=await fetch("https://api.github.com/users/Kaelith69/repos?sort=updated&per_page=100",{headers:{Accept:"application/vnd.github+json"}});
     if(!response.ok)throw new Error("GitHub returned "+response.status);
     const repositories=await response.json();
-    REPOS=repositories.filter(repo=>!repo.fork).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).map(repo=>({
-      name:repo.name,
-      desc:repo.description||"No description provided yet.",
-      lang:repo.language||"Unspecified",
-      updated:(repo.updated_at||repo.pushed_at||"").slice(0,10),
-      stars:repo.stargazers_count||0,
-      url:repo.html_url
-    }));
-    if(!REPOS.length){showEmpty("No public repositories were found.");build();return;}
+    const byName=new Map(repositories.map(repo=>[repo.name.toLowerCase(),repo]));
+    REPOS=FEATURED_PROJECTS.map(featured=>{
+      const repo=byName.get(featured.name.toLowerCase());
+      if(!repo||repo.fork)return null;
+      return {
+        name:repo.name,
+        desc:featured.desc,
+        lang:featured.lang,
+        updated:(repo.updated_at||repo.pushed_at||"").slice(0,10),
+        stars:repo.stargazers_count||0,
+        url:repo.html_url
+      };
+    }).filter(Boolean);
+    if(REPOS.length!==FEATURED_PROJECTS.length){
+      showEmpty("One or more featured repositories could not be loaded. Please try again shortly.");
+      build();
+      return;
+    }
     showEmpty();build();
   }catch(error){
-    showEmpty("The public repository list could not be loaded. Please try again shortly.");
+    showEmpty("The featured repository list could not be loaded. Please try again shortly.");
     build();
   }
 }
