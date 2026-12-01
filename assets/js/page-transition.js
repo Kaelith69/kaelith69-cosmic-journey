@@ -65,9 +65,25 @@
   let smileControlY = 56;
 
   const mount = () => {
-    if (document.body && !loader.isConnected) {
-      document.body.appendChild(loader);
-    }
+    if (loader.isConnected) return;
+    const styles = {
+      position: "fixed",
+      inset: "0",
+      zIndex: "2147483647",
+      display: "grid",
+      placeContent: "center",
+      justifyItems: "center",
+      gap: "18px",
+      padding: "24px",
+      background: "#0C162A",
+      color: "#F2F0E6",
+      opacity: "0",
+      visibility: "hidden",
+      pointerEvents: "none",
+      transition: "opacity 460ms cubic-bezier(.22,.61,.36,1)"
+    };
+    Object.assign(loader.style, styles);
+    document.documentElement.appendChild(loader);
   };
 
   const setBusy = busy => {
@@ -116,6 +132,11 @@
 
     root.classList.remove("cj-loading-dismiss");
     root.classList.add("cj-loading-visible");
+    loader.style.visibility = "visible";
+    loader.style.opacity = "1";
+    loader.style.pointerEvents = "auto";
+    loader.style.transitionDelay = "0s";
+    loader.getBoundingClientRect();
     setBusy(true);
     caption.textContent = "LOADING PAGE";
     frameId = requestAnimationFrame(render);
@@ -135,6 +156,8 @@
     }
 
     root.classList.add("cj-loading-dismiss");
+    loader.style.opacity = "0";
+    loader.style.pointerEvents = "none";
     removeTimer = window.setTimeout(() => {
       root.classList.remove("cj-loading-visible", "cj-loading-dismiss");
       if (loader.isConnected) loader.remove();
@@ -231,7 +254,7 @@
 
   const shouldTransition = (event, anchor) => {
     if (!anchor || event.defaultPrevented) return false;
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+    if ((typeof event.button === "number" && event.button !== 0) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
     if (anchor.target && anchor.target.toLowerCase() !== "_self") return false;
     if (anchor.hasAttribute("download")) return false;
 
@@ -243,19 +266,17 @@
     }
 
     if (url.origin !== window.location.origin) return false;
-    if (url.pathname === window.location.pathname) return false;
-    if (!/\.html?$/i.test(url.pathname)) return false;
+    if (url.pathname === window.location.pathname && url.search === window.location.search) return false;
     return true;
   };
 
   // Capture phase prevents native navigation before other page handlers run.
-  document.addEventListener("click", event => {
+  window.addEventListener("click", event => {
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    const fromPath = path.find(node => node && node.tagName === "A" && node.href);
     const target = event.target;
-    const anchor = target && target.closest
-      ? target.closest("a[href]")
-      : target && target.parentElement
-        ? target.parentElement.closest("a[href]")
-        : null;
+    const element = target && target.nodeType === 3 ? target.parentElement : target;
+    const anchor = fromPath || (element && element.closest ? element.closest("a[href]") : null);
 
     if (!shouldTransition(event, anchor)) return;
 
