@@ -1262,6 +1262,10 @@ body.record-focus-open::before{
   .nav a,.nav-contact-icon,.nav__pill{transition:none}
 }
 
+
+/* Minimal content pass */
+.record-shop-head{justify-content:flex-start}
+.record-shop-title,.record-sleeve-details,.record-detail-description,.record-count,.record-foot{display:none!important}
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
@@ -1281,10 +1285,10 @@ body.record-focus-open::before{
 </nav>
 </header>
 <main>
-<section class="work record-shop" id="work" aria-labelledby="work-title">
+<section class="work record-shop" id="work" aria-label="Selected projects">
   <div class="record-shop-head">
     
-    <h2 class="record-shop-title" id="work-title">SELECTED<br><span>WORK.</span></h2>
+    
     <div class="record-controls">
       <label class="record-search"><input id="repo-search" type="search" placeholder="Search projects" aria-label="Search repositories" autocomplete="off"></label>
       <select id="repo-language" aria-label="Filter by programming language"><option value="">All languages</option></select>
@@ -1299,7 +1303,7 @@ body.record-focus-open::before{
   <p class="record-count visually-hidden" id="repo-result-count" aria-live="polite">Connecting to GitHub</p>
   <div class="record-wall" id="repo-patchbay" aria-label="Public GitHub repositories" aria-busy="true">
     <div class="repo-loading" id="repo-loading"></div>
-    <p class="record-empty" id="repo-loading-fallback">Connecting to GitHub…</p>
+    <p class="record-empty visually-hidden" id="repo-loading-fallback">Loading projects</p>
   </div>
   <p class="record-foot visually-hidden" id="repo-status" aria-live="polite">Public repositories live from GitHub</p>
 </section>
@@ -1307,7 +1311,7 @@ body.record-focus-open::before{
 
 
 </main>
-<footer class="footer"><a href="#home">KAELITH69</a><span>© KAELITH69</span></footer>
+
 
 <script>(() => {
   const root = document.getElementById("work");
@@ -1431,13 +1435,7 @@ body.record-focus-open::before{
       const title = document.createElement("span");
       title.className = "record-sleeve-title";
       title.textContent = repo.name.replace(/[-_]+/g," ");
-      const details = document.createElement("span");
-      details.className = "record-sleeve-details";
-      const description = document.createElement("span");
-      description.className = "record-detail-description";
-      description.textContent = repo.description || "No description available.";
-      details.append(description);
-      face.append(art,title,details);
+      face.append(art,title);
       disc.append(center);
       vinyl.append(disc);
       button.append(vinyl,face);
