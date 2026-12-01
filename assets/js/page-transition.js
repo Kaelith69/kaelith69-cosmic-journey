@@ -260,7 +260,6 @@
     if (!shouldTransition(event, anchor)) return;
 
     event.preventDefault();
-    event.stopPropagation();
     if (mode === "navigation" && running) return;
     start("navigation", anchor.href);
   }, true);
