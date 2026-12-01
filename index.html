@@ -1270,40 +1270,6 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   .nav a,.nav-contact-icon,.nav__pill{transition:none}
 }
 
-
-/* Repository Library home section */
-#repository-library{--rl-ink:#03050f;--rl-paper:#e6efff;--rl-blue:#3a63ff;position:relative;overflow:hidden;background:#0a1028 radial-gradient(#16214b 1.5px,transparent 1.8px) 0 0/12px 12px;color:#dbe6ff;padding:clamp(76px,9vw,124px) var(--gutter) clamp(70px,8vw,110px)}
-#repository-library .rl-wrap{max-width:1180px;margin:0 auto}
-#repository-library .rl-title{font:400 clamp(2.5rem,7vw,5.5rem)/.95 Impact,"Arial Black",sans-serif;letter-spacing:.03em;margin:0 0 12px;color:#cfe0ff;-webkit-text-stroke:2px var(--rl-ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--rl-blue);transform:rotate(-1deg);transform-origin:left}
-#repository-library .rl-sub{margin:0 0 30px;max-width:56ch;background:var(--rl-paper);color:var(--rl-ink);border:3px solid var(--rl-ink);box-shadow:4px 4px 0 var(--rl-blue);padding:8px 12px;display:inline-block;font:700 1rem/1.5 "Comic Neue","Comic Sans MS",Arial,sans-serif}
-#repository-library .rl-status{margin:0 0 14px;color:#d9f04a;font:700 10px/1.4 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
-#repository-library .rl-case{position:relative;padding:20px 20px 0;background:#1f3a94;border:5px solid var(--rl-ink);box-shadow:10px 10px 0 var(--rl-blue)}
-#repository-library .rl-row{position:relative}
-#repository-library .rl-books{position:relative;display:flex;align-items:flex-end;gap:clamp(5px,1vw,12px);padding:0 8px;border:4px solid var(--rl-ink);border-bottom:0;background:radial-gradient(#1b2a63 1.5px,transparent 1.8px) 0 0/10px 10px,#080d26;box-shadow:inset 0 16px 0 rgba(0,0,0,.45),inset 10px 0 0 rgba(0,0,0,.3);overflow:hidden}
-#repository-library .rl-book{--book-color:#1b46c4;position:relative;display:flex;align-items:stretch;justify-content:center;flex:1 1 0;min-width:0;max-width:110px;height:var(--book-height,190px);padding:0;border:3px solid var(--rl-ink);border-bottom:0;border-radius:3px 3px 0 0;background:var(--book-color);color:#03050f;box-shadow:5px 0 0 rgba(0,0,0,.5);cursor:pointer;transform-origin:bottom center;transition:transform .45s cubic-bezier(.3,1.45,.5,1),filter .25s;overflow:hidden}
-#repository-library .rl-book::before{content:"";position:absolute;inset:0 auto 0 4px;width:15%;background:rgba(255,255,255,.35)}
-#repository-library .rl-book::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.35) 1px,transparent 1.5px) 0 0/5px 5px;pointer-events:none}
-#repository-library .rl-book:hover,#repository-library .rl-book:focus-visible{transform:translateY(-12px) rotate(-2deg);filter:brightness(1.12)}
-#repository-library .rl-book[aria-pressed="true"]{transform:translateY(-22px) rotate(-3deg);z-index:2}
-#repository-library .rl-book:focus-visible{outline:4px solid #d9f04a;outline-offset:3px}
-#repository-library .rl-book-title{position:relative;z-index:1;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;max-width:100%;padding:12px 5px;background:#e6efff;border:2px solid var(--rl-ink);font:400 clamp(12px,1.2vw,17px)/1 Impact,"Arial Black",sans-serif;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#repository-library .rl-board{height:24px;margin:0 -20px;position:relative;z-index:4;background:linear-gradient(180deg,#6f95ff 0 5px,#3a63d6 5px);border-top:4px solid var(--rl-ink);border-bottom:4px solid var(--rl-ink);box-shadow:0 7px 0 rgba(0,0,0,.35)}
-#repository-library .rl-desk{position:relative;margin-top:40px;min-height:150px;display:grid;gap:16px 36px;align-items:start;background:var(--rl-paper);color:var(--rl-ink);border:4px solid var(--rl-ink);box-shadow:8px 8px 0 var(--rl-blue);padding:22px 24px}
-#repository-library .rl-desk::before{content:"";position:absolute;left:44px;top:-22px;width:34px;height:22px;background:var(--rl-ink);clip-path:polygon(0 100%,100% 100%,0 0)}
-#repository-library .rl-desk h3{font:400 clamp(1.8rem,3.6vw,2.6rem)/1 Impact,"Arial Black",sans-serif;letter-spacing:.04em;margin:0 0 8px;color:#2f6bff;-webkit-text-stroke:1.5px var(--rl-ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--rl-ink);overflow-wrap:anywhere}
-#repository-library .rl-desk p{margin:0;max-width:56ch;font:700 1rem/1.5 "Comic Neue","Comic Sans MS",Arial,sans-serif}
-#repository-library .rl-facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:700 1rem/1.4 "Comic Neue","Comic Sans MS",Arial,sans-serif}
-#repository-library .rl-facts dt{font:400 1.15rem Impact,"Arial Black",sans-serif;letter-spacing:.06em}
-#repository-library .rl-facts dd{margin:0}
-#repository-library .rl-dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.4em;border:2px solid var(--rl-ink);vertical-align:middle}
-#repository-library .rl-open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:14px;background:#19c3ff;color:var(--rl-ink);border:3px solid var(--rl-ink);box-shadow:4px 4px 0 var(--rl-ink);padding:6px 14px;font:400 1.15rem Impact,"Arial Black",sans-serif;letter-spacing:.05em;text-decoration:none;cursor:pointer}
-#repository-library .rl-open:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--rl-ink)}
-#repository-library .rl-empty{padding:28px 8px;color:#e6efff;font:700 14px/1.5 Arial,sans-serif}
-#repository-library .rl-more{display:inline-flex;align-items:center;gap:10px;margin-top:26px;min-height:44px;border-bottom:1px solid #d9f04a;color:#e6efff;font:700 12px Arial,sans-serif}
-@media(min-width:760px){#repository-library .rl-desk{grid-template-columns:1.3fr 1fr}}
-@media(max-width:600px){#repository-library{padding-top:78px;padding-bottom:84px}#repository-library .rl-case{padding:12px 12px 0}#repository-library .rl-books{height:210px!important;padding:0 4px;gap:4px}#repository-library .rl-book{height:var(--book-height-mobile,165px)}#repository-library .rl-book-title{font-size:11px;padding-inline:3px}#repository-library .rl-desk{padding:18px 16px;gap:18px}#repository-library .rl-board{margin-inline:-12px}}
-@media(prefers-reduced-motion:reduce){#repository-library .rl-book,#repository-library .rl-open{transition:none}}
-
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
@@ -1366,17 +1332,6 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   </div>
 </section>
 
-
-<section id="repository-library" aria-labelledby="repository-library-title">
- <div class="rl-wrap">
-  <h2 class="rl-title" id="repository-library-title">The Repository Library</h2>
-  <p class="rl-sub">Every repository gets a place on the shelf. Pull one out to explore the project.</p>
-  <p class="rl-status" id="rl-status" role="status" aria-live="polite">Connecting to GitHub…</p>
-  <div class="rl-case" id="rl-case" aria-busy="true"><p class="rl-empty">Loading the collection…</p></div>
-  <section class="rl-desk" id="rl-desk" aria-live="polite"><div><h3>Pick a volume!</h3><p>Choose a repository from the shelf to see its details.</p></div></section>
-  <a class="rl-more" href="work.html">Explore the complete collection <span aria-hidden="true">↗</span></a>
- </div>
-</section>
 </main>
 <footer class="footer"><a href="#home">KAELITH69</a><span>© KAELITH69</span></footer>
 
@@ -1927,52 +1882,4 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 })();
 </script>
 
-
-<script>
-(()=> {
- const section=document.getElementById("repository-library");if(!section||section.dataset.ready)return;section.dataset.ready="true";
- const shelf=section.querySelector("#rl-case"),desk=section.querySelector("#rl-desk"),status=section.querySelector("#rl-status");
- const palette=["#1b46c4","#0a7a9c","#5a3cc8","#b97a00","#0f8a72","#b8326f"];
- const langColors={TypeScript:"#3b6fb0",JavaScript:"#d9b34a",Rust:"#b5562c",Python:"#4a7ab0",Go:"#4aa3a3",Lua:"#3a4fa0",CSS:"#9a4ab0"};
- let repos=[],selected=-1;
- const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
- const date=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?"Unavailable":d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})};
- function empty(){const c=el("div");c.append(el("h3","","Pick a volume!"),el("p","","Choose a repository from the shelf to see its description, language, last update and star count."));desk.replaceChildren(c)}
- function choose(repo,index){
-  selected=index;shelf.querySelectorAll(".rl-book").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
-  const copy=el("div");copy.append(el("h3","",repo.name),el("p","",repo.description||"No description provided for this repository."));
-  const link=el("a","rl-open","Open repository");link.href=repo.html_url;link.target="_blank";link.rel="noopener noreferrer";copy.append(link);
-  const facts=el("dl","rl-facts"),dot=el("span","rl-dot");dot.style.background=langColors[repo.language]||"#8c7b66";
-  const language=el("dd");language.append(dot,document.createTextNode(repo.language||"Not specified"));
-  facts.append(el("dt","","Language"),language,el("dt","","Updated"),el("dd","",date(repo.updated_at)),el("dt","","Stars"),el("dd","","★ "+(repo.stargazers_count||0).toLocaleString()));
-  desk.replaceChildren(copy,facts);
- }
- function render(){
-  shelf.replaceChildren();
-  if(!repos.length){shelf.append(el("p","rl-empty","No public repositories were returned."));shelf.setAttribute("aria-busy","false");return}
-  for(let start=0;start<repos.length;start+=9){
-   const row=el("div","rl-row"),books=el("div","rl-books");books.style.height=innerWidth<600?"210px":"270px";
-   repos.slice(start,start+9).forEach((repo,j)=>{
-    const i=start+j,b=el("button","rl-book");b.type="button";b.style.setProperty("--book-color",palette[i%palette.length]);b.style.setProperty("--book-height",(150+(i*17%72))+"px");b.style.setProperty("--book-height-mobile",(126+(i*11%48))+"px");
-    b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","View "+repo.name);b.append(el("span","rl-book-title",repo.name));b.addEventListener("click",()=>choose(repo,i));books.append(b);
-   });
-   row.append(books,el("div","rl-board"));shelf.append(row);
-  }
-  shelf.append(el("div"));shelf.lastElementChild.style.height="20px";shelf.setAttribute("aria-busy","false");if(selected>=0&&repos[selected])choose(repos[selected],selected);
- }
- let resizeTimer;addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,120)},{passive:true});
- async function load(){
-  try{
-   const response=await fetch("https://api.github.com/users/Kaelith69/repos?per_page=100&sort=updated&type=public",{headers:{Accept:"application/vnd.github+json"}});
-   if(!response.ok)throw Error("GitHub returned "+response.status);
-   const data=await response.json();if(!Array.isArray(data))throw Error("Unexpected GitHub response");
-   repos=data.filter(r=>r&&!r.archived&&!r.disabled&&(r.visibility==="public"||r.private===false));
-   status.textContent=repos.length+" PUBLIC REPOSITORIES · LIVE FROM GITHUB";render();
-  }catch(error){
-   status.textContent="GITHUB CONNECTION UNAVAILABLE";shelf.replaceChildren(el("p","rl-empty","The live repository shelf could not load. Browse the complete collection on the Work page instead."));shelf.setAttribute("aria-busy","false");console.error("Repository Library:",error);
-  }
- }
- empty();load();
-})();
-</script>
 </body></html>
