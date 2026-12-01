@@ -15,7 +15,6 @@
     "<text data-percent x='33' y='-6' text-anchor='middle' dominant-baseline='central' fill='#35D6E8' font-family=\"'JetBrains Mono',monospace\" font-weight='700' font-size='14'>%</text>",
     "</g><path data-smile d='M 56 56 Q 60 56 64 56' fill='none' stroke='#35D6E8' stroke-width='3' stroke-linecap='square'/>",
     "</svg>",
-    "<span class='repo-loading-caption' data-caption>CONNECTING TO GITHUB</span>"
   ].join("");
 
   function create(container, options = {}) {
@@ -36,7 +35,6 @@
     const digits = query("[data-digits]");
     const rightEye = query("[data-right-eye]");
     const smile = query("[data-smile]");
-    const caption = query("[data-caption]");
 
     let target = 0;
     let current = 0;
@@ -81,9 +79,7 @@
       schedule();
     };
 
-    const setCaption = value => {
-      if (typeof value === "string") caption.textContent = value;
-    };
+    const setCaption = () => {};
 
     function frame(now) {
       frameId = 0;
