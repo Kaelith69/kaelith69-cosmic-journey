@@ -1,12 +1,13 @@
 (() => {
   const root = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reducedMotion.matches) return;
 
   // A deliberate sequence: count, complete, morph, hold, then fade.
   const COUNT_DURATION = 2100;
   const FINAL_COUNT_DURATION = 600;
   const SMILE_DURATION = 900;
-  const SMILE_HOLD = 380;
+  const SMILE_HOLD = 620;
   const FADE_DURATION = 460;
 
   let pageReady = document.readyState === "complete";
