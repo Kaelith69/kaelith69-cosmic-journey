@@ -1267,6 +1267,47 @@ body.record-focus-open::before{
 /* Minimal content pass */
 .record-shop-head{justify-content:flex-start}
 .record-shop-title,.record-count,.record-foot{display:none!important}
+/* Sleeve copy: always visible, comic lettering */
+.record-sleeve .record-art{inset:9% 9% 53%}
+.record-sleeve .record-sleeve-title{
+  top:51%;
+  bottom:auto;
+  max-height:9%;
+  font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;
+  font-size:clamp(11px,1.15vw,16px);
+  line-height:1;
+  letter-spacing:.015em;
+  -webkit-line-clamp:1;
+}
+.record-sleeve .record-sleeve-details{
+  top:63%;
+  left:9%;
+  right:9%;
+  bottom:8%;
+  opacity:1;
+  visibility:visible;
+  transform:none;
+  transition:none;
+  overflow:hidden;
+}
+.record-sleeve .record-detail-description{
+  display:-webkit-box;
+  -webkit-line-clamp:5;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;
+  font-size:clamp(9px,.82vw,11px);
+  font-weight:700;
+  line-height:1.2;
+  letter-spacing:.005em;
+}
+.record-sleeve:hover .record-sleeve-details,
+.record-sleeve:focus-visible .record-sleeve-details,
+.record-sleeve.is-selected .record-sleeve-details{
+  opacity:1;
+  visibility:visible;
+  transform:none;
+}
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
