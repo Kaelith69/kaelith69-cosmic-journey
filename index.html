@@ -1371,7 +1371,20 @@ body.reading #repository-library .book.on{visibility:hidden}
 #repository-library .pg .btns{margin-top:auto}
 #repository-library .btns{display:flex;flex-wrap:wrap;gap:12px}
 #repository-library .btns .open{margin-top:0}
-#repository-library .open{cursor:pointer}#repository-library .open.alt{background:var(--paper)}
+#repository-library .pg .open{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:9px 16px;background:#19c3ff;color:var(--ink);
+  border:3px solid var(--ink);border-radius:0;
+  box-shadow:5px 5px 0 var(--ink);
+  font:400 clamp(1rem,calc(var(--P)*.055),1.3rem)/1 var(--disp);
+  letter-spacing:.04em;text-decoration:none;text-transform:uppercase;
+  cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+#repository-library .pg .open:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+#repository-library .pg .open:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+#repository-library .pg .open:focus-visible{outline:3px solid #2f6bff;outline-offset:5px}
+#repository-library .pg .open.alt{background:var(--paper);color:var(--ink)}
+#repository-library .pg .open.alt:hover{background:#d2e1ff}
 #repository-library .hint{margin-top:2px}
 
 
