@@ -1,35 +1,25 @@
 (() => {
   const root = document.documentElement;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const SKIP_KEY = "cj-skip-entry-loader";
 
-  const COUNT_DURATION = 2200;
-  const FINAL_COUNT_DURATION = 520;
+  const COUNT_DURATION = 2400;
+  const FINAL_COUNT_DURATION = 620;
   const SMILE_DURATION = 1000;
-  const SMILE_HOLD = 560;
+  const SMILE_HOLD = 620;
   const FADE_DURATION = 460;
 
-  let pageLoaded = document.readyState === "complete";
-  let shown = false;
-  let running = false;
-  let waitingForLoad = false;
-  let navigateAfterAnimation = null;
+  let pageReady = document.readyState === "complete";
+  let mode = null;
+  let destination = null;
   let startedAt = 0;
   let lastFrame = 0;
-  let progress = 0;
-  let morph = 0;
-  let finishCountAt = null;
-  let smileFinishedAt = null;
   let frameId = 0;
-  let blinkTimer = 0;
   let removeTimer = 0;
-  let blinked = false;
-  let blinking = false;
-  let blinkElapsed = 0;
-  let leftX = 56;
-  let rightX = 64;
-  let smileY = 56;
-  let smileControlY = 56;
+  let running = false;
+  let smileCompletedAt = null;
+  let blinkTriggered = false;
+  let blinkStartedAt = null;
+  let blinkFinished = false;
 
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const lerp = (a, b, amount) => a + (b - a) * amount;
@@ -69,9 +59,15 @@
   const fill = query(".cj-progress-fill");
   const caption = query(".cj-progress-caption");
 
+  let leftX = 56;
+  let rightX = 64;
+  let smileY = 56;
+  let smileControlY = 56;
+
   const mount = () => {
-    if (!document.body || loader.isConnected) return;
-    document.body.appendChild(loader);
+    if (document.body && !loader.isConnected) {
+      document.body.appendChild(loader);
+    }
   };
 
   const setBusy = busy => {
@@ -83,75 +79,89 @@
 
   const resetAnimation = () => {
     if (frameId) cancelAnimationFrame(frameId);
-    if (blinkTimer) clearTimeout(blinkTimer);
     if (removeTimer) clearTimeout(removeTimer);
-    frameId = blinkTimer = removeTimer = 0;
-    progress = 0;
-    morph = 0;
-    finishCountAt = null;
-    smileFinishedAt = null;
+    frameId = 0;
+    removeTimer = 0;
     lastFrame = 0;
-    blinked = blinking = false;
-    blinkElapsed = 0;
+    smileCompletedAt = null;
+    blinkTriggered = false;
+    blinkStartedAt = null;
+    blinkFinished = false;
     leftX = 56;
     rightX = 64;
-    smileY = smileControlY = 56;
+    smileY = 56;
+    smileControlY = 56;
+
     fill.style.width = "0%";
     hundreds.setAttribute("opacity", "0");
     hundreds.setAttribute("x", "-34");
     tens.textContent = "0";
     ones.textContent = "0";
     percent.setAttribute("opacity", "1");
-    rightEye.setAttribute("transform", "translate(12,0)");
     digits.setAttribute("transform", "translate(56,31)");
+    rightEye.setAttribute("transform", "translate(12,0)");
     smile.setAttribute("d", "M 56 56 Q 60 56 64 56");
     smile.setAttribute("stroke-width", "2.5");
   };
 
-  const finishAndNavigate = () => {
-    running = false;
-    waitingForLoad = false;
-    setBusy(false);
-    try {
-      sessionStorage.setItem(SKIP_KEY, "1");
-    } catch (_) {}
-    const destination = navigateAfterAnimation;
-    navigateAfterAnimation = null;
-    if (destination) window.location.assign(destination);
+  const start = (nextMode, nextDestination = null) => {
+    mount();
+    if (!loader.isConnected) return;
+
+    resetAnimation();
+    mode = nextMode;
+    destination = nextDestination;
+    startedAt = performance.now();
+    running = true;
+
+    root.classList.remove("cj-loading-dismiss");
+    root.classList.add("cj-loading-visible");
+    setBusy(true);
+    caption.textContent = "LOADING PAGE";
+    frameId = requestAnimationFrame(render);
   };
 
-  const dismissLoader = () => {
+  const finish = () => {
     running = false;
-    waitingForLoad = false;
-    root.classList.add("cj-loading-dismiss");
+    frameId = 0;
     setBusy(false);
+
+    if (mode === "navigation" && destination) {
+      try {
+        sessionStorage.setItem(SKIP_KEY, "1");
+      } catch (_) {}
+      window.location.assign(destination);
+      return;
+    }
+
+    root.classList.add("cj-loading-dismiss");
     removeTimer = window.setTimeout(() => {
       root.classList.remove("cj-loading-visible", "cj-loading-dismiss");
       if (loader.isConnected) loader.remove();
-      shown = false;
+      mode = null;
     }, FADE_DURATION);
   };
 
-  const render = now => {
+  function render(now) {
     frameId = 0;
     if (!running) return;
 
     const elapsed = now - startedAt;
     const dt = lastFrame ? Math.min(now - lastFrame, 50) : 16;
     lastFrame = now;
+
+    let progress;
     let smileProgress = 0;
 
-    if (navigateAfterAnimation) {
+    if (mode === "navigation") {
       progress = 100 * easeInOut(elapsed / COUNT_DURATION);
       smileProgress = easeInOut((elapsed - COUNT_DURATION) / SMILE_DURATION);
     } else {
       progress = Math.min(92, 92 * easeInOut(elapsed / COUNT_DURATION));
-      if (pageLoaded && elapsed >= COUNT_DURATION) {
-        if (finishCountAt === null) finishCountAt = now;
-        progress = 92 + 8 * easeInOut((now - finishCountAt) / FINAL_COUNT_DURATION);
-        smileProgress = easeInOut(
-          (now - finishCountAt - FINAL_COUNT_DURATION) / SMILE_DURATION
-        );
+      if (pageReady && elapsed >= COUNT_DURATION) {
+        const finishElapsed = elapsed - COUNT_DURATION;
+        progress = 92 + 8 * easeInOut(finishElapsed / FINAL_COUNT_DURATION);
+        smileProgress = easeInOut((finishElapsed - FINAL_COUNT_DURATION) / SMILE_DURATION);
       }
     }
 
@@ -176,6 +186,7 @@
     }
 
     digits.setAttribute("transform", "translate(" + lerp(56, 60, smileProgress) + ",31)");
+
     const half = lerp(4, 22, progress / 100) + smileProgress * 3;
     const anchorY = lerp(56, 52, progress / 100);
     const dip = lerp(0, 18, progress / 100) + smileProgress * 4;
@@ -189,86 +200,72 @@
     );
     smile.setAttribute("stroke-width", String(lerp(2.5, 3.8, progress / 100)));
 
-    if (smileProgress >= 1 && !blinked && !blinkTimer) {
-      blinkTimer = window.setTimeout(() => {
-        blinkTimer = 0;
-        if (!running) return;
-        blinked = true;
-        blinking = true;
-        blinkElapsed = 0;
-      }, 280);
-    }
-
-    if (blinking) {
-      blinkElapsed += dt;
-      const phase = clamp(blinkElapsed / 260, 0, 1);
-      rightEye.setAttribute(
-        "transform",
-        "translate(12,0) scale(1," + (1 - 0.92 * Math.sin(Math.PI * phase)) + ")"
-      );
-      if (phase >= 1) {
-        blinking = false;
-        rightEye.setAttribute("transform", "translate(12,0)");
-      }
-    }
-
     if (smileProgress >= 1) {
-      if (smileFinishedAt === null) smileFinishedAt = now;
-      if (now - smileFinishedAt >= SMILE_HOLD && !blinking) {
-        if (navigateAfterAnimation) {
-          finishAndNavigate();
-          return;
+      if (smileCompletedAt === null) smileCompletedAt = now;
+
+      if (!blinkTriggered) {
+        blinkTriggered = true;
+        blinkStartedAt = now + 260;
+      }
+
+      if (blinkStartedAt !== null && now >= blinkStartedAt && !blinkFinished) {
+        const blinkProgress = clamp((now - blinkStartedAt) / 260, 0, 1);
+        rightEye.setAttribute(
+          "transform",
+          "translate(12,0) scale(1," + (1 - 0.92 * Math.sin(Math.PI * blinkProgress)) + ")"
+        );
+        if (blinkProgress >= 1) {
+          blinkFinished = true;
+          rightEye.setAttribute("transform", "translate(12,0)");
         }
-        dismissLoader();
+      }
+
+      if (now - smileCompletedAt >= SMILE_HOLD && blinkFinished) {
+        finish();
         return;
       }
     }
 
     frameId = requestAnimationFrame(render);
-  };
+  }
 
-  const start = ({ waitForLoad = false, destination = null } = {}) => {
-    mount();
-    resetAnimation();
-    shown = true;
-    running = true;
-    waitingForLoad = waitForLoad;
-    navigateAfterAnimation = destination;
-    startedAt = performance.now();
-    root.classList.remove("cj-loading-dismiss");
-    root.classList.add("cj-loading-visible");
-    setBusy(true);
-    caption.textContent = "LOADING PAGE";
-    frameId = requestAnimationFrame(render);
-  };
-
-  const shouldHandleLink = (event, anchor) => {
+  const shouldTransition = (event, anchor) => {
     if (!anchor || event.defaultPrevented) return false;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
     if (anchor.target && anchor.target.toLowerCase() !== "_self") return false;
     if (anchor.hasAttribute("download")) return false;
 
-    const rawHref = anchor.getAttribute("href");
-    if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) return false;
-
     let url;
-    try { url = new URL(anchor.href, window.location.href); } catch (_) { return false; }
+    try {
+      url = new URL(anchor.href, window.location.href);
+    } catch (_) {
+      return false;
+    }
+
     if (url.origin !== window.location.origin) return false;
-    if (url.pathname === window.location.pathname && url.search === window.location.search) return false;
+    if (url.pathname === window.location.pathname) return false;
     if (!/\.html?$/i.test(url.pathname)) return false;
     return true;
   };
 
+  // Capture phase prevents native navigation before other page handlers run.
   document.addEventListener("click", event => {
-    const anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
-    if (!shouldHandleLink(event, anchor)) return;
+    const target = event.target;
+    const anchor = target && target.closest
+      ? target.closest("a[href]")
+      : target && target.parentElement
+        ? target.parentElement.closest("a[href]")
+        : null;
+
+    if (!shouldTransition(event, anchor)) return;
 
     event.preventDefault();
-    const destination = anchor.href;
-    start({ destination });
-  });
+    event.stopPropagation();
+    if (mode === "navigation" && running) return;
+    start("navigation", anchor.href);
+  }, true);
 
-  const skipEntryLoader = (() => {
+  const consumeNavigationSkip = () => {
     try {
       const skip = sessionStorage.getItem(SKIP_KEY) === "1";
       if (skip) sessionStorage.removeItem(SKIP_KEY);
@@ -276,45 +273,32 @@
     } catch (_) {
       return false;
     }
-  })();
+  };
 
-  if (!skipEntryLoader && !reducedMotion.matches) {
-    const showEntryLoader = () => start({ waitForLoad: true });
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", showEntryLoader, { once: true });
-    } else {
-      showEntryLoader();
-    }
+  const skipEntryLoader = consumeNavigationSkip();
 
-    if (!pageLoaded) {
-      window.addEventListener("load", () => {
-        pageLoaded = true;
-        if (shown && running && waitingForLoad && !frameId) {
-          frameId = requestAnimationFrame(render);
-        }
-      }, { once: true });
-    }
-  }
+  window.addEventListener("load", () => {
+    pageReady = true;
+  }, { once: true });
 
   window.addEventListener("pageshow", event => {
     if (!event.persisted) return;
     running = false;
     if (frameId) cancelAnimationFrame(frameId);
-    if (blinkTimer) clearTimeout(blinkTimer);
     if (removeTimer) clearTimeout(removeTimer);
     root.classList.remove("cj-loading-visible", "cj-loading-dismiss");
     setBusy(false);
     if (loader.isConnected) loader.remove();
-    shown = false;
+    mode = null;
+    destination = null;
   });
 
-  if (reducedMotion.matches) {
-    // Keep navigation functional without forcing a multi second animation.
-    document.addEventListener("click", event => {
-      const anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
-      if (!shouldHandleLink(event, anchor)) return;
-      event.preventDefault();
-      window.location.assign(anchor.href);
-    }, true);
+  if (!skipEntryLoader) {
+    const startEntryLoader = () => start("entry");
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startEntryLoader, { once: true });
+    } else {
+      startEntryLoader();
+    }
   }
 })();
