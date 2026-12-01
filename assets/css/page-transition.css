@@ -10,21 +10,61 @@
   @keyframes cj-page-out { to { opacity: 0; } }
   @keyframes cj-page-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 }
+
 .cj-progress-loader {
-  position:fixed; inset:0; z-index:10000; display:grid; place-content:center;
-  justify-items:center; gap:18px; padding:24px; background:#0C162A; color:#F2F0E6;
-  opacity:0; visibility:hidden; pointer-events:none;
-  transition:opacity 360ms cubic-bezier(.22,.61,.36,1),visibility 0s linear 360ms;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  background: #0C162A;
+  color: #F2F0E6;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 460ms cubic-bezier(.22,.61,.36,1), visibility 0s linear 460ms;
 }
 html.cj-loading-visible .cj-progress-loader {
-  opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
 }
-html.cj-loading-dismiss .cj-progress-loader { opacity:0; visibility:hidden; pointer-events:none; }
-.cj-progress-face { display:block; width:min(230px,62vw); height:auto; overflow:visible; }
-.cj-progress-track { width:min(190px,52vw); height:3px; overflow:hidden; background:rgba(234,240,255,.17); }
-.cj-progress-fill { display:block; width:0; height:100%; background:#35D6E8; transition:width 100ms linear; }
+html.cj-loading-dismiss .cj-progress-loader {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.cj-progress-face {
+  display: block;
+  width: min(230px, 62vw);
+  height: auto;
+  overflow: visible;
+}
+.cj-progress-track {
+  width: min(190px, 52vw);
+  height: 3px;
+  overflow: hidden;
+  background: rgba(234,240,255,.17);
+}
+.cj-progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #35D6E8;
+  transition: width 90ms linear;
+}
 .cj-progress-caption {
-  min-height:1.4em; color:#DDE7FF; font:700 9px/1.4 "JetBrains Mono",monospace;
-  letter-spacing:.16em; text-align:center;
+  min-height: 1.4em;
+  color: #DDE7FF;
+  font: 700 9px/1.4 "JetBrains Mono", monospace;
+  letter-spacing: .16em;
+  text-align: center;
 }
-@media (prefers-reduced-motion: reduce) { .cj-progress-loader,.cj-progress-fill { transition:none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cj-progress-loader,
+  .cj-progress-fill { transition: none; }
+}
