@@ -1311,6 +1311,7 @@ body.record-focus-open::before{
 
 
 </main>
+<footer class="footer"><a href="#home">KAELITH69</a><span>© KAELITH69</span></footer>
 
 
 <script>(() => {
@@ -1484,7 +1485,7 @@ body.record-focus-open::before{
       const data=await response.json();
       if (!Array.isArray(data)) throw new Error("Unexpected repository response");
       setProgress(84,"");
-      repositories=data.filter(repo=>repo&&!repo.archived&&!repo.disabled&&(repo.visibility==="public"||repo.private===false)).map(repo=>({
+      repositories=data.filter(repo=>repo&&!repo.fork&&!repo.archived&&!repo.disabled&&(repo.visibility==="public"||repo.private===false)).map(repo=>({
         id:repo.id,name:repo.name,html_url:repo.html_url,description:repo.description||"",
         language:repo.language||"",stargazers_count:repo.stargazers_count||0,
         updated_at:repo.updated_at,created_at:repo.created_at
