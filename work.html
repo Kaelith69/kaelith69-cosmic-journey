@@ -1308,6 +1308,46 @@ body.record-focus-open::before{
   visibility:visible;
   transform:none;
 }
+
+/* Final sleeve layout fix: copy is a direct layer above the sleeve face */
+.record-sleeve .record-art{inset:8% 9% 57% !important}
+.record-sleeve .record-sleeve-title{
+  top:45% !important;
+  bottom:auto !important;
+  max-height:11% !important;
+  font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive !important;
+  font-size:clamp(11px,1.12vw,16px) !important;
+  line-height:1 !important;
+  -webkit-line-clamp:1 !important;
+}
+.record-sleeve > .record-sleeve-details{
+  position:absolute !important;
+  z-index:7 !important;
+  display:flex !important;
+  top:59% !important;
+  left:9% !important;
+  right:9% !important;
+  bottom:7% !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  transform:none !important;
+  transition:none !important;
+  overflow:hidden !important;
+  pointer-events:none !important;
+}
+.record-sleeve > .record-sleeve-details .record-detail-description{
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  -webkit-line-clamp:6 !important;
+  overflow:hidden !important;
+  color:var(--sleeve-ink) !important;
+  font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive !important;
+  font-size:clamp(9px,.82vw,12px) !important;
+  font-weight:700 !important;
+  line-height:1.2 !important;
+  letter-spacing:0 !important;
+  text-align:left !important;
+}
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
@@ -1486,10 +1526,10 @@ body.record-focus-open::before{
         description.textContent = repo.description;
         details.append(description);
       }
-      face.append(art,title,details);
+      face.append(art,title);
+      button.append(vinyl,face,details);
       disc.append(center);
       vinyl.append(disc);
-      button.append(vinyl,face);
       button.addEventListener("click",()=>selectRecord(repo.id));
       const github = document.createElement("a");
       github.className = "record-github";
