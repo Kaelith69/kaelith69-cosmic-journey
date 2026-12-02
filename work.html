@@ -243,7 +243,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       row.append(track);stage.append(row);rows.push({row,track,items:[...track.children],baseHeight:0});
     }
     requestAnimationFrame(()=>{
-      rows.forEach((r,i)=>{r.baseHeight=r.row.getBoundingClientRect().height;rowHeights[i]=r.baseHeight;const gap=parseFloat(getComputedStyle(r.track).gap)||0;r.items.forEach(item=>{const rect=item.getBoundingClientRect();itemBaseSizes.set(item,{width:rect.width,height:rect.height})});baseWidths[i]=r.items.slice(0,visible.length).reduce((sum,item)=>sum+itemBaseSizes.get(item).width+gap,0);offsets[i]=-baseWidths[i]});
+      rows.forEach((r,i)=>{r.baseHeight=r.row.getBoundingClientRect().height;rowHeights[i]=r.baseHeight;r.baseGap=parseFloat(getComputedStyle(r.track).gap)||14;const gap=r.baseGap;r.items.forEach(item=>{const rect=item.getBoundingClientRect();itemBaseSizes.set(item,{width:rect.width,height:rect.height})});baseWidths[i]=r.items.slice(0,visible.length).reduce((sum,item)=>sum+itemBaseSizes.get(item).width+gap,0);offsets[i]=-baseWidths[i]});
       loopReady=true;layoutRows();startLoop();
     });
     count.textContent=visible.length+" PROJECTS";
@@ -252,7 +252,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   const scheduleClose=()=>{clearTimeout(hoverTimer);clearTimeout(closeTimer);closeTimer=setTimeout(()=>{selectedId=null;stage.classList.remove("is-active");rows.forEach(r=>r.items.forEach(item=>item.classList.remove("is-selected")))},170)};
   const selectProject=(id,button)=>{
     clearTimeout(closeTimer);clearTimeout(hoverTimer);
-    if(selectedId===id)return;
+    if(selectedId===id&&selectedElement===button)return;
     selectedId=id;selectedElement=button;
     rows.forEach(r=>r.items.forEach(item=>item.classList.toggle("is-selected",item===button)));
     stage.classList.add("is-active");
@@ -260,11 +260,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   const layoutRows=()=>{
     if(!rows.length)return;
     const activeRow=rows.findIndex(r=>r.items.includes(selectedElement));
+    const selectedProgress=selectedElement?(selectionProgress.get(selectedElement)||0):0;
     rows.forEach((r,i)=>{
       const baseRow=r.baseHeight||150;
-      const targetHeight=selectedId===null?baseRow:baseRow*(i===activeRow?1.66:.82);
+      const rowFactor=selectedId===null?1:(i===activeRow?1+selectedProgress*.66:1-selectedProgress*.18);
+      const targetHeight=baseRow*rowFactor;
       rowHeights[i]=reduceMotion.matches?targetHeight:rowHeights[i]+(targetHeight-rowHeights[i])*.14;
       r.row.style.height=rowHeights[i]+"px";
+      r.track.style.gap=((r.baseGap||14)+(i===activeRow?selectedProgress*10:selectedProgress*2))+"px";
       r.items.forEach(item=>{
         const active=item===selectedElement;
         const p=selectionProgress.get(item)||0;
