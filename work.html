@@ -495,27 +495,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 
-/* Repository preview: site-matched project placard, with content only. */
-#repo-preview-card{position:fixed;z-index:1300;top:92px;right:clamp(18px,3vw,44px);width:min(390px,calc(100vw - 36px));padding:24px 24px 20px;background:#091832;color:#f1ebdd;border:1.5px solid #6689c7;box-shadow:7px 7px 0 rgba(2,8,23,.92);opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,-9px,0);transform-origin:top right;transition:opacity .2s ease,transform .24s cubic-bezier(.22,.72,.18,1),visibility .2s}
-#repo-preview-card.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0)}
-#repo-preview-card::before{content:"";position:absolute;left:-1.5px;top:18px;bottom:18px;width:4px;background:linear-gradient(180deg,#3972ff 0 68%,#e83f78 100%)}
-.repo-preview-title{margin:0 42px 12px 0;color:#f1ebdd;font:900 clamp(28px,3.2vw,38px)/.94 var(--display);letter-spacing:.005em;text-transform:uppercase;overflow-wrap:anywhere}
-.repo-preview-description{margin:0 0 20px;color:#bdcdea;font:400 13px/1.58 var(--body);max-width:34em}
-.repo-preview-description.is-loading{color:#8fa9d4}
-#repo-preview-close{position:absolute;top:13px;right:13px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #6689c7;background:#10264b;color:#edf3ff;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
-#repo-preview-close:hover{background:#244bff;border-color:#a9c3f2;transform:rotate(90deg)}
-.repo-preview-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;border-top:1px solid rgba(137,174,241,.34)}
-.repo-preview-stats{display:flex;align-items:center;flex-wrap:wrap;gap:15px;min-width:0}
-.repo-preview-language{color:#d9f04a;font:900 10px/1.2 var(--body);letter-spacing:.07em;text-transform:uppercase;overflow-wrap:anywhere}
+/* Compact comic-book repository panel, matched to the homepage art direction. */
+#repo-preview-card{position:fixed;z-index:1300;top:88px;right:clamp(16px,3vw,42px);width:min(350px,calc(100vw - 32px));height:auto;min-height:0;padding:15px 16px 13px;background:#244BFF;color:#F1EBDD;border:4px solid #171717;box-shadow:8px 8px 0 #171717;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,-7px,0) rotate(-.45deg);transform-origin:top right;transition:opacity .18s ease,transform .22s cubic-bezier(.22,.72,.18,1),visibility .18s;overflow:hidden;isolation:isolate}
+#repo-preview-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.19;background:radial-gradient(#F1EBDD 1.2px,transparent 1.55px) 0 0/9px 9px;mask-image:linear-gradient(115deg,#000 0 22%,transparent 66%)}
+#repo-preview-card::after{content:"";position:absolute;z-index:-1;right:-24px;top:-36px;width:112px;height:112px;border:11px solid rgba(217,240,74,.9);border-radius:50%;opacity:.8}
+#repo-preview-card.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0) rotate(-.45deg)}
+.repo-preview-title{position:relative;margin:0 42px 7px 0;color:#F1EBDD;font:400 clamp(29px,3vw,37px)/.91 "Bangers","Impact","Arial Black",sans-serif;letter-spacing:.025em;text-transform:uppercase;overflow-wrap:anywhere;-webkit-text-stroke:.75px #171717;paint-order:stroke fill;text-shadow:3px 3px 0 #171717,5px 5px 0 rgba(23,23,23,.28)}
+.repo-preview-description{position:relative;margin:0 0 11px;max-width:none;color:#171717;font:700 13px/1.3 "Comic Neue","Comic Sans MS",system-ui,sans-serif;text-shadow:.35px .35px 0 rgba(23,23,23,.25)}
+.repo-preview-description.is-loading{color:#171717;opacity:.72}
+.repo-preview-footer{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;padding-top:8px;border-top:3px solid #171717}
+.repo-preview-stats{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0}
+.repo-preview-language{display:inline-flex;align-items:center;min-height:23px;padding:3px 7px;background:#D9F04A;color:#171717;border:2px solid #171717;box-shadow:2px 2px 0 #171717;font:400 13px/1 "Bangers","Impact",sans-serif;letter-spacing:.035em;text-transform:uppercase;overflow-wrap:anywhere}
 .repo-preview-language:empty{display:none}
-.repo-preview-stat{display:inline-flex;align-items:center;gap:5px;color:#edf3ff;font:800 11px/1 var(--body);white-space:nowrap}
-.repo-preview-stat svg{width:13px;height:13px;flex:0 0 auto;fill:none;stroke:#a9c3f2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#repo-preview-github{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1.5px solid #8fb8ff;background:linear-gradient(180deg,#3972ff,#1747d8);color:#fff;box-shadow:4px 4px 0 #020817;transition:transform .18s,box-shadow .18s,background .18s}
-#repo-preview-github:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #020817;background:linear-gradient(180deg,#4b80ff,#244bff)}
-#repo-preview-github svg{width:19px;height:19px;fill:currentColor}
-@media(max-width:620px){#repo-preview-card{top:auto;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));left:12px;width:auto;padding:21px 20px 17px;transform:translate3d(0,9px,0);transform-origin:bottom center}.repo-preview-title{font-size:31px}.repo-preview-description{font-size:12px;margin-bottom:17px}.repo-preview-footer{gap:10px}.repo-preview-stats{gap:11px}}
-@media(prefers-reduced-motion:reduce){#repo-preview-card,#repo-preview-close,#repo-preview-github{transition:none}}
+.repo-preview-stat{display:inline-flex;align-items:center;gap:4px;color:#F1EBDD;font:700 12px/1 "Comic Neue","Comic Sans MS",sans-serif;white-space:nowrap;text-shadow:1px 1px 0 #171717}
+.repo-preview-stat svg{width:13px;height:13px;flex:0 0 auto;fill:none;stroke:#D9F04A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#repo-preview-github{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:3px solid #171717;background:#F1EBDD;color:#171717;box-shadow:3px 3px 0 #171717;transition:transform .16s,box-shadow .16s,background .16s}
+#repo-preview-github:hover{transform:translate(-2px,-2px) rotate(-5deg);box-shadow:5px 5px 0 #171717;background:#D9F04A}
+#repo-preview-github svg{width:18px;height:18px;fill:currentColor}
+@media(max-width:620px){#repo-preview-card{top:auto;right:15px;bottom:calc(16px + env(safe-area-inset-bottom));left:15px;width:auto;padding:14px 15px 12px;transform:translate3d(0,7px,0) rotate(-.35deg);transform-origin:bottom center}#repo-preview-card.is-visible{transform:translate3d(0,0,0) rotate(-.35deg)}.repo-preview-title{font-size:32px;margin-bottom:6px}.repo-preview-description{font-size:12px;line-height:1.28;margin-bottom:9px}.repo-preview-stats{gap:8px}}
+@media(prefers-reduced-motion:reduce){#repo-preview-card,#repo-preview-github{transition:none}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
 <script src="assets/js/page-transition.js?v=20261201-single-clock-smile"></script>
@@ -9532,9 +9532,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 <aside id="repo-preview-card" aria-label="Repository details" aria-hidden="true">
-  <button id="repo-preview-close" type="button" aria-label="Close repository details">
-    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  </button>
   <h2 class="repo-preview-title" id="repo-preview-name">Repository</h2>
   <p class="repo-preview-description" id="repo-preview-description" aria-live="polite">Loading repository details…</p>
   <div class="repo-preview-footer">
@@ -9567,7 +9564,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const starsEl = document.getElementById('repo-preview-stars');
   const forksEl = document.getElementById('repo-preview-forks');
   const githubLink = document.getElementById('repo-preview-github');
-  const closeButton = document.getElementById('repo-preview-close');
   const cache = new Map();
   let activeAnchor = null;
   let requestToken = 0;
@@ -9690,7 +9686,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     showCard(anchor);
   });
 
-  closeButton.addEventListener('click', hideCardAndRestoreFocus);
 
   document.addEventListener('pointerdown', (event) => {
     if (!card.classList.contains('is-visible')) return;
