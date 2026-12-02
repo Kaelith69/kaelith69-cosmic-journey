@@ -255,6 +255,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .img-wrapper{padding-bottom:85px}
  .train-engine{margin-bottom:54px}
 }
+
+/* K69 EXPRESS: animated exhibition train */
+.external{height:clamp(390px,56vh,500px);background-color:#08132b;background-image:radial-gradient(circle at 1px 1px,rgba(104,145,210,.19) 1px,transparent 1.5px),linear-gradient(180deg,#0b1b3a 0%,#101c35 64%,#080d20 100%);background-size:18px 18px,100% 100%;scroll-snap-type:none;scroll-behavior:auto}
+.external::before{content:"";position:absolute;inset:0 0 auto;height:68%;pointer-events:none;z-index:0;background:linear-gradient(90deg,rgba(8,19,43,.15),transparent 22%,transparent 78%,rgba(8,19,43,.18)),radial-gradient(ellipse at 50% 100%,rgba(38,75,130,.26),transparent 68%)}
+.external::after{content:"";position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;z-index:2;background:linear-gradient(90deg,#08132b 0,transparent 5%,transparent 95%,#08132b 100%);opacity:.5}
+.horizontal-scroll-wrapper{z-index:1;will-change:transform}
+.railway-caption{top:22px;left:clamp(18px,4vw,64px);padding:9px 12px;background:#d9f04a;color:#101827;border:2px solid #101827;box-shadow:4px 4px 0 #ff4d00;font-size:10px;letter-spacing:.2em}
+.railway-pause{position:absolute;z-index:5;right:clamp(18px,4vw,64px);top:20px;min-height:34px;padding:0 13px;border:1px solid #d9f04a;background:#101827;color:#d9f04a;font:800 9px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #ff4d00}
+.railway-pause:hover{background:#d9f04a;color:#101827}
+.horizontal-scroll-wrapper::before{bottom:66px;height:19px;background:linear-gradient(#e5d8b0 0 2px,#7c8798 2px 6px,#1c293c 7px 11px,#8b98a9 12px 14px,#080d20 15px)}
+.horizontal-scroll-wrapper::after{height:86px;background:repeating-linear-gradient(90deg,transparent 0 24px,#805c32 24px 36px,transparent 36px 72px),linear-gradient(180deg,#19243a,#080d20);border-top:1px solid rgba(217,240,74,.28)}
+.img-wrapper{flex-basis:350px;padding-left:16px;padding-right:16px}
+.img-wrapper a.project-card{height:208px}
+.carriage-shell{border-width:4px;box-shadow:inset 0 0 0 5px rgba(0,0,0,.34),0 8px 22px rgba(0,0,0,.28)}
+.carriage-art{background:#091326;box-shadow:inset 0 0 22px rgba(0,0,0,.45)}
+.carriage-art img{filter:saturate(.82) contrast(1.08);transition:filter .35s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.project-card:hover .carriage-art img,.project-card:focus-visible .carriage-art img{filter:saturate(1.18) contrast(1.08);transform:scale(1.045)}
+.carriage-bogie{border-color:#8491a4;box-shadow:0 3px 0 #101827}
+.carriage-bogie::before,.carriage-bogie::after{border-color:#aeb8c6;box-shadow:inset 0 0 0 5px #303b4d,0 0 0 2px #080d20;animation:carriage-wheel 1.2s linear infinite}
+.carriage-coupler{background:#c0c8d2;box-shadow:0 2px 0 #080d20}
+.train-engine{width:min(1120px,94vw);height:390px;margin-bottom:66px;filter:drop-shadow(0 9px 10px rgba(0,0,0,.35))}
+.railway-end{font-size:38px;letter-spacing:.02em;text-shadow:4px 4px 0 #244bff}
+@keyframes railway-track{to{background-position:72px 0,0 0}}
+.horizontal-scroll-wrapper::after{animation:railway-track 1.5s linear infinite}
+@media(max-width:620px){
+ .external{height:370px}
+ .railway-caption{top:14px;left:14px;font-size:8px;padding:7px 8px}
+ .railway-pause{top:14px;right:14px;min-height:30px;padding:0 9px;font-size:8px}
+ .img-wrapper{flex-basis:285px;padding-left:11px;padding-right:11px}
+ .img-wrapper a.project-card{height:170px}
+ .train-engine{width:820px;height:290px;margin-bottom:54px}
+ .railway-end{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){
+ .railway-pause{display:none}
+ .horizontal-scroll-wrapper::after{animation:none}
+ .carriage-bogie::before,.carriage-bogie::after{animation:none}
+}
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
@@ -284,6 +322,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <p class="melody-count visually-hidden" id="project-count" aria-live="polite">Connecting to GitHub</p>
   <div class="external" id="railway-viewport" aria-label="K69 Express project gallery. Scroll horizontally to explore the project carriages.">
     <span class="railway-caption">K69 EXPRESS / SELECTED WORKS</span>
+    <button class="railway-pause" id="railway-pause" type="button" aria-pressed="false">PAUSE TRAIN</button>
     <div class="horizontal-scroll-wrapper" id="melody-stage" role="list" tabindex="0" aria-label="Project carriages, followed by the locomotive." aria-busy="true"></div>
   </div>
   <p class="melody-empty" id="project-empty" hidden>NO PROJECTS FOUND</p>
@@ -396,13 +435,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     cover.style.setProperty("--cover-accent",palette[(palette.indexOf(color)+2)%palette.length]);
     cover.append(createOverlay(repo,index));return cover;
   };
+  let railwayCycle=0,railwayFrame=0,railwayLast=0,userPaused=false,hoverPaused=false,focusPaused=false;
+  const pauseButton=document.getElementById("railway-pause");
+  const motionPaused=()=>reduceMotion.matches||userPaused||hoverPaused||focusPaused;
+  const syncPauseButton=()=>{pauseButton.textContent=userPaused?"RESUME TRAIN":"PAUSE TRAIN";pauseButton.setAttribute("aria-pressed",String(userPaused))};
+  const prepareRailwayLoop=()=>{
+    stage.querySelectorAll("[data-railway-clone]").forEach(node=>node.remove());
+    railwayCycle=stage.scrollWidth;
+    [...stage.children].forEach(node=>{
+      const clone=node.cloneNode(true);clone.dataset.railwayClone="";clone.setAttribute("aria-hidden","true");clone.inert=true;stage.append(clone);
+    });
+    viewport.scrollLeft=0;railwayLast=0;
+  };
+  const animateRailway=now=>{
+    if(!railwayFrame)return;
+    if(!railwayLast)railwayLast=now;
+    const elapsed=Math.min((now-railwayLast)/1000,.05);railwayLast=now;
+    if(!motionPaused()&&railwayCycle>0){
+      viewport.scrollLeft+=elapsed*34;
+      if(viewport.scrollLeft>=railwayCycle)viewport.scrollLeft-=railwayCycle;
+    }
+    railwayFrame=requestAnimationFrame(animateRailway);
+  };
+  const startRailway=()=>{if(reduceMotion.matches||railwayFrame)return;railwayLast=0;railwayFrame=requestAnimationFrame(animateRailway)};
   const render=()=>{
     visible=filtered();stage.replaceChildren();empty.hidden=visible.length>0;
     visible.forEach((repo,i)=>stage.append(createCard(repo,i)));
-    const engine=document.createElement("img");engine.className="train-engine";engine.src="https://raw.githubusercontent.com/Kaelith69/Kaelith69/main/assets/steam-train.svg";engine.alt="Animated steam locomotive facing right, pulling the K69 Express";engine.loading="eager";engine.decoding="async";
+    const engine=document.createElement("img");engine.className="train-engine";engine.src="https://raw.githubusercontent.com/Kaelith69/Kaelith69/main/assets/steam-train.svg";engine.alt="Steam locomotive pulling the K69 Express";engine.loading="eager";engine.decoding="async";
     stage.append(engine);
     const end=document.createElement("span");end.className="railway-end";end.textContent="END OF LINE";stage.append(end);
-    count.textContent=visible.length+" PROJECTS";stage.scrollLeft=0;stage.setAttribute("aria-busy","false");
+    count.textContent=visible.length+" PROJECTS";stage.setAttribute("aria-busy","false");
+    prepareRailwayLoop();startRailway();
   };
   const load=async()=>{
     try{
@@ -415,6 +478,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     }catch(error){count.textContent="GitHub connection unavailable";empty.hidden=false;empty.textContent="PROJECT INDEX UNAVAILABLE";stage.setAttribute("aria-busy","false");console.error(error)}
   };
   const viewport=document.getElementById("railway-viewport");
+  pauseButton.addEventListener("click",()=>{userPaused=!userPaused;syncPauseButton()});
+  viewport.addEventListener("pointerenter",()=>{hoverPaused=true});
+  viewport.addEventListener("pointerleave",()=>{hoverPaused=false});
+  viewport.addEventListener("focusin",()=>{focusPaused=true});
+  viewport.addEventListener("focusout",e=>{if(!viewport.contains(e.relatedTarget))focusPaused=false});
+  viewport.addEventListener("pointerdown",()=>{hoverPaused=true});
+  viewport.addEventListener("pointerup",()=>{hoverPaused=false});
   viewport.addEventListener("wheel",e=>{
     if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();viewport.scrollLeft+=e.deltaY}
   },{passive:false});
