@@ -160,7 +160,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   position: relative;
   isolation: isolate;
   width: clamp(780px, 90vw, 1340px);
-  aspect-ratio: 1380 / 250;
+  aspect-ratio: 600 / 250;
   flex: 0 0 auto;
   z-index: 2;
   transform: translate3d(0, 0, 0);
@@ -7999,7 +7999,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </g>
     </g>
   </a></svg>
-<svg id="locomotive-svg" class="locomotive-svg" viewBox="0 0 1380 250" width="1380" height="250" role="img" aria-label="Indian Railways electric locomotive with passenger coaches, six driving wheels and twin pantographs">
+<svg id="locomotive-svg" class="locomotive-svg" viewBox="780 0 600 250" width="600" height="250" role="img" aria-label="Indian Railways electric locomotive with six driving wheels and twin pantographs">
           <defs>
 
             <linearGradient id="cab-crimson" x1="0" y1="0" x2="0" y2="1">
@@ -8981,7 +8981,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
   // Locomotive Mechanical Geometry (SVG Units)
-  const SVG_W = 1380;
+  const SVG_W = 600;
   const REPO_VIEWBOX_MIN_X = -45364;
   const REPO_VIEWBOX_WIDTH = 45364;
 
@@ -9115,7 +9115,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     // Start with the locomotive's left buffer at the viewport edge.
     // All 85 repository coaches and the three passenger coaches trail behind it.
-    trainStartX = -(780 / SVG_W) * rigWidth;
+    trainStartX = 0;
     trainTravelDistance = viewportWidth + repoWagonsWidth - trainStartX;
     runway.style.height = `${Math.ceil(window.innerHeight + trainTravelDistance / 1.5)}px`;
 
