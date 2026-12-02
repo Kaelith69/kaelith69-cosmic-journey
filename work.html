@@ -196,36 +196,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 /* Uploaded mechanically accurate locomotive section */
 
-.locomotive-showcase {
-  --bg-top: #f5efe6;
-  --bg-bot: #e3d7c3;
-  --rail-top: #e8edf7;
-  --rail-web: #2d3345;
-  --tie-wood: #473527;
-  --ballast: #7a6f62;
-  --pole-ink: rgba(58, 50, 42, 0.14);
-  --ground-shadow: rgba(24, 18, 14, 0.36);
-  --hard-shadow: rgba(16, 12, 14, 0.44);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-top: #141724;
-    --bg-bot: #0b0d14;
-    --rail-top: #a7b3cc;
-    --rail-web: #1f2433;
-    --tie-wood: #2e241d;
-    --ballast: #1b1917;
-    --pole-ink: rgba(160, 176, 215, 0.09);
-    --ground-shadow: rgba(0, 0, 4, 0.68);
-    --hard-shadow: rgba(4, 5, 10, 0.64);
-  }
-}
+
+
 
 .locomotive-showcase *, .locomotive-showcase *::before, .locomotive-showcase *::after { box-sizing: border-box; }
 .locomotive-showcase {
   margin: 0;
   padding: 0;
-  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
   overflow: clip;
 }
 
@@ -243,63 +220,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   flex-direction: column;
   justify-content: flex-end;
   overflow: visible;
-}
-
-/* Layered midnight landscape: distant peaks, orbital moonlight and drifting cloud banks. */
-.sky-backdrop {
-  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-  background: radial-gradient(ellipse at 74% 30%,rgba(36,91,255,.17),transparent 38%),radial-gradient(ellipse at 18% 52%,rgba(36,91,255,.09),transparent 42%),linear-gradient(180deg,#071329 0%,#0b1d3c 54%,#10264a 100%);
-}
-.sky-stars {
-  position: absolute; inset: 0; opacity: .8;
-  background-image: radial-gradient(1.4px 1.4px at 8% 18%,#dce9ff 98%,transparent),radial-gradient(1px 1px at 17% 35%,#8fb8ff 98%,transparent),radial-gradient(1.5px 1.5px at 29% 12%,#fff 98%,transparent),radial-gradient(1px 1px at 41% 28%,#9fc2ff 98%,transparent),radial-gradient(1.2px 1.2px at 56% 16%,#dce9ff 98%,transparent),radial-gradient(1px 1px at 68% 38%,#8fb8ff 98%,transparent),radial-gradient(1.5px 1.5px at 83% 13%,#fff 98%,transparent),radial-gradient(1px 1px at 94% 31%,#9fc2ff 98%,transparent);
-  background-size: 420px 190px;
-}
-.sky-moon {
-  position: absolute; width: clamp(58px,7vw,100px); aspect-ratio: 1; top: 13%; right: 17%; border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%,#f3f7ff 0 8%,#c7dcff 38%,#7fa9ef 72%,#3c69b5 100%);
-  box-shadow: 0 0 22px rgba(157,194,255,.42),0 0 90px rgba(64,119,255,.2); opacity: .88;
-}
-.sky-moon::after { content: ""; position: absolute; inset: -34%; border: 1px solid rgba(142,181,255,.18); border-radius: 50%; transform: rotate(-18deg) scaleY(.34); }
-.sky-clouds {
-  position: absolute;
-  left: -1300px;
-  width: calc(100% + 2600px);
-  height: 190px;
-  pointer-events: none;
-  will-change: transform;
-  background-size: 1300px 190px;
-  background-repeat: repeat-x;
-}
-.sky-clouds--high {
-  top: 18%; opacity: .34;
-  background-image: radial-gradient(ellipse 170px 30px at 12% 65%,rgba(130,164,222,.55),transparent 72%),radial-gradient(ellipse 230px 42px at 20% 56%,rgba(91,132,204,.44),transparent 72%),radial-gradient(ellipse 150px 27px at 29% 72%,rgba(153,183,232,.36),transparent 74%),radial-gradient(ellipse 190px 34px at 55% 46%,rgba(119,157,218,.42),transparent 72%),radial-gradient(ellipse 240px 40px at 64% 58%,rgba(105,145,209,.38),transparent 74%),radial-gradient(ellipse 180px 32px at 86% 68%,rgba(142,174,226,.4),transparent 72%);
-}
-.sky-clouds--low {
-  top: 34%; opacity: .48;
-  background-image: radial-gradient(ellipse 220px 36px at 8% 58%,rgba(67,103,170,.68),transparent 72%),radial-gradient(ellipse 170px 28px at 17% 48%,rgba(123,155,207,.5),transparent 72%),radial-gradient(ellipse 260px 43px at 39% 66%,rgba(58,91,151,.7),transparent 74%),radial-gradient(ellipse 190px 31px at 49% 52%,rgba(128,158,208,.48),transparent 72%),radial-gradient(ellipse 240px 40px at 76% 62%,rgba(62,96,157,.68),transparent 74%),radial-gradient(ellipse 170px 28px at 91% 48%,rgba(133,164,215,.48),transparent 72%);
-}
-.sky-ridge { position: absolute; left: -4%; width: 108%; bottom: 150px; height: clamp(110px,23vh,240px); pointer-events: none; }
-.sky-ridge--far { opacity: .72; background: linear-gradient(180deg,#1b3765 0%,#10264a 76%); clip-path: polygon(0 77%,8% 56%,15% 70%,25% 28%,34% 62%,43% 38%,53% 72%,64% 23%,73% 57%,82% 35%,91% 68%,100% 43%,100% 100%,0 100%); }
-.sky-ridge--near { bottom: 136px; height: clamp(70px,14vh,150px); opacity: .88; background: linear-gradient(180deg,#10264a 0%,#091a35 100%); clip-path: polygon(0 57%,12% 38%,22% 65%,34% 30%,46% 63%,58% 42%,70% 68%,82% 35%,92% 58%,100% 44%,100% 100%,0 100%); }
-
-/* Extended repeating layer moves on the compositor instead of repainting its background. */
-.lineside-parallax {
-  position: absolute;
-  z-index: 1;
-  left: -480px;
-  right: -480px;
-  bottom: 0;
-  height: 360px;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    linear-gradient(to right, var(--pole-ink) 3px, transparent 3px),
-    linear-gradient(to right, var(--pole-ink) 2px, transparent 2px);
-  background-size: 480px 260px, 480px 14px;
-  background-position: 0 bottom, -18px calc(100% - 238px);
-  background-repeat: repeat-x;
-  will-change: transform;
 }
 
 .corridor {
@@ -427,40 +347,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .intro::after { border-color: #8fb8ff; box-shadow: 0 0 0 22px transparent,0 0 0 24px rgba(112,157,255,.2); }
 .intro h1 { color: #edf3ff; }
 .intro h1 span { color: #ff642e; }
-.melody, .melody-head, .railway-scroll-track { background: #061127; color: #edf3ff; }
-.melody-head { border-bottom-color: rgba(119,160,239,.32); }
-.railway-instruction, .melody-empty { color: #d7ff36; }
-.melody-count { color: rgba(215,229,255,.72); }
+.melody { background: #061127; color: #edf3ff; }
 
-.melody-controls select option { background: #0b1b39; color: #f0f5ff; }
-.melody-controls input::placeholder { color: rgba(198,216,255,.62); }
 
-.railway-scene { background: #071329; }
-.railway-scene::before { background: linear-gradient(180deg,#071329 0%,#0b1d3c 48%,#10264a 100%); }
-.railway-scene::after { background: linear-gradient(90deg,#071329 0,rgba(7,19,41,.48) 5%,transparent 13%,transparent 87%,rgba(7,19,41,.48) 95%,#071329 100%); }
-.railway-yard::before { background: rgba(133,174,255,.34); box-shadow: 0 34px 0 rgba(133,174,255,.12),0 68px 0 rgba(133,174,255,.08); }
-.railway-yard::after { opacity: .2; background: repeating-linear-gradient(90deg,transparent 0 8.2%,rgba(95,145,255,.58) 8.2% 8.32%,transparent 8.32% 16.4%); }
-.railway-yard-light { background: #263f70; }
-.railway-yard-light::before { background: #10264b; border-color: #7198df; }
-.railway-yard-light::after { background: #ff642e; box-shadow: 0 0 20px rgba(255,100,46,.72); }
-.railway-horizon { background: rgba(139,178,255,.28); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .railway-track { background: linear-gradient(180deg,#152b50 0,#08162e 100%); }
-.railway-track::before { background: linear-gradient(180deg,#dce9ff 0,#779bd2 22%,#253e68 55%,#9ab9ed 75%,#142747 100%); box-shadow: 0 2px 0 #030a18,0 5px 0 rgba(0,0,0,.46); }
-.railway-track::after { background: repeating-linear-gradient(90deg,transparent 0 17px,#34496d 17px 29px,#142744 29px 32px,transparent 32px 71px); opacity: .92; }
-.project-carriage { color: #edf3ff; }
-.carriage-shell { border-color: #6689c7; border-bottom-color: #030a18; background: linear-gradient(180deg,#294777 0,#172f55 54%,#0b1b36 100%); box-shadow: inset 0 1px 0 rgba(210,228,255,.24),inset 0 -12px 18px rgba(0,0,0,.38),0 8px 14px rgba(0,0,0,.38); }
-.carriage-shell::before { background: var(--coach-accent,#3978ff); }
-.carriage-shell::after { background: rgba(172,202,255,.62); }
-.carriage-art { background: #030b1b; border-color: #07152c; outline-color: rgba(122,164,244,.64); box-shadow: inset 0 0 0 1px rgba(164,197,255,.14); }
-.carriage-art img { background: #030b1b; filter: saturate(1.02) contrast(1.12); }
-.carriage-art.is-fallback { background: #10264b; color: #edf3ff; }
-.carriage-name { color: #f3f7ff; }
-.bogie-frame { border-color: #3b5c8e; border-top-color: #9ab9ed; background: linear-gradient(180deg,#496b9c,#101f3a 75%); }
+
+
+
+
+
+
+
+
+
+
+
 .bogie-frame::before, .bogie-frame::after { border-color: #8ba5cf; background: #1b3154; }
-.carriage-bogie::before, .carriage-bogie::after { border-color: #08152b; background: radial-gradient(circle,#f2c47a 0 3px,#1c3559 4px 8px,transparent 9px),repeating-conic-gradient(from 0deg,#9db7df 0 4deg,#263f68 4deg 35deg),radial-gradient(circle,#1a3153 0 51%,#8ba9d8 53% 61%,#102344 63% 74%,#6684b4 76% 82%,#050d1d 84%); box-shadow: 0 2px 0 #030817,0 0 0 1px rgba(161,194,255,.24); }
-.carriage-coupler { border-color: #0a1730; background: linear-gradient(180deg,#c5d8f6,#526f9d); }
-.railway-shadow { background: rgba(0,4,16,.58); }
-.locomotive-showcase { --bg-top:#0a1c3b; --bg-bot:#030a19; --rail-top:#b4d0ff; --rail-web:#243e69; --tie-wood:#273b5e; --ballast:#142744; --pole-ink:rgba(111,157,245,.16); --ground-shadow:rgba(0,4,16,.68); --hard-shadow:rgba(0,3,14,.72); background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg-bot) 100%); }
+
+
+
 .railway-rail { background: linear-gradient(180deg,var(--rail-top) 0%,var(--rail-top) 32%,var(--rail-web) 34%,var(--rail-web) 78%,#071329 100%); }
 .dossier { background: #091832; color: #edf3ff; }
 .dossier-visual { background: linear-gradient(145deg,#1747b8 0%,#0a245f 58%,#071329 100%); color: #f2f6ff; }
@@ -505,67 +424,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  
 /* FULL COMIC TRAIN ART DIRECTION */
 .locomotive-showcase{
-  --bg-top:#244BFF;
-  --bg-bot:#101B55;
+
   --rail-top:#F1EBDD;
   --rail-web:#171717;
   --tie-wood:#FF4D00;
   --ballast:#171717;
-  --pole-ink:rgba(23,23,23,.72);
+
   --ground-shadow:#171717;
-  --hard-shadow:#171717;
-  background:#171717;
-}
-.locomotive-showcase .sky-backdrop{
-  background:
-    radial-gradient(ellipse at 76% 24%,rgba(217,240,74,.2),transparent 28%),
-    linear-gradient(180deg,#244BFF 0%,#1935A8 58%,#111B4D 100%);
-}
-.locomotive-showcase .sky-backdrop::after{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
-  background-image:radial-gradient(#F1EBDD 1.15px,transparent 1.55px);
-  background-size:9px 9px;
-  mask-image:linear-gradient(130deg,#000 0 28%,transparent 78%);
-}
-.locomotive-showcase .sky-stars{opacity:1}
-.locomotive-showcase .sky-moon{
-  background:#D9F04A;border:5px solid #171717;
-  box-shadow:7px 7px 0 #171717,0 0 0 10px rgba(217,240,74,.16);
-  opacity:1;
-}
-.locomotive-showcase .sky-moon::after{border:3px solid #171717;opacity:.55}
-.locomotive-showcase .sky-clouds{
-  filter:drop-shadow(5px 6px 0 #171717);
-  opacity:.94;
-}
-.locomotive-showcase .sky-clouds--high{
-  background-image:
-    radial-gradient(ellipse 170px 30px at 12% 65%,#F1EBDD 0 67%,transparent 69%),
-    radial-gradient(ellipse 230px 42px at 20% 56%,#F1EBDD 0 66%,transparent 68%),
-    radial-gradient(ellipse 150px 27px at 29% 72%,#D9F04A 0 65%,transparent 68%),
-    radial-gradient(ellipse 190px 34px at 55% 46%,#F1EBDD 0 66%,transparent 69%),
-    radial-gradient(ellipse 240px 40px at 64% 58%,#F1EBDD 0 66%,transparent 69%),
-    radial-gradient(ellipse 180px 32px at 86% 68%,#D9F04A 0 65%,transparent 68%);
-}
-.locomotive-showcase .sky-clouds--low{
-  background-image:
-    radial-gradient(ellipse 220px 36px at 8% 58%,#E83F78 0 65%,transparent 68%),
-    radial-gradient(ellipse 170px 28px at 17% 48%,#F1EBDD 0 66%,transparent 69%),
-    radial-gradient(ellipse 260px 43px at 39% 66%,#F1EBDD 0 65%,transparent 68%),
-    radial-gradient(ellipse 190px 31px at 49% 52%,#D9F04A 0 65%,transparent 68%),
-    radial-gradient(ellipse 240px 40px at 76% 62%,#F1EBDD 0 65%,transparent 68%),
-    radial-gradient(ellipse 170px 28px at 91% 48%,#E83F78 0 65%,transparent 68%);
-}
-.locomotive-showcase .sky-ridge--far{
-  background:#E83F78;filter:drop-shadow(5px 5px 0 #171717);opacity:1;
-}
-.locomotive-showcase .sky-ridge--near{
-  background:#101B55;filter:drop-shadow(5px 5px 0 #171717);opacity:1;
-}
-.locomotive-showcase .lineside-parallax{
-  background-image:
-    linear-gradient(to right,rgba(23,23,23,.8) 4px,transparent 4px),
-    linear-gradient(to right,rgba(23,23,23,.8) 3px,transparent 3px);
+
+  background:#080D19;
 }
 .locomotive-showcase .railway-track{
   background:#171717;border-top:4px solid #171717;
@@ -636,24 +503,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   stroke-linejoin:round;
 }
 @media(max-width:620px){
-  .locomotive-showcase .sky-clouds{filter:drop-shadow(3px 4px 0 #171717)}
+  
   .locomotive-showcase .train-rig svg:not(#repo-wagons){filter:none}
 }
-
-/* Minimal solid midnight backdrop. Keep the train and railway as the focal point. */
-.locomotive-showcase,
-.locomotive-showcase .sky-backdrop{
-  background:#080D19;
-}
-.locomotive-showcase .sky-backdrop::after,
-.locomotive-showcase .sky-stars,
-.locomotive-showcase .sky-moon,
-.locomotive-showcase .sky-clouds,
-.locomotive-showcase .sky-ridge,
-.locomotive-showcase .lineside-parallax{
-  display:none;
-}
-
 
 /* High contrast train finish: cobalt enamel, legible cream lettering and luminous windows. */
 .locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(1),
@@ -780,12 +632,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <section class="melody locomotive-showcase" id="work" aria-label="Indian Railways electric locomotive showcase">
 <div class="runway" id="runway">
   <div class="stage">
-    <div class="sky-backdrop" aria-hidden="true">
-      <div class="sky-stars"></div><div class="sky-moon"></div>
-      <div class="sky-clouds sky-clouds--high"></div><div class="sky-clouds sky-clouds--low"></div>
-      <div class="sky-ridge sky-ridge--far"></div><div class="sky-ridge sky-ridge--near"></div>
-    </div>
-    <div class="lineside-parallax" aria-hidden="true"></div>
     <div class="corridor">
       <div class="train-rig" id="train-rig">
         <svg id="repo-wagons" xmlns="http://www.w3.org/2000/svg" viewBox="-45364 -180 45364 430" role="group" aria-label="85 GitHub repositories shown as connected passenger carriages" preserveAspectRatio="xMinYMax meet">
@@ -9240,9 +9086,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const repoWagons = document.getElementById('repo-wagons');
   const railwayTrack = document.querySelector('.railway-track');
   const railwayTies = document.querySelector('.railway-ties');
-  const linesideParallax = document.querySelector('.lineside-parallax');
-  const highClouds = document.querySelector('.sky-clouds--high');
-  const lowClouds = document.querySelector('.sky-clouds--low');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
   // Locomotive Mechanical Geometry (SVG Units)
@@ -9432,13 +9275,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const tieShiftPx = -(groundPx % tiePitch);
       railwayTies.style.transform = `translate3d(${tieShiftPx.toFixed(2)}px, 0, 0)`;
     }
-    if (linesideParallax) {
-      const poleShiftPx = -((groundPx * 0.68) % 480);
-      linesideParallax.style.transform = `translate3d(${poleShiftPx.toFixed(2)}px, 0, 0)`;
-    }
-    // Distant clouds drift more slowly than the railway for layered depth.
-    if (highClouds) highClouds.style.transform = `translate3d(${-((groundPx * 0.10) % 1300).toFixed(2)}px, 0, 0)`;
-    if (lowClouds) lowClouds.style.transform = `translate3d(${-((groundPx * 0.19) % 1300).toFixed(2)}px, 0, 0)`;
 
     // Filter scroll pulses before deriving acceleration for the suspension and couplers.
     const rawVel = dt > 0 ? deltaSvgX / dt : 0;
@@ -9513,8 +9349,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
         for (let j = 0; j < unit.wheels.length; j++) {
           const wheel = unit.wheels[j];
-          // SVG positive rotation is clockwise; a wheel rolling right must rotate counter-clockwise.
-          const wheelAngle = (((-worldTravelSvgX / wheel.r) * 180) / Math.PI % 360 + 360) % 360;
+          // Positive SVG rotation is clockwise, matching wheel rolling to the right.
+          const wheelAngle = (((worldTravelSvgX / wheel.r) * 180) / Math.PI % 360 + 360) % 360;
           wheel.el.setAttribute(
             'transform',
             `translate(${wheel.cx}, ${wheel.cy}) scale(0.5, 1) rotate(${wheelAngle.toFixed(2)})`
@@ -9562,7 +9398,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // Rolling angle follows each wheel's actual tyre contact radius.
     for (let i = 0; i < driveWheels.length; i++) {
       const w = driveWheels[i];
-      const angle = (((-worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
+      const angle = (((worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
       w.el.setAttribute('transform', `translate(${w.cx}, ${w.cy}) rotate(${angle.toFixed(2)})`);
     }
 
@@ -9570,7 +9406,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // are updated only while their parent coach is in the viewport buffer.
     for (let i = 0; i < smallWheels.length; i++) {
       const w = smallWheels[i];
-      const degSmall = (((-worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
+      const degSmall = (((worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
       w.el.setAttribute('transform', `translate(${w.cx}, ${w.cy}) rotate(${degSmall.toFixed(2)})`);
     }
 
