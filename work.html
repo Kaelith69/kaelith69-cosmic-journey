@@ -147,16 +147,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .melody-controls select:last-child{grid-column:1/-1}
  .dossier-meta{grid-template-columns:1fr 1fr}
 }
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
- .railway-scroll-track{height:auto!important}
- .railway-pin{position:relative;top:auto;height:clamp(390px,62vh,520px)}
- .railway-scene{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
- .train-consist{position:relative;left:auto;bottom:auto;width:max-content;min-width:0;height:100%;padding:35px 24px 70px;transform:none!important;will-change:auto}
- .railway-shadow{display:none}
- .project-carriage{align-self:flex-end}
-}
 .dossier{position:fixed;inset:0;z-index:2000;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);background:var(--paper);color:var(--ink);visibility:hidden;opacity:0;pointer-events:none;overflow:auto;clip-path:inset(0 0 100% 0);transition:clip-path .72s var(--ease),opacity .3s}
 .dossier.is-open{visibility:visible;opacity:1;pointer-events:auto;clip-path:inset(0)}
 .dossier-visual{position:relative;min-height:100svh;background:var(--blue);color:var(--paper);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,5vw,72px);overflow:hidden}
@@ -214,10 +204,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:390px){
  .nav a{padding:0 7px}.nav .nav-contact{padding:0 8px}
  .dossier-meta{grid-template-columns:1fr 1fr}
-}
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
 /* Uploaded mechanically accurate locomotive section */
@@ -9366,7 +9352,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   const railwayTrack = document.querySelector('.railway-track');
   const railwayTies = document.querySelector('.railway-ties');
   const linesideParallax = document.querySelector('.lineside-parallax');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
   // Circle-circle intersection solver for exact rigid-body link kinematics
@@ -9505,7 +9490,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
   // Continuous rising coal smoke & draft wisps from the smokestack
   function spawnRisingSmoke(dir, speedFactor, groundVel) {
-    if (reduced) return;
     const isDarkCoal = Math.random() < 0.52;
     const puff = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     const startX = 1209 + (Math.random() - 0.5) * 6;
@@ -9537,7 +9521,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
   // Sharp high-pressure exhaust blast on each of the 4 cylinder beats per revolution
   function spawnExhaustChuff(dir, speedFactor, groundVel) {
-    if (reduced) return;
     const airSlipVx = -groundVel * 0.78 - dir * 24;
     for (let k = 0; k < 2; k++) {
       const puff = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -9568,7 +9551,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
   // Alternating front/rear cylinder drain-cock condensed steam wisps at low speeds
   function spawnCylinderDrainSteam(dir, groundVel, beatIndex) {
-    if (reduced) return;
     const isFrontCock = (beatIndex & 1) === 0;
     const cockX = isFrontCock ? 1209 : 1175;
     const wisp = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -9633,17 +9615,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     repoWagons.style.width = 'auto';
     repoWagonsWidth =
       repoWagons.getBoundingClientRect().width || (locomotiveHeight * 22682 / 430);
-    if (reduced) {
-      runway.style.height = '100svh';
-      const corridor = trainRig.parentElement;
-      corridor.style.overflowX = 'auto';
-      corridor.style.overflowY = 'hidden';
-      corridor.style.overscrollBehaviorX = 'contain';
-      corridor.style.webkitOverflowScrolling = 'touch';
-      corridor.style.justifyContent = 'flex-start';
-      trainRig.style.marginLeft = `${repoWagonsWidth}px`;
-      return;
-    }
     const startX = -rigW * 0.42;
     const endX = window.innerWidth + repoWagonsWidth;
     const travelDistance = endX - startX;
@@ -9651,9 +9622,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   }
 
   function getScrollProgress() {
-    const rect = runway.getBoundingClientRect();
+    const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
     const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-    return clamp(-rect.top / scrollable, 0, 1);
+    return clamp((window.scrollY - runwayTop) / scrollable, 0, 1);
   }
 
   function updateKinematics(progress, dt, isAutoCruising) {
@@ -9670,7 +9641,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     // Horizontal travel across viewport
     const startX = -rigW * 0.42;
     const endX = vw + repoWagonsWidth;
-    const screenX = reduced ? 0 : startX + (endX - startX) * progress;
+    const screenX = startX + (endX - startX) * progress;
     if (prevScreenX === null) prevScreenX = screenX;
     const deltaScreenX = screenX - prevScreenX;
     prevScreenX = screenX;
@@ -9678,7 +9649,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     trainRig.style.transform = `translate3d(${screenX.toFixed(2)}px, 0, 0)`;
 
     // Continuous world distance accumulation (zero discontinuity between scroll & cruise)
-    if (isAutoCruising && !reduced) {
+    if (isAutoCruising) {
       const currentTheta = worldTravelSvgX / R_DRIVE;
       const pistonTorquePulse = Math.abs(Math.sin(currentTheta * 2));
       const instantCruiseVel = autoCruiseVel * (0.94 + 0.12 * pistonTorquePulse);
@@ -9724,8 +9695,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     const pitchDeg = clamp(-smoothedAccel * 0.00028, -0.55, 0.55);
     const bounceY = Math.sin(worldTravelSvgX * 0.38) * 0.42 * speedFactor;
 
-    if (!reduced) {
-      locoSprung.setAttribute(
+    locoSprung.setAttribute(
         'transform',
         `translate(0, ${bounceY.toFixed(2)}) rotate(${pitchDeg.toFixed(3)}, 1020, 168)`
       );
@@ -9817,7 +9787,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
         const flicker = 0.86 + 0.14 * Math.sin(totalTime * 17) * Math.cos(totalTime * 11);
         fireboxGlow.setAttribute('opacity', flicker.toFixed(2));
       }
-    }
 
     // 1. Driving Wheel Rotation: theta = distance / R_DRIVE
     const theta = worldTravelSvgX / R_DRIVE;
@@ -9988,15 +9957,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     targetProgress = getScrollProgress();
     const recentlyScrolled = (now - lastScrollTime) < 650;
 
-    if (reduced) {
+    if (recentlyScrolled) {
+      // Keep the train directly locked to the visitor's current scroll position.
       currentProgress = targetProgress;
-    } else if (recentlyScrolled) {
-      // While the visitor scrolls, keep the train locked to page progress.
-      const ease = 1 - Math.exp(-12 * dt);
-      currentProgress += (targetProgress - currentProgress) * ease;
-      if (Math.abs(targetProgress - currentProgress) < 0.0001) {
-        currentProgress = targetProgress;
-      }
     } else {
       // When scrolling stops, keep the whole consist moving across the scene.
       // Do not compare auto-cruise progress with page scroll progress, or the
@@ -10012,9 +9975,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     requestAnimationFrame(loop);
   }
 
-  currentProgress = reduced ? 0 : getScrollProgress();
+  currentProgress = getScrollProgress();
   updateKinematics(currentProgress, 1 / 60, false);
-  if (!reduced) requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 })();
 </script>
 </section>
