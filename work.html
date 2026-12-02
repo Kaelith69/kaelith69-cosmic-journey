@@ -640,11 +640,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(2){stop-color:#244BFF}
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(3){stop-color:#1935B8}
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(4){stop-color:#101B55}
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(1){stop-color:#FF4D00}
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(2){stop-color:#F04A16}
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(3){stop-color:#C52D08}
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(4){stop-color:#7D1C08}
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(5){stop-color:#421006}
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #polished-brass stop{stop-color:#D9F04A}
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #window-warm stop{stop-color:#F1EBDD}
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #roof-slate stop,
@@ -9149,7 +9144,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
               <stop offset="100%" stop-color="#d6c8b0"/>
             </linearGradient>
 
-            <!-- Deep Gunmetal Smokebox, Cylinder & Underframe Cast Iron -->
+            <!-- Deep Gunmetal Coach Bogie & Underframe Metal -->
             <linearGradient id="cast-iron" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#4e566b"/>
               <stop offset="38%" stop-color="#282d3b"/>
@@ -9459,7 +9454,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           <line x1="754" y1="175" x2="782" y2="175" stroke="url(#polished-brass)" stroke-width="2.5"/>
 
           <!-- ================================================================
-               4. 4-6-2 PACIFIC STEAM LOCOMOTIVE (x = 780..1338)
+               4. INDIAN RAILWAYS ELECTRIC LOCOMOTIVE (x = 780..1338)
                ================================================================ -->
           
           <g id="locomotive">
@@ -10184,7 +10179,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     // Continuous world distance accumulation (zero discontinuity between scroll & cruise)
     if (isAutoCruising) {
-      // Electric traction is continuous, with no steam piston torque pulses.
+      // Electric traction is continuous, with no artificial drive pulses.
       worldTravelSvgX += cruiseVelocity * dt;
     } else {
       worldTravelSvgX += deltaScreenX * currentSvgScale;
