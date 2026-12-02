@@ -626,9 +626,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   filter:none;
 }
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #locomotive,
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #loco-tender,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-third,
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-front,
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-rear{
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-rear,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-third{
   stroke:#171717;stroke-width:1.25;stroke-linejoin:round;
   filter:none;
 }
@@ -649,7 +650,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #roof-slate stop,
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #cast-iron stop{stop-color:#171717}
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #locomotive > g,
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #loco-tender > g,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-third > g,
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-front > g,
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-rear > g{
   stroke-linejoin:round;
@@ -9131,7 +9132,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </g>
     </g>
   </a></svg>
-<svg viewBox="0 -180 1380 430" width="1380" height="430" role="img" aria-label="Indian Railways red electric locomotive with six wheels and twin pantographs">
+<svg viewBox="0 -60 1380 310" width="1380" height="310" role="img" aria-label="Indian Railways red electric locomotive with passenger coaches, six wheels and twin pantographs">
           <defs>
             <!-- Cylindrical Vermilion-Crimson Boiler Lacquer with Crisp Specular & Hard Underside Shade -->
             <linearGradient id="boiler-crimson" x1="0" y1="0" x2="0" y2="1">
@@ -9227,7 +9228,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           <g id="ground-shadow-layer" opacity="0.92">
             <rect id="shadow-rear-car" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)"/>
             <rect id="shadow-front-car" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)"/>
-            <rect id="shadow-tender" x="554" y="218" width="206" height="8" rx="4" fill="var(--ground-shadow)"/>
+            <rect id="shadow-third-car" x="554" y="218" width="206" height="8" rx="4" fill="var(--ground-shadow)"/>
             <polygon id="shadow-loco" points="776,218 1344,218 1336,226 780,226" fill="var(--ground-shadow)"/>
           </g>
 
@@ -9418,34 +9419,42 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
             <rect x="472" y="196" width="14" height="7" rx="1.5" fill="url(#polished-brass)"/>
           </g>
 
-          <!-- Coupler 2 (Tender to Front Carriage, x = 534..560) -->
+          <!-- Coupler 2 (Rear passenger coach to middle coach, x = 534..560) -->
           <g id="coupler-2">
             <rect x="534" y="168" width="26" height="8" rx="2.5" fill="url(#polished-brass)"/>
             <rect x="541" y="165" width="12" height="14" rx="2" fill="url(#cast-iron)"/>
           </g>
 
           <!-- ================================================================
-               3. 12-WHEEL COAL & WATER TENDER (x = 560..756)
+               3. THIRD PASSENGER COACH (x = 560..756)
                ================================================================ -->
-          <g id="loco-tender">
-            <g id="tender-sprung">
-              <path d="M578 88 Q620 67 668 69 Q715 65 748 88 Z" fill="#1c1f29"/>
-              <rect x="560" y="88" width="194" height="80" rx="3" fill="url(#cab-crimson)" stroke="#45050d" stroke-width="1.2"/>
-              <rect x="558" y="85" width="198" height="5" rx="2" fill="url(#cast-iron)"/>
-              <!-- Hard top-flange shadow cast onto tender side -->
-              <rect x="560" y="90" width="194" height="5" fill="#140407" opacity="0.46"/>
-              <line x1="562" y1="98" x2="752" y2="98" stroke="url(#polished-brass)" stroke-width="2.2"/>
-              <line x1="562" y1="158" x2="752" y2="158" stroke="url(#polished-brass)" stroke-width="2.2"/>
-              <!-- Rivet rows along tender tank -->
-              <line x1="564" y1="92" x2="750" y2="92" stroke="#520811" stroke-width="1.4" stroke-dasharray="1.5 6"/>
-              <line x1="564" y1="164" x2="750" y2="164" stroke="#520811" stroke-width="1.4" stroke-dasharray="1.5 6"/>
-
-              <rect x="572" y="79" width="24" height="7" rx="2" fill="url(#cast-iron)"/>
-              <line x1="565" y1="88" x2="565" y2="168" stroke="url(#polished-brass)" stroke-width="1.8"/>
-
+          <g id="carriage-third">
+            <g id="carriage-third-sprung">
+              <!-- Low rounded passenger coach roof and clerestory -->
+              <path d="M560 76 Q657 64 754 76 L754 83 L560 83 Z" fill="url(#roof-slate)" stroke="#171717" stroke-width="1.2"/>
+              <rect x="560" y="82" width="194" height="86" rx="3" fill="url(#cab-crimson)" stroke="#45050d" stroke-width="1.2"/>
+              <rect x="562" y="85" width="190" height="29" fill="url(#coach-cream)"/>
+              <rect x="562" y="82" width="190" height="5" fill="#171922" opacity=".42"/>
+              <line x1="562" y1="114" x2="752" y2="114" stroke="url(#polished-brass)" stroke-width="2"/>
+              <line x1="562" y1="158" x2="752" y2="158" stroke="url(#polished-brass)" stroke-width="2"/>
+              <!-- End doors and dark, legible passenger windows -->
+              <rect x="568" y="88" width="17" height="75" rx="1.5" fill="#700b16" stroke="url(#polished-brass)" stroke-width="1"/>
+              <rect x="572" y="91" width="9" height="18" rx="1" fill="url(#window-warm)"/>
+              <rect x="729" y="88" width="17" height="75" rx="1.5" fill="#700b16" stroke="url(#polished-brass)" stroke-width="1"/>
+              <rect x="733" y="91" width="9" height="18" rx="1" fill="url(#window-warm)"/>
+              <g fill="url(#window-warm)" stroke="url(#polished-brass)" stroke-width="1.4">
+                <rect x="593" y="89" width="24" height="20" rx="2.5"/>
+                <rect x="626" y="89" width="24" height="20" rx="2.5"/>
+                <rect x="659" y="89" width="24" height="20" rx="2.5"/>
+                <rect x="692" y="89" width="24" height="20" rx="2.5"/>
+              </g>
+              <g stroke="#8c111e" stroke-width="1">
+                <path d="M594 94 H616 M627 94 H649 M660 94 H682 M693 94 H715"/>
+              </g>
               <rect x="556" y="168" width="202" height="12" rx="2" fill="url(#cast-iron)"/>
-              <!-- Hard underframe shadow cast onto tender bogie trucks -->
-              <rect x="558" y="180" width="198" height="7" fill="#0b0d14" opacity="0.58"/>
+              <rect x="558" y="180" width="198" height="7" fill="#0b0d14" opacity=".58"/>
+              <path d="M572 79 H742" stroke="#c8c9c5" stroke-width="1" opacity=".5"/>
+            </g>
             </g>
 
             <g class="wheel-rot" data-cx="592" data-cy="209" data-r="15" transform="translate(592, 209)">
@@ -9485,9 +9494,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
             </g>
             <path d="M674 202 L736 202 L730 212 L680 212 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
             <rect x="698" y="196" width="14" height="7" rx="1.5" fill="url(#polished-brass)"/>
+          
           </g>
 
-          <!-- Engine-to-Tender Drawbar & Cab Apron Plate (x = 754..782) -->
+          <!-- Engine-to-Coach Coupler & Apron Plate (x = 754..782) -->
           <rect x="752" y="166" width="32" height="6" rx="2" fill="url(#cast-iron)"/>
           <line x1="754" y1="175" x2="782" y2="175" stroke="url(#polished-brass)" stroke-width="2.5"/>
 
@@ -9538,7 +9548,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
             <g id="loco-sprung">
               <!-- Match the tall, compact side profile of the reference locomotive. -->
-              <g transform="translate(0,-58) scale(1,1.32)">
+              
               <!-- Roof spine and electrical equipment -->
               <path d="M798 54 L1317 54 L1327 65 L788 65 Z" fill="url(#ir-roof-metal)" stroke="#252c30" stroke-width="1.6"/>
               <path d="M805 52 H1310" stroke="#d2d3ce" stroke-width="2" opacity=".7"/>
@@ -9736,76 +9746,83 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                 <path d="M839 157 V195 M856 157 V195 M839 163 H856 M839 172 H856 M839 181 H856 M839 190 H856"/>
                 <path d="M1258 157 V195 M1275 157 V195 M1258 163 H1275 M1258 172 H1275 M1258 181 H1275 M1258 190 H1275"/>
               </g>
-              </g>
-            </g>
+              
+            
+<g id="drive-wheel-1" class="engine-wheel" data-cx="838" data-cy="204" transform="translate(838,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+<g id="drive-wheel-2" class="engine-wheel" data-cx="900" data-cy="204" transform="translate(900,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+<g id="drive-wheel-3" class="engine-wheel" data-cx="962" data-cy="204" transform="translate(962,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+<g id="drive-wheel-4" class="engine-wheel" data-cx="1148" data-cy="204" transform="translate(1148,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+<g id="drive-wheel-5" class="engine-wheel" data-cx="1210" data-cy="204" transform="translate(1210,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+<g id="drive-wheel-6" class="engine-wheel" data-cx="1272" data-cy="204" transform="translate(1272,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+</g>
 
             <!-- Six rolling wheels, three axles in each bogie -->
             
-      <g id="drive-wheel-1" class="engine-wheel" data-cx="838" data-cy="204" transform="translate(838,204)">
-        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
-        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
-        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
-        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
-          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
-        </g>
-        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
-        <circle r="2.5" fill="#252c30"/>
-      </g>
+      
             
-      <g id="drive-wheel-2" class="engine-wheel" data-cx="900" data-cy="204" transform="translate(900,204)">
-        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
-        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
-        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
-        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
-          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
-        </g>
-        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
-        <circle r="2.5" fill="#252c30"/>
-      </g>
+      
             
-      <g id="drive-wheel-3" class="engine-wheel" data-cx="962" data-cy="204" transform="translate(962,204)">
-        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
-        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
-        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
-        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
-          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
-        </g>
-        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
-        <circle r="2.5" fill="#252c30"/>
-      </g>
+      
             
-      <g id="drive-wheel-4" class="engine-wheel" data-cx="1148" data-cy="204" transform="translate(1148,204)">
-        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
-        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
-        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
-        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
-          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
-        </g>
-        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
-        <circle r="2.5" fill="#252c30"/>
-      </g>
+      
             
-      <g id="drive-wheel-5" class="engine-wheel" data-cx="1210" data-cy="204" transform="translate(1210,204)">
-        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
-        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
-        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
-        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
-          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
-        </g>
-        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
-        <circle r="2.5" fill="#252c30"/>
-      </g>
+      
             
-      <g id="drive-wheel-6" class="engine-wheel" data-cx="1272" data-cy="204" transform="translate(1272,204)">
-        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
-        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
-        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
-        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
-          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
-        </g>
-        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
-        <circle r="2.5" fill="#252c30"/>
-      </g>
+      
 
             <!-- Suspended air hoses and central drawgear -->
             <g fill="none" stroke="#161c20" stroke-width="3">
@@ -10107,18 +10124,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   // Sprung bodies & couplers for secondary weight & inertia simulation
   const locoSprung = document.getElementById('loco-sprung');
-  const tenderSprung = document.getElementById('tender-sprung');
+  const thirdCarSprung = document.getElementById('carriage-third-sprung');
   const carFrontSprung = document.getElementById('carriage-front-sprung');
   const carRearSprung = document.getElementById('carriage-rear-sprung');
 
-  const locoTenderGrp = document.getElementById('loco-tender');
+  const thirdCarGrp = document.getElementById('carriage-third');
   const carFrontGrp = document.getElementById('carriage-front');
   const carRearGrp = document.getElementById('carriage-rear');
   const coupler1Grp = document.getElementById('coupler-1');
   const coupler2Grp = document.getElementById('coupler-2');
 
   const shadowLoco = document.getElementById('shadow-loco');
-  const shadowTender = document.getElementById('shadow-tender');
+  const shadowThirdCar = document.getElementById('shadow-third-car');
   const shadowFrontCar = document.getElementById('shadow-front-car');
   const shadowRearCar = document.getElementById('shadow-rear-car');
   let targetProgress = 0;
@@ -10164,12 +10181,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     rigScale = rigWidth / SVG_W;
     svgScale = SVG_W / rigWidth;
 
-    const locomotiveHeight =
-      locomotiveSvg?.getBoundingClientRect().height || (rigWidth * 430 / SVG_W);
-    repoWagons.style.height = `${locomotiveHeight}px`;
+    // Keep repository coaches at the same SVG unit scale as the cropped locomotive.
+    // The repo SVG keeps its original 430-unit vertical viewBox while the engine is 310 units tall.
+    const repoSvgHeight = rigWidth * 430 / SVG_W;
+    repoWagons.style.height = `${repoSvgHeight}px`;
     repoWagons.style.width = 'auto';
     repoWagonsWidth =
-      repoWagons.getBoundingClientRect().width || (locomotiveHeight * REPO_VIEWBOX_WIDTH / 430);
+      repoWagons.getBoundingClientRect().width || (rigWidth * REPO_VIEWBOX_WIDTH / SVG_W);
     repoSvgScale = repoWagonsWidth / REPO_VIEWBOX_WIDTH;
 
     // Keep the entire locomotive beyond the left edge before each automatic loop.
@@ -10255,7 +10273,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         'transform',
         `translate(0, ${bounceY.toFixed(2)}) rotate(${pitchDeg.toFixed(3)}, 1020, 168)`
       );
-      tenderSprung.setAttribute(
+      thirdCarSprung.setAttribute(
         'transform',
         `translate(0, ${(bounceY * 0.85).toFixed(2)}) rotate(${(pitchDeg * 0.5).toFixed(3)}, 655, 175)`
       );
@@ -10316,7 +10334,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       }
 
       // 2. Coupler slack / train-action propagation.
-      locoTenderGrp.setAttribute('transform', `translate(${(slack * 0.45).toFixed(2)}, 0)`);
+      thirdCarGrp.setAttribute('transform', `translate(${(slack * 0.45).toFixed(2)}, 0)`);
       carFrontGrp.setAttribute('transform', `translate(${(slack * 0.95).toFixed(2)}, 0)`);
       carRearGrp.setAttribute('transform', `translate(${(slack * 1.45).toFixed(2)}, 0)`);
       if (coupler2Grp) {
@@ -10334,8 +10352,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           `translate(${sunShiftX.toFixed(2)}, 0) scale(1, ${bounceScaleY.toFixed(3)})`
         );
       }
-      if (shadowTender) {
-        shadowTender.setAttribute(
+      if (shadowThirdCar) {
+        shadowThirdCar.setAttribute(
           'transform',
           `translate(${(slack * 0.45 + sunShiftX).toFixed(2)}, 0) scale(1, ${bounceScaleY.toFixed(3)})`
         );
