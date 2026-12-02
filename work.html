@@ -797,7 +797,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   <h1>SELECTED<span>WORK.</span></h1>
 
 </section>
-<section class="melody locomotive-showcase" id="work" aria-label="Steam locomotive showcase">
+<section class="melody locomotive-showcase" id="work" aria-label="Indian Railways electric locomotive showcase">
 <div class="runway" id="runway">
   <div class="stage">
     <div class="sky-backdrop" aria-hidden="true">
@@ -9131,7 +9131,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </g>
     </g>
   </a></svg>
-<svg viewBox="0 -180 1380 430" width="1380" height="430" role="img" aria-label="4-6-2 Pacific steam locomotive with tender and passenger carriages">
+<svg viewBox="0 -180 1380 430" width="1380" height="430" role="img" aria-label="Indian Railways red electric locomotive with six wheels and twin pantographs">
           <defs>
             <!-- Cylindrical Vermilion-Crimson Boiler Lacquer with Crisp Specular & Hard Underside Shade -->
             <linearGradient id="boiler-crimson" x1="0" y1="0" x2="0" y2="1">
@@ -9494,293 +9494,324 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           <!-- ================================================================
                4. 4-6-2 PACIFIC STEAM LOCOMOTIVE (x = 780..1338)
                ================================================================ -->
+          
           <g id="locomotive">
-            <!-- SPRUNG SUPERSTRUCTURE (pitches slightly under acceleration & track joints) -->
+            <defs>
+              <linearGradient id="ir-body-red" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#d51b2b"/>
+                <stop offset=".24" stop-color="#c81022"/>
+                <stop offset=".72" stop-color="#b90d1e"/>
+                <stop offset="1" stop-color="#790916"/>
+              </linearGradient>
+              <linearGradient id="ir-nose-red" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#850b18"/>
+                <stop offset=".22" stop-color="#c81223"/>
+                <stop offset=".7" stop-color="#c81022"/>
+                <stop offset="1" stop-color="#7b0a17"/>
+              </linearGradient>
+              <linearGradient id="ir-roof-metal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#a7a9a8"/>
+                <stop offset=".38" stop-color="#777d80"/>
+                <stop offset="1" stop-color="#3c4246"/>
+              </linearGradient>
+              <linearGradient id="ir-bogie-metal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#555d61"/>
+                <stop offset=".42" stop-color="#30383d"/>
+                <stop offset="1" stop-color="#171d21"/>
+              </linearGradient>
+              <linearGradient id="ir-yellow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffe17b"/>
+                <stop offset=".45" stop-color="#f0bd31"/>
+                <stop offset="1" stop-color="#b97818"/>
+              </linearGradient>
+              <linearGradient id="ir-window" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#131a1e"/>
+                <stop offset=".5" stop-color="#202c32"/>
+                <stop offset="1" stop-color="#070c10"/>
+              </linearGradient>
+              <linearGradient id="ir-glass-glint" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#a6c0c8" stop-opacity=".65"/>
+                <stop offset=".42" stop-color="#70858b" stop-opacity=".16"/>
+                <stop offset="1" stop-color="#090e12" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
             <g id="loco-sprung">
-              <!-- Engineer's Cab & Overhanging Roof (x = 782..884) -->
-              <path d="M772 62 Q832 48 892 62 L890 67 L774 67 Z" fill="url(#roof-slate)"/>
-              <rect x="782" y="66" width="102" height="100" rx="2" fill="url(#cab-crimson)" stroke="#45050d" stroke-width="1.2"/>
-              <!-- Hard cab roof overhang shadow -->
-              <rect x="782" y="67" width="102" height="6.5" fill="#170408" opacity="0.52"/>
-              <!-- Warm Firebox Draft Glow inside Cab -->
-              <rect id="firebox-glow" x="852" y="114" width="28" height="44" rx="4" fill="#ff7324" opacity="0.9"/>
-              <!-- Cab Side Windows with Brass Frames -->
-              <rect x="794" y="76" width="34" height="36" rx="3" fill="url(#window-warm)" stroke="url(#polished-brass)" stroke-width="1.6"/>
-              <rect x="836" y="76" width="34" height="36" rx="3" fill="url(#window-warm)" stroke="url(#polished-brass)" stroke-width="1.6"/>
-              <!-- Cab Armrest & Brass Number Plate -->
-              <rect x="790" y="112" width="84" height="4" rx="1.5" fill="url(#polished-brass)"/>
-              <rect x="814" y="128" width="38" height="16" rx="3" fill="#181a24" stroke="url(#polished-brass)" stroke-width="1.4"/>
-              <line x1="821" y1="136" x2="845" y2="136" stroke="url(#polished-brass)" stroke-width="2.4" stroke-dasharray="4 3"/>
-
-              <!-- Belpaire Firebox & Tapered Wagon-Top Crimson Boiler (x = 884..1168) -->
-              <path d="M884 74 L946 74 L978 78 L1168 78 L1168 160 L978 160 L946 164 L884 164 Z" fill="url(#boiler-crimson)" stroke="#45050d" stroke-width="1.2"/>
-              <!-- Crisp hard shadow cast under boiler barrel & domes -->
-              <path d="M884 148 L1168 148 L1168 160 L978 160 L946 164 L884 164 Z" fill="#180307" opacity="0.46"/>
-              <path d="M988 78 L1034 78 L1036 83 L990 83 Z" fill="#24060b" opacity="0.45"/>
-              <path d="M1076 78 L1118 78 L1120 83 L1078 83 Z" fill="#24060b" opacity="0.45"/>
-
-              <!-- Polished Brass Boiler Bands -->
-              <g fill="url(#polished-brass)">
-                <rect x="936" y="74" width="4.5" height="90"/>
-                <rect x="992" y="78" width="4.5" height="82"/>
-                <rect x="1048" y="78" width="4.5" height="82"/>
-                <rect x="1104" y="78" width="4.5" height="82"/>
-                <rect x="1164" y="78" width="4.5" height="82"/>
+              <!-- Roof spine and electrical equipment -->
+              <path d="M798 54 L1317 54 L1327 65 L788 65 Z" fill="url(#ir-roof-metal)" stroke="#252c30" stroke-width="1.6"/>
+              <path d="M805 52 H1310" stroke="#d2d3ce" stroke-width="2" opacity=".7"/>
+              <g fill="#4b5255" stroke="#202629" stroke-width="1.2">
+                <rect x="915" y="38" width="38" height="16" rx="1.5"/>
+                <rect x="967" y="42" width="58" height="12" rx="1.5"/>
+                <rect x="1037" y="39" width="32" height="15" rx="1.5"/>
+                <rect x="1080" y="42" width="57" height="12" rx="1.5"/>
+                <rect x="1150" y="38" width="37" height="16" rx="1.5"/>
+                <rect x="1200" y="43" width="31" height="11" rx="1.5"/>
+              </g>
+              <g fill="#252c2f">
+                <rect x="924" y="40" width="20" height="2"/>
+                <rect x="977" y="44" width="43" height="2"/>
+                <rect x="1088" y="44" width="38" height="2"/>
+                <rect x="1158" y="40" width="20" height="2"/>
+              </g>
+              <g fill="#a7aaa5" stroke="#454c50" stroke-width="1">
+                <rect x="881" y="46" width="8" height="8"/>
+                <rect x="895" y="44" width="7" height="10"/>
+                <rect x="1238" y="45" width="8" height="9"/>
+                <rect x="1252" y="46" width="7" height="8"/>
+                <rect x="1068" y="47" width="7" height="7"/>
               </g>
 
-              <!-- Brass Handrail, Stanchions & Boiler Check Valve / Injector Piping -->
-              <line x1="884" y1="104" x2="1244" y2="104" stroke="url(#polished-brass)" stroke-width="2.2"/>
-              <g fill="url(#polished-brass)">
-                <circle cx="938" cy="104" r="2.4"/>
-                <circle cx="994" cy="104" r="2.4"/>
-                <circle cx="1050" cy="104" r="2.4"/>
-                <circle cx="1106" cy="104" r="2.4"/>
-                <circle cx="1166" cy="104" r="2.4"/>
-                <circle cx="1226" cy="104" r="2.4"/>
-                <!-- Boiler Feedwater Check Valve & Washout Plugs -->
-                <circle cx="1136" cy="112" r="3.4"/>
-                <circle cx="904" cy="154" r="2.2"/>
-                <circle cx="928" cy="154" r="2.2"/>
+              <!-- Twin roof pantographs, ceramic insulators and contact shoes -->
+              <g id="pantograph-rear" transform="translate(850 0)">
+                <path d="M-31 54 L-25 49 L-18 54 M18 54 L25 49 L31 54" fill="none" stroke="#252b2e" stroke-width="3"/>
+                <g fill="#d1c8a6" stroke="#555b5c" stroke-width="1">
+                  <rect x="-29" y="49" width="8" height="7" rx="1"/>
+                  <rect x="20" y="49" width="8" height="7" rx="1"/>
+                </g>
+                <path d="M-25 49 L-12 31 L21 49 M-12 31 L12 22 L25 49 M-18 49 L5 31 L21 49" fill="none" stroke="#40474a" stroke-width="3.1" stroke-linejoin="round"/>
+                <path d="M-14 31 L18 31" stroke="#6b7273" stroke-width="2"/>
+                <path d="M-27 21 L29 21" stroke="#333a3d" stroke-width="4" stroke-linecap="round"/>
+                <path d="M-25 19 H27" stroke="#b4b8b5" stroke-width="1.2"/>
               </g>
-              <path d="M884 152 L1128 152 Q1136 152 1136 144 L1136 115" fill="none" stroke="#c89632" stroke-width="1.8"/>
-
-              <!-- Westinghouse Cross-Compound Air Compressor & Piping on Boiler Side -->
-              <rect x="952" y="114" width="18" height="36" rx="4" fill="url(#cast-iron)" stroke="#586078" stroke-width="1.2"/>
-              <rect x="955" y="122" width="12" height="3" fill="url(#polished-brass)"/>
-              <rect x="955" y="138" width="12" height="3" fill="url(#polished-brass)"/>
-
-              <!-- Brass Steam Whistle, Safety Valves, Steam Dome & Sand Dome -->
-              <rect x="904" y="61" width="5" height="13" rx="2" fill="url(#polished-brass)"/>
-              <rect x="914" y="64" width="4" height="10" rx="1.5" fill="url(#polished-brass)"/>
-              <path d="M988 78 Q988 53 1010 53 Q1032 53 1032 78 Z" fill="url(#polished-brass)" stroke="#734b09" stroke-width="1"/>
-              <path d="M1076 78 Q1076 57 1096 57 Q1116 57 1116 78 Z" fill="url(#boiler-crimson)" stroke="url(#polished-brass)" stroke-width="1.4"/>
-              <!-- Sand Delivery Pipes curving down toward driving wheels -->
-              <path d="M1088 78 Q1084 128 1094 182" fill="none" stroke="#8c95ad" stroke-width="1.5"/>
-              <path d="M1104 78 Q1100 128 1012 182" fill="none" stroke="#8c95ad" stroke-width="1.5"/>
-
-              <!-- Brass Locomotive Bell in Yoke -->
-              <path d="M1134 78 L1134 64 M1148 78 L1148 64" stroke="url(#polished-brass)" stroke-width="2"/>
-              <g id="loco-bell" transform="translate(1141, 65)">
-                <path d="M-5 9 Q0 -3 5 9 Z" fill="url(#polished-brass)"/>
-                <circle cx="0" cy="9.5" r="1.4" fill="#734b09"/>
+              <g id="pantograph-front" transform="translate(1271 0)">
+                <path d="M-31 54 L-25 49 L-18 54 M18 54 L25 49 L31 54" fill="none" stroke="#252b2e" stroke-width="3"/>
+                <g fill="#d1c8a6" stroke="#555b5c" stroke-width="1">
+                  <rect x="-29" y="49" width="8" height="7" rx="1"/>
+                  <rect x="20" y="49" width="8" height="7" rx="1"/>
+                </g>
+                <path d="M-25 49 L-12 31 L21 49 M-12 31 L12 22 L25 49 M-18 49 L5 31 L21 49" fill="none" stroke="#40474a" stroke-width="3.1" stroke-linejoin="round"/>
+                <path d="M-14 31 L18 31" stroke="#6b7273" stroke-width="2"/>
+                <path d="M-27 21 L29 21" stroke="#333a3d" stroke-width="4" stroke-linecap="round"/>
+                <path d="M-25 19 H27" stroke="#b4b8b5" stroke-width="1.2"/>
               </g>
 
-              <!-- Extended Graphite-Iron Smokebox (x = 1168..1248) -->
-              <rect x="1168" y="78" width="80" height="82" rx="3" fill="url(#cast-iron)"/>
-              <line x1="1172" y1="81" x2="1172" y2="157" stroke="#5a6278" stroke-width="1.5" stroke-dasharray="2 4"/>
-              <line x1="1243" y1="81" x2="1243" y2="157" stroke="#5a6278" stroke-width="1.5" stroke-dasharray="2 4"/>
-              <path d="M1248 82 Q1264 119 1248 156 Z" fill="#2b303f" stroke="#11131a" stroke-width="1.4"/>
-              <circle cx="1254" cy="119" r="8" fill="#181a24" stroke="url(#polished-brass)" stroke-width="1.6"/>
-              <circle cx="1254" cy="119" r="3" fill="url(#polished-brass)"/>
+              <!-- Main double-cab red locomotive shell -->
+              <path d="M810 55 L1308 55 L1334 88 L1334 153 L1314 180 L800 180 L780 153 L780 88 Z"
+                    fill="url(#ir-body-red)" stroke="#610711" stroke-width="2"/>
+              <path d="M810 58 H1308 L1329 89 H785 Z" fill="#ed3a42" opacity=".34"/>
+              <path d="M780 88 L810 55 L810 64 L791 92 L791 150 L780 153 Z" fill="url(#ir-nose-red)"/>
+              <path d="M1308 55 L1334 88 L1334 153 L1314 180 L1314 157 L1324 149 L1324 92 Z" fill="url(#ir-nose-red)"/>
+              <path d="M795 169 H1319 L1312 180 H801 Z" fill="#760b17" opacity=".68"/>
+              <path d="M800 64 H1317" stroke="#f05a55" stroke-width="2" opacity=".45"/>
 
-              <!-- Tapered Cast-Iron Smokestack with Brass Cap -->
-              <path d="M1198 78 L1193 38 L1225 38 L1220 78 Z" fill="url(#cast-iron)"/>
-              <rect x="1189" y="32" width="40" height="7" rx="3.5" fill="url(#polished-brass)"/>
+              <!-- Cab windshields at both ends -->
+              <path d="M794 79 L824 79 L817 108 L788 108 Z" fill="url(#ir-window)" stroke="#6e7779" stroke-width="2"/>
+              <path d="M797 82 L818 82 L813 103 L792 103 Z" fill="url(#ir-glass-glint)"/>
+              <path d="M1290 79 L1320 79 L1328 108 L1299 108 Z" fill="url(#ir-window)" stroke="#6e7779" stroke-width="2"/>
+              <path d="M1294 82 L1315 82 L1322 103 L1300 103 Z" fill="url(#ir-glass-glint)"/>
 
-              <!-- Pyle-National Brass Headlamp & Warm Beam -->
-              <rect x="1242" y="56" width="16" height="18" rx="3" fill="url(#polished-brass)" stroke="#734b09" stroke-width="1"/>
-              <ellipse cx="1259" cy="65" rx="3.5" ry="7.5" fill="#fffce6"/>
-              <polygon points="1262,59 1372,30 1372,100 1262,71" fill="url(#polished-brass)" opacity="0.16"/>
-
-              <!-- Stepped Running Board / Footplate with Brass Edge Trim -->
-              <path d="M778 164 L1120 164 L1132 156 L1264 156 L1264 163 L1135 163 L1123 171 L778 171 Z" fill="url(#cast-iron)"/>
-              <path d="M778 169 L1122 169 L1134 161 L1264 161" fill="none" stroke="url(#polished-brass)" stroke-width="2"/>
-              <!-- Hard running-board shadow cast onto upper driving wheels & bar frame -->
-              <path d="M780 171 L1123 171 L1135 163 L1262 163 L1262 171 L1137 171 L1125 179 L780 179 Z" fill="#090b12" opacity="0.62"/>
-
-              <!-- Bar Frame & Leaf Springs over Driving Axles -->
-              <rect x="812" y="172" width="444" height="16" rx="2.5" fill="#161822"/>
-              <g fill="url(#cast-iron)" stroke="#484f63" stroke-width="1">
-                <path d="M884 168 Q902 178 920 168 Z"/>
-                <path d="M966 168 Q984 178 1002 168 Z"/>
-                <path d="M1048 168 Q1066 178 1084 168 Z"/>
+              <!-- Cab side doors and narrow glazed panels -->
+              <g>
+                <rect x="853" y="70" width="23" height="91" rx="1.5" fill="#a10d1c" stroke="#6d0a15" stroke-width="1.3"/>
+                <rect x="858" y="78" width="13" height="25" rx="1" fill="url(#ir-window)" stroke="#4d5457" stroke-width="1.2"/>
+                <path d="M859 80 L868 80 L866 99 L859 99 Z" fill="url(#ir-glass-glint)"/>
+                <path d="M849 111 V162 M877 111 V162" stroke="#7c101b" stroke-width="1.2"/>
+                <path d="M868 115 h4 M868 118 h4" stroke="#e3b54d" stroke-width="1.4"/>
+                <rect x="1240" y="70" width="23" height="91" rx="1.5" fill="#a10d1c" stroke="#6d0a15" stroke-width="1.3"/>
+                <rect x="1245" y="78" width="13" height="25" rx="1" fill="url(#ir-window)" stroke="#4d5457" stroke-width="1.2"/>
+                <path d="M1246 80 L1255 80 L1253 99 L1246 99 Z" fill="url(#ir-glass-glint)"/>
+                <path d="M1236 111 V162 M1264 111 V162" stroke="#7c101b" stroke-width="1.2"/>
+                <path d="M1255 115 h4 M1255 118 h4" stroke="#e3b54d" stroke-width="1.4"/>
               </g>
 
-              <!-- Front Pilot Deck, Buffer Beam, Coupler & Slatted Cowcatcher -->
-              <rect x="1254" y="156" width="24" height="22" rx="2" fill="url(#cab-crimson)" stroke="#4f0810" stroke-width="1"/>
-              <rect x="1278" y="162" width="14" height="9" rx="2" fill="url(#polished-brass)"/>
-              <polygon points="1256,178 1338,220 1256,220" fill="url(#cast-iron)" stroke="#383e52" stroke-width="1.3"/>
-              <g stroke="#9aa3ba" stroke-width="2.2">
-                <line x1="1268" y1="184" x2="1268" y2="220"/>
-                <line x1="1280" y1="190" x2="1280" y2="220"/>
-                <line x1="1292" y1="196" x2="1292" y2="220"/>
-                <line x1="1304" y1="202" x2="1304" y2="220"/>
-                <line x1="1316" y1="208" x2="1316" y2="220"/>
+              <!-- Side windows, grouped symmetrically around the central lettering -->
+              <g fill="url(#ir-window)" stroke="#750c18" stroke-width="2">
+                <rect x="895" y="77" width="25" height="36" rx="1.5"/>
+                <rect x="931" y="77" width="25" height="36" rx="1.5"/>
+                <rect x="967" y="77" width="25" height="36" rx="1.5"/>
+                <rect x="1127" y="77" width="25" height="36" rx="1.5"/>
+                <rect x="1163" y="77" width="25" height="36" rx="1.5"/>
+                <rect x="1199" y="77" width="25" height="36" rx="1.5"/>
+              </g>
+              <g fill="url(#ir-glass-glint)" opacity=".72">
+                <path d="M898 80 H907 L904 108 H898 Z"/>
+                <path d="M934 80 H943 L940 108 H934 Z"/>
+                <path d="M970 80 H979 L976 108 H970 Z"/>
+                <path d="M1130 80 H1139 L1136 108 H1130 Z"/>
+                <path d="M1166 80 H1175 L1172 108 H1166 Z"/>
+                <path d="M1202 80 H1211 L1208 108 H1202 Z"/>
+              </g>
+
+              <!-- Thin yellow Indian Railways side bands and sill striping -->
+              <path d="M784 126 H1330" stroke="url(#ir-yellow)" stroke-width="5"/>
+              <path d="M782 136 H1332" stroke="#f4c83f" stroke-width="3.5"/>
+              <path d="M788 146 H1327" stroke="#e7aa27" stroke-width="2"/>
+              <path d="M790 151 H1325" stroke="#6f1017" stroke-width="1.6" opacity=".8"/>
+
+              <!-- Locomotive lettering and fleet number -->
+              <text x="1057" y="112" fill="#f5f2e8" font-family="Arial,Helvetica,sans-serif"
+                    font-size="18" font-weight="700" letter-spacing=".5" text-anchor="middle">INDIAN RAILWAYS</text>
+              <text x="1057" y="163" fill="#fff0db" font-family="Arial,Helvetica,sans-serif"
+                    font-size="12" font-weight="700" text-anchor="middle">20203</text>
+              <path d="M1040 168 H1074" stroke="#f0c13c" stroke-width="1.5"/>
+
+              <!-- Small marker lamps, buffers and nose service fittings -->
+              <g>
+                <rect x="781" y="145" width="10" height="15" rx="2" fill="#262b2e" stroke="#687174" stroke-width="1"/>
+                <circle cx="786" cy="151" r="2.3" fill="#e2c15d"/>
+                <rect x="1323" y="145" width="10" height="15" rx="2" fill="#262b2e" stroke="#687174" stroke-width="1"/>
+                <circle cx="1328" cy="151" r="2.3" fill="#e2c15d"/>
+                <path d="M781 174 H770 V182 H790 V176 M1333 174 H1345 V182 H1324 V176"
+                      fill="none" stroke="#232a2e" stroke-width="5" stroke-linejoin="round"/>
+                <rect x="765" y="177" width="18" height="6" rx="2" fill="#7b8588"/>
+                <rect x="1331" y="177" width="18" height="6" rx="2" fill="#7b8588"/>
+              </g>
+
+              <!-- Lower chassis, air reservoirs, steps and equipment housings -->
+              <path d="M801 177 H1313 L1307 192 H807 Z" fill="#171d20" stroke="#070b0d" stroke-width="1.5"/>
+              <path d="M805 181 H1310" stroke="#777f80" stroke-width="2"/>
+              <g fill="url(#ir-bogie-metal)" stroke="#11171a" stroke-width="1.2">
+                <rect x="810" y="181" width="41" height="15" rx="2"/>
+                <rect x="858" y="181" width="35" height="13" rx="2"/>
+                <rect x="923" y="181" width="45" height="14" rx="2"/>
+                <rect x="1167" y="181" width="43" height="14" rx="2"/>
+                <rect x="1219" y="181" width="34" height="13" rx="2"/>
+                <rect x="1260" y="181" width="44" height="15" rx="2"/>
+              </g>
+              <g stroke="#8d9696" stroke-width="1.4" fill="none">
+                <path d="M815 182 v12 M821 182 v12 M827 182 v12 M833 182 v12"/>
+                <path d="M1266 182 v12 M1272 182 v12 M1278 182 v12 M1284 182 v12"/>
+              </g>
+
+              <!-- Front and rear three-axle bogie frames -->
+              <g id="electric-bogie-rear">
+                <path d="M812 169 H985 L979 180 H818 Z" fill="url(#ir-bogie-metal)" stroke="#12181b" stroke-width="1.4"/>
+                <path d="M820 174 H978" stroke="#9aa1a0" stroke-width="2"/>
+                <path d="M824 180 L818 191 H984 L978 180" fill="none" stroke="#4a5357" stroke-width="3"/>
+                <g fill="#252d31" stroke="#899193" stroke-width="1">
+                  <rect x="829" y="176" width="18" height="10" rx="2"/>
+                  <rect x="891" y="176" width="18" height="10" rx="2"/>
+                  <rect x="953" y="176" width="18" height="10" rx="2"/>
+                </g>
+                <g stroke="#b1b8b6" stroke-width="2" fill="none">
+                  <path d="M836 172 v-8 l4 4 l-4 4 l4 4 M898 172 v-8 l4 4 l-4 4 l4 4 M960 172 v-8 l4 4 l-4 4 l4 4"/>
+                </g>
+                <g fill="#7d8584" stroke="#252b2e" stroke-width="1">
+                  <rect x="820" y="190" width="28" height="5" rx="1"/>
+                  <rect x="883" y="190" width="28" height="5" rx="1"/>
+                  <rect x="945" y="190" width="28" height="5" rx="1"/>
+                </g>
+              </g>
+              <g id="electric-bogie-front">
+                <path d="M1124 169 H1297 L1291 180 H1130 Z" fill="url(#ir-bogie-metal)" stroke="#12181b" stroke-width="1.4"/>
+                <path d="M1132 174 H1290" stroke="#9aa1a0" stroke-width="2"/>
+                <path d="M1136 180 L1130 191 H1296 L1290 180" fill="none" stroke="#4a5357" stroke-width="3"/>
+                <g fill="#252d31" stroke="#899193" stroke-width="1">
+                  <rect x="1141" y="176" width="18" height="10" rx="2"/>
+                  <rect x="1203" y="176" width="18" height="10" rx="2"/>
+                  <rect x="1265" y="176" width="18" height="10" rx="2"/>
+                </g>
+                <g stroke="#b1b8b6" stroke-width="2" fill="none">
+                  <path d="M1148 172 v-8 l4 4 l-4 4 l4 4 M1210 172 v-8 l4 4 l-4 4 l4 4 M1272 172 v-8 l4 4 l-4 4 l4 4"/>
+                </g>
+                <g fill="#7d8584" stroke="#252b2e" stroke-width="1">
+                  <rect x="1132" y="190" width="28" height="5" rx="1"/>
+                  <rect x="1195" y="190" width="28" height="5" rx="1"/>
+                  <rect x="1257" y="190" width="28" height="5" rx="1"/>
+                </g>
+              </g>
+
+              <!-- Central electrical cabinet beneath the locomotive body -->
+              <g id="underframe-electrical-cabinet">
+                <rect x="1001" y="181" width="112" height="31" rx="2" fill="#545d61" stroke="#171d20" stroke-width="2"/>
+                <rect x="1006" y="185" width="102" height="23" fill="#30383c" stroke="#81898a" stroke-width="1"/>
+                <g fill="#92999a">
+                  <rect x="1011" y="188" width="5" height="17"/>
+                  <rect x="1021" y="188" width="5" height="17"/>
+                  <rect x="1031" y="188" width="5" height="17"/>
+                  <rect x="1041" y="188" width="5" height="17"/>
+                  <rect x="1051" y="188" width="5" height="17"/>
+                  <rect x="1061" y="188" width="5" height="17"/>
+                  <rect x="1071" y="188" width="5" height="17"/>
+                  <rect x="1081" y="188" width="5" height="17"/>
+                  <rect x="1091" y="188" width="5" height="17"/>
+                </g>
+                <path d="M1004 213 H1110" stroke="#111719" stroke-width="3"/>
+              </g>
+              <!-- Side ladders / steps at both cab ends -->
+              <g fill="none" stroke="#9ca4a4" stroke-width="2">
+                <path d="M839 157 V195 M856 157 V195 M839 163 H856 M839 172 H856 M839 181 H856 M839 190 H856"/>
+                <path d="M1258 157 V195 M1275 157 V195 M1258 163 H1275 M1258 172 H1275 M1258 181 H1275 M1258 190 H1275"/>
               </g>
             </g>
 
-            <!-- ==============================================================
-                 UNDERFRAME WHEELS (Unsprung: locked directly to Rail Head y=224)
-                 ============================================================== -->
-            <!-- Rear Trailing Truck Wheel (r = 17, cx = 824, cy = 207) -->
-            <g class="wheel-rot" data-cx="824" data-cy="207" data-r="17" transform="translate(824, 207)">
-              <circle r="18.6" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="17" fill="url(#boiler-crimson)" stroke="#dfe4f2" stroke-width="2.2"/>
-              <circle r="13" fill="none" stroke="#181a22" stroke-width="1.6"/>
-              <g stroke="#1c1f29" stroke-width="2">
-                <line x1="-13" y1="0" x2="13" y2="0"/>
-                <line x1="0" y1="-13" x2="0" y2="13"/>
-                <line x1="-9.2" y1="-9.2" x2="9.2" y2="9.2"/>
-                <line x1="-9.2" y1="9.2" x2="9.2" y2="-9.2"/>
-              </g>
-              <circle r="5" fill="url(#polished-brass)"/>
+            <!-- Six rolling wheels, three axles in each bogie -->
+            
+      <g id="drive-wheel-1" class="engine-wheel" data-cx="838" data-cy="204" transform="translate(838,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+            
+      <g id="drive-wheel-2" class="engine-wheel" data-cx="900" data-cy="204" transform="translate(900,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+            
+      <g id="drive-wheel-3" class="engine-wheel" data-cx="962" data-cy="204" transform="translate(962,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+            
+      <g id="drive-wheel-4" class="engine-wheel" data-cx="1148" data-cy="204" transform="translate(1148,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+            
+      <g id="drive-wheel-5" class="engine-wheel" data-cx="1210" data-cy="204" transform="translate(1210,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+            
+      <g id="drive-wheel-6" class="engine-wheel" data-cx="1272" data-cy="204" transform="translate(1272,204)">
+        <circle r="23" fill="#080b0d" stroke="#9aa1a3" stroke-width="1.5"/>
+        <circle r="19.2" fill="#252c30" stroke="#687276" stroke-width="1.6"/>
+        <circle r="15.6" fill="#111719" stroke="#080b0d" stroke-width="1.2"/>
+        <g stroke="#778185" stroke-width="2.3" stroke-linecap="round">
+          <path d="M0 -14.5V14.5 M-12.55 -7.25L12.55 7.25 M-12.55 7.25L12.55 -7.25 M-14.5 0H14.5"/>
+        </g>
+        <circle r="6.2" fill="#8b9497" stroke="#d0d2ce" stroke-width="1.2"/>
+        <circle r="2.5" fill="#252c30"/>
+      </g>
+
+            <!-- Suspended air hoses and central drawgear -->
+            <g fill="none" stroke="#161c20" stroke-width="3">
+              <path d="M785 180 Q777 194 788 198"/>
+              <path d="M1330 180 Q1340 194 1330 198"/>
             </g>
-            <path d="M800 198 L848 198 L842 209 L806 209 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-
-            <!-- Front 4-Wheel Leading Bogie Truck (r = 15, cx = 1172 & 1222, cy = 209) -->
-            <g class="wheel-rot" data-cx="1172" data-cy="209" data-r="15" transform="translate(1172, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#9aa3ba" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#9aa3ba" stroke-width="1.8"/>
-            </g>
-            <g class="wheel-rot" data-cx="1222" data-cy="209" data-r="15" transform="translate(1222, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#9aa3ba" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#9aa3ba" stroke-width="1.8"/>
-            </g>
-            <path d="M1162 203 L1232 203 L1226 212 L1168 212 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-
-            <!-- 3 COUPLED 80-INCH BOXPOK / SPOKED DRIVING WHEELS (r = 33, cy = 191, flange r = 35)
-                 Note: Crankpin at (0, +14) [bottom], Counterweight crescent at (0, -21) [top, 180° opposite] -->
-            <g id="drive-wheel-1" transform="translate(902, 191)">
-              <circle r="35" fill="#1b1f2b" stroke="#78829c" stroke-width="0.9"/>
-              <circle r="33" fill="url(#boiler-crimson)" stroke="#e6ebf7" stroke-width="2.6"/>
-              <circle r="27.5" fill="#181a22"/>
-              <g stroke="#b81728" stroke-width="2.6">
-                <line x1="-27" y1="0" x2="27" y2="0"/>
-                <line x1="0" y1="-27" x2="0" y2="27"/>
-                <line x1="-19" y1="-19" x2="19" y2="19"/>
-                <line x1="-19" y1="19" x2="19" y2="-19"/>
-                <line x1="-25" y1="-10" x2="25" y2="10"/>
-                <line x1="-25" y1="10" x2="25" y2="-10"/>
-                <line x1="-10" y1="-25" x2="10" y2="25"/>
-                <line x1="-10" y1="25" x2="10" y2="-25"/>
-              </g>
-              <path d="M-21 -15 A26 26 0 0 1 21 -15 L12 -7 A14 14 0 0 0 -12 -7 Z" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle cx="0" cy="14" r="6.5" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle r="8" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.3"/>
-            </g>
-
-            <g id="drive-wheel-2" transform="translate(984, 191)">
-              <circle r="35" fill="#1b1f2b" stroke="#78829c" stroke-width="0.9"/>
-              <circle r="33" fill="url(#boiler-crimson)" stroke="#e6ebf7" stroke-width="2.6"/>
-              <circle r="27.5" fill="#181a22"/>
-              <g stroke="#b81728" stroke-width="2.6">
-                <line x1="-27" y1="0" x2="27" y2="0"/>
-                <line x1="0" y1="-27" x2="0" y2="27"/>
-                <line x1="-19" y1="-19" x2="19" y2="19"/>
-                <line x1="-19" y1="19" x2="19" y2="-19"/>
-                <line x1="-25" y1="-10" x2="25" y2="10"/>
-                <line x1="-25" y1="10" x2="25" y2="-10"/>
-                <line x1="-10" y1="-25" x2="10" y2="25"/>
-                <line x1="-10" y1="25" x2="10" y2="-25"/>
-              </g>
-              <path d="M-24 -12 A27 27 0 0 1 24 -12 L13 -5 A14 14 0 0 0 -13 -5 Z" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle cx="0" cy="14" r="7.2" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle r="8.5" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.3"/>
-            </g>
-
-            <g id="drive-wheel-3" transform="translate(1066, 191)">
-              <circle r="35" fill="#1b1f2b" stroke="#78829c" stroke-width="0.9"/>
-              <circle r="33" fill="url(#boiler-crimson)" stroke="#e6ebf7" stroke-width="2.6"/>
-              <circle r="27.5" fill="#181a22"/>
-              <g stroke="#b81728" stroke-width="2.6">
-                <line x1="-27" y1="0" x2="27" y2="0"/>
-                <line x1="0" y1="-27" x2="0" y2="27"/>
-                <line x1="-19" y1="-19" x2="19" y2="19"/>
-                <line x1="-19" y1="19" x2="19" y2="-19"/>
-                <line x1="-25" y1="-10" x2="25" y2="10"/>
-                <line x1="-25" y1="10" x2="25" y2="-10"/>
-                <line x1="-10" y1="-25" x2="10" y2="25"/>
-                <line x1="-10" y1="25" x2="10" y2="-25"/>
-              </g>
-              <path d="M-21 -15 A26 26 0 0 1 21 -15 L12 -7 A14 14 0 0 0 -12 -7 Z" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle cx="0" cy="14" r="6.5" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle r="8" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.3"/>
-            </g>
-
-            <!-- Brake Shoes & Brake Rigging Pull-Rods -->
-            <g fill="#2b303f" stroke="#14161e" stroke-width="1">
-              <path d="M934 176 A34 34 0 0 1 934 206 L938 206 A38 38 0 0 0 938 176 Z"/>
-              <path d="M1016 176 A34 34 0 0 1 1016 206 L1020 206 A38 38 0 0 0 1020 176 Z"/>
-              <path d="M1098 176 A34 34 0 0 1 1098 206 L1102 206 A38 38 0 0 0 1102 176 Z"/>
-            </g>
-            <line x1="936" y1="205" x2="1100" y2="205" stroke="#242836" stroke-width="1.8"/>
-
-            <!-- ==============================================================
-                 5. RIGID-BODY WALSCHAERTS VALVE GEAR & CYLINDER ASSEMBLY
-                 Exact circle-circle link lengths + Forward/Reverse Die Block
-                 ============================================================== -->
-            <g id="valve-gear-group">
-              <g id="cylinder-assembly">
-                <!-- Upper Piston Valve Chamber -->
-                <rect x="1166" y="156" width="52" height="18" rx="6" fill="url(#cast-iron)" stroke="#4c5368" stroke-width="1.2"/>
-                <rect x="1172" y="160" width="40" height="4" rx="1.5" fill="url(#polished-brass)"/>
-                <!-- Lower Main Power Cylinder -->
-                <rect x="1162" y="172" width="60" height="32" rx="7" fill="url(#cast-iron)" stroke="#525970" stroke-width="1.4"/>
-                <rect x="1169" y="177" width="46" height="5" rx="2" fill="url(#polished-brass)"/>
-                <!-- Hard shadow under valve chamber cast onto main cylinder -->
-                <rect x="1165" y="173" width="54" height="4.5" fill="#080a10" opacity="0.62"/>
-                <!-- Cylinder Relief Valves (front & rear cylinder ends) -->
-                <rect x="1172" y="204" width="6" height="5" rx="1" fill="url(#polished-brass)"/>
-                <rect x="1206" y="204" width="6" height="5" rx="1" fill="url(#polished-brass)"/>
-
-                <!-- Dual Alligator Crosshead Slidebars -->
-                <line x1="1104" y1="181" x2="1164" y2="181" stroke="#9aa3ba" stroke-width="2.6" stroke-linecap="round"/>
-                <line x1="1104" y1="195" x2="1164" y2="195" stroke="#9aa3ba" stroke-width="2.6" stroke-linecap="round"/>
-
-                <!-- Valve Gear Support Bracket & Reversing Lifting Shaft -->
-                <path d="M1046 156 L1062 156 L1058 172 L1050 172 Z" fill="url(#cast-iron)" stroke="#525970" stroke-width="1"/>
-                <line id="reach-rod" x1="880" y1="154" x2="1064" y2="154" stroke="#8f98b2" stroke-width="1.8" stroke-linecap="round"/>
-                <line id="lifting-arm" x1="1064" y1="154" x2="1076" y2="162" stroke="url(#forged-steel)" stroke-width="2.4" stroke-linecap="round"/>
-                <line id="lifting-link" x1="1076" y1="162" x2="1076" y2="168" stroke="url(#forged-steel)" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="1064" cy="154" r="2.4" fill="url(#polished-brass)"/>
-              </g>
-
-              <!-- Reciprocating Piston Rod & Valve Stem -->
-              <line id="valve-stem" x1="1132" y1="162.5" x2="1168" y2="162.5" stroke="#e4e8f5" stroke-width="2.6" stroke-linecap="round"/>
-              <line id="piston-rod" x1="1126" y1="188" x2="1164" y2="188" stroke="#f0f4ff" stroke-width="3.8" stroke-linecap="round"/>
-
-              <!-- Horizontal Coupling Side Rod + I-Beam Flute -->
-              <line id="coupling-rod" x1="902" y1="205" x2="1066" y2="205" stroke="url(#forged-steel)" stroke-width="6.4" stroke-linecap="round"/>
-              <line id="coupling-flute" x1="902" y1="205" x2="1066" y2="205" stroke="#3c4254" stroke-width="2" stroke-linecap="round"/>
-
-              <!-- Main Connecting Rod + I-Beam Flute -->
-              <line id="main-rod" x1="1126" y1="188" x2="984" y2="205" stroke="url(#forged-steel)" stroke-width="5.8" stroke-linecap="round"/>
-              <line id="main-flute" x1="1126" y1="188" x2="984" y2="205" stroke="#3c4254" stroke-width="1.8" stroke-linecap="round"/>
-
-              <!-- Walschaerts Eccentric Crank -->
-              <line id="eccentric-crank" x1="984" y1="205" x2="978" y2="196" stroke="url(#forged-steel)" stroke-width="3.8" stroke-linecap="round"/>
-              <!-- Eccentric Rod (Rigid Length L_ECC_ROD) -->
-              <line id="eccentric-rod" x1="978" y1="196" x2="1054" y2="177" stroke="url(#forged-steel)" stroke-width="2.8" stroke-linecap="round"/>
-              <!-- Slotted Curved Expansion Link (oscillates around trunnion 1054, 165.5) -->
-              <path id="expansion-link" d="M1054 154 Q1056 165.5 1054 177" fill="none" stroke="url(#forged-steel)" stroke-width="4.8" stroke-linecap="round"/>
-              <path id="expansion-slot" d="M1054 156 Q1055.6 165.5 1054 175" fill="none" stroke="#181a24" stroke-width="1.6" stroke-linecap="round"/>
-              <!-- Radius Rod (Rigid Length L_RADIUS) -->
-              <line id="radius-rod" x1="1054" y1="169" x2="1132" y2="162.5" stroke="url(#forged-steel)" stroke-width="2.8" stroke-linecap="round"/>
-              <!-- Union Link (Rigid Length L_UNION) -->
-              <line id="union-link" x1="1126" y1="198" x2="1134" y2="184" stroke="url(#forged-steel)" stroke-width="2.6" stroke-linecap="round"/>
-              <!-- Combination Lever (Rigid Length L_COMB) -->
-              <line id="combination-lever" x1="1134" y1="184" x2="1132" y2="162.5" stroke="url(#forged-steel)" stroke-width="3.2" stroke-linecap="round"/>
-
-              <!-- Alligator Crosshead Block & Drop Arm -->
-              <g id="crosshead-group" transform="translate(1126, 188)">
-                <rect x="-8" y="-8" width="16" height="16" rx="2.5" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.2"/>
-                <line x1="0" y1="6" x2="0" y2="11" stroke="#cfd6e6" stroke-width="3" stroke-linecap="round"/>
-                <circle r="3" fill="#181a22"/>
-              </g>
-
-              <!-- Brass Crankpin Journals, Die Block & Pivot Pins -->
-              <circle id="crankpin-1" cx="902" cy="205" r="4.2" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1"/>
-              <circle id="crankpin-2" cx="984" cy="205" r="5" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.1"/>
-              <circle id="crankpin-3" cx="1066" cy="205" r="4.2" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1"/>
-              <circle id="eccentric-pin" cx="978" cy="196" r="2.8" fill="url(#polished-brass)" stroke="#181a22" stroke-width="0.9"/>
-              <circle id="die-block-pin" cx="1054" cy="169" r="2.3" fill="url(#polished-brass)" stroke="#181a22" stroke-width="0.8"/>
-              <circle cx="1054" cy="165.5" r="2.5" fill="url(#polished-brass)" stroke="#181a22" stroke-width="0.9"/>
+            <g fill="#879091" stroke="#20282b" stroke-width="1.2">
+              <circle cx="789" cy="183" r="4"/>
+              <circle cx="1330" cy="183" r="4"/>
             </g>
           </g>
         </svg>
@@ -10016,7 +10047,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const REAR_COACH_PHASE = FRONT_COACH_PHASE + COACH_CENTER_PITCH;
   const FIRST_REPO_COACH_PHASE = REAR_COACH_PHASE + COACH_CENTER_PITCH;
 
-  const R_DRIVE = 33;          // Driving wheel rolling radius
+  const R_DRIVE = 23;          // Electric locomotive wheel rolling radius
   const R_CRANK = 14;          // Main crankpin throw radius
   const R_ECC = 6.2;           // Eccentric crank throw radius (90° + lap/lead angle from main crank)
   const ECC_LAP_ADVANCE = 0.21; // ~12° prototype steam-lap & lead advance angle
@@ -10038,11 +10069,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const L_UNION_LINK = 16.2;
   const L_COMB_LEVER = 22.0;
 
-  const driveWheels = [
-    { el: document.getElementById('drive-wheel-1'), cx: X_W1, cy: WHEEL_CY },
-    { el: document.getElementById('drive-wheel-2'), cx: X_W2, cy: WHEEL_CY },
-    { el: document.getElementById('drive-wheel-3'), cx: X_W3, cy: WHEEL_CY }
-  ];
+  const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map((el) => ({
+    el,
+    cx: Number(el.dataset.cx),
+    cy: Number(el.dataset.cy)
+  }));
 
   const smallWheels = [...document.querySelectorAll('.wheel-rot')]
     .filter((el) => !repoWagons.contains(el))
@@ -10535,141 +10566,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       w.el.setAttribute('transform', `translate(${w.cx}, ${w.cy}) rotate(${degSmall.toFixed(2)})`);
     }
 
-    // 4-Beats-Per-Revolution Exhaust Chuff synced to exact 90° quartered cylinder dead centers
-    const currentBeat = Math.floor((theta * 2) / Math.PI);
-    if (currentBeat !== lastChuffBeat) {
-      lastChuffBeat = currentBeat;
-      spawnExhaustChuff(dir, speedFactor, vel);
-      if (speedFactor < 0.35) spawnCylinderDrainSteam(dir, vel, currentBeat);
-    }
 
-    // Continuous buoyant smoke stream rising from the smokestack even between chuffs
-    smokeTimer += dt;
-    const smokeInterval = Math.max(0.055, 0.125 - speedFactor * 0.06);
-    if (smokeTimer >= smokeInterval) {
-      smokeTimer -= smokeInterval;
-      spawnRisingSmoke(dir, speedFactor, vel);
-    }
-
-    // 3. Coupled Crankpin & Side Coupling Rod Kinematics
-    const crankAngle = theta + Math.PI / 2;
-    const dx = Math.cos(crankAngle) * R_CRANK;
-    const dy = Math.sin(crankAngle) * R_CRANK;
-
-    const p1x = X_W1 + dx, p1y = WHEEL_CY + dy;
-    const p2x = X_W2 + dx, p2y = WHEEL_CY + dy;
-    const p3x = X_W3 + dx, p3y = WHEEL_CY + dy;
-
-    crankpin1.setAttribute('cx', p1x.toFixed(2));
-    crankpin1.setAttribute('cy', p1y.toFixed(2));
-    crankpin2.setAttribute('cx', p2x.toFixed(2));
-    crankpin2.setAttribute('cy', p2y.toFixed(2));
-    crankpin3.setAttribute('cx', p3x.toFixed(2));
-    crankpin3.setAttribute('cy', p3y.toFixed(2));
-
-    couplingRod.setAttribute('x1', p1x.toFixed(2));
-    couplingRod.setAttribute('y1', p1y.toFixed(2));
-    couplingRod.setAttribute('x2', p3x.toFixed(2));
-    couplingRod.setAttribute('y2', p3y.toFixed(2));
-    couplingFlute.setAttribute('x1', p1x.toFixed(2));
-    couplingFlute.setAttribute('y1', p1y.toFixed(2));
-    couplingFlute.setAttribute('x2', p3x.toFixed(2));
-    couplingFlute.setAttribute('y2', p3y.toFixed(2));
-
-    // 4. Exact Slider-Crank Main Connecting Rod & Crosshead
-    const verticalOffset = p2y - PISTON_Y;
-    const horizSpan = Math.sqrt(Math.max(0, L_MAIN_ROD * L_MAIN_ROD - verticalOffset * verticalOffset));
-    const crossX = p2x + horizSpan;
-
-    mainRod.setAttribute('x1', crossX.toFixed(2));
-    mainRod.setAttribute('y1', PISTON_Y);
-    mainRod.setAttribute('x2', p2x.toFixed(2));
-    mainRod.setAttribute('y2', p2y.toFixed(2));
-    mainFlute.setAttribute('x1', crossX.toFixed(2));
-    mainFlute.setAttribute('y1', PISTON_Y);
-    mainFlute.setAttribute('x2', p2x.toFixed(2));
-    mainFlute.setAttribute('y2', p2y.toFixed(2));
-
-    pistonRod.setAttribute('x1', crossX.toFixed(2));
-    crossheadGroup.setAttribute('transform', `translate(${crossX.toFixed(2)}, ${PISTON_Y})`);
-
-    // 5. Rigid-Body Walschaerts Valve Gear (Exact Circle-Circle Intersections + Lap/Lead Advance)
-    const eccAngle = crankAngle - Math.PI / 2 - ECC_LAP_ADVANCE;
-    const eccX = p2x + Math.cos(eccAngle) * R_ECC;
-    const eccY = p2y + Math.sin(eccAngle) * R_ECC;
-
-    eccentricCrank.setAttribute('x1', p2x.toFixed(2));
-    eccentricCrank.setAttribute('y1', p2y.toFixed(2));
-    eccentricCrank.setAttribute('x2', eccX.toFixed(2));
-    eccentricCrank.setAttribute('y2', eccY.toFixed(2));
-    eccentricPin.setAttribute('cx', eccX.toFixed(2));
-    eccentricPin.setAttribute('cy', eccY.toFixed(2));
-
-    // Bottom tail of Expansion Link hangs BELOW Trunnion (sign = +1 => y ≈ 177)
-    const linkBot = intersectCircles(TRUNNION_X, TRUNNION_Y, R_LINK_BOT, eccX, eccY, L_ECC_ROD, 1);
-    const linkPhi = Math.atan2(linkBot.y - TRUNNION_Y, linkBot.x - TRUNNION_X);
-    const linkTopX = TRUNNION_X - Math.cos(linkPhi) * R_LINK_TOP;
-    const linkTopY = TRUNNION_Y - Math.sin(linkPhi) * R_LINK_TOP;
-    const linkMidX = TRUNNION_X + Math.cos(linkPhi - Math.PI / 2) * 1.4;
-    const linkMidY = TRUNNION_Y + Math.sin(linkPhi - Math.PI / 2) * 1.4;
-
-    eccentricRod.setAttribute('x1', eccX.toFixed(2));
-    eccentricRod.setAttribute('y1', eccY.toFixed(2));
-    eccentricRod.setAttribute('x2', linkBot.x.toFixed(2));
-    eccentricRod.setAttribute('y2', linkBot.y.toFixed(2));
-
-    const linkPath = `M${linkTopX.toFixed(2)} ${linkTopY.toFixed(2)} Q${linkMidX.toFixed(2)} ${linkMidY.toFixed(2)} ${linkBot.x.toFixed(2)} ${linkBot.y.toFixed(2)}`;
-    expansionLink.setAttribute('d', linkPath);
-    expansionSlot.setAttribute('d', linkPath);
-
-    // Die Block rides inside the curved expansion link slot based on Reverser Cutoff
-    const dieX = TRUNNION_X + Math.cos(linkPhi) * (R_LINK_BOT * reverserRatio);
-    const dieY = TRUNNION_Y + Math.sin(linkPhi) * (R_LINK_BOT * reverserRatio);
-    dieBlockPin.setAttribute('cx', dieX.toFixed(2));
-    dieBlockPin.setAttribute('cy', dieY.toFixed(2));
-
-    // Lifting arm & reach rod track the die block elevation
-    const liftTipY = dieY - 1.5;
-    reachRod.setAttribute('x2', (1064 + reverserRatio * 3).toFixed(2));
-    liftingArm.setAttribute('x1', (1064 + reverserRatio * 3).toFixed(2));
-    liftingArm.setAttribute('x2', (dieX + 20).toFixed(2));
-    liftingArm.setAttribute('y2', (liftTipY - 6).toFixed(2));
-    liftingLink.setAttribute('x1', (dieX + 20).toFixed(2));
-    liftingLink.setAttribute('y1', (liftTipY - 6).toFixed(2));
-    liftingLink.setAttribute('x2', (dieX + 20).toFixed(2));
-    liftingLink.setAttribute('y2', liftTipY.toFixed(2));
-
-    // Exact rigid intersection of Radius Rod (L_RADIUS_ROD) with Valve Stem Line (VALVE_Y)
-    const radDy = VALVE_Y - dieY;
-    const radDx = Math.sqrt(Math.max(0, L_RADIUS_ROD * L_RADIUS_ROD - radDy * radDy));
-    const combTopX = dieX + radDx;
-    const combTopY = VALVE_Y;
-
-    radiusRod.setAttribute('x1', dieX.toFixed(2));
-    radiusRod.setAttribute('y1', dieY.toFixed(2));
-    radiusRod.setAttribute('x2', combTopX.toFixed(2));
-    radiusRod.setAttribute('y2', combTopY.toFixed(2));
-
-    // Crosshead drop-arm pin at (crossX, PISTON_Y + 10)
-    const dropX = crossX;
-    const dropY = PISTON_Y + 10;
-
-    // Bottom of Combination Lever hangs BELOW Valve Stem (sign = +1 => y ≈ 184)
-    const combBot = intersectCircles(combTopX, combTopY, L_COMB_LEVER, dropX, dropY, L_UNION_LINK, 1);
-
-    unionLink.setAttribute('x1', dropX.toFixed(2));
-    unionLink.setAttribute('y1', dropY.toFixed(2));
-    unionLink.setAttribute('x2', combBot.x.toFixed(2));
-    unionLink.setAttribute('y2', combBot.y.toFixed(2));
-
-    combinationLever.setAttribute('x1', combBot.x.toFixed(2));
-    combinationLever.setAttribute('y1', combBot.y.toFixed(2));
-    combinationLever.setAttribute('x2', combTopX.toFixed(2));
-    combinationLever.setAttribute('y2', combTopY.toFixed(2));
-
-    valveStem.setAttribute('x1', combTopX.toFixed(2));
-
-    updateSteam(dt);
   }
 
   syncRunwayLength();
