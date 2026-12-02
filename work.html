@@ -10242,11 +10242,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const recentlyScrolled = (now - lastScrollTime) < 600;
 
     if (recentlyScrolled) {
-      const scrollBlend = 1 - Math.exp(-22 * dt);
-      currentProgress += (targetProgress - currentProgress) * scrollBlend;
-      if (Math.abs(targetProgress - currentProgress) < 0.00002) {
-        currentProgress = targetProgress;
-      }
+      // Scroll is already sampled once per animation frame. A second easing
+      // layer makes the train lag behind fast or irregular scroll frames.
+      // Follow the sampled position directly; velocity and suspension remain
+      // filtered independently in updateKinematics().
+      currentProgress = targetProgress;
       currentCruiseVel = 0;
     } else {
       const cruiseBlend = 1 - Math.exp(-3.2 * dt);
