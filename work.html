@@ -9986,17 +9986,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     totalTime += dt;
 
     targetProgress = getScrollProgress();
-    const scrollDelta = Math.abs(targetProgress - currentProgress);
-    const recentlyScrolled = (now - lastScrollTime) < 650 || scrollDelta > 0.0015;
+    const recentlyScrolled = (now - lastScrollTime) < 650;
 
     if (reduced) {
       currentProgress = targetProgress;
-    } else {
+    } else if (recentlyScrolled) {
+      // While the visitor scrolls, keep the train locked to page progress.
       const ease = 1 - Math.exp(-12 * dt);
       currentProgress += (targetProgress - currentProgress) * ease;
-      if (scrollDelta < 0.0001) {
+      if (Math.abs(targetProgress - currentProgress) < 0.0001) {
         currentProgress = targetProgress;
       }
+    } else {
+      // When scrolling stops, keep the whole consist moving across the scene.
+      // Do not compare auto-cruise progress with page scroll progress, or the
+      // difference would incorrectly keep the scroll state active forever.
+      const rigW = trainRig.offsetWidth || 1000;
+      const travelDistance = window.innerWidth + repoWagonsWidth + rigW * 0.42;
+      const cruisePixelsPerSecond = autoCruiseVel * (rigW / SVG_W);
+      currentProgress += (cruisePixelsPerSecond * dt) / Math.max(1, travelDistance);
+      if (currentProgress >= 1) currentProgress = 0;
     }
 
     updateKinematics(currentProgress, dt, !recentlyScrolled);
@@ -10009,7 +10018,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 })();
 </script>
 </section>
-<footer class="footer"><a href="index.html">KAELITH69</a></footer>
+
 
 
 
