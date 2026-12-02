@@ -514,6 +514,149 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #repo-preview-github svg{width:18px;height:18px;fill:currentColor}
 @media(max-width:620px){#repo-preview-card{top:auto;right:15px;bottom:calc(16px + env(safe-area-inset-bottom));left:15px;width:auto;padding:14px 15px 12px;transform:translate3d(0,7px,0) rotate(-.35deg);transform-origin:bottom center}#repo-preview-card.is-visible{transform:translate3d(0,0,0) rotate(-.35deg)}.repo-preview-title{font-size:32px;margin-bottom:6px}.repo-preview-description{font-size:12px;line-height:1.28;margin-bottom:9px}.repo-preview-stats{gap:8px}}
 @media(prefers-reduced-motion:reduce){#repo-preview-card,#repo-preview-github{transition:none}}
+
+ 
+/* FULL COMIC TRAIN ART DIRECTION */
+.locomotive-showcase{
+  --bg-top:#244BFF;
+  --bg-bot:#101B55;
+  --rail-top:#F1EBDD;
+  --rail-web:#171717;
+  --tie-wood:#FF4D00;
+  --ballast:#171717;
+  --pole-ink:rgba(23,23,23,.72);
+  --ground-shadow:#171717;
+  --hard-shadow:#171717;
+  background:#171717;
+}
+.locomotive-showcase .sky-backdrop{
+  background:
+    radial-gradient(ellipse at 76% 24%,rgba(217,240,74,.2),transparent 28%),
+    linear-gradient(180deg,#244BFF 0%,#1935A8 58%,#111B4D 100%);
+}
+.locomotive-showcase .sky-backdrop::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
+  background-image:radial-gradient(#F1EBDD 1.15px,transparent 1.55px);
+  background-size:9px 9px;
+  mask-image:linear-gradient(130deg,#000 0 28%,transparent 78%);
+}
+.locomotive-showcase .sky-stars{opacity:1}
+.locomotive-showcase .sky-moon{
+  background:#D9F04A;border:5px solid #171717;
+  box-shadow:7px 7px 0 #171717,0 0 0 10px rgba(217,240,74,.16);
+  opacity:1;
+}
+.locomotive-showcase .sky-moon::after{border:3px solid #171717;opacity:.55}
+.locomotive-showcase .sky-clouds{
+  filter:drop-shadow(5px 6px 0 #171717);
+  opacity:.94;
+}
+.locomotive-showcase .sky-clouds--high{
+  background-image:
+    radial-gradient(ellipse 170px 30px at 12% 65%,#F1EBDD 0 67%,transparent 69%),
+    radial-gradient(ellipse 230px 42px at 20% 56%,#F1EBDD 0 66%,transparent 68%),
+    radial-gradient(ellipse 150px 27px at 29% 72%,#D9F04A 0 65%,transparent 68%),
+    radial-gradient(ellipse 190px 34px at 55% 46%,#F1EBDD 0 66%,transparent 69%),
+    radial-gradient(ellipse 240px 40px at 64% 58%,#F1EBDD 0 66%,transparent 69%),
+    radial-gradient(ellipse 180px 32px at 86% 68%,#D9F04A 0 65%,transparent 68%);
+}
+.locomotive-showcase .sky-clouds--low{
+  background-image:
+    radial-gradient(ellipse 220px 36px at 8% 58%,#E83F78 0 65%,transparent 68%),
+    radial-gradient(ellipse 170px 28px at 17% 48%,#F1EBDD 0 66%,transparent 69%),
+    radial-gradient(ellipse 260px 43px at 39% 66%,#F1EBDD 0 65%,transparent 68%),
+    radial-gradient(ellipse 190px 31px at 49% 52%,#D9F04A 0 65%,transparent 68%),
+    radial-gradient(ellipse 240px 40px at 76% 62%,#F1EBDD 0 65%,transparent 68%),
+    radial-gradient(ellipse 170px 28px at 91% 48%,#E83F78 0 65%,transparent 68%);
+}
+.locomotive-showcase .sky-ridge--far{
+  background:#E83F78;filter:drop-shadow(5px 5px 0 #171717);opacity:1;
+}
+.locomotive-showcase .sky-ridge--near{
+  background:#101B55;filter:drop-shadow(5px 5px 0 #171717);opacity:1;
+}
+.locomotive-showcase .lineside-parallax{
+  background-image:
+    linear-gradient(to right,rgba(23,23,23,.8) 4px,transparent 4px),
+    linear-gradient(to right,rgba(23,23,23,.8) 3px,transparent 3px);
+}
+.locomotive-showcase .railway-track{
+  background:#171717;border-top:4px solid #171717;
+  box-shadow:0 -5px 0 #D9F04A;
+}
+.locomotive-showcase .railway-ballast{
+  background:repeating-linear-gradient(135deg,#171717 0 8px,#244BFF 8px 12px);
+  border-top:3px solid #F1EBDD;
+}
+.locomotive-showcase .railway-ties{
+  background-image:repeating-linear-gradient(to right,#FF4D00 0 14px,transparent 14px 32px);
+  filter:drop-shadow(2px 2px 0 #171717);
+}
+.locomotive-showcase .railway-rail{
+  background:linear-gradient(180deg,#F1EBDD 0 32%,#171717 34% 78%,#080808 100%);
+  border-top:2px solid #171717;
+  box-shadow:0 3px 0 #171717,0 6px 0 #D9F04A;
+}
+.locomotive-showcase .railway-shadow{
+  background:#171717;filter:none;opacity:.9;height:11px;
+}
+.locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit{
+  filter:drop-shadow(5px 6px 0 #171717);
+}
+.locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit,
+.locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit *{
+  stroke-linejoin:round;
+}
+.locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit{
+  stroke:#171717;stroke-width:1.8;
+}
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop,
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop-color{stop-color:#244BFF}
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(1){stop-color:#5274FF}
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(2){stop-color:#244BFF}
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(3){stop-color:#1935B8}
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(4){stop-color:#101B55}
+.locomotive-showcase .train-rig #repo-wagons #repo-polished-brass stop{stop-color:#D9F04A}
+.locomotive-showcase .train-rig #repo-wagons #repo-window-warm stop{stop-color:#F1EBDD}
+.locomotive-showcase .train-rig #repo-wagons #repo-roof-slate stop{stop-color:#171717}
+.locomotive-showcase .train-rig #repo-wagons #repo-cast-iron stop{stop-color:#171717}
+.locomotive-showcase .train-rig svg:not(#repo-wagons){
+  filter:drop-shadow(7px 7px 0 #171717) saturate(1.18) contrast(1.12);
+}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #locomotive,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #loco-tender,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-front,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-rear{
+  stroke:#171717;stroke-width:1.25;stroke-linejoin:round;
+  filter:drop-shadow(3px 3px 0 #171717);
+}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop{
+  stop-color:#244BFF;
+}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(1){stop-color:#5274FF}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(2){stop-color:#244BFF}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(3){stop-color:#1935B8}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(4){stop-color:#101B55}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(1){stop-color:#FF4D00}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(2){stop-color:#F04A16}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(3){stop-color:#C52D08}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(4){stop-color:#7D1C08}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #boiler-crimson stop:nth-child(5){stop-color:#421006}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #polished-brass stop{stop-color:#D9F04A}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #window-warm stop{stop-color:#F1EBDD}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #roof-slate stop,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cast-iron stop{stop-color:#171717}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #locomotive > g,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #loco-tender > g,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-front > g,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-rear > g{
+  stroke-linejoin:round;
+}
+@media(max-width:620px){
+  .locomotive-showcase .sky-clouds{filter:drop-shadow(3px 4px 0 #171717)}
+  .locomotive-showcase .train-rig svg:not(#repo-wagons){filter:drop-shadow(4px 5px 0 #171717) saturate(1.15) contrast(1.1)}
+}
+
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
