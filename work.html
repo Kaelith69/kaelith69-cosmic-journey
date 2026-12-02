@@ -9496,7 +9496,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                 <stop offset=".42" stop-color="#70858b" stop-opacity=".16"/>
                 <stop offset="1" stop-color="#090e12" stop-opacity="0"/>
               </linearGradient>
-            </defs>
+            
+              <linearGradient id="ir-wheel-tire" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#3d4649"/>
+                <stop offset=".18" stop-color="#151b1e"/>
+                <stop offset=".72" stop-color="#080d10"/>
+                <stop offset="1" stop-color="#303a3d"/>
+              </linearGradient>
+              <linearGradient id="ir-wheel-web" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#5b6568"/>
+                <stop offset=".28" stop-color="#303a3e"/>
+                <stop offset=".72" stop-color="#171f22"/>
+                <stop offset="1" stop-color="#414b4e"/>
+              </linearGradient>
+              <linearGradient id="ir-wheel-hub" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#c0c7c5"/>
+                <stop offset=".35" stop-color="#687376"/>
+                <stop offset=".72" stop-color="#303a3d"/>
+                <stop offset="1" stop-color="#929c9d"/>
+              </linearGradient>
+</defs>
 
             <g id="loco-sprung">
               <!-- Match the tall, compact side profile of the reference locomotive. -->
@@ -9550,77 +9569,149 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                 <path d="M-25 19 H27" stroke="#b4b8b5" stroke-width="1.2"/>
               </g>
 
-<g id="drive-wheel-1" class="engine-wheel" data-cx="824" data-cy="203" data-r="21" transform="translate(824,203)">
-        <!-- Machined steel tyre and dark monobloc wheel web -->
-        <circle r="21" fill="#090c0e" stroke="#9ba3a4" stroke-width="1.35"/>
-        <circle r="19.1" fill="#242b2e" stroke="#050809" stroke-width="1.1"/>
-        <circle r="17.2" fill="#080d0f" stroke="#667174" stroke-width="1"/>
-        <circle r="15.5" fill="#30383b" stroke="#0a0f11" stroke-width=".9"/>
-        <circle r="12.2" fill="#1a2225" stroke="#778185" stroke-width=".8"/>
-        <g class="wheel-lightening-holes"><circle cx="0.00" cy="-8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="-4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="0.00" cy="8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="-4.18" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/></g>
-        <circle r="6.1" fill="#858e90" stroke="#d6d9d5" stroke-width="1.05"/>
-        <circle r="4.15" fill="#3a4448" stroke="#141a1d" stroke-width=".85"/>
-        <circle r="2.05" fill="#aab1ae" stroke="#293235" stroke-width=".7"/>
+<g id="drive-wheel-1" class="engine-wheel" data-cx="824" data-cy="201.9" data-r="22.1" transform="translate(824,201.9)">
+        <!-- Outer tyre, machined flange and recessed steel wheel web -->
+        <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
+        <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
+        <circle r="18.65" fill="#0a1013" stroke="#354044" stroke-width=".8"/>
+        <circle r="16.25" fill="url(#ir-wheel-web)" stroke="#101719" stroke-width=".85"/>
+        <!-- Six substantial cast spokes, not decorative car alloy holes -->
+        <g fill="url(#ir-wheel-hub)" stroke="#11181b" stroke-width=".62" stroke-linejoin="round">
+          <path transform="rotate(0)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(60)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(120)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(180)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(240)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(300)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+        </g>
+        <circle r="14.45" fill="none" stroke="#778184" stroke-width=".55" opacity=".78"/>
+        <!-- Axle boss and pressed steel dust cap -->
+        <circle r="6.75" fill="#11181b" stroke="#879194" stroke-width=".85"/>
+        <circle r="5.65" fill="url(#ir-wheel-hub)" stroke="#20292d" stroke-width=".8"/>
+        <circle r="4.35" fill="#293337" stroke="#a8b0ae" stroke-width=".65"/>
+        <g><circle cx="0.00" cy="-5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="-2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="0.00" cy="5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="-2.58" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/></g>
+        <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
+        <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-2" class="engine-wheel" data-cx="899" data-cy="203" data-r="21" transform="translate(899,203)">
-        <!-- Machined steel tyre and dark monobloc wheel web -->
-        <circle r="21" fill="#090c0e" stroke="#9ba3a4" stroke-width="1.35"/>
-        <circle r="19.1" fill="#242b2e" stroke="#050809" stroke-width="1.1"/>
-        <circle r="17.2" fill="#080d0f" stroke="#667174" stroke-width="1"/>
-        <circle r="15.5" fill="#30383b" stroke="#0a0f11" stroke-width=".9"/>
-        <circle r="12.2" fill="#1a2225" stroke="#778185" stroke-width=".8"/>
-        <g class="wheel-lightening-holes"><circle cx="0.00" cy="-8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="-4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="0.00" cy="8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="-4.18" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/></g>
-        <circle r="6.1" fill="#858e90" stroke="#d6d9d5" stroke-width="1.05"/>
-        <circle r="4.15" fill="#3a4448" stroke="#141a1d" stroke-width=".85"/>
-        <circle r="2.05" fill="#aab1ae" stroke="#293235" stroke-width=".7"/>
+              <g id="drive-wheel-2" class="engine-wheel" data-cx="899" data-cy="201.9" data-r="22.1" transform="translate(899,201.9)">
+        <!-- Outer tyre, machined flange and recessed steel wheel web -->
+        <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
+        <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
+        <circle r="18.65" fill="#0a1013" stroke="#354044" stroke-width=".8"/>
+        <circle r="16.25" fill="url(#ir-wheel-web)" stroke="#101719" stroke-width=".85"/>
+        <!-- Six substantial cast spokes, not decorative car alloy holes -->
+        <g fill="url(#ir-wheel-hub)" stroke="#11181b" stroke-width=".62" stroke-linejoin="round">
+          <path transform="rotate(0)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(60)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(120)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(180)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(240)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(300)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+        </g>
+        <circle r="14.45" fill="none" stroke="#778184" stroke-width=".55" opacity=".78"/>
+        <!-- Axle boss and pressed steel dust cap -->
+        <circle r="6.75" fill="#11181b" stroke="#879194" stroke-width=".85"/>
+        <circle r="5.65" fill="url(#ir-wheel-hub)" stroke="#20292d" stroke-width=".8"/>
+        <circle r="4.35" fill="#293337" stroke="#a8b0ae" stroke-width=".65"/>
+        <g><circle cx="0.00" cy="-5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="-2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="0.00" cy="5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="-2.58" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/></g>
+        <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
+        <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-3" class="engine-wheel" data-cx="973" data-cy="203" data-r="21" transform="translate(973,203)">
-        <!-- Machined steel tyre and dark monobloc wheel web -->
-        <circle r="21" fill="#090c0e" stroke="#9ba3a4" stroke-width="1.35"/>
-        <circle r="19.1" fill="#242b2e" stroke="#050809" stroke-width="1.1"/>
-        <circle r="17.2" fill="#080d0f" stroke="#667174" stroke-width="1"/>
-        <circle r="15.5" fill="#30383b" stroke="#0a0f11" stroke-width=".9"/>
-        <circle r="12.2" fill="#1a2225" stroke="#778185" stroke-width=".8"/>
-        <g class="wheel-lightening-holes"><circle cx="0.00" cy="-8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="-4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="0.00" cy="8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="-4.18" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/></g>
-        <circle r="6.1" fill="#858e90" stroke="#d6d9d5" stroke-width="1.05"/>
-        <circle r="4.15" fill="#3a4448" stroke="#141a1d" stroke-width=".85"/>
-        <circle r="2.05" fill="#aab1ae" stroke="#293235" stroke-width=".7"/>
+              <g id="drive-wheel-3" class="engine-wheel" data-cx="973" data-cy="201.9" data-r="22.1" transform="translate(973,201.9)">
+        <!-- Outer tyre, machined flange and recessed steel wheel web -->
+        <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
+        <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
+        <circle r="18.65" fill="#0a1013" stroke="#354044" stroke-width=".8"/>
+        <circle r="16.25" fill="url(#ir-wheel-web)" stroke="#101719" stroke-width=".85"/>
+        <!-- Six substantial cast spokes, not decorative car alloy holes -->
+        <g fill="url(#ir-wheel-hub)" stroke="#11181b" stroke-width=".62" stroke-linejoin="round">
+          <path transform="rotate(0)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(60)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(120)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(180)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(240)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(300)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+        </g>
+        <circle r="14.45" fill="none" stroke="#778184" stroke-width=".55" opacity=".78"/>
+        <!-- Axle boss and pressed steel dust cap -->
+        <circle r="6.75" fill="#11181b" stroke="#879194" stroke-width=".85"/>
+        <circle r="5.65" fill="url(#ir-wheel-hub)" stroke="#20292d" stroke-width=".8"/>
+        <circle r="4.35" fill="#293337" stroke="#a8b0ae" stroke-width=".65"/>
+        <g><circle cx="0.00" cy="-5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="-2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="0.00" cy="5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="-2.58" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/></g>
+        <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
+        <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-4" class="engine-wheel" data-cx="1138" data-cy="203" data-r="21" transform="translate(1138,203)">
-        <!-- Machined steel tyre and dark monobloc wheel web -->
-        <circle r="21" fill="#090c0e" stroke="#9ba3a4" stroke-width="1.35"/>
-        <circle r="19.1" fill="#242b2e" stroke="#050809" stroke-width="1.1"/>
-        <circle r="17.2" fill="#080d0f" stroke="#667174" stroke-width="1"/>
-        <circle r="15.5" fill="#30383b" stroke="#0a0f11" stroke-width=".9"/>
-        <circle r="12.2" fill="#1a2225" stroke="#778185" stroke-width=".8"/>
-        <g class="wheel-lightening-holes"><circle cx="0.00" cy="-8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="-4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="0.00" cy="8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="-4.18" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/></g>
-        <circle r="6.1" fill="#858e90" stroke="#d6d9d5" stroke-width="1.05"/>
-        <circle r="4.15" fill="#3a4448" stroke="#141a1d" stroke-width=".85"/>
-        <circle r="2.05" fill="#aab1ae" stroke="#293235" stroke-width=".7"/>
+              <g id="drive-wheel-4" class="engine-wheel" data-cx="1138" data-cy="201.9" data-r="22.1" transform="translate(1138,201.9)">
+        <!-- Outer tyre, machined flange and recessed steel wheel web -->
+        <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
+        <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
+        <circle r="18.65" fill="#0a1013" stroke="#354044" stroke-width=".8"/>
+        <circle r="16.25" fill="url(#ir-wheel-web)" stroke="#101719" stroke-width=".85"/>
+        <!-- Six substantial cast spokes, not decorative car alloy holes -->
+        <g fill="url(#ir-wheel-hub)" stroke="#11181b" stroke-width=".62" stroke-linejoin="round">
+          <path transform="rotate(0)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(60)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(120)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(180)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(240)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(300)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+        </g>
+        <circle r="14.45" fill="none" stroke="#778184" stroke-width=".55" opacity=".78"/>
+        <!-- Axle boss and pressed steel dust cap -->
+        <circle r="6.75" fill="#11181b" stroke="#879194" stroke-width=".85"/>
+        <circle r="5.65" fill="url(#ir-wheel-hub)" stroke="#20292d" stroke-width=".8"/>
+        <circle r="4.35" fill="#293337" stroke="#a8b0ae" stroke-width=".65"/>
+        <g><circle cx="0.00" cy="-5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="-2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="0.00" cy="5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="-2.58" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/></g>
+        <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
+        <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-5" class="engine-wheel" data-cx="1213" data-cy="203" data-r="21" transform="translate(1213,203)">
-        <!-- Machined steel tyre and dark monobloc wheel web -->
-        <circle r="21" fill="#090c0e" stroke="#9ba3a4" stroke-width="1.35"/>
-        <circle r="19.1" fill="#242b2e" stroke="#050809" stroke-width="1.1"/>
-        <circle r="17.2" fill="#080d0f" stroke="#667174" stroke-width="1"/>
-        <circle r="15.5" fill="#30383b" stroke="#0a0f11" stroke-width=".9"/>
-        <circle r="12.2" fill="#1a2225" stroke="#778185" stroke-width=".8"/>
-        <g class="wheel-lightening-holes"><circle cx="0.00" cy="-8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="-4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="0.00" cy="8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="-4.18" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/></g>
-        <circle r="6.1" fill="#858e90" stroke="#d6d9d5" stroke-width="1.05"/>
-        <circle r="4.15" fill="#3a4448" stroke="#141a1d" stroke-width=".85"/>
-        <circle r="2.05" fill="#aab1ae" stroke="#293235" stroke-width=".7"/>
+              <g id="drive-wheel-5" class="engine-wheel" data-cx="1213" data-cy="201.9" data-r="22.1" transform="translate(1213,201.9)">
+        <!-- Outer tyre, machined flange and recessed steel wheel web -->
+        <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
+        <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
+        <circle r="18.65" fill="#0a1013" stroke="#354044" stroke-width=".8"/>
+        <circle r="16.25" fill="url(#ir-wheel-web)" stroke="#101719" stroke-width=".85"/>
+        <!-- Six substantial cast spokes, not decorative car alloy holes -->
+        <g fill="url(#ir-wheel-hub)" stroke="#11181b" stroke-width=".62" stroke-linejoin="round">
+          <path transform="rotate(0)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(60)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(120)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(180)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(240)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(300)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+        </g>
+        <circle r="14.45" fill="none" stroke="#778184" stroke-width=".55" opacity=".78"/>
+        <!-- Axle boss and pressed steel dust cap -->
+        <circle r="6.75" fill="#11181b" stroke="#879194" stroke-width=".85"/>
+        <circle r="5.65" fill="url(#ir-wheel-hub)" stroke="#20292d" stroke-width=".8"/>
+        <circle r="4.35" fill="#293337" stroke="#a8b0ae" stroke-width=".65"/>
+        <g><circle cx="0.00" cy="-5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="-2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="0.00" cy="5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="-2.58" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/></g>
+        <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
+        <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-6" class="engine-wheel" data-cx="1288" data-cy="203" data-r="21" transform="translate(1288,203)">
-        <!-- Machined steel tyre and dark monobloc wheel web -->
-        <circle r="21" fill="#090c0e" stroke="#9ba3a4" stroke-width="1.35"/>
-        <circle r="19.1" fill="#242b2e" stroke="#050809" stroke-width="1.1"/>
-        <circle r="17.2" fill="#080d0f" stroke="#667174" stroke-width="1"/>
-        <circle r="15.5" fill="#30383b" stroke="#0a0f11" stroke-width=".9"/>
-        <circle r="12.2" fill="#1a2225" stroke="#778185" stroke-width=".8"/>
-        <g class="wheel-lightening-holes"><circle cx="0.00" cy="-8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="-4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="0.00" cy="8.35" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="4.17" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/><circle cx="-7.23" cy="-4.18" r="1.65" fill="#080d0f" stroke="#697477" stroke-width=".55"/></g>
-        <circle r="6.1" fill="#858e90" stroke="#d6d9d5" stroke-width="1.05"/>
-        <circle r="4.15" fill="#3a4448" stroke="#141a1d" stroke-width=".85"/>
-        <circle r="2.05" fill="#aab1ae" stroke="#293235" stroke-width=".7"/>
+              <g id="drive-wheel-6" class="engine-wheel" data-cx="1288" data-cy="201.9" data-r="22.1" transform="translate(1288,201.9)">
+        <!-- Outer tyre, machined flange and recessed steel wheel web -->
+        <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
+        <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
+        <circle r="18.65" fill="#0a1013" stroke="#354044" stroke-width=".8"/>
+        <circle r="16.25" fill="url(#ir-wheel-web)" stroke="#101719" stroke-width=".85"/>
+        <!-- Six substantial cast spokes, not decorative car alloy holes -->
+        <g fill="url(#ir-wheel-hub)" stroke="#11181b" stroke-width=".62" stroke-linejoin="round">
+          <path transform="rotate(0)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(60)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(120)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(180)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(240)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+          <path transform="rotate(300)" d="M-2.45 -5.35 L-2.15 -15.25 Q0 -16.45 2.15 -15.25 L2.45 -5.35 Q0 -4.45 -2.45 -5.35 Z"/>
+        </g>
+        <circle r="14.45" fill="none" stroke="#778184" stroke-width=".55" opacity=".78"/>
+        <!-- Axle boss and pressed steel dust cap -->
+        <circle r="6.75" fill="#11181b" stroke="#879194" stroke-width=".85"/>
+        <circle r="5.65" fill="url(#ir-wheel-hub)" stroke="#20292d" stroke-width=".8"/>
+        <circle r="4.35" fill="#293337" stroke="#a8b0ae" stroke-width=".65"/>
+        <g><circle cx="0.00" cy="-5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="-2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="0.00" cy="5.15" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="2.57" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/><circle cx="-4.46" cy="-2.58" r=".62" fill="#d0d5d2" stroke="#222a2d" stroke-width=".35"/></g>
+        <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
+        <circle r=".85" fill="#303a3d"/>
       </g>
                             <!-- Main double-cab red locomotive shell -->
               <path d="M810 55 L1308 55 L1334 88 L1334 153 L1314 180 L800 180 L780 153 L780 88 Z"
