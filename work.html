@@ -295,10 +295,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     const dt=Math.min(32,time-(lastTime||time));lastTime=time;
     const active=selectedId!==null;
     rows.forEach((r,i)=>{
-      const base=baseWidths[i]||1;
+      const gap=parseFloat(getComputedStyle(r.track).gap)||r.baseGap||14;
+      const period=r.items.slice(0,visible.length).reduce((sum,item)=>{const base=itemBaseSizes.get(item)||{width:250};const p=selectionProgress.get(item)||0;return sum+base.width*(1+p*1.12)+gap},0);
+      const loop=period||baseWidths[i]||1;baseWidths[i]=loop;
       offsets[i]+=velocity[i];
       velocity[i]*=.91;
-      const loop=base;
       if(offsets[i]<-loop*2)offsets[i]+=loop;
       if(offsets[i]>0)offsets[i]-=loop;
       r.track.style.transform="translate3d("+offsets[i]+"px,0,0)";
