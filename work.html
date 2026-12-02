@@ -257,11 +257,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   overflow: visible;
 }
 
-/* Distant lineside telegraph poles parallax layer */
+/* Extended repeating layer moves on the compositor instead of repainting its background. */
 .lineside-parallax {
-  --pole-offset: 0px;
   position: absolute;
-  inset: auto 0 0 0;
+  left: -480px;
+  right: -480px;
+  bottom: 0;
   height: 360px;
   pointer-events: none;
   z-index: 0;
@@ -269,8 +270,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     linear-gradient(to right, var(--pole-ink) 3px, transparent 3px),
     linear-gradient(to right, var(--pole-ink) 2px, transparent 2px);
   background-size: 480px 260px, 480px 14px;
-  background-position: var(--pole-offset) bottom, calc(var(--pole-offset) - 18px) calc(100% - 238px);
+  background-position: 0 bottom, -18px calc(100% - 238px);
   background-repeat: repeat-x;
+  will-change: transform;
 }
 
 .corridor {
@@ -333,10 +335,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 .railway-ties {
   --tie-pitch: 32px;
-  --track-offset: 0px;
   position: absolute;
-  left: 0;
-  right: 0;
+  left: -32px;
+  right: -32px;
   bottom: calc(9px * var(--rail-scale));
   height: calc(9px * var(--rail-scale));
   background-image: repeating-linear-gradient(
@@ -346,7 +347,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     transparent calc(14px * var(--rail-scale)),
     transparent var(--tie-pitch)
   );
-  background-position: var(--track-offset) 0;
+  background-position: 0 0;
+  will-change: transform;
 }
 
 .railway-rail {
@@ -9407,6 +9409,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
   // Locomotive Mechanical Geometry (SVG Units)
   const SVG_W = 1380;
+  const REPO_VIEWBOX_MIN_X = -22682;
+  const REPO_VIEWBOX_WIDTH = 22682;
 
   // Coach centers are 267 SVG units apart along the full consist.
   // Phase offsets are anchored to the original front and rear coaches.
@@ -9443,19 +9447,52 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     { el: document.getElementById('drive-wheel-3'), cx: X_W3, cy: WHEEL_CY }
   ];
 
-  const smallWheels = [...document.querySelectorAll('.wheel-rot')].map((el) => ({
-    el,
-    cx: parseFloat(el.dataset.cx),
-    cy: parseFloat(el.dataset.cy),
-    r: parseFloat(el.dataset.r)
-  }));
+  const smallWheels = [...document.querySelectorAll('.wheel-rot')]
+    .filter((el) => !repoWagons.contains(el))
+    .map((el) => ({
+      el,
+      cx: Number(el.dataset.cx),
+      cy: Number(el.dataset.cy),
+      r: Number(el.dataset.r)
+    }));
 
-  const repoCarriageUnits = [...document.querySelectorAll('.repo-carriage-unit')].map((el) => ({
-    el,
-    baseX: parseFloat(el.dataset.baseX)
-  }));
-  const repoCarriageSprings = [...document.querySelectorAll('[id^="repo-carriage-sprung-"]')];
-  const repoCarriageShadows = [...document.querySelectorAll('.repo-carriage-shadow')];
+  // Measure each repository coach once, then update only visible coaches.
+  const repoCarriageUnits = [...repoWagons.querySelectorAll('.repo-carriage-unit')].map((el, index) => {
+    const baseX = Number(el.dataset.baseX);
+    let boundsLeft = baseX;
+    let boundsRight = baseX + 560;
+    let hasBounds = false;
+
+    try {
+      const box = el.getBBox();
+      if (box.width > 0) {
+        // getBBox() is local to this group, so include its own translateX.
+        boundsLeft = box.x + baseX;
+        boundsRight = box.x + box.width + baseX;
+        hasBounds = true;
+      }
+    } catch (_) {
+      // Keep conservative fallback bounds if SVG geometry is unavailable.
+    }
+
+    return {
+      el,
+      index,
+      baseX,
+      boundsLeft,
+      boundsRight,
+      hasBounds,
+      spring: el.querySelector('[id^="repo-carriage-sprung-"]'),
+      shadow: el.querySelector('.repo-carriage-shadow'),
+      wheels: [...el.querySelectorAll('.wheel-rot')].map((wheel) => ({
+        el: wheel,
+        cx: Number(wheel.dataset.cx),
+        cy: Number(wheel.dataset.cy),
+        r: Number(wheel.dataset.r)
+      })),
+      lastTransformX: null
+    };
+  });
 
   // Sprung bodies & couplers for secondary weight & inertia simulation
   const locoSprung = document.getElementById('loco-sprung');
@@ -9510,12 +9547,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   let worldTravelSvgX = 0;
   let lastWorldSvgX = 0;
   let prevVel = 0;
+  let smoothedVel = 0;
   let smoothedAccel = 0;
   let reverserRatio = 0.65;
   let lastChuffBeat = 0;
-  let lastScrollTime = 0;
+  let lastScrollTime = -Infinity;
   let smokeTimer = 0;
-  let autoCruiseVel = 155;
+  const autoCruiseVel = 155;
+  let currentCruiseVel = autoCruiseVel;
   let totalTime = 0;
   const puffs = [];
 
@@ -9640,43 +9679,57 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   }
 
   let repoWagonsWidth = 0;
+  let repoSvgScale = 0;
+  let viewportWidth = window.innerWidth;
+  let rigWidth = 1000;
+  let rigScale = 1000 / SVG_W;
+  let svgScale = SVG_W / 1000;
+  let trainStartX = -420;
+  let trainTravelDistance = 1;
+  let runwayDocumentTop = 0;
+  let runwayScrollable = 1;
 
   function syncRunwayLength() {
     if (!runway || !trainRig || !repoWagons) return;
-    const rigW = trainRig.offsetWidth || 1000;
+
+    // Layout is measured only on startup and resize, never during animation frames.
+    rigWidth = trainRig.offsetWidth || 1000;
+    viewportWidth = window.innerWidth;
+    rigScale = rigWidth / SVG_W;
+    svgScale = SVG_W / rigWidth;
+
     const locomotiveHeight =
-      locomotiveSvg?.getBoundingClientRect().height || (rigW * 430 / SVG_W);
+      locomotiveSvg?.getBoundingClientRect().height || (rigWidth * 430 / SVG_W);
     repoWagons.style.height = `${locomotiveHeight}px`;
     repoWagons.style.width = 'auto';
     repoWagonsWidth =
-      repoWagons.getBoundingClientRect().width || (locomotiveHeight * 22682 / 430);
-    const startX = -rigW * 0.42;
-    const endX = window.innerWidth + repoWagonsWidth;
-    const travelDistance = endX - startX;
-    runway.style.height = `${Math.ceil(window.innerHeight + travelDistance / 1.5)}px`;
+      repoWagons.getBoundingClientRect().width || (locomotiveHeight * REPO_VIEWBOX_WIDTH / 430);
+    repoSvgScale = repoWagonsWidth / REPO_VIEWBOX_WIDTH;
+
+    trainStartX = -rigWidth * 0.42;
+    trainTravelDistance = viewportWidth + repoWagonsWidth - trainStartX;
+    runway.style.height = `${Math.ceil(window.innerHeight + trainTravelDistance / 1.5)}px`;
+
+    // These CSS variables affect layout, so update them only when dimensions change.
+    if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', rigScale.toFixed(4));
+    if (railwayTies) railwayTies.style.setProperty('--tie-pitch', `${(32 * rigScale).toFixed(2)}px`);
+
+    const runwayRect = runway.getBoundingClientRect();
+    runwayDocumentTop = runwayRect.top + window.scrollY;
+    runwayScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
   }
 
   function getScrollProgress() {
-    const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-    const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-    return clamp((window.scrollY - runwayTop) / scrollable, 0, 1);
+    return clamp((window.scrollY - runwayDocumentTop) / runwayScrollable, 0, 1);
   }
 
-  function updateKinematics(progress, dt, isAutoCruising) {
-    const vw = window.innerWidth;
-    const rigW = trainRig.offsetWidth || 1000;
-    const rigScale = rigW / SVG_W;
-    const svgScale = SVG_W / rigW;
+  function updateKinematics(progress, dt, isAutoCruising, cruiseVelocity) {
+    const vw = viewportWidth;
+    const currentRigScale = rigScale;
+    const currentSvgScale = svgScale;
 
-    // Lock steel rail crown geometry to exact wheel tread Y=224 across all screen sizes
-    if (railwayTrack) {
-      railwayTrack.style.setProperty('--rail-scale', rigScale.toFixed(4));
-    }
-
-    // Horizontal travel across viewport
-    const startX = -rigW * 0.42;
-    const endX = vw + repoWagonsWidth;
-    const screenX = startX + (endX - startX) * progress;
+    // Horizontal travel uses cached dimensions and performs no layout reads.
+    const screenX = trainStartX + trainTravelDistance * progress;
     if (prevScreenX === null) prevScreenX = screenX;
     const deltaScreenX = screenX - prevScreenX;
     prevScreenX = screenX;
@@ -9687,7 +9740,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     if (isAutoCruising) {
       const currentTheta = worldTravelSvgX / R_DRIVE;
       const pistonTorquePulse = Math.abs(Math.sin(currentTheta * 2));
-      const instantCruiseVel = autoCruiseVel * (0.94 + 0.12 * pistonTorquePulse);
+      const instantCruiseVel = cruiseVelocity * (0.94 + 0.12 * pistonTorquePulse);
       worldTravelSvgX += instantCruiseVel * dt;
     } else {
       worldTravelSvgX += deltaScreenX * svgScale;
@@ -9697,23 +9750,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     lastWorldSvgX = worldTravelSvgX;
 
     // Scroll sleeper bed & distant telegraph poles smoothly under the wheels
-    const groundPx = worldTravelSvgX * rigScale;
+    const groundPx = worldTravelSvgX * currentRigScale;
     if (railwayTies) {
-      const pitch = 32 * rigScale;
-      const tieShiftPx = -(groundPx % pitch);
-      railwayTies.style.setProperty('--tie-pitch', `${pitch.toFixed(2)}px`);
-      railwayTies.style.setProperty('--track-offset', `${tieShiftPx.toFixed(2)}px`);
+      const tiePitch = 32 * currentRigScale;
+      const tieShiftPx = -(groundPx % tiePitch);
+      railwayTies.style.transform = `translate3d(${tieShiftPx.toFixed(2)}px, 0, 0)`;
     }
     if (linesideParallax) {
       const poleShiftPx = -((groundPx * 0.68) % 480);
-      linesideParallax.style.setProperty('--pole-offset', `${poleShiftPx.toFixed(2)}px`);
+      linesideParallax.style.transform = `translate3d(${poleShiftPx.toFixed(2)}px, 0, 0)`;
     }
 
-    // Instantaneous velocity & damped acceleration in SVG units/sec
-    const vel = dt > 0 ? deltaSvgX / dt : 0;
+    // Filter scroll pulses before deriving acceleration for the suspension and couplers.
+    const rawVel = dt > 0 ? deltaSvgX / dt : 0;
+    const velocityBlend = 1 - Math.exp(-14 * dt);
+    smoothedVel += (rawVel - smoothedVel) * velocityBlend;
+    const vel = smoothedVel;
     const rawAccel = dt > 0 ? (vel - prevVel) / dt : 0;
     prevVel = vel;
-    smoothedAccel += (rawAccel - smoothedAccel) * clamp(dt * 8, 0, 1);
+    const accelerationBlend = 1 - Math.exp(-10 * dt);
+    smoothedAccel += (rawAccel - smoothedAccel) * accelerationBlend;
 
     const speedFactor = clamp(Math.abs(vel) / 550, 0, 1);
     const dir = Math.abs(vel) > 1.5 ? Math.sign(vel) : 1;
@@ -9747,32 +9803,57 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       carFrontSprung.setAttribute('transform', `translate(0, ${frontCarBounce.toFixed(2)})`);
       carRearSprung.setAttribute('transform', `translate(0, ${rearCarBounce.toFixed(2)})`);
 
-      // Continue the same suspension wave through every repository carriage.
-      for (let i = 0; i < repoCarriageSprings.length; i++) {
-        const phaseOffset = FIRST_REPO_COACH_PHASE + i * COACH_CENTER_PITCH;
+      // Only animate repository coaches in or close to the visible viewport.
+      const slack = clamp(-smoothedAccel * 0.0012, -2.6, 2.6);
+      const repoSvgLeft = screenX - repoWagonsWidth;
+      const visibilityMargin = 240;
+
+      for (let i = 0; i < repoCarriageUnits.length; i++) {
+        const unit = repoCarriageUnits[i];
+        const unitScreenLeft = repoSvgLeft +
+          (unit.boundsLeft - REPO_VIEWBOX_MIN_X) * repoSvgScale;
+        const unitScreenRight = repoSvgLeft +
+          (unit.boundsRight - REPO_VIEWBOX_MIN_X) * repoSvgScale;
+
+        if (unit.hasBounds &&
+            (unitScreenRight < -visibilityMargin ||
+             unitScreenLeft > vw + visibilityMargin)) {
+          continue;
+        }
+
+        const phaseOffset = FIRST_REPO_COACH_PHASE + unit.index * COACH_CENTER_PITCH;
         const bounce = Math.sin((worldTravelSvgX - phaseOffset) * 0.38) * 0.38 * speedFactor;
-        repoCarriageSprings[i].setAttribute('transform', `translate(0, ${bounce.toFixed(2)})`);
-        if (repoCarriageShadows[i]) {
-          repoCarriageShadows[i].setAttribute(
+
+        if (unit.spring) {
+          unit.spring.setAttribute('transform', `translate(0, ${bounce.toFixed(2)})`);
+        }
+        if (unit.shadow) {
+          unit.shadow.setAttribute(
             'transform',
             `translate(${sunShiftX.toFixed(2)}, ${(bounce * 0.35).toFixed(2)})`
           );
         }
+
+        const transformX = (unit.baseX + slack * (1.9 + Math.min(unit.index, 12) * 0.025)).toFixed(2);
+        if (unit.lastTransformX !== transformX) {
+          unit.el.setAttribute('transform', `translate(${transformX}, 0)`);
+          unit.lastTransformX = transformX;
+        }
+
+        for (let j = 0; j < unit.wheels.length; j++) {
+          const wheel = unit.wheels[j];
+          const wheelAngle = ((worldTravelSvgX / wheel.r) * 180) / Math.PI;
+          wheel.el.setAttribute(
+            'transform',
+            `translate(${wheel.cx}, ${wheel.cy}) rotate(${wheelAngle.toFixed(2)})`
+          );
+        }
       }
 
-      // 2) Coupler slack / train-action propagation along consist
-      const slack = clamp(-smoothedAccel * 0.0012, -2.6, 2.6);
+      // 2. Coupler slack / train-action propagation.
       locoTenderGrp.setAttribute('transform', `translate(${(slack * 0.45).toFixed(2)}, 0)`);
       carFrontGrp.setAttribute('transform', `translate(${(slack * 0.95).toFixed(2)}, 0)`);
       carRearGrp.setAttribute('transform', `translate(${(slack * 1.45).toFixed(2)}, 0)`);
-      for (let i = 0; i < repoCarriageUnits.length; i++) {
-        const unit = repoCarriageUnits[i];
-        const slackFactor = 1.9 + Math.min(i, 12) * 0.025;
-        unit.el.setAttribute(
-          'transform',
-          `translate(${(unit.baseX + slack * slackFactor).toFixed(2)}, 0)`
-        );
-      }
       if (coupler2Grp) {
         coupler2Grp.setAttribute('transform', `translate(${(slack * 0.7).toFixed(2)}, 0)`);
       }
@@ -9831,7 +9912,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       w.el.setAttribute('transform', `translate(${w.cx}, ${w.cy}) rotate(${degDrive.toFixed(2)})`);
     }
 
-    // 2. Bogie, Tender, Trailing & Leading Truck Wheel Rotation
+    // 2. Rotate the locomotive's local bogie wheels. Repository coach wheels
+    // are updated only while their parent coach is in the viewport buffer.
     for (let i = 0; i < smallWheels.length; i++) {
       const w = smallWheels[i];
       const degSmall = ((worldTravelSvgX / w.r) * 180) / Math.PI;
@@ -9984,35 +10066,73 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   }, { passive: true });
 
   let prevTime = performance.now();
+  let animationFrameId = null;
+  let runwayInView = !('IntersectionObserver' in window);
+
+  function stopAnimationLoop() {
+    if (animationFrameId !== null) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
+  }
+
+  function startAnimationLoop() {
+    if (animationFrameId !== null || document.hidden || !runwayInView) return;
+    prevTime = performance.now();
+    animationFrameId = requestAnimationFrame(loop);
+  }
+
   function loop(now) {
-    const dt = Math.min((now - prevTime) / 1000, 1 / 20);
+    animationFrameId = null;
+    if (document.hidden || !runwayInView) return;
+
+    const dt = clamp((now - prevTime) / 1000, 1 / 240, 1 / 20);
     prevTime = now;
     totalTime += dt;
 
     targetProgress = getScrollProgress();
-    const recentlyScrolled = (now - lastScrollTime) < 650;
+    const recentlyScrolled = (now - lastScrollTime) < 180;
 
     if (recentlyScrolled) {
-      // Keep the train directly locked to the visitor's current scroll position.
-      currentProgress = targetProgress;
+      const scrollBlend = 1 - Math.exp(-22 * dt);
+      currentProgress += (targetProgress - currentProgress) * scrollBlend;
+      if (Math.abs(targetProgress - currentProgress) < 0.00002) {
+        currentProgress = targetProgress;
+      }
+      currentCruiseVel = 0;
     } else {
-      // When scrolling stops, keep the whole consist moving across the scene.
-      // Do not compare auto-cruise progress with page scroll progress, or the
-      // difference would incorrectly keep the scroll state active forever.
-      const rigW = trainRig.offsetWidth || 1000;
-      const travelDistance = window.innerWidth + repoWagonsWidth + rigW * 0.42;
-      const cruisePixelsPerSecond = autoCruiseVel * (rigW / SVG_W);
-      currentProgress += (cruisePixelsPerSecond * dt) / Math.max(1, travelDistance);
-      if (currentProgress >= 1) currentProgress = 0;
+      const cruiseBlend = 1 - Math.exp(-3.2 * dt);
+      currentCruiseVel += (autoCruiseVel - currentCruiseVel) * cruiseBlend;
+
+      const currentTheta = worldTravelSvgX / R_DRIVE;
+      const pistonTorquePulse = Math.abs(Math.sin(currentTheta * 2));
+      const instantCruiseVel = currentCruiseVel * (0.94 + 0.12 * pistonTorquePulse);
+      currentProgress += (instantCruiseVel * rigScale * dt) / Math.max(1, trainTravelDistance);
+      if (currentProgress >= 1) currentProgress %= 1;
     }
 
-    updateKinematics(currentProgress, dt, !recentlyScrolled);
-    requestAnimationFrame(loop);
+    updateKinematics(currentProgress, dt, !recentlyScrolled, currentCruiseVel);
+    animationFrameId = requestAnimationFrame(loop);
   }
 
   currentProgress = getScrollProgress();
-  updateKinematics(currentProgress, 1 / 60, false);
-  requestAnimationFrame(loop);
+  updateKinematics(currentProgress, 1 / 60, false, currentCruiseVel);
+
+  if ('IntersectionObserver' in window) {
+    const runwayObserver = new IntersectionObserver((entries) => {
+      runwayInView = entries.some((entry) => entry.isIntersecting);
+      if (runwayInView) startAnimationLoop();
+      else stopAnimationLoop();
+    }, { rootMargin: '120px 0px' });
+    runwayObserver.observe(runway);
+  } else {
+    startAnimationLoop();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAnimationLoop();
+    else startAnimationLoop();
+  });
 })();
 </script>
 </section>
