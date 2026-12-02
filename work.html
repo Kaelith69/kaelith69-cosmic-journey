@@ -229,7 +229,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     let artwork;
     if(meta.image){
       artwork=document.createElement("img");artwork.className="project-image";artwork.src=meta.image;artwork.alt=displayName(repo.name)+" project artwork";artwork.loading="lazy";artwork.decoding="async";
-      artwork.addEventListener("error",()=>{const fallback=createFallback(repo,index);artwork.replaceWith(fallback)});
+      artwork.addEventListener("error",()=>{const fallback=createFallback(repo,index),overlay=link.querySelector(".project-overlay");if(overlay)overlay.remove();artwork.replaceWith(fallback)});
     }else artwork=createFallback(repo,index);
     link.append(artwork);
     if(meta.image){
