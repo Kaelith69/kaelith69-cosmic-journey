@@ -42,85 +42,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 .melody{position:relative;padding:0;background:var(--ink);color:var(--paper);overflow:visible}
 
+.bogie-frame::after{right:12px}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-.bogie-frame::before,.bogie-frame::after{content:"";position:absolute;top:-14px;width:11px;height:12px;border:2px solid #a38b63;background:#30383a}
-.bogie-frame::before{left:12px}.bogie-frame::after{right:12px}
-
-.carriage-bogie::before{left:2px}.carriage-bogie::after{right:2px}
-
-
-
-
-
-
-
-
-
-
-
+.carriage-bogie::after{right:2px}
 
 @media(max-width:620px){
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
  .dossier{display:flex;flex-direction:column}
  .dossier-visual{min-height:48svh;flex:0 0 48svh;padding:28px 24px}
  .dossier-title{font-size:clamp(65px,17vw,110px)}
@@ -196,9 +123,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 /* Uploaded mechanically accurate locomotive section */
 
-
-
-
 .locomotive-showcase *, .locomotive-showcase *::before, .locomotive-showcase *::after { box-sizing: border-box; }
 .locomotive-showcase {
   margin: 0;
@@ -235,9 +159,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .train-rig {
   position: relative;
   width: clamp(780px, 90vw, 1340px);
+  aspect-ratio: 1380 / 250;
   flex: 0 0 auto;
   z-index: 2;
   transform: translate3d(0, 0, 0);
+}
+.train-rig > .locomotive-svg {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  visibility: visible;
+  opacity: 1;
 }
 
 .train-rig #repo-wagons {
@@ -314,8 +250,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   box-shadow: 0 calc(2px * var(--rail-scale)) calc(5px * var(--rail-scale)) rgba(0, 0, 0, 0.35);
 }
 
-
-
 /* Midnight blue visual system: deep navy foundations, saturated cobalt accents,
    crisp steel highlights and high contrast text. */
 :root {
@@ -349,36 +283,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .intro h1 span { color: #ff642e; }
 .melody { background: #061127; color: #edf3ff; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .railway-track { background: linear-gradient(180deg,#152b50 0,#08162e 100%); }
-
-
-
-
-
-
-
-
-
-
-
-.bogie-frame::before, .bogie-frame::after { border-color: #8ba5cf; background: #1b3154; }
-
-
 
 .railway-rail { background: linear-gradient(180deg,var(--rail-top) 0%,var(--rail-top) 32%,var(--rail-web) 34%,var(--rail-web) 78%,#071329 100%); }
 .dossier { background: #091832; color: #edf3ff; }
@@ -400,7 +305,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .dossier-close { background: #10264b; }
 }
 
-
 /* Compact comic-book repository panel, matched to the homepage art direction. */
 #repo-preview-card{position:fixed;z-index:1300;top:88px;right:clamp(16px,3vw,42px);width:min(350px,calc(100vw - 32px));height:auto;min-height:0;padding:15px 16px 13px;background:#244BFF;color:#F1EBDD;border:4px solid #171717;box-shadow:8px 8px 0 #171717;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,-7px,0) rotate(-.45deg);transform-origin:top right;transition:opacity .18s ease,transform .22s cubic-bezier(.22,.72,.18,1),visibility .18s;overflow:hidden;isolation:isolate}
 #repo-preview-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.19;background:radial-gradient(#F1EBDD 1.2px,transparent 1.55px) 0 0/9px 9px;mask-image:linear-gradient(115deg,#000 0 22%,transparent 66%)}
@@ -421,7 +325,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(max-width:620px){#repo-preview-card{top:auto;right:15px;bottom:calc(16px + env(safe-area-inset-bottom));left:15px;width:auto;padding:14px 15px 12px;transform:translate3d(0,7px,0) rotate(-.35deg);transform-origin:bottom center}#repo-preview-card.is-visible{transform:translate3d(0,0,0) rotate(-.35deg)}.repo-preview-title{font-size:32px;margin-bottom:6px}.repo-preview-description{font-size:12px;line-height:1.28;margin-bottom:9px}.repo-preview-stats{gap:8px}}
 @media(prefers-reduced-motion:reduce){#repo-preview-card,#repo-preview-github{transition:none}}
 
- 
 /* FULL COMIC TRAIN ART DIRECTION */
 .locomotive-showcase{
 
@@ -473,15 +376,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .locomotive-showcase .train-rig #repo-wagons #repo-window-warm stop{stop-color:#F1EBDD}
 .locomotive-showcase .train-rig #repo-wagons #repo-roof-slate stop{stop-color:#171717}
 .locomotive-showcase .train-rig #repo-wagons #repo-cast-iron stop{stop-color:#171717}
-.locomotive-showcase .train-rig svg:not(#repo-wagons){
-  /* Static ink outlines and contact shadows replace expensive live SVG filters. */
-  filter:none;
-}
+
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #locomotive,
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-third,
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-front,
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-rear,
-.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-third{
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-rear{
   stroke:#171717;stroke-width:1.25;stroke-linejoin:round;
   filter:none;
 }
@@ -503,8 +402,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   stroke-linejoin:round;
 }
 @media(max-width:620px){
-  
-  .locomotive-showcase .train-rig svg:not(#repo-wagons){filter:none}
+
 }
 
 /* High contrast train finish: cobalt enamel, legible cream lettering and luminous windows. */
@@ -542,7 +440,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #window-warm stop{
   stop-color:#FFD84D!important;
 }
-
 
 /* Indian Railways AC coach livery, matched to the supplied reference. */
 .locomotive-showcase .train-rig #repo-wagons #repo-roof-slate stop:nth-child(1),
@@ -602,13 +499,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   fill:#777E88!important;
 }
 
-
 .locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit rect[fill="#700b16"]{fill:url(#repo-door-slats)!important}
 
 /* Detailed AC coach glazing and insignia. */
 
 .locomotive-showcase .train-rig #repo-wagons .ir-coach-windows rect{fill:#080D13!important;stroke:#B9DDEB!important;stroke-width:1.8px!important}
-
 
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
@@ -8107,7 +8002,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </g>
     </g>
   </a></svg>
-<svg viewBox="0 0 1380 250" width="1380" height="250" role="img" aria-label="Indian Railways red electric locomotive with passenger coaches, six wheels and twin pantographs">
+<svg id="locomotive-svg" class="locomotive-svg" viewBox="0 0 1380 250" width="1380" height="250" role="img" aria-label="Indian Railways electric locomotive with passenger coaches, six driving wheels and twin pantographs">
           <defs>
 
             <linearGradient id="cab-crimson" x1="0" y1="0" x2="0" y2="1">
@@ -9221,9 +9116,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       repoWagons.getBoundingClientRect().width || (rigWidth * REPO_VIEWBOX_WIDTH / SVG_W);
     repoSvgScale = repoWagonsWidth / REPO_VIEWBOX_WIDTH;
 
-    // Keep the entire locomotive beyond the left edge before each automatic loop.
-    // Repository coaches trail behind it, so they remain offscreen as well.
-    trainStartX = -rigWidth;
+    // Start with the locomotive's left buffer at the viewport edge.
+    // All 85 repository coaches and the three passenger coaches trail behind it.
+    trainStartX = -(780 / SVG_W) * rigWidth;
     trainTravelDistance = viewportWidth + repoWagonsWidth - trainStartX;
     runway.style.height = `${Math.ceil(window.innerHeight + trainTravelDistance / 1.5)}px`;
 
