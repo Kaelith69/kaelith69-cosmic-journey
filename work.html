@@ -186,7 +186,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     // Example: "Emo": {featured:true,category:"Application",summary:"...",image:"assets/projects/emo/cover.webp",demo:"https://example.com"}
   };
   let repositories=[],visible=[],rows=[],selectedId=null,lastFocus=null,raf=0,lastTime=0,scrollY=window.scrollY;
-  let drag=null,velocity=[0,0,0],offsets=[0,0,0],hoverTimer=0,closeTimer=0,selectionProgress=new Map(),rowHeights=[0,0,0],baseWidths=[0,0,0],loopReady=false;
+  let drag=null,suppressClick=false,velocity=[0,0,0],offsets=[0,0,0],hoverTimer=0,closeTimer=0,selectionProgress=new Map(),rowHeights=[0,0,0],baseWidths=[0,0,0],itemBaseSizes=new WeakMap(),loopReady=false;
   const safeDate=v=>v?new Date(v).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"Unknown";
   const displayName=v=>String(v||"").replace(/[-_]+/g," ").replace(/([a-z])([A-Z])/g,"$1 $2");
   const metaFor=r=>manifest[r.name]||{};
@@ -227,7 +227,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     button.addEventListener("pointerenter",()=>scheduleSelect(repo.id,button));
     button.addEventListener("pointerleave",scheduleClose);
     button.addEventListener("focus",()=>selectProject(repo.id,button));
-    button.addEventListener("click",()=>{if(selectedId===repo.id&&button.dataset.touchSelected==="1"){openDossier(repo,button);button.dataset.touchSelected="0";return}if(selectedId===repo.id){openDossier(repo,button)}else{selectProject(repo.id,button);button.dataset.touchSelected="1"}});
+    button.addEventListener("click",()=>{if(suppressClick)return;if(selectedId===repo.id){openDossier(repo,button)}else{selectProject(repo.id,button);if(matchMedia("(hover: none)").matches)button.dataset.touchSelected="1"}});
     return button;
   };
   const buildRows=()=>{
@@ -243,13 +243,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       row.append(track);stage.append(row);rows.push({row,track,items:[...track.children],baseHeight:0});
     }
     requestAnimationFrame(()=>{
-      rows.forEach((r,i)=>{baseWidths[i]=r.items.slice(0,visible.length).reduce((sum,item)=>sum+item.getBoundingClientRect().width+parseFloat(getComputedStyle(r.track).gap||0),0);offsets[i]=-baseWidths[i]});
+      rows.forEach((r,i)=>{r.baseHeight=r.row.getBoundingClientRect().height;rowHeights[i]=r.baseHeight;const gap=parseFloat(getComputedStyle(r.track).gap)||0;r.items.forEach(item=>{const rect=item.getBoundingClientRect();itemBaseSizes.set(item,{width:rect.width,height:rect.height})});baseWidths[i]=r.items.slice(0,visible.length).reduce((sum,item)=>sum+itemBaseSizes.get(item).width+gap,0);offsets[i]=-baseWidths[i]});
       loopReady=true;layoutRows();startLoop();
     });
     count.textContent=visible.length+" PROJECTS";
   };
   const scheduleSelect=(id,button)=>{clearTimeout(closeTimer);clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>selectProject(id,button),75)};
-  const scheduleClose=()=>{clearTimeout(hoverTimer);clearTimeout(closeTimer);closeTimer=setTimeout(()=>{selectedId=null;},170)};
+  const scheduleClose=()=>{clearTimeout(hoverTimer);clearTimeout(closeTimer);closeTimer=setTimeout(()=>{selectedId=null;stage.classList.remove("is-active");rows.forEach(r=>r.items.forEach(item=>item.classList.remove("is-selected")))},170)};
   const selectProject=(id,button)=>{
     clearTimeout(closeTimer);clearTimeout(hoverTimer);
     if(selectedId===id)return;
@@ -261,24 +261,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     if(!rows.length)return;
     const activeRow=rows.findIndex(r=>r.items.some(item=>item.dataset.repoId===String(selectedId)));
     rows.forEach((r,i)=>{
-      const rowTarget=selectedId===null?1:(i===activeRow?1.68:.82);
-      r.row.style.height=(r.baseHeight||parseFloat(getComputedStyle(r.row).height))*rowTarget+"px";
+      const baseRow=r.baseHeight||150;
+      const targetHeight=selectedId===null?baseRow:baseRow*(i===activeRow?1.66:.82);
+      rowHeights[i]=reduceMotion.matches?targetHeight:rowHeights[i]+(targetHeight-rowHeights[i])*.14;
+      r.row.style.height=rowHeights[i]+"px";
       r.items.forEach(item=>{
         const active=item.dataset.repoId===String(selectedId);
         const p=selectionProgress.get(item)||0;
         const target=active?1:0;
-        selectionProgress.set(item,p+(target-p)*.16);
-        const value=selectionProgress.get(item);
-        const base=parseFloat(getComputedStyle(item).getPropertyValue("--base-width"))||parseFloat(getComputedStyle(item).width);
-        const width=clamp(base*(1+value*1.15),base,base*2.15);
-        const height=clamp((r.baseHeight||150)*(.78+value*.82),90,360);
+        const value=reduceMotion.matches?target:p+(target-p)*.16;
+        selectionProgress.set(item,value);
+        const base=itemBaseSizes.get(item)||{width:250,height:150};
+        const width=base.width*(1+value*1.12);
+        const height=base.height*(1+value*.64);
         item.style.width=width+"px";item.style.height=height+"px";
         item.style.zIndex=active&&value>.04?"4":"1";
         item.style.setProperty("--detail-progress",value.toFixed(3));
-        item.querySelector(".item-description").style.opacity=String(value);
-        item.querySelector(".item-description").style.transform="translateY("+(8*(1-value))+"px)";
-        item.querySelector(".item-actions").style.opacity=String(value);
-        item.querySelector(".item-actions").style.transform="translateY("+(7*(1-value))+"px)";
+        const description=item.querySelector(".item-description"),actions=item.querySelector(".item-actions");
+        description.style.opacity=String(value);
+        description.style.transform="translateY("+(8*(1-value))+"px)";
+        actions.style.opacity=String(value);
+        actions.style.transform="translateY("+(7*(1-value))+"px)";
       });
     });
   };
@@ -290,8 +293,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     const active=selectedId!==null;
     rows.forEach((r,i)=>{
       const base=baseWidths[i]||1;
-      const speed=[.34,-.25,.19][i];
-      offsets[i]+=velocity[i]+(active?0:dt*.018*speed);
+      offsets[i]+=velocity[i];
       velocity[i]*=.91;
       const loop=base;
       if(offsets[i]<-loop*2)offsets[i]+=loop;
@@ -341,7 +343,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     buildRows();
   };
   const pointerDown=e=>{
-    if(e.target.closest(".melody-item"))return;
     if(e.pointerType==="mouse"&&e.button!==0)return;
     drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,lastTime:performance.now(),moved:false};
     stage.setPointerCapture?.(e.pointerId);
@@ -352,18 +353,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;
     if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>5)drag.moved=true;
     if(drag.moved){
+      if(e.cancelable)e.preventDefault();
       rows.forEach((r,i)=>{offsets[i]+=dx*[1,-.72,.48][i];velocity[i]=dx*[1,-.72,.48][i]*.72});
-      selectedId=null;
+      selectedId=null;stage.classList.remove("is-active");rows.forEach(r=>r.items.forEach(item=>item.classList.remove("is-selected")));
     }
     drag.lastX=e.clientX;drag.lastY=e.clientY;drag.lastTime=performance.now();
   };
-  const pointerUp=()=>{drag=null};
+  const pointerUp=()=>{if(drag&&drag.moved){suppressClick=true;setTimeout(()=>{suppressClick=false},80)}drag=null};
   stage.addEventListener("pointerdown",pointerDown);
   stage.addEventListener("pointermove",pointerMove);
   stage.addEventListener("pointerup",pointerUp);
   stage.addEventListener("pointercancel",pointerUp);
   stage.addEventListener("wheel",()=>{if(selectedId!==null)scheduleClose()},{passive:true});
-  window.addEventListener("scroll",()=>{scrollY=window.scrollY;if(selectedId!==null)scheduleClose()},{passive:true});
+  window.addEventListener("scroll",()=>{const next=window.scrollY,delta=next-scrollY;scrollY=next;if(Math.abs(delta)>0){rows.forEach((r,i)=>{offsets[i]-=delta*[.72,-.48,.32][i];velocity[i]=clamp(-delta*[.72,-.48,.32][i]*.12,-24,24)})}if(selectedId!==null)scheduleClose()},{passive:true});
   search.addEventListener("input",render);language.addEventListener("change",render);sort.addEventListener("change",render);
   document.getElementById("dossier-close").addEventListener("click",closeDossier);
   document.getElementById("dossier-prev").addEventListener("click",()=>moveDossier(-1));
