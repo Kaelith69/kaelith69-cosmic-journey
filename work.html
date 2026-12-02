@@ -257,7 +257,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 .runway {
   position: relative;
-  height: 1200vh;
+  height: 100svh;
 }
 
 .stage {
@@ -404,7 +404,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="lineside-parallax" aria-hidden="true"></div>
     <div class="corridor">
       <div class="train-rig" id="train-rig">
-        <svg id="repo-wagons" xmlns="http://www.w3.org/2000/svg" viewBox="-22950 -180 22950 430" role="group" aria-label="85 GitHub repositories shown as connected passenger carriages" preserveAspectRatio="xMinYMax meet"><a href="https://github.com/Kaelith69/A.R.T.E.M.I.S.S" target="_blank" rel="noopener noreferrer"><title>A.R.T.E.M.I.S.S GitHub repository</title><g class="repo-carriage-unit" data-base-x="-270" transform="translate(-270 0)"><rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/><g id="repo-carriage-1">
+        <svg id="repo-wagons" xmlns="http://www.w3.org/2000/svg" viewBox="-22950 -180 22974 430" role="group" aria-label="85 GitHub repositories shown as connected passenger carriages" preserveAspectRatio="xMinYMax meet"><a href="https://github.com/Kaelith69/A.R.T.E.M.I.S.S" target="_blank" rel="noopener noreferrer"><title>A.R.T.E.M.I.S.S GitHub repository</title><g class="repo-carriage-unit" data-base-x="-270" transform="translate(-270 0)"><rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/><g id="repo-carriage-1">
             <g id="repo-carriage-sprung-1">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#cast-iron)"/>
               <rect x="4" y="168" width="6" height="6" rx="1.5" fill="url(#polished-brass)"/>
@@ -9155,7 +9155,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   function syncRunwayLength() {
     if (!runway || !trainRig || !repoWagons) return;
     const rigW = trainRig.offsetWidth || 1000;
-    repoWagonsWidth = repoWagons.getBoundingClientRect().width || (rigW * 22950 / SVG_W);
+    repoWagonsWidth = repoWagons.getBoundingClientRect().width || (rigW * 22974 / SVG_W);
     if (reduced) {
       runway.style.height = '100svh';
       return;
