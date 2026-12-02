@@ -10390,7 +10390,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
         for (let j = 0; j < unit.wheels.length; j++) {
           const wheel = unit.wheels[j];
-          const wheelAngle = (((worldTravelSvgX / wheel.r) * 180) / Math.PI % 360 + 360) % 360;
+          // SVG positive rotation is clockwise; a wheel rolling right must rotate counter-clockwise.
+          const wheelAngle = (((-worldTravelSvgX / wheel.r) * 180) / Math.PI % 360 + 360) % 360;
           wheel.el.setAttribute(
             'transform',
             `translate(${wheel.cx}, ${wheel.cy}) scale(0.5, 1) rotate(${wheelAngle.toFixed(2)}) translate(${-wheel.cx}, ${-wheel.cy})`
@@ -10438,7 +10439,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // Rolling angle follows each wheel's actual tyre contact radius.
     for (let i = 0; i < driveWheels.length; i++) {
       const w = driveWheels[i];
-      const angle = (((worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
+      const angle = (((-worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
       w.el.setAttribute('transform', `translate(${w.cx}, ${w.cy}) rotate(${angle.toFixed(2)})`);
     }
 
@@ -10446,7 +10447,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // are updated only while their parent coach is in the viewport buffer.
     for (let i = 0; i < smallWheels.length; i++) {
       const w = smallWheels[i];
-      const degSmall = (((worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
+      const degSmall = (((-worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
       w.el.setAttribute('transform', `translate(${w.cx}, ${w.cy}) rotate(${degSmall.toFixed(2)})`);
     }
 
