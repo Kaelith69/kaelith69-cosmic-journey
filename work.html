@@ -66,7 +66,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .railway-yard-light::after{content:"";position:absolute;top:-2px;left:0;width:8px;height:7px;background:var(--orange);box-shadow:0 0 18px rgba(255,77,0,.48)}
 .railway-horizon{position:absolute;left:0;right:0;bottom:150px;height:1px;background:rgba(241,235,221,.18)}
 .railway-track{position:absolute;left:0;right:0;bottom:0;height:91px;z-index:1;background:linear-gradient(180deg,#262b2c 0,#1b1f20 100%)}
-.railway-track::before{content:"";position:absolute;left:0;right:0;top:11px;height:12px;background:linear-gradient(180deg,#d0d1c7 0,#727c7d 22%,#343c3f 55%,#a0a39a 75%,#303536 100%);box-shadow:0 2px 0 #101314,0 5px 0 rgba(0,0,0,.3)}
+.railway-track::before{content:"";position:absolute;left:0;right:0;top:21px;height:12px;background:linear-gradient(180deg,#d0d1c7 0,#727c7d 22%,#343c3f 55%,#a0a39a 75%,#303536 100%);box-shadow:0 2px 0 #101314,0 5px 0 rgba(0,0,0,.3)}
 .railway-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 17px,#6b5946 17px 29px,#302b26 29px 32px,transparent 32px 71px);opacity:.76}
 .train-consist{position:absolute;z-index:2;left:0;bottom:70px;display:flex;align-items:flex-end;width:max-content;min-width:100%;height:290px;transform:translate3d(0,0,0);will-change:transform}
 .project-carriage{position:relative;display:block;flex:0 0 clamp(248px,25vw,338px);width:clamp(248px,25vw,338px);height:262px;color:var(--paper);outline-offset:-5px}
@@ -86,9 +86,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .bogie-frame::before{left:12px}.bogie-frame::after{right:12px}
 .carriage-bogie::before,.carriage-bogie::after{content:"";position:absolute;bottom:0;width:43px;height:43px;border:2px solid #111718;border-radius:50%;background:radial-gradient(circle,#c2a06a 0 3px,#20292d 4px 8px,transparent 9px),repeating-conic-gradient(from 0deg,#aeb5b1 0 4deg,#344047 4deg 35deg),radial-gradient(circle,#263138 0 51%,#aeb5b1 53% 61%,#1a2226 63% 74%,#737e82 76% 82%,#0b1114 84%);box-shadow:0 2px 0 #080c0d,0 0 0 1px rgba(220,222,214,.18);transform:rotate(var(--coach-wheel-angle,0deg));transform-origin:center}
 .carriage-bogie::before{left:2px}.carriage-bogie::after{right:2px}
-.carriage-coupler{position:absolute;z-index:3;top:184px;width:23px;height:10px;border:2px solid #151b1c;background:linear-gradient(180deg,#c0c4bc,#60696c);box-shadow:0 2px 0 #090d0e}
+.carriage-coupler{position:absolute;z-index:3;top:190px;width:23px;height:10px;border:2px solid #151b1c;background:linear-gradient(180deg,#c0c4bc,#60696c);box-shadow:0 2px 0 #090d0e}
 .carriage-coupler--left{left:-13px}.carriage-coupler--right{right:-13px}
-.train-engine-wrap{position:relative;display:flex;flex:0 0 clamp(650px,72vw,980px);width:clamp(650px,72vw,980px);align-items:flex-end;margin-left:-8px;padding:0;filter:drop-shadow(0 10px 9px rgba(0,0,0,.34))}
+.train-engine-wrap{position:relative;display:flex;flex:0 0 980px;width:980px;align-items:flex-end;margin-left:-8px;padding:0;filter:drop-shadow(0 10px 9px rgba(0,0,0,.34))}
 .locomotive-svg{display:block;width:100%;height:auto;overflow:visible}
 .railway-shadow{position:absolute;z-index:1;left:12%;right:12%;bottom:71px;height:16px;background:rgba(0,0,0,.38);filter:blur(11px);pointer-events:none}
 .melody-empty{padding:54px var(--gutter) 72px;color:var(--lime);font:900 clamp(34px,6vw,76px)/.85 var(--display);text-transform:uppercase}
@@ -98,8 +98,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .melody-head{grid-template-columns:1fr;gap:16px}
  .railway-heading{max-width:100%}
  .melody-controls{justify-content:flex-start}
- .project-carriage{flex-basis:286px;width:286px}
- .train-engine-wrap{flex-basis:790px;width:790px}
+ .project-carriage{flex-basis:286px;width:286px;height:239px}
+ .carriage-shell{top:18px;height:151px}
+ .carriage-art{top:21px;height:91px}
+ .carriage-name{bottom:8px;height:22px}
+ .carriage-coupler{top:178px}
+ .train-consist{height:244px}
+ .train-engine-wrap{flex-basis:820px;width:820px}
 }
 @media(max-width:620px){
  .railway-scroll-track{height:calc(100svh - 64px + 180vh)}
@@ -112,16 +117,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .melody-controls select{width:100%;max-width:none;padding-inline:8px;font-size:9px}
  .railway-scene{min-height:360px}
  .railway-track{height:78px}
- .railway-track::before{top:9px}
- .train-consist{height:244px;bottom:59px}
- .project-carriage{flex-basis:244px;width:244px;height:224px}
- .carriage-shell{top:22px;height:151px;left:6px;right:6px}
- .carriage-art{left:16px;right:16px;top:21px;height:90px;border-width:4px}
- .carriage-name{left:17px;right:17px;bottom:8px;height:22px;font-size:13px}
+ .railway-track::before{top:19px}
+ .train-consist{height:220px;bottom:59px}
+ .project-carriage{flex-basis:244px;width:244px;height:204px}
+ .carriage-shell{top:15px;height:134px;left:6px;right:6px}
+ .carriage-art{left:16px;right:16px;top:18px;height:78px;border-width:4px}
+ .carriage-name{left:17px;right:17px;bottom:7px;height:21px;font-size:13px}
  .carriage-bogie{width:84px;height:48px}
  .bogie-frame{top:18px;height:11px}
  .carriage-bogie::before,.carriage-bogie::after{width:37px;height:37px}
- .carriage-coupler{top:157px;width:19px}
+ .carriage-coupler{top:152px;width:19px}
  .carriage-coupler--left{left:-10px}.carriage-coupler--right{right:-10px}
  .train-engine-wrap{flex-basis:700px;width:700px;margin-left:-6px}
  .railway-shadow{bottom:60px}
@@ -449,7 +454,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     return clamp((window.scrollY-start)/range,0,1);
   };
   const updateMechanics=distance=>{
-    stage.style.setProperty("--coach-wheel-angle",(distance/21.5*180/Math.PI)+"deg");
+    const bogie=stage.querySelector(".carriage-bogie");
+    const wheelSize=bogie?parseFloat(getComputedStyle(bogie,"::before").width):43;
+    const coachRadius=(Number.isFinite(wheelSize)&&wheelSize>0?wheelSize:43)/2;
+    stage.style.setProperty("--coach-wheel-angle",(distance/coachRadius*180/Math.PI)+"deg");
     if(!locomotive)return;
     const scale=locomotive.getBoundingClientRect().width/1600;
     if(scale>0){
