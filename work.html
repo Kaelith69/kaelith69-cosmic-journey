@@ -9700,8 +9700,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   closeButton.addEventListener('click', hideCard);
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && card.classList.contains('is-visible')) {
+      const returnFocus = activeAnchor;
       hideCard();
-      if (activeAnchor) activeAnchor.focus();
+      if (returnFocus) returnFocus.focus();
     }
   });
 })();
