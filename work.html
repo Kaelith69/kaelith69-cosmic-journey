@@ -293,6 +293,93 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .horizontal-scroll-wrapper::after{animation:none}
  .carriage-bogie::before,.carriage-bogie::after{animation:none}
 }
+
+/* K69 EXPRESS, final railway composition */
+.external{height:clamp(450px,62vh,560px);overflow-x:auto;overflow-y:hidden;background:#071126;scroll-snap-type:none;scrollbar-width:none;position:relative;isolation:isolate}
+.external::before{content:"";position:absolute;inset:0 0 72px;z-index:0;pointer-events:none;background:
+ radial-gradient(circle at 78% 20%,rgba(217,240,74,.95) 0 2px,rgba(217,240,74,.12) 3px 8px,transparent 9px),
+ radial-gradient(ellipse at 78% 20%,rgba(217,240,74,.12),transparent 18%),
+ radial-gradient(circle at 16% 16%,rgba(241,235,221,.8) 0 1px,transparent 2px),
+ radial-gradient(circle at 34% 31%,rgba(241,235,221,.55) 0 1px,transparent 2px),
+ radial-gradient(circle at 58% 12%,rgba(241,235,221,.55) 0 1px,transparent 2px),
+ linear-gradient(150deg,transparent 0 58%,#142849 58.2% 68%,transparent 68.2%),
+ linear-gradient(25deg,transparent 0 54%,#10213d 54.2% 70%,transparent 70.2%),
+ linear-gradient(180deg,#091832 0%,#10203b 62%,#111b2e 100%);
+ background-size:auto,auto,auto,auto,auto,100% 100%,100% 100%,100% 100%;
+ animation:sky-drift 34s linear infinite}
+.external::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,#071126 0,transparent 4%,transparent 96%,#071126 100%),linear-gradient(180deg,transparent 0 66%,rgba(3,7,16,.42) 100%)}
+@keyframes sky-drift{to{background-position:0 0,0 0,-120px 0,-190px 0,-250px 0,0 0,0 0,0 0}}
+.horizontal-scroll-wrapper{z-index:1;align-items:stretch;padding:0 5vw 80px 3vw;gap:0;will-change:transform;min-height:100%;width:max-content;transform:none}
+.horizontal-scroll-wrapper::before{left:0;right:0;bottom:66px;height:19px;background:linear-gradient(#e8dfc7 0 2px,#8e9bad 2px 6px,#1c293c 7px 11px,#aeb8c6 12px 14px,#080d20 15px);border:0;z-index:0}
+.horizontal-scroll-wrapper::after{height:86px;background:repeating-linear-gradient(90deg,transparent 0 24px,#805c32 24px 36px,transparent 36px 72px),linear-gradient(180deg,#19243a,#080d20);border-top:1px solid rgba(217,240,74,.3);animation:railway-track 1.15s linear infinite;z-index:0}
+@keyframes railway-track{to{background-position:72px 0,0 0}}
+.img-wrapper{flex:0 0 380px;height:100%;padding:0 16px 80px;align-items:flex-end;justify-content:center;scroll-snap-align:none}
+.img-wrapper a.project-card{height:250px;width:100%;transform:none;overflow:visible}
+.carriage-shell{inset:0 0 34px;overflow:hidden;border:4px solid var(--carriage-ink,#f1ebdd);background:var(--carriage,#17243b);box-shadow:inset 0 0 0 5px rgba(0,0,0,.32),0 11px 22px rgba(0,0,0,.35);clip-path:polygon(2% 0,98% 0,100% 7%,100% 100%,0 100%,0 7%);transition:filter .25s}
+.carriage-shell::before{inset:10px 13px auto;height:9px;border-top:2px solid var(--carriage-accent,#ff4d00);border-bottom:1px solid currentColor;opacity:.9}
+.carriage-art{inset:43px 19px 58px;background:#081326;border:1px solid rgba(241,235,221,.34);box-shadow:inset 0 0 25px rgba(0,0,0,.38)}
+.carriage-art img{object-fit:contain;filter:saturate(.9) contrast(1.06)}
+.carriage-name{left:19px;right:19px;bottom:12px;font-size:21px;letter-spacing:.015em}
+.carriage-name small{font-size:8px;letter-spacing:.14em;max-width:38%;line-height:1.2}
+.carriage-number{top:15px;left:17px;right:auto;font-size:10px;letter-spacing:.16em}
+.carriage-bogie{left:15%;right:15%;bottom:9px;height:32px;border:6px solid #66758a;border-top:0;border-radius:0 0 8px 8px;box-shadow:0 3px 0 #080d20}
+.carriage-bogie::before,.carriage-bogie::after{bottom:-19px;width:34px;height:34px;border:6px solid #bac3cf;background:#090d16;box-shadow:inset 0 0 0 6px #303b4d,0 0 0 2px #080d20;animation:carriage-wheel .9s linear infinite}
+.carriage-coupler{right:-18px;bottom:20px;width:20px;height:10px;background:#c0c8d2;border:2px solid #313b4b;box-shadow:0 2px 0 #080d20}
+@keyframes carriage-wheel{to{transform:rotate(360deg)}}
+.img-wrapper:nth-child(odd) .carriage-bogie::before,.img-wrapper:nth-child(odd) .carriage-bogie::after{animation-duration:1.05s}
+.img-wrapper:nth-child(even) .carriage-bogie::before,.img-wrapper:nth-child(even) .carriage-bogie::after{animation-duration:.85s}
+/* Project specific rolling stock, not a repeating card template */
+.carriage--industrial .carriage-shell{--carriage:#203653;--carriage-ink:#f1ebdd;--carriage-accent:#ff4d00;border-color:#aeb9c7;box-shadow:inset 0 0 0 5px #13243c,0 11px 22px #0008}
+.carriage--industrial .carriage-shell::after{content:"";position:absolute;inset:0 8px;background:repeating-linear-gradient(90deg,transparent 0 48px,rgba(217,240,74,.28) 49px 52px,transparent 53px 62px);pointer-events:none}
+.carriage--industrial .carriage-art{inset:43px 24px 58px}
+.carriage--cinema .carriage-shell{--carriage:#e7dfce;--carriage-ink:#171717;--carriage-accent:#e83f78;border:5px solid #171717;box-shadow:inset 0 0 0 7px #c7bda9,0 11px 22px #0008;clip-path:none}
+.carriage--cinema .carriage-shell::before{inset:0;height:18px;background:repeating-linear-gradient(90deg,#171717 0 12px,transparent 12px 23px);border:0}
+.carriage--cinema .carriage-art{inset:43px 28px 58px;background:#cfc6b5;border:2px solid #171717}
+.carriage--cinema .carriage-art img{mix-blend-mode:multiply}
+.carriage--interface .carriage-shell{--carriage:#d9f04a;--carriage-ink:#171717;--carriage-accent:#ff4d00;border:0;box-shadow:inset 0 0 0 4px #171717,inset 0 0 0 10px #d9f04a,0 11px 22px #0008;clip-path:polygon(0 0,94% 0,100% 10%,100% 100%,0 100%)}
+.carriage--interface .carriage-shell::before{inset:0 auto 0 0;width:12px;height:auto;background:#ff4d00;border:0}
+.carriage--interface .carriage-art{inset:42px 23px 58px;background:#101827;border:2px solid #171717}
+.carriage--instrument .carriage-shell{--carriage:#101827;--carriage-ink:#d9f04a;--carriage-accent:#ff4d00;border:3px double #d9f04a;clip-path:none}
+.carriage--instrument .carriage-shell::before{inset:0 0 auto;height:16px;background:repeating-linear-gradient(90deg,#ff4d00 0 2px,transparent 2px 14px);border:0}
+.carriage--instrument .carriage-art{inset:45px 18px 60px;background:#080d16;border:1px solid #d9f04a}
+.carriage--arcade .carriage-shell{--carriage:#244bff;--carriage-ink:#f1ebdd;--carriage-accent:#e83f78;border:5px solid #e83f78;box-shadow:inset 0 0 0 5px #142c9a,0 11px 22px #0008;clip-path:polygon(0 0,100% 0,100% 90%,93% 100%,0 100%)}
+.carriage--arcade .carriage-shell::before{inset:auto 0 0;height:12px;background:repeating-linear-gradient(90deg,#d9f04a 0 12px,transparent 12px 20px);border:0}
+.carriage--arcade .carriage-art{inset:42px 19px 60px;background:#111b3b;border:2px solid #d9f04a}
+.carriage--wordlab .carriage-shell{--carriage:#ff4d00;--carriage-ink:#171717;--carriage-accent:#d9f04a;border:4px solid #171717;box-shadow:inset 0 0 0 5px #ff4d00,inset 0 0 0 8px #171717,0 11px 22px #0008;clip-path:polygon(0 0,96% 0,100% 12%,100% 100%,4% 100%,0 88%)}
+.carriage--wordlab .carriage-art{inset:44px 23px 59px;background:#f1ebdd;border:2px solid #171717}
+.carriage--wordlab .carriage-art img{mix-blend-mode:multiply}
+.carriage--archive .carriage-shell{--carriage:#d7cfbd;--carriage-ink:#171717;--carriage-accent:#244bff;border:3px solid #171717;box-shadow:inset 0 0 0 7px #b9ad98,0 11px 22px #0008;clip-path:none}
+.carriage--archive .carriage-shell::before{inset:0 0 auto;height:12px;background:repeating-linear-gradient(90deg,#244bff 0 16px,transparent 16px 22px);border:0}
+.carriage--archive .carriage-art{inset:42px 22px 58px;background:#eee7d8;border:1px dashed #171717}
+.carriage--archive .carriage-art img{mix-blend-mode:multiply}
+.carriage--freight .carriage-shell{--carriage:#263449;--carriage-ink:#d9f04a;--carriage-accent:#ff4d00;border:4px solid #d9f04a}
+.train-engine{align-self:flex-end;flex:0 0 auto;width:min(1120px,94vw);height:390px;margin:0 0 18px -3px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 9px 10px rgba(0,0,0,.35));pointer-events:none}
+.railway-caption{top:20px;left:clamp(18px,4vw,64px);padding:10px 14px;background:#d9f04a;color:#101827;border:2px solid #101827;box-shadow:5px 5px 0 #ff4d00;font-size:10px;letter-spacing:.2em}
+.railway-pause{top:19px;right:clamp(18px,4vw,64px);min-height:36px;padding:0 14px;border:2px solid #d9f04a;background:#101827;color:#d9f04a;font:900 9px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 #ff4d00}
+.railway-pause:hover{background:#d9f04a;color:#101827}
+.railway-end{display:none}
+@media(max-width:900px){.external{height:clamp(410px,54vh,480px)}.img-wrapper{flex-basis:330px}.img-wrapper a.project-card{height:225px}.train-engine{width:980px;height:340px;margin-bottom:29px}}
+@media(max-width:620px){
+ .external{height:370px}
+ .horizontal-scroll-wrapper{padding-left:5vw;padding-right:5vw;padding-bottom:60px}
+ .horizontal-scroll-wrapper::before{bottom:51px}
+ .horizontal-scroll-wrapper::after{height:68px}
+ .img-wrapper{flex-basis:285px;padding:0 11px 60px}
+ .img-wrapper a.project-card{height:180px}
+ .carriage-art{inset:39px 14px 51px}
+ .carriage-name{font-size:16px;left:14px;right:14px;bottom:10px}
+ .carriage-name small{font-size:7px}
+ .carriage-bogie{bottom:7px;height:25px}
+ .carriage-bogie::before,.carriage-bogie::after{width:27px;height:27px;bottom:-16px}
+ .train-engine{width:820px;height:290px;margin-bottom:39px}
+ .railway-caption{top:14px;left:14px;padding:7px 9px;font-size:8px}
+ .railway-pause{top:14px;right:14px;min-height:30px;padding:0 9px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .horizontal-scroll-wrapper::after{animation:none}
+ .carriage-bogie::before,.carriage-bogie::after{animation:none}
+ .external::before{animation:none}
+}
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
@@ -400,7 +487,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   const carriageType=name=>({ConverToe:"industrial",CineCommon:"cinema",pickme:"interface",GodView:"instrument", "WRDLiNK-Web":"arcade",WRDHOUND:"wordlab",RedditDNA:"archive"}[name]||"freight");
   const createCard=(repo,index)=>{
     const wrapper=document.createElement("div");wrapper.className="img-wrapper";wrapper.setAttribute("role","listitem");
-    const link=document.createElement("a");link.className="project-card";link.href="#"+encodeURIComponent(repo.name);link.setAttribute("aria-label","Open "+displayName(repo.name)+" project details");link.addEventListener("click",e=>{e.preventDefault();openDossier(repo,link)});
+    const link=document.createElement("a");link.className="project-card carriage--"+carriageType(repo.name);link.href="#"+encodeURIComponent(repo.name);link.setAttribute("aria-label","Open "+displayName(repo.name)+" project details");link.addEventListener("click",e=>{e.preventDefault();openDossier(repo,link)});
     const shell=document.createElement("span");shell.className="carriage-shell";
     const number=document.createElement("span");number.className="carriage-number";number.textContent="K69 / "+String(index+1).padStart(2,"0");
     const art=document.createElement("span");art.className="carriage-art";
@@ -435,9 +522,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     cover.style.setProperty("--cover-accent",palette[(palette.indexOf(color)+2)%palette.length]);
     cover.append(createOverlay(repo,index));return cover;
   };
-  let railwayCycle=0,railwayFrame=0,railwayLast=0,userPaused=false,hoverPaused=false,focusPaused=false;
+  let railwayCycle=0,railwayFrame=0,railwayLast=0,railwayOffset=0,userPaused=false,focusPaused=false;
   const pauseButton=document.getElementById("railway-pause");
-  const motionPaused=()=>reduceMotion.matches||userPaused||hoverPaused||focusPaused;
+  const motionPaused=()=>reduceMotion.matches||userPaused||focusPaused||document.hidden;
   const syncPauseButton=()=>{pauseButton.textContent=userPaused?"RESUME TRAIN":"PAUSE TRAIN";pauseButton.setAttribute("aria-pressed",String(userPaused))};
   const prepareRailwayLoop=()=>{
     stage.querySelectorAll("[data-railway-clone]").forEach(node=>node.remove());
@@ -445,15 +532,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     [...stage.children].forEach(node=>{
       const clone=node.cloneNode(true);clone.dataset.railwayClone="";clone.setAttribute("aria-hidden","true");clone.inert=true;stage.append(clone);
     });
-    viewport.scrollLeft=0;railwayLast=0;
+    railwayOffset=0;stage.style.transform="translate3d(0,0,0)";railwayLast=0;
   };
   const animateRailway=now=>{
     if(!railwayFrame)return;
     if(!railwayLast)railwayLast=now;
     const elapsed=Math.min((now-railwayLast)/1000,.05);railwayLast=now;
     if(!motionPaused()&&railwayCycle>0){
-      viewport.scrollLeft+=elapsed*34;
-      if(viewport.scrollLeft>=railwayCycle)viewport.scrollLeft-=railwayCycle;
+      railwayOffset=(railwayOffset+elapsed*52)%railwayCycle;
+      stage.style.transform="translate3d("+(-railwayOffset)+"px,0,0)";
     }
     railwayFrame=requestAnimationFrame(animateRailway);
   };
@@ -463,7 +550,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     visible.forEach((repo,i)=>stage.append(createCard(repo,i)));
     const engine=document.createElement("img");engine.className="train-engine";engine.src="https://raw.githubusercontent.com/Kaelith69/Kaelith69/main/assets/steam-train.svg";engine.alt="Steam locomotive pulling the K69 Express";engine.loading="eager";engine.decoding="async";
     stage.append(engine);
-    const end=document.createElement("span");end.className="railway-end";end.textContent="END OF LINE";stage.append(end);
+    
     count.textContent=visible.length+" PROJECTS";stage.setAttribute("aria-busy","false");
     prepareRailwayLoop();startRailway();
   };
@@ -479,21 +566,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   };
   const viewport=document.getElementById("railway-viewport");
   pauseButton.addEventListener("click",()=>{userPaused=!userPaused;syncPauseButton()});
-  viewport.addEventListener("pointerenter",()=>{hoverPaused=true});
-  viewport.addEventListener("pointerleave",()=>{hoverPaused=false});
-  viewport.addEventListener("focusin",()=>{focusPaused=true});
-  viewport.addEventListener("focusout",e=>{if(!viewport.contains(e.relatedTarget))focusPaused=false});
-  viewport.addEventListener("pointerdown",()=>{hoverPaused=true});
-  viewport.addEventListener("pointerup",()=>{hoverPaused=false});
+  viewport.addEventListener("focusin",e=>{if(e.target.closest(".project-card"))focusPaused=true});
+  viewport.addEventListener("focusout",e=>{if(!viewport.contains(e.relatedTarget)||!e.relatedTarget.closest?.(".project-card"))focusPaused=false});
   viewport.addEventListener("wheel",e=>{
-    if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();viewport.scrollLeft+=e.deltaY}
+    if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();railwayOffset=Math.max(0,Math.min(railwayCycle,railwayOffset+e.deltaY));stage.style.transform="translate3d("+(-railwayOffset)+"px,0,0)"}
   },{passive:false});
   stage.addEventListener("keydown",e=>{
-    if(e.key==="ArrowRight"){e.preventDefault();viewport.scrollBy({left:280,behavior:reduceMotion.matches?"auto":"smooth"})}
-    if(e.key==="ArrowLeft"){e.preventDefault();viewport.scrollBy({left:-280,behavior:reduceMotion.matches?"auto":"smooth"})}
-    if(e.key==="Home"){e.preventDefault();viewport.scrollTo({left:0,behavior:"auto"})}
-    if(e.key==="End"){e.preventDefault();viewport.scrollTo({left:viewport.scrollWidth,behavior:"auto"})}
+    if(e.key==="ArrowRight"){e.preventDefault();railwayOffset=Math.min(railwayCycle,railwayOffset+300);stage.style.transform="translate3d("+(-railwayOffset)+"px,0,0)"}
+    if(e.key==="ArrowLeft"){e.preventDefault();railwayOffset=Math.max(0,railwayOffset-300);stage.style.transform="translate3d("+(-railwayOffset)+"px,0,0)"}
+    if(e.key==="Home"){e.preventDefault();railwayOffset=0;stage.style.transform="translate3d(0,0,0)"}
+    if(e.key==="End"){e.preventDefault();railwayOffset=railwayCycle;stage.style.transform="translate3d("+(-railwayOffset)+"px,0,0)"}
   });
+  reduceMotion.addEventListener?.("change",()=>{if(!reduceMotion.matches)startRailway()});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)railwayLast=0});
   search.addEventListener("input",render);language.addEventListener("change",render);sort.addEventListener("change",render);
   document.getElementById("dossier-close").addEventListener("click",closeDossier);
   document.getElementById("dossier-prev").addEventListener("click",()=>moveDossier(-1));document.getElementById("dossier-next").addEventListener("click",()=>moveDossier(1));
