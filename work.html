@@ -9736,7 +9736,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
       // Continue the suspension wave through every repository carriage.
       for (let i = 0; i < repoCarriageSprings.length; i++) {
-        const phaseOffset = 780 + i * 270;
+        const phaseOffset = 780 + i * 267;
         const bounce = Math.sin((worldTravelSvgX - phaseOffset) * 0.38) * 0.38 * speedFactor;
         repoCarriageSprings[i].setAttribute('transform', `translate(0, ${bounce.toFixed(2)})`);
         if (repoCarriageShadows[i]) {
