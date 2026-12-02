@@ -309,11 +309,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  animation:sky-drift 34s linear infinite}
 .external::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,#071126 0,transparent 4%,transparent 96%,#071126 100%),linear-gradient(180deg,transparent 0 66%,rgba(3,7,16,.42) 100%)}
 @keyframes sky-drift{to{background-position:0 0,0 0,-120px 0,-190px 0,-250px 0,0 0,0 0,0 0}}
-.horizontal-scroll-wrapper{z-index:1;align-items:stretch;padding:0 5vw 80px 3vw;gap:0;will-change:transform;min-height:100%;width:max-content;transform:none}
+.horizontal-scroll-wrapper{z-index:1;align-items:stretch;padding:0 5vw 65px 3vw;gap:0;will-change:transform;min-height:100%;width:max-content;transform:none}
 .horizontal-scroll-wrapper::before{left:0;right:0;bottom:66px;height:19px;background:linear-gradient(#e8dfc7 0 2px,#8e9bad 2px 6px,#1c293c 7px 11px,#aeb8c6 12px 14px,#080d20 15px);border:0;z-index:0}
 .horizontal-scroll-wrapper::after{height:86px;background:repeating-linear-gradient(90deg,transparent 0 24px,#805c32 24px 36px,transparent 36px 72px),linear-gradient(180deg,#19243a,#080d20);border-top:1px solid rgba(217,240,74,.3);animation:railway-track 1.15s linear infinite;z-index:0}
 @keyframes railway-track{to{background-position:72px 0,0 0}}
-.img-wrapper{flex:0 0 380px;height:100%;padding:0 16px 80px;align-items:flex-end;justify-content:center;scroll-snap-align:none}
+.img-wrapper{flex:0 0 380px;height:100%;padding:0 16px 65px;align-items:flex-end;justify-content:center;scroll-snap-align:none}
 .img-wrapper a.project-card{height:250px;width:100%;transform:none;overflow:visible}
 .carriage-shell{inset:0 0 34px;overflow:hidden;border:4px solid var(--carriage-ink,#f1ebdd);background:var(--carriage,#17243b);box-shadow:inset 0 0 0 5px rgba(0,0,0,.32),0 11px 22px rgba(0,0,0,.35);clip-path:polygon(2% 0,98% 0,100% 7%,100% 100%,0 100%,0 7%);transition:filter .25s}
 .carriage-shell::before{inset:10px 13px auto;height:9px;border-top:2px solid var(--carriage-accent,#ff4d00);border-bottom:1px solid currentColor;opacity:.9}
@@ -361,17 +361,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:900px){.external{height:clamp(410px,54vh,480px)}.img-wrapper{flex-basis:330px}.img-wrapper a.project-card{height:225px}.train-engine{width:980px;height:340px;margin-bottom:29px}}
 @media(max-width:620px){
  .external{height:370px}
- .horizontal-scroll-wrapper{padding-left:5vw;padding-right:5vw;padding-bottom:60px}
+ .horizontal-scroll-wrapper{padding-left:5vw;padding-right:5vw;padding-bottom:50px}
  .horizontal-scroll-wrapper::before{bottom:51px}
  .horizontal-scroll-wrapper::after{height:68px}
- .img-wrapper{flex-basis:285px;padding:0 11px 60px}
+ .img-wrapper{flex-basis:285px;padding:0 11px 50px}
  .img-wrapper a.project-card{height:180px}
  .carriage-art{inset:39px 14px 51px}
  .carriage-name{font-size:16px;left:14px;right:14px;bottom:10px}
  .carriage-name small{font-size:7px}
  .carriage-bogie{bottom:7px;height:25px}
  .carriage-bogie::before,.carriage-bogie::after{width:27px;height:27px;bottom:-16px}
- .train-engine{width:820px;height:290px;margin-bottom:39px}
+ .train-engine{width:820px;height:290px;margin-bottom:18px}
  .railway-caption{top:14px;left:14px;padding:7px 9px;font-size:8px}
  .railway-pause{top:14px;right:14px;min-height:30px;padding:0 9px;font-size:8px}
 }
