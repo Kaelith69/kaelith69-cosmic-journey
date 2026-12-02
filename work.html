@@ -495,31 +495,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 
-/* Repository preview: compact, persistent detail card for the moving SVG coaches. */
-#repo-preview-card{position:fixed;z-index:1300;top:88px;right:clamp(16px,3vw,42px);width:min(390px,calc(100vw - 32px));padding:22px 22px 18px;background:linear-gradient(145deg,rgba(13,31,62,.98),rgba(5,15,34,.985));color:#edf3ff;border:1px solid rgba(143,184,255,.58);box-shadow:0 18px 54px rgba(0,0,0,.48),inset 0 1px 0 rgba(220,235,255,.12);backdrop-filter:blur(18px) saturate(1.25);opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,-8px,0) scale(.985);transform-origin:top right;transition:opacity .2s ease,transform .24s cubic-bezier(.2,.75,.2,1),visibility .2s}
-#repo-preview-card.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0) scale(1)}
-#repo-preview-card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;background:linear-gradient(180deg,#8fb8ff,#3972ff 58%,#ff4b8b)}
-.repo-preview-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:13px;color:#9dbcf2;font:800 9px/1.2 Arial, sans-serif;letter-spacing:.16em;text-transform:uppercase}
-.repo-preview-index{display:flex;align-items:center;gap:8px}
-.repo-preview-index::before{content:"";width:6px;height:6px;border-radius:50%;background:#9dceff;box-shadow:0 0 12px #579cff}
-#repo-preview-close{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid rgba(143,184,255,.34);background:rgba(255,255,255,.045);color:#dce9ff;cursor:pointer;transition:background .18s,border-color .18s}
-#repo-preview-close:hover{background:rgba(73,122,255,.22);border-color:#8fb8ff}
-.repo-preview-title{margin:0 34px 9px 0;color:#fff;font:900 clamp(25px,3vw,34px)/.98 Impact,"Arial Narrow",sans-serif;letter-spacing:.015em;overflow-wrap:anywhere}
-.repo-preview-description{min-height:42px;margin:0 0 19px;color:#c4d2eb;font:400 13px/1.55 Arial,Helvetica,sans-serif}
-.repo-preview-description.is-loading{color:#8299c1}
-.repo-preview-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(143,184,255,.24);border-bottom:1px solid rgba(143,184,255,.24);margin-bottom:17px}
-.repo-preview-stat{min-width:0;padding:12px 8px 11px 0}
-.repo-preview-stat+.repo-preview-stat{padding-left:12px;border-left:1px solid rgba(143,184,255,.2)}
-.repo-preview-stat strong{display:block;margin-bottom:5px;color:#f4f7ff;font:800 14px/1 Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.repo-preview-stat span{display:block;color:#8fa9d4;font:800 8px/1.2 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.repo-preview-footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.repo-preview-hint{color:#8198bd;font:700 9px/1.4 Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase}
-#repo-preview-github{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 14px;border:1px solid #8fb8ff;background:linear-gradient(180deg,#3972ff,#1747d8);color:#fff;box-shadow:3px 3px 0 #020817;font:900 9px/1 Arial,sans-serif;letter-spacing:.1em;text-decoration:none;text-transform:uppercase;transition:transform .18s,box-shadow .18s}
-#repo-preview-github:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #020817}
-#repo-preview-github svg{width:16px;height:16px;fill:currentColor}
-@media(max-width:620px){#repo-preview-card{top:auto;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));left:12px;width:auto;padding:18px 18px 15px;transform:translate3d(0,8px,0) scale(.99);transform-origin:bottom center}#repo-preview-card.is-visible{transform:translate3d(0,0,0) scale(1)}.repo-preview-title{font-size:29px}.repo-preview-description{font-size:12px;min-height:34px}}
-@media(prefers-reduced-motion:reduce){#repo-preview-card,#repo-preview-github{transition:none}}
-
+/* Repository preview: site-matched project placard, with content only. */
+#repo-preview-card{position:fixed;z-index:1300;top:92px;right:clamp(18px,3vw,44px);width:min(390px,calc(100vw - 36px));padding:24px 24px 20px;background:#091832;color:#f1ebdd;border:1.5px solid #6689c7;box-shadow:7px 7px 0 rgba(2,8,23,.92);opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,-9px,0);transform-origin:top right;transition:opacity .2s ease,transform .24s cubic-bezier(.22,.72,.18,1),visibility .2s}
+#repo-preview-card.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0)}
+#repo-preview-card::before{content:"";position:absolute;left:-1.5px;top:18px;bottom:18px;width:4px;background:linear-gradient(180deg,#3972ff 0 68%,#e83f78 100%)}
+.repo-preview-title{margin:0 42px 12px 0;color:#f1ebdd;font:900 clamp(28px,3.2vw,38px)/.94 var(--display);letter-spacing:.005em;text-transform:uppercase;overflow-wrap:anywhere}
+.repo-preview-description{margin:0 0 20px;color:#bdcdea;font:400 13px/1.58 var(--body);max-width:34em}
+.repo-preview-description.is-loading{color:#8fa9d4}
+#repo-preview-close{position:absolute;top:13px;right:13px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #6689c7;background:#10264b;color:#edf3ff;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+#repo-preview-close:hover{background:#244bff;border-color:#a9c3f2;transform:rotate(90deg)}
+.repo-preview-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;border-top:1px solid rgba(137,174,241,.34)}
+.repo-preview-stats{display:flex;align-items:center;flex-wrap:wrap;gap:15px;min-width:0}
+.repo-preview-language{color:#d9f04a;font:900 10px/1.2 var(--body);letter-spacing:.07em;text-transform:uppercase;overflow-wrap:anywhere}
+.repo-preview-language:empty{display:none}
+.repo-preview-stat{display:inline-flex;align-items:center;gap:5px;color:#edf3ff;font:800 11px/1 var(--body);white-space:nowrap}
+.repo-preview-stat svg{width:13px;height:13px;flex:0 0 auto;fill:none;stroke:#a9c3f2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#repo-preview-github{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1.5px solid #8fb8ff;background:linear-gradient(180deg,#3972ff,#1747d8);color:#fff;box-shadow:4px 4px 0 #020817;transition:transform .18s,box-shadow .18s,background .18s}
+#repo-preview-github:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #020817;background:linear-gradient(180deg,#4b80ff,#244bff)}
+#repo-preview-github svg{width:19px;height:19px;fill:currentColor}
+@media(max-width:620px){#repo-preview-card{top:auto;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));left:12px;width:auto;padding:21px 20px 17px;transform:translate3d(0,9px,0);transform-origin:bottom center}.repo-preview-title{font-size:31px}.repo-preview-description{font-size:12px;margin-bottom:17px}.repo-preview-footer{gap:10px}.repo-preview-stats{gap:11px}}
+@media(prefers-reduced-motion:reduce){#repo-preview-card,#repo-preview-close,#repo-preview-github{transition:none}}
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
@@ -9537,24 +9532,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 <aside id="repo-preview-card" aria-label="Repository details" aria-hidden="true">
-  <div class="repo-preview-topline">
-    <span class="repo-preview-index">Repository file</span>
-    <button id="repo-preview-close" type="button" aria-label="Close repository details">
-      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    </button>
-  </div>
+  <button id="repo-preview-close" type="button" aria-label="Close repository details">
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
   <h2 class="repo-preview-title" id="repo-preview-name">Repository</h2>
-  <p class="repo-preview-description" id="repo-preview-description">Loading repository details…</p>
-  <div class="repo-preview-stats" aria-live="polite">
-    <div class="repo-preview-stat"><strong id="repo-preview-language">—</strong><span>Language</span></div>
-    <div class="repo-preview-stat"><strong id="repo-preview-stars">—</strong><span>Stars</span></div>
-    <div class="repo-preview-stat"><strong id="repo-preview-forks">—</strong><span>Forks</span></div>
-  </div>
+  <p class="repo-preview-description" id="repo-preview-description" aria-live="polite">Loading repository details…</p>
   <div class="repo-preview-footer">
-    <span class="repo-preview-hint">Open source · GitHub</span>
+    <div class="repo-preview-stats" aria-label="Repository statistics">
+      <span class="repo-preview-language" id="repo-preview-language"></span>
+      <span class="repo-preview-stat" aria-label="Stars">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.75 5.57 6.15.9-4.45 4.34 1.05 6.13L12 17.05l-5.5 2.89 1.05-6.13L3.1 9.47l6.15-.9L12 3Z"/></svg>
+        <strong id="repo-preview-stars">…</strong>
+      </span>
+      <span class="repo-preview-stat" aria-label="Forks">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v4a4 4 0 0 0 4 4h2a4 4 0 0 1 4 4v1M7 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12 15a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM7 6v12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></svg>
+        <strong id="repo-preview-forks">…</strong>
+      </span>
+    </div>
     <a id="repo-preview-github" href="https://github.com/Kaelith69" target="_blank" rel="noopener noreferrer" aria-label="Open repository on GitHub">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3.01 0 4.27-2.6 5.21-5.08 5.49.4.35.75 1.02.75 2.06V22c0 .29.2.63.76.53A11.1 11.1 0 0 0 12 .9Z"/></svg>
-      View on GitHub
     </a>
   </div>
 </aside>
@@ -9574,10 +9570,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const closeButton = document.getElementById('repo-preview-close');
   const cache = new Map();
   let activeAnchor = null;
-  let closeTimer = 0;
   let requestToken = 0;
+  let suppressNextFocus = null;
 
-  const formatCount = (value) => new Intl.NumberFormat(undefined, { notation: value >= 1000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value);
+  const formatCount = (value) => new Intl.NumberFormat(undefined, {
+    notation: value >= 1000 ? 'compact' : 'standard',
+    maximumFractionDigits: 1
+  }).format(value);
+
   const repoAnchor = (target) => {
     const anchor = target instanceof Element ? target.closest('a[href*="github.com/"]') : null;
     return anchor && wagons.contains(anchor) ? anchor : null;
@@ -9585,26 +9585,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   function showCard(anchor) {
     if (!anchor) return;
-    window.clearTimeout(closeTimer);
-    activeAnchor = anchor;
     const url = new URL(anchor.getAttribute('href'), window.location.href);
     const parts = url.pathname.split('/').filter(Boolean);
     if (url.hostname !== 'github.com' || parts.length < 2) return;
+
+    activeAnchor = anchor;
     const owner = parts[0];
     const repo = parts[1].replace(/\.git$/i, '');
     const fullName = owner + '/' + repo;
     const token = ++requestToken;
 
     nameEl.textContent = repo;
-    descriptionEl.textContent = 'Fetching the latest public repository details…';
+    descriptionEl.textContent = 'Fetching repository details…';
     descriptionEl.classList.add('is-loading');
-    languageEl.textContent = '…';
+    languageEl.textContent = '';
     starsEl.textContent = '…';
     forksEl.textContent = '…';
     githubLink.href = 'https://github.com/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo);
+    githubLink.setAttribute('aria-label', 'Open ' + repo + ' on GitHub');
     card.classList.add('is-visible');
     card.setAttribute('aria-hidden', 'false');
-    anchor.setAttribute('aria-haspopup', 'true');
     anchor.setAttribute('aria-controls', 'repo-preview-card');
 
     if (cache.has(fullName)) {
@@ -9621,7 +9621,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const details = {
         name: data.name || repo,
         description: data.description || 'No public description has been added to this repository yet.',
-        language: data.language || 'Not specified',
+        language: data.language || '',
         stars: Number(data.stargazers_count) || 0,
         forks: Number(data.forks_count) || 0,
         url: data.html_url || githubLink.href
@@ -9630,9 +9630,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       render(details, token);
     }).catch(() => {
       if (token !== requestToken) return;
-      descriptionEl.textContent = 'Repository details are temporarily unavailable. You can still open the project directly on GitHub.';
+      descriptionEl.textContent = 'Repository details are temporarily unavailable.';
       descriptionEl.classList.remove('is-loading');
-      languageEl.textContent = '—';
+      languageEl.textContent = '';
       starsEl.textContent = '—';
       forksEl.textContent = '—';
     });
@@ -9647,22 +9647,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     starsEl.textContent = formatCount(details.stars);
     forksEl.textContent = formatCount(details.forks);
     githubLink.href = details.url;
-  }
-
-  function scheduleClose() {
-    window.clearTimeout(closeTimer);
-    closeTimer = window.setTimeout(() => {
-      if (card.matches(':hover') || card.contains(document.activeElement)) return;
-      hideCard();
-    }, 180);
+    githubLink.setAttribute('aria-label', 'Open ' + details.name + ' on GitHub');
   }
 
   function hideCard() {
-    window.clearTimeout(closeTimer);
     activeAnchor = null;
     requestToken++;
     card.classList.remove('is-visible');
     card.setAttribute('aria-hidden', 'true');
+  }
+
+  function hideCardAndRestoreFocus() {
+    const returnFocus = activeAnchor;
+    hideCard();
+    if (returnFocus) {
+      suppressNextFocus = returnFocus;
+      returnFocus.focus({ preventScroll: true });
+    }
   }
 
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -9670,20 +9671,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const anchor = repoAnchor(event.target);
       if (anchor && anchor !== activeAnchor) showCard(anchor);
     });
-    wagons.addEventListener('pointerout', (event) => {
-      const anchor = repoAnchor(event.target);
-      if (anchor && !anchor.contains(event.relatedTarget)) scheduleClose();
-    });
   }
 
   wagons.addEventListener('focusin', (event) => {
     const anchor = repoAnchor(event.target);
-    if (anchor) showCard(anchor);
+    if (!anchor) return;
+    if (anchor === suppressNextFocus) {
+      suppressNextFocus = null;
+      return;
+    }
+    showCard(anchor);
   });
-  wagons.addEventListener('focusout', (event) => {
-    const anchor = repoAnchor(event.target);
-    if (anchor && !anchor.contains(event.relatedTarget)) scheduleClose();
-  });
+
   wagons.addEventListener('click', (event) => {
     const anchor = repoAnchor(event.target);
     if (!anchor) return;
@@ -9691,18 +9690,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     showCard(anchor);
   });
 
-  card.addEventListener('pointerenter', () => window.clearTimeout(closeTimer));
-  card.addEventListener('pointerleave', scheduleClose);
-  card.addEventListener('focusin', () => window.clearTimeout(closeTimer));
-  card.addEventListener('focusout', (event) => {
-    if (!card.contains(event.relatedTarget)) scheduleClose();
+  closeButton.addEventListener('click', hideCardAndRestoreFocus);
+
+  document.addEventListener('pointerdown', (event) => {
+    if (!card.classList.contains('is-visible')) return;
+    if (card.contains(event.target) || wagons.contains(event.target)) return;
+    hideCard();
   });
-  closeButton.addEventListener('click', hideCard);
+
+  document.addEventListener('focusin', (event) => {
+    if (!card.classList.contains('is-visible')) return;
+    if (card.contains(event.target) || wagons.contains(event.target)) return;
+    hideCard();
+  });
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && card.classList.contains('is-visible')) {
-      const returnFocus = activeAnchor;
-      hideCard();
-      if (returnFocus) returnFocus.focus();
+      hideCardAndRestoreFocus();
     }
   });
 })();
