@@ -10047,27 +10047,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const REAR_COACH_PHASE = FRONT_COACH_PHASE + COACH_CENTER_PITCH;
   const FIRST_REPO_COACH_PHASE = REAR_COACH_PHASE + COACH_CENTER_PITCH;
 
-  const R_DRIVE = 23;          // Electric locomotive wheel rolling radius
-  const R_CRANK = 14;          // Main crankpin throw radius
-  const R_ECC = 6.2;           // Eccentric crank throw radius (90° + lap/lead angle from main crank)
-  const ECC_LAP_ADVANCE = 0.21; // ~12° prototype steam-lap & lead advance angle
-  const L_MAIN_ROD = 142;      // Main connecting rod length
-  const WHEEL_CY = 191;        // Driving axle centerline Y
-  const PISTON_Y = 188;        // Piston & crosshead centerline Y
-  const VALVE_Y = 162.5;       // Valve stem centerline Y
-  const X_W1 = 902;
-  const X_W2 = 984;
-  const X_W3 = 1066;
-
-  // Exact Rigid Link Lengths for Walschaerts Valve Gear
-  const TRUNNION_X = 1054;
-  const TRUNNION_Y = 165.5;
-  const R_LINK_BOT = 11.5;
-  const R_LINK_TOP = 11.5;
-  const L_ECC_ROD = 78.2;
-  const L_RADIUS_ROD = 78.0;
-  const L_UNION_LINK = 16.2;
-  const L_COMB_LEVER = 22.0;
+  const R_DRIVE = 23; // Electric locomotive wheel rolling radius
 
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map((el) => ({
     el,
@@ -10138,34 +10118,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const shadowTender = document.getElementById('shadow-tender');
   const shadowFrontCar = document.getElementById('shadow-front-car');
   const shadowRearCar = document.getElementById('shadow-rear-car');
-  const crankpin1 = document.getElementById('crankpin-1');
-  const crankpin2 = document.getElementById('crankpin-2');
-  const crankpin3 = document.getElementById('crankpin-3');
-  const eccentricPin = document.getElementById('eccentric-pin');
-  const dieBlockPin = document.getElementById('die-block-pin');
-
-  const couplingRod = document.getElementById('coupling-rod');
-  const couplingFlute = document.getElementById('coupling-flute');
-  const mainRod = document.getElementById('main-rod');
-  const mainFlute = document.getElementById('main-flute');
-  const pistonRod = document.getElementById('piston-rod');
-  const valveStem = document.getElementById('valve-stem');
-  const crossheadGroup = document.getElementById('crosshead-group');
-
-  const eccentricCrank = document.getElementById('eccentric-crank');
-  const eccentricRod = document.getElementById('eccentric-rod');
-  const expansionLink = document.getElementById('expansion-link');
-  const expansionSlot = document.getElementById('expansion-slot');
-  const radiusRod = document.getElementById('radius-rod');
-  const unionLink = document.getElementById('union-link');
-  const combinationLever = document.getElementById('combination-lever');
-  const liftingArm = document.getElementById('lifting-arm');
-  const liftingLink = document.getElementById('lifting-link');
-  const reachRod = document.getElementById('reach-rod');
-  const steamLayer = document.getElementById('steam-layer');
-  const locoBell = document.getElementById('loco-bell');
-  const fireboxGlow = document.getElementById('firebox-glow');
-
   let targetProgress = 0;
   let currentProgress = 0;
   let prevScreenX = null;
@@ -10175,8 +10127,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let prevVel = 0;
   let smoothedVel = 0;
   let smoothedAccel = 0;
-  let reverserRatio = 0.65;
-  let lastChuffBeat = 0;
   let lastScrollTime = -Infinity;
   let wasAutoCruising = true;
   let scrollCatchUpOffset = 0;
@@ -10184,143 +10134,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let scrollCatchUpRate = 12;
   const SCROLL_CATCHUP_RATE = 12;
   const MAX_SCROLL_CATCHUP_SPEED = 750;
-  let smokeTimer = 0;
   const autoCruiseVel = 155;
   let currentCruiseVel = autoCruiseVel;
-  let totalTime = 0;
-  const puffs = [];
-  const particlePool = [];
-  const MAX_STEAM_PARTICLES = 56;
-
-  function acquireSteamParticleElement() {
-    if (puffs.length >= MAX_STEAM_PARTICLES) {
-      const oldest = puffs.shift();
-      if (oldest) return oldest.el;
-    }
-    return particlePool.pop() ||
-      document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  }
-
-  function addSteamParticle(el, particle) {
-    if (!el.isConnected) steamLayer.appendChild(el);
-    puffs.push({ el, ...particle });
-  }
 
   window.addEventListener('scroll', () => {
     lastScrollTime = performance.now();
   }, { passive: true });
-
-  // Continuous rising coal smoke & draft wisps from the smokestack
-  function spawnRisingSmoke(dir, speedFactor, groundVel) {
-    const isDarkCoal = Math.random() < 0.52;
-    const puff = acquireSteamParticleElement();
-    const startX = 1209 + (Math.random() - 0.5) * 6;
-    const startY = 30;
-    const startR = 7.5 + Math.random() * 4.5;
-    puff.setAttribute('cx', startX.toFixed(1));
-    puff.setAttribute('cy', startY.toFixed(1));
-    puff.setAttribute('r', startR.toFixed(1));
-    puff.setAttribute('fill', isDarkCoal ? 'url(#coal-smoke-grad)' : 'url(#smoke-plume-grad)');
-    const airSlipVx = -groundVel * 0.72 - dir * 18;
-    addSteamParticle(puff, {
-      x: startX,
-      y: startY,
-      vx: airSlipVx + (Math.random() - 0.5) * 16,
-      vy: -(72 + speedFactor * 34 + Math.random() * 20),
-      buoyancy: -(20 + Math.random() * 12),
-      r: startR,
-      grow: 24 + Math.random() * 14,
-      swirlFreq: 2.3 + Math.random() * 2.1,
-      swirlPhase: Math.random() * Math.PI * 2,
-      life: 0,
-      maxLife: 2.9 + Math.random() * 1.1,
-      maxAlpha: isDarkCoal ? 0.86 : 0.94
-    });
-  }
-
-  // Sharp high-pressure exhaust blast on each of the 4 cylinder beats per revolution
-  function spawnExhaustChuff(dir, speedFactor, groundVel) {
-    const airSlipVx = -groundVel * 0.78 - dir * 24;
-    for (let k = 0; k < 2; k++) {
-      const puff = acquireSteamParticleElement();
-      const startX = 1209 + (Math.random() - 0.5) * 5;
-      const startR = 9 + speedFactor * 4.5 + k * 2.5;
-      puff.setAttribute('cx', startX.toFixed(1));
-      puff.setAttribute('cy', '28');
-      puff.setAttribute('r', startR.toFixed(1));
-      puff.setAttribute('fill', k === 0 ? 'url(#smoke-plume-grad)' : 'url(#coal-smoke-grad)');
-      addSteamParticle(puff, {
-        x: startX,
-        y: 28,
-        vx: airSlipVx + (Math.random() - 0.5) * 20,
-        vy: -(104 + speedFactor * 48 + Math.random() * 22),
-        buoyancy: -(24 + Math.random() * 10),
-        r: startR,
-        grow: 30 + speedFactor * 14,
-        swirlFreq: 2.7 + Math.random() * 2,
-        swirlPhase: Math.random() * Math.PI * 2,
-        life: 0,
-        maxLife: 3.1 + Math.random() * 0.9,
-        maxAlpha: 0.96
-      });
-    }
-  }
-
-  // Alternating front/rear cylinder drain-cock condensed steam wisps at low speeds
-  function spawnCylinderDrainSteam(dir, groundVel, beatIndex) {
-    const isFrontCock = (beatIndex & 1) === 0;
-    const cockX = isFrontCock ? 1209 : 1175;
-    const wisp = acquireSteamParticleElement();
-    wisp.setAttribute('cx', String(cockX));
-    wisp.setAttribute('cy', '210');
-    wisp.setAttribute('r', '5');
-    wisp.setAttribute('fill', 'url(#steam-wisp-grad)');
-    addSteamParticle(wisp, {
-      x: cockX,
-      y: 210,
-      vx: -groundVel * 0.65 + (isFrontCock ? 18 : -28) - dir * 16,
-      vy: 3 + Math.random() * 6,
-      buoyancy: -8,
-      r: 5,
-      grow: 15,
-      swirlFreq: 3,
-      swirlPhase: Math.random() * Math.PI * 2,
-      life: 0,
-      maxLife: 1.0,
-      maxAlpha: 0.74
-    });
-  }
-
-  function updateSteam(dt) {
-    const dampingX = Math.exp(-0.2744368457017603 * dt);
-    const dampingY = Math.exp(-0.22314355131420976 * dt);
-    for (let i = puffs.length - 1; i >= 0; i--) {
-      const p = puffs[i];
-      p.life += dt;
-      if (p.life >= p.maxLife) {
-        p.el.setAttribute('opacity', '0');
-        particlePool.push(p.el);
-        puffs.splice(i, 1);
-        continue;
-      }
-      const t = p.life / p.maxLife;
-      const swirl = Math.sin(totalTime * p.swirlFreq + p.swirlPhase) * (12 + t * 24);
-      p.vy += p.buoyancy * dt;
-      p.x += (p.vx + swirl) * dt;
-      p.y += p.vy * dt;
-      p.vx *= dampingX;
-      p.vy *= dampingY;
-      p.r += p.grow * dt * (1 - t * 0.35);
-
-      const fadeIn = Math.min(1, t * 14);
-      const fadeOut = Math.pow(1 - t, 1.3);
-      const alpha = fadeIn * fadeOut * p.maxAlpha;
-      p.el.setAttribute('cx', p.x.toFixed(1));
-      p.el.setAttribute('cy', p.y.toFixed(1));
-      p.el.setAttribute('r', p.r.toFixed(1));
-      p.el.setAttribute('opacity', alpha.toFixed(3));
-    }
-  }
 
   let repoWagonsWidth = 0;
   let repoSvgScale = 0;
@@ -10423,14 +10242,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     smoothedAccel += (rawAccel - smoothedAccel) * accelerationBlend;
 
     const speedFactor = clamp(Math.abs(vel) / 550, 0, 1);
-    const dir = Math.abs(vel) > 1.5 ? Math.sign(vel) : 1;
-
-    // Prototype valve gear cutoff notching
-    if (Math.abs(vel) > 2.5) {
-      const cutoffMagnitude = 0.72 - speedFactor * 0.34;
-      const targetRev = dir * cutoffMagnitude;
-      reverserRatio += (targetRev - reverserRatio) * clamp(dt * 7, 0, 1);
-    }
 
     // Secondary Dynamic Physics:
     // 1) Leaf-spring suspension pitch & rail-joint micro-bounce
@@ -10538,16 +10349,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           `translate(${(slack * 1.45 + sunShiftX).toFixed(2)}, ${(rearCarBounce * 0.35).toFixed(2)})`
         );
       }
-      // 3) Swinging brass locomotive bell & pulsing firebox draft
-      if (locoBell) {
-        const bellAngle = Math.sin(totalTime * 5.2) * (6 + speedFactor * 14);
-        locoBell.setAttribute('transform', `translate(1141, 65) rotate(${bellAngle.toFixed(2)})`);
-      }
-      if (fireboxGlow) {
-        const flicker = 0.86 + 0.14 * Math.sin(totalTime * 17) * Math.cos(totalTime * 11);
-        fireboxGlow.setAttribute('opacity', flicker.toFixed(2));
-      }
-
     // 1. Driving Wheel Rotation: theta = distance / R_DRIVE
     const theta = worldTravelSvgX / R_DRIVE;
     const degDrive = (((theta * 180) / Math.PI) % 360 + 360) % 360;
@@ -10602,7 +10403,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // mathematically wrong whenever the browser missed a frame.
     const dt = elapsed;
     prevTime = now;
-    totalTime += dt;
 
     targetProgress = getScrollProgress();
     const recentlyScrolled = (now - lastScrollTime) < 600;
