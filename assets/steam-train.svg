@@ -1,181 +1,251 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="156" viewBox="0 0 860 156" role="img" aria-labelledby="train-title train-desc">
-<title id="train-title">Vintage steam locomotive</title>
-<desc id="train-desc">A classic dark navy steam locomotive with brass details, a coal tender and rotating spoked wheels. The train stays in place as the railway, scenery and clouds move backwards.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2048" height="688" viewBox="0 0 2048 688" role="img" aria-labelledby="title desc">
+<title id="title">Vintage steam locomotive with articulated tender bogies</title>
+<desc id="desc">A detailed left facing vintage steam locomotive with a flared smokestack, red driving wheels, front pilot truck and a coal tender supported by two separate four wheel bogies. Wheels rotate as the railway track and distant landscape scroll past.</desc>
 <defs>
-  <linearGradient id="trainSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#102B91"/><stop offset="1" stop-color="#1746D8"/></linearGradient>
-  <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#34445F"/><stop offset=".4" stop-color="#121D37"/><stop offset="1" stop-color="#080D2A"/></linearGradient>
-  <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFF36A"/><stop offset=".5" stop-color="#D9A832"/><stop offset="1" stop-color="#98621B"/></linearGradient>
-  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#203D70"/><stop offset="1" stop-color="#080D2A"/></linearGradient>
-  <pattern id="trainDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#F4F5FF" opacity=".2"/></pattern>
-  <clipPath id="trainFrame"><rect width="860" height="156"/></clipPath>
-  <g id="cloudShapes" fill="#DCEBFF">
-    <path d="M42 34C42 27 48 22 55 22C58 12 68 8 78 12C84 4 98 5 103 15C113 13 121 20 121 29C129 30 133 34 133 40H42Z" opacity=".72"/>
-    <path d="M220 22C220 16 226 12 232 13C237 3 250 1 258 9C267 5 278 10 279 20C287 20 293 25 293 31H220Z" opacity=".56"/>
-    <path d="M414 39C414 31 421 26 429 27C433 16 446 13 455 21C465 17 477 23 478 33C487 34 492 39 492 45H414Z" opacity=".68"/>
-    <path d="M640 25C640 17 647 12 655 14C660 4 674 2 682 11C692 7 704 13 705 23C714 23 720 29 720 35H640Z" opacity=".62"/>
-    <path d="M785 51C785 44 791 40 798 41C803 31 816 29 824 37C834 34 844 40 845 50C853 50 858 55 858 61H785Z" opacity=".5"/>
-  </g>
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#07132F"/><stop offset=".55" stop-color="#102B70"/><stop offset="1" stop-color="#080D20"/></linearGradient>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#46546B"/><stop offset=".16" stop-color="#27364E"/><stop offset=".55" stop-color="#121D31"/><stop offset="1" stop-color="#080D19"/></linearGradient>
+ <linearGradient id="boiler" x2="0" y2="1"><stop stop-color="#46566D"/><stop offset=".25" stop-color="#29384F"/><stop offset=".7" stop-color="#101B2F"/><stop offset="1" stop-color="#080D1B"/></linearGradient>
+ <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#FFF19A"/><stop offset=".38" stop-color="#D9B63D"/><stop offset="1" stop-color="#806019"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#D92320"/><stop offset=".45" stop-color="#980D12"/><stop offset="1" stop-color="#4D080D"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#B9D6F4"/><stop offset=".35" stop-color="#718FB7"/><stop offset="1" stop-color="#1A2B49"/></linearGradient>
+ <pattern id="stars" width="38" height="32" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="2" fill="#B8D1FF" opacity=".22"/></pattern>
+ <clipPath id="scene"><rect width="2048" height="688"/></clipPath>
+ <g id="cloud" fill="#9BB5E3" opacity=".7"><path d="M0 70C0 45 20 29 46 35C56 5 92 -4 117 17C144 1 180 17 184 48C215 45 236 61 236 82H0Z"/></g>
+ <g id="smallWheel">
+  <circle r="42" fill="#090C12" stroke="#596173" stroke-width="7"/>
+  <circle r="34" fill="#11151D" stroke="#A7A8A5" stroke-width="3"/>
+  <circle r="27" fill="none" stroke="#3A414D" stroke-width="3"/>
+  <g stroke="#A20E13" stroke-width="7" stroke-linecap="round"><path d="M0 -29V29M-29 0H29M-20 -20L20 20M20 -20L-20 20"/></g>
+  <circle r="12" fill="url(#red)" stroke="#D4B45B" stroke-width="3"/>
+  <circle r="5" fill="#4D5667" stroke="#A8A9A7" stroke-width="2"/>
+ </g>
+ <g id="driveWheel">
+  <circle r="101" fill="#080A10" stroke="#8B8173" stroke-width="13"/>
+  <circle r="86" fill="#11151D" stroke="#A70D12" stroke-width="9"/>
+  <g stroke="#B20F14" stroke-width="15" stroke-linecap="round"><path d="M0 -78V78M-78 0H78M-55 -55L55 55M55 -55L-55 55M-30 -72L30 72M30 -72L-30 72"/></g>
+  <circle r="45" fill="url(#red)" stroke="#080A10" stroke-width="7"/>
+  <circle r="21" fill="#74716B" stroke="#AFA18A" stroke-width="7"/>
+ </g>
+ <g id="tenderWheel">
+  <circle r="72" fill="#090C12" stroke="#354057" stroke-width="11"/>
+  <circle r="57" fill="#121720" stroke="#77736B" stroke-width="5"/>
+  <circle r="43" fill="none" stroke="#303A4C" stroke-width="7"/>
+  <path d="M0 -39V39M-39 0H39M-28 -28L28 28M28 -28L-28 28" stroke="#3B4658" stroke-width="7"/>
+  <circle r="22" fill="#263449" stroke="#8B7650" stroke-width="5"/>
+  <circle r="9" fill="#9A9B99"/>
+ </g>
 </defs>
-<g clip-path="url(#trainFrame)">
-  <rect width="860" height="156" fill="#080D2A"/>
-  <path d="M0 0H860V5H0Z" fill="#D7F51D"/>
-  <rect y="5" width="860" height="103" fill="url(#trainSky)"/>
-  <rect y="5" width="860" height="103" fill="url(#trainDots)"/>
-  <g opacity=".78">
-    <animateTransform attributeName="transform" type="translate" from="0 0" to="-860 0" dur="18s" repeatCount="indefinite"/>
-    <use href="#cloudShapes"/>
-    <use href="#cloudShapes" transform="translate(860 0)"/>
+<g clip-path="url(#scene)">
+ <!-- midnight railway landscape -->
+ <rect width="2048" height="688" fill="#080D20"/>
+ <rect y="0" width="2048" height="595" fill="url(#night)"/>
+ <rect y="0" width="2048" height="595" fill="url(#stars)"/>
+ <path d="M0 8H2048" stroke="#D7F51D" stroke-width="11"/>
+ <path d="M0 18H2048" stroke="#D3266E" stroke-width="3" opacity=".9"/>
+ <!-- distant mountain silhouettes -->
+ <g opacity=".78">
+  <animateTransform attributeName="transform" type="translate" from="0 0" to="-2048 0" dur="34s" repeatCount="indefinite"/>
+  <path d="M0 405L95 330L180 384L270 290L365 386L475 310L580 390L690 278L810 390L910 314L1030 395L1150 285L1260 391L1380 310L1500 392L1610 285L1740 395L1850 305L1960 389L2048 325V594H0Z" fill="#10214A"/>
+  <path d="M0 450L130 370L240 428L360 350L480 437L610 360L740 440L860 370L990 445L1120 352L1250 440L1380 366L1510 442L1640 355L1770 441L1900 370L2048 430V595H0Z" fill="#0A1837"/>
+  <path d="M2100 405L2195 330L2280 384L2370 290L2465 386L2575 310L2680 390L2790 278L2910 390L3010 314L3130 395L3250 285L3360 391L3480 310L3600 392L3710 285L3840 395L3950 305L4060 389L4148 325V594H2100Z" fill="#10214A"/>
+ </g>
+ <!-- tree line and signal silhouettes -->
+ <g opacity=".62" fill="#07132C">
+  <animateTransform attributeName="transform" type="translate" from="0 0" to="-2048 0" dur="19s" repeatCount="indefinite"/>
+  <path d="M35 490L75 385L115 490ZM95 490L140 360L185 490ZM310 492L352 390L394 492ZM510 490L555 360L600 490ZM780 490L820 380L860 490ZM1030 490L1075 360L1120 490ZM1300 490L1345 385L1390 490ZM1570 490L1615 360L1660 490ZM1840 490L1885 380L1930 490ZM2083 490L2123 385L2163 490ZM2143 490L2188 360L2233 490ZM2358 492L2400 390L2442 492ZM2558 490L2603 360L2648 490ZM2828 490L2868 380L2908 490ZM3078 490L3123 360L3168 490ZM3348 490L3393 385L3438 490ZM3618 490L3663 360L3708 490ZM3888 490L3933 380L3978 490Z"/>
+ </g>
+ <!-- layered clouds drifting left -->
+ <g opacity=".7">
+  <animateTransform attributeName="transform" type="translate" from="0 0" to="-2048 0" dur="27s" repeatCount="indefinite"/>
+  <use xlink:href="#cloud" x="80" y="52"/><use xlink:href="#cloud" x="470" y="20" opacity=".65"/><use xlink:href="#cloud" x="890" y="65" opacity=".75"/><use xlink:href="#cloud" x="1320" y="18" opacity=".65"/><use xlink:href="#cloud" x="1740" y="48" opacity=".7"/>
+  <use xlink:href="#cloud" x="2128" y="52"/><use xlink:href="#cloud" x="2518" y="20" opacity=".65"/><use xlink:href="#cloud" x="2938" y="65" opacity=".75"/><use xlink:href="#cloud" x="3368" y="18" opacity=".65"/><use xlink:href="#cloud" x="3788" y="48" opacity=".7"/>
+ </g>
+ <!-- distant telegraph poles -->
+ <g stroke="#B08B3C" stroke-width="8" fill="none" opacity=".55">
+  <animateTransform attributeName="transform" type="translate" from="0 0" to="-2048 0" dur="15s" repeatCount="indefinite"/>
+  <path d="M120 500V290M80 320H160M80 320L120 280L160 320M430 500V310M390 340H470M390 340L430 300L470 340M760 500V280M720 310H800M720 310L760 270L800 310M1120 500V300M1080 330H1160M1080 330L1120 290L1160 330M1480 500V280M1440 310H1520M1440 310L1480 270L1520 310M1840 500V300M1800 330H1880M1800 330L1840 290L1880 330M2168 500V290M2128 320H2208M2128 320L2168 280L2208 320M2478 500V310M2438 340H2518M2438 340L2478 300L2518 340M2808 500V280M2768 310H2848M2768 310L2808 270L2848 310M3168 500V300M3128 330H3208M3128 330L3168 290L3208 330M3528 500V280M3488 310H3568M3488 310L3528 270L3568 310M3888 500V300M3848 330H3928M3848 330L3888 290L3928 330"/>
+ </g>
+ <!-- track bed and moving timber sleepers -->
+ <path d="M0 574H2048V688H0Z" fill="#10182B"/>
+ <path d="M0 586H2048V688H0Z" fill="#263047" opacity=".5"/>
+ <g>
+  <animateTransform attributeName="transform" type="translate" from="0 0" to="-190 0" dur="1.35s" repeatCount="indefinite"/>
+  <g fill="#72552E" stroke="#332A22" stroke-width="5">
+   <path d="M10 570H55V681H10ZM200 570H245V681H200ZM390 570H435V681H390ZM580 570H625V681H580ZM770 570H815V681H770ZM960 570H1005V681H960ZM1150 570H1195V681H1150ZM1340 570H1385V681H1340ZM1530 570H1575V681H1530ZM1720 570H1765V681H1720ZM1910 570H1955V681H1910ZM2100 570H2145V681H2100ZM2290 570H2335V681H2290ZM2480 570H2525V681H2480ZM2670 570H2715V681H2670ZM2860 570H2905V681H2860ZM3050 570H3095V681H3050ZM3240 570H3285V681H3240ZM3430 570H3475V681H3430ZM3620 570H3665V681H3620ZM3810 570H3855V681H3810ZM4000 570H4045V681H4000Z"/>
   </g>
-  <g opacity=".42" fill="none" stroke="#D7F51D" stroke-width="2">
-    <animateTransform attributeName="transform" type="translate" from="0 0" to="-860 0" dur="9s" repeatCount="indefinite"/>
-    <path d="M30 88l18 -24 18 24M180 92l14 -20 14 20M340 86l20 -28 20 28M520 91l15 -22 15 22M700 86l20 -28 20 28M850 90l16 -23 16 23M890 88l18 -24 18 24M1040 92l14 -20 14 20M1200 86l20 -28 20 28M1380 91l15 -22 15 22M1560 86l20 -28 20 28"/>
+ </g>
+ <!-- twin steel rails, continuous through the frame -->
+ <path d="M0 592H2048" stroke="#050914" stroke-width="28"/>
+ <path d="M0 586H2048" stroke="#9DAFC6" stroke-width="12"/>
+ <path d="M0 580H2048" stroke="#F1F3F5" stroke-width="4" opacity=".85"/>
+ <path d="M0 604H2048" stroke="#39465D" stroke-width="8"/>
+ <path d="M0 652H2048" stroke="#050914" stroke-width="28"/>
+ <path d="M0 646H2048" stroke="#9DAFC6" stroke-width="12"/>
+ <path d="M0 640H2048" stroke="#F1F3F5" stroke-width="4" opacity=".75"/>
+ <path d="M0 664H2048" stroke="#39465D" stroke-width="8"/>
+ <!-- rail fasteners travel with sleepers -->
+ <g fill="#D7F51D" opacity=".8"><animateTransform attributeName="transform" type="translate" from="0 0" to="-190 0" dur="1.35s" repeatCount="indefinite"/>
+  <path d="M25 578H52V586H25ZM215 578H242V586H215ZM405 578H432V586H405ZM595 578H622V586H595ZM785 578H812V586H785ZM975 578H1002V586H975ZM1165 578H1192V586H1165ZM1355 578H1382V586H1355ZM1545 578H1572V586H1545ZM1735 578H1762V586H1735ZM1925 578H1952V586H1925ZM25 638H52V646H25ZM215 638H242V646H215ZM405 638H432V646H405ZM595 638H622V646H595ZM785 638H812V646H785ZM975 638H1002V646H975ZM1165 638H1192V646H1165ZM1355 638H1382V646H1355ZM1545 638H1572V646H1545ZM1735 638H1762V646H1735ZM1925 638H1952V646H1925Z"/>
+ </g>
+ <!-- train shadow -->
+ <ellipse cx="1015" cy="580" rx="990" ry="20" fill="#00030A" opacity=".72"/>
+
+ <!-- steam locomotive, facing left -->
+ <g id="locomotive">
+  <!-- front cowcatcher and pilot beam -->
+  <path d="M18 647L18 632L157 494L170 504L170 647Z" fill="#8E0D12" stroke="#3B080B" stroke-width="10"/>
+  <path d="M30 633L157 506M55 642L164 532M82 644L164 557M109 644L164 582" stroke="#D22A25" stroke-width="8" opacity=".8"/>
+  <path d="M157 515H198V572H157Z" fill="#B30E12" stroke="#39080B" stroke-width="8"/>
+  <path d="M162 504H190V516H162Z" fill="#E21A1D"/><path d="M169 489H181V508H169Z" fill="#B90F15"/>
+  <!-- front pilot truck frame -->
+  <path d="M180 548H474V573H180Z" fill="#090D17" stroke="#05070D" stroke-width="7"/>
+  <path d="M185 602H482V626H185Z" fill="#111A2A" stroke="#05070D" stroke-width="7"/>
+  <path d="M205 570H465M205 615H465" stroke="#D6B43E" stroke-width="7"/>
+  <!-- front lamp and headstock -->
+  <path d="M190 520H215V567H190Z" fill="#18243A" stroke="#080C14" stroke-width="8"/>
+  <path d="M180 530H194V564H180Z" fill="#D6B43E"/>
+  <!-- boiler lower frame -->
+  <path d="M220 300Q240 282 285 282H935V493H248Q218 472 218 431V346Q218 318 220 300Z" fill="url(#boiler)" stroke="#070B13" stroke-width="10"/>
+  <path d="M245 312H905V350H245Z" fill="#53627A" opacity=".45"/>
+  <path d="M240 440H930V474H240Z" fill="#080D19" opacity=".72"/>
+  <!-- front smokebox and round face -->
+  <path d="M228 296Q210 326 210 377V428Q210 467 248 482H278V286H251Q236 286 228 296Z" fill="url(#steel)" stroke="#090E18" stroke-width="10"/>
+  <path d="M228 331Q204 351 204 391Q204 433 232 450" fill="none" stroke="#58677E" stroke-width="10"/>
+  <path d="M218 356H203V409H218" fill="none" stroke="#D5B33C" stroke-width="8"/>
+  <circle cx="218" cy="383" r="9" fill="#D8B83F"/>
+  <!-- boiler rings -->
+  <g stroke="#080B12" stroke-width="13" fill="none"><path d="M401 298V476M598 298V476M727 292V478M894 289V475"/></g>
+  <g stroke="#C5A43B" stroke-width="6" fill="none"><path d="M401 299V476M598 299V476M727 293V478M894 290V475"/></g>
+  <g fill="#F1D66B"><circle cx="401" cy="312" r="5"/><circle cx="401" cy="461" r="5"/><circle cx="598" cy="312" r="5"/><circle cx="598" cy="461" r="5"/><circle cx="727" cy="306" r="5"/><circle cx="727" cy="462" r="5"/></g>
+  <!-- chimney base and tall flared funnel -->
+  <path d="M299 294H362V306H299Z" fill="#111B2C" stroke="#070B13" stroke-width="7"/>
+  <path d="M306 225H359V301H306Z" fill="url(#steel)" stroke="#070B13" stroke-width="8"/>
+  <path d="M290 116L378 116L432 174L432 185L366 286H302L236 185V174Z" fill="url(#steel)" stroke="#070B13" stroke-width="9"/>
+  <path d="M289 119H377L427 174H239Z" fill="#65768E" opacity=".72"/>
+  <path d="M236 174H432V187H236Z" fill="#A9B5C6" stroke="#111A2A" stroke-width="7"/>
+  <path d="M290 116H377" stroke="#05080E" stroke-width="8"/>
+  <path d="M258 180L311 180L354 282H304Z" fill="#17263C" opacity=".65"/>
+  <g fill="#0B111D"><circle cx="251" cy="181" r="4"/><circle cx="276" cy="181" r="4"/><circle cx="301" cy="181" r="4"/><circle cx="326" cy="181" r="4"/><circle cx="351" cy="181" r="4"/><circle cx="376" cy="181" r="4"/><circle cx="401" cy="181" r="4"/><circle cx="421" cy="181" r="4"/></g>
+  <!-- rear lamp on front of smokebox -->
+  <path d="M190 205H264V295H190Z" fill="#17243B" stroke="#080D18" stroke-width="9"/>
+  <path d="M205 220H253V277H205Z" fill="none" stroke="#A88A2D" stroke-width="6"/>
+  <path d="M181 230H190V276H181Z" fill="#D4B13C"/>
+  <circle cx="226" cy="169" r="12" fill="#080D18" stroke="#A9B8D1" stroke-width="7"/>
+  <!-- domes and safety valve -->
+  <path d="M430 250Q430 222 476 217Q522 222 522 250V292H430Z" fill="url(#steel)" stroke="#080D18" stroke-width="8"/>
+  <path d="M423 251Q430 220 477 215Q526 220 533 251Z" fill="#8797AC" stroke="#26344A" stroke-width="7"/>
+  <path d="M456 216Q461 198 493 198Q522 200 529 216Z" fill="url(#brass)" stroke="#5E4B18" stroke-width="6"/>
+  <path d="M467 197H516V211H467Z" fill="#9B7A20"/>
+  <circle cx="494" cy="205" r="10" fill="#D9B63D"/>
+  <path d="M770 248Q770 218 807 215Q849 219 849 250V291H770Z" fill="url(#steel)" stroke="#080D18" stroke-width="8"/>
+  <path d="M761 250Q770 216 808 212Q850 216 859 250Z" fill="#9AA8B8" stroke="#26344A" stroke-width="7"/>
+  <path d="M790 211Q803 194 829 194Q850 198 858 211Z" fill="url(#brass)" stroke="#6A561B" stroke-width="6"/>
+  <path d="M820 194V144H838V212H820Z" fill="url(#brass)" stroke="#6A561B" stroke-width="5"/>
+  <path d="M815 151H842V160H815Z" fill="#7A651B"/>
+  <!-- whistle and red signal valve -->
+  <path d="M621 205V190H637V204H648V214H621Z" fill="#D6B43F" stroke="#655019" stroke-width="5"/>
+  <path d="M632 192V160H644V192" fill="#A70D12" stroke="#5A0A0C" stroke-width="5"/>
+  <path d="M616 160H653V171H616Z" fill="#B50D13"/>
+  <path d="M620 276H646V300H620Z" fill="#080C14"/><path d="M626 292H642V318H626Z" fill="#070B12"/>
+  <!-- handrails and piping -->
+  <path d="M310 342H582Q620 342 651 372L691 408Q710 425 743 425H900" fill="none" stroke="#060A12" stroke-width="15"/>
+  <path d="M310 342H582Q620 342 651 372L691 408Q710 425 743 425H900" fill="none" stroke="#B59A2D" stroke-width="7"/>
+  <path d="M670 306H738Q765 306 793 324L840 352H905" fill="none" stroke="#080C14" stroke-width="13"/>
+  <path d="M670 306H738Q765 306 793 324L840 352H905" fill="none" stroke="#D0AE34" stroke-width="6"/>
+  <path d="M310 394H902" stroke="#05090F" stroke-width="13"/><path d="M310 394H902" stroke="#C5A73B" stroke-width="5"/>
+  <g fill="#F0D76A"><rect x="310" y="334" width="11" height="17"/><rect x="431" y="335" width="11" height="17"/><rect x="572" y="335" width="11" height="17"/><rect x="665" y="399" width="12" height="18"/><rect x="798" y="343" width="12" height="18"/><rect x="895" y="386" width="12" height="17"/></g>
+  <!-- lower cylinders and front pipework -->
+  <path d="M268 452H348V523H268Z" fill="url(#steel)" stroke="#080D18" stroke-width="9"/>
+  <path d="M253 455H365V469H253Z" fill="#59677A"/><path d="M253 510H365V525H253Z" fill="#080D18"/>
+  <path d="M251 463V518M365 463V518" stroke="#D3B13D" stroke-width="9"/>
+  <path d="M178 476Q194 443 230 409L271 393" fill="none" stroke="#C5A73B" stroke-width="7"/>
+  <path d="M178 476V525" stroke="#C5A73B" stroke-width="7"/>
+  <path d="M368 550H405" stroke="#A58C36" stroke-width="15"/>
+  <!-- running board and footplate -->
+  <path d="M463 440H1102V466H463Z" fill="#3A4253" stroke="#0A0E17" stroke-width="7"/>
+  <path d="M463 440H1102" stroke="#8B91A0" stroke-width="6"/>
+  <g fill="#D3B33F"><circle cx="482" cy="451" r="3"/><circle cx="525" cy="451" r="3"/><circle cx="568" cy="451" r="3"/><circle cx="611" cy="451" r="3"/><circle cx="654" cy="451" r="3"/><circle cx="697" cy="451" r="3"/><circle cx="740" cy="451" r="3"/><circle cx="783" cy="451" r="3"/><circle cx="826" cy="451" r="3"/><circle cx="869" cy="451" r="3"/><circle cx="912" cy="451" r="3"/><circle cx="955" cy="451" r="3"/><circle cx="998" cy="451" r="3"/><circle cx="1041" cy="451" r="3"/><circle cx="1084" cy="451" r="3"/></g>
+  <!-- cab body and roof -->
+  <path d="M905 243H1094V444H900V267Q900 248 905 243Z" fill="url(#steel)" stroke="#070B14" stroke-width="10"/>
+  <path d="M883 210H1246V225Q1246 243 1228 243H1150Q1127 243 1106 261H902Q884 261 883 241Z" fill="#8E2025" stroke="#5A1018" stroke-width="8"/>
+  <path d="M883 210H1246V220H883Z" fill="#C13B37"/>
+  <path d="M912 260H1000V350H912Z" fill="url(#glass)" stroke="#070A11" stroke-width="10"/>
+  <path d="M1012 260H1078V350H1012Z" fill="#F5F5F0" stroke="#070A11" stroke-width="10"/>
+  <path d="M955 261V349M912 305H1000" stroke="#283D5C" stroke-width="8"/>
+  <path d="M917 265H952V302H917Z M959 265H995V302H959Z M917 309H952V345H917Z M959 309H995V345H959Z" fill="#B9D2EC" opacity=".7"/>
+  <path d="M1019 266H1073V344H1019Z" fill="#FBFBF7"/>
+  <path d="M1019 317H1030V346H1019Z" fill="#0B1019"/>
+  <path d="M919 371H1047L1061 390V411L1047 426H919L905 411V390Z" fill="#17233B" stroke="#B69A23" stroke-width="6"/>
+  <g fill="#D4B438"><rect x="947" y="389" width="8" height="19"/><rect x="961" y="389" width="8" height="19"/><rect x="975" y="389" width="8" height="19"/><rect x="989" y="389" width="8" height="19"/><rect x="1003" y="389" width="8" height="19"/><rect x="1017" y="389" width="8" height="19"/><rect x="1031" y="389" width="8" height="19"/></g>
+  <!-- coupling corridor between cab and tender -->
+  <path d="M1097 359H1197V503H1097Z" fill="#080C14" stroke="#070A11" stroke-width="8"/>
+  <g stroke="#D4D7D9" stroke-width="10"><path d="M1112 365V499M1135 365V499M1158 365V499M1181 365V499"/></g>
+  <path d="M1099 353H1198V365H1099ZM1099 499H1198V511H1099Z" fill="#101722" stroke="#080B11" stroke-width="5"/>
+  <!-- tender chassis -->
+  <path d="M1195 366H1944V560H1195Z" fill="#0A0E17" stroke="#05080D" stroke-width="9"/>
+  <path d="M1201 365H1940V550H1201Z" fill="url(#steel)" stroke="#080C14" stroke-width="9"/>
+  <!-- tender upper coal bunker silhouette -->
+  <path d="M1202 365H1296Q1310 365 1318 347L1326 331Q1338 322 1354 322H1840Q1860 322 1872 343L1886 363Q1895 374 1915 374H1940V401H1202Z" fill="#253247" stroke="#080C17" stroke-width="8"/>
+  <path d="M1208 385H1935" stroke="#111B2D" stroke-width="5"/>
+  <path d="M1256 418H1874L1890 435V485L1874 501H1256L1240 485V435Z" fill="#121C2F" stroke="#A99520" stroke-width="6"/>
+  <path d="M1260 426H1870L1882 438V481L1870 493H1260L1248 481V438Z" fill="#18263B"/>
+  <path d="M1270 468Q1400 441 1515 467T1755 464T1867 462" fill="none" stroke="#40506A" stroke-width="4" opacity=".45"/>
+  <g fill="#0A0E17" stroke="#4C596D" stroke-width="3"><circle cx="1224" cy="386" r="5"/><circle cx="1264" cy="386" r="5"/><circle cx="1304" cy="386" r="5"/><circle cx="1344" cy="386" r="5"/><circle cx="1384" cy="386" r="5"/><circle cx="1424" cy="386" r="5"/><circle cx="1464" cy="386" r="5"/><circle cx="1504" cy="386" r="5"/><circle cx="1544" cy="386" r="5"/><circle cx="1584" cy="386" r="5"/><circle cx="1624" cy="386" r="5"/><circle cx="1664" cy="386" r="5"/><circle cx="1704" cy="386" r="5"/><circle cx="1744" cy="386" r="5"/><circle cx="1784" cy="386" r="5"/><circle cx="1824" cy="386" r="5"/><circle cx="1864" cy="386" r="5"/><circle cx="1904" cy="386" r="5"/></g>
+  <!-- tender side rivets -->
+  <g fill="#A8B1C0"><circle cx="1218" cy="405" r="4"/><circle cx="1218" cy="530" r="4"/><circle cx="1922" cy="405" r="4"/><circle cx="1922" cy="530" r="4"/><circle cx="1260" cy="545" r="4"/><circle cx="1320" cy="545" r="4"/><circle cx="1380" cy="545" r="4"/><circle cx="1440" cy="545" r="4"/><circle cx="1500" cy="545" r="4"/><circle cx="1560" cy="545" r="4"/><circle cx="1620" cy="545" r="4"/><circle cx="1680" cy="545" r="4"/><circle cx="1740" cy="545" r="4"/><circle cx="1800" cy="545" r="4"/><circle cx="1860" cy="545" r="4"/></g>
+  <!-- tender rear buffers -->
+  <path d="M1940 530H2015V564H1940Z" fill="#171E2C" stroke="#05080D" stroke-width="7"/><path d="M2015 539H2040V556H2015Z" fill="#737E8B" stroke="#111722" stroke-width="5"/><path d="M2040 529V568" stroke="#D6B33C" stroke-width="7"/>
+  <!-- pilot truck two axles -->
+  <g transform="translate(222 632)"><g class="wheel-spin" data-radius="42"><use xlink:href="#smallWheel"/></g></g>
+  <g transform="translate(414 632)"><g class="wheel-spin" data-radius="42"><use xlink:href="#smallWheel"/></g></g>
+  <path d="M222 579H414M222 579V594M414 579V594" fill="none" stroke="#121A28" stroke-width="18"/>
+  <!-- large driving wheels -->
+  <g transform="translate(700 572)"><g class="wheel-spin" data-radius="101"><use xlink:href="#driveWheel"/></g></g>
+  <g transform="translate(970 572)"><g class="wheel-spin" data-radius="101"><use xlink:href="#driveWheel"/></g></g>
+  <!-- locomotive connecting rod and crank pins -->
+  <path d="M700 572L970 572" stroke="#514A43" stroke-width="22" stroke-linecap="round"/>
+  <path d="M700 572L970 572" stroke="#B9B0A1" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="700" cy="572" r="20" fill="#8C8173" stroke="#D1C2A6" stroke-width="8"/><circle cx="970" cy="572" r="20" fill="#8C8173" stroke="#D1C2A6" stroke-width="8"/>
+  <!-- underframe and spring detail -->
+  <path d="M520 487H1096V510H520Z" fill="#080C14"/><path d="M520 510H1096" stroke="#303A4B" stroke-width="10"/>
+  <path d="M790 486H870L856 496H805Z" fill="url(#brass)"/><circle cx="831" cy="506" r="40" fill="#332B16" stroke="#78631E" stroke-width="8"/><circle cx="831" cy="506" r="24" fill="#7D681D"/>
+  <!-- tender has TWO distinct two axle bogies, each with its own frame and springs -->
+  <g id="rearTenderBogie">
+   <path d="M1210 572H1538" stroke="#10151F" stroke-width="24" stroke-linecap="round"/>
+   <path d="M1218 580H1530" stroke="#6B6D6B" stroke-width="10"/>
+   <path d="M1240 565H1508" stroke="#222C3D" stroke-width="18"/>
+   <path d="M1260 555V584M1480 555V584" stroke="#6E7177" stroke-width="12"/>
+   <path d="M1280 565Q1350 636 1420 565" fill="none" stroke="#494A4A" stroke-width="17"/>
+   <path d="M1280 565Q1350 626 1420 565" fill="none" stroke="#A09A8E" stroke-width="6"/>
+   <path d="M1290 578H1410M1295 590H1405" stroke="#252D3C" stroke-width="8"/>
+   <path d="M1335 551V580M1360 551V580" stroke="#77746F" stroke-width="8"/>
+   <g transform="translate(1270 614)"><g class="wheel-spin" data-radius="72"><use xlink:href="#tenderWheel"/></g></g>
+   <g transform="translate(1478 614)"><g class="wheel-spin" data-radius="72"><use xlink:href="#tenderWheel"/></g></g>
   </g>
-
-  <path d="M0 108H860V156H0Z" fill="#080D2A"/>
-  <path d="M0 108H860" stroke="#08D6D0" stroke-width="3"/>
-  <path d="M0 146H860" stroke="#D3266E" stroke-width="3"/>
-  <path d="M0 153H860" stroke="#D7F51D" stroke-width="1.5" opacity=".7"/>
-  <path d="M0 116H860" stroke="#B9C9F2" stroke-width="2" opacity=".6"/>
-  <path d="M0 139H860" stroke="#B9C9F2" stroke-width="2" opacity=".6"/>
-  <g stroke="#A8792A" stroke-width="5" opacity=".9">
-    <animateTransform attributeName="transform" type="translate" from="0 0" to="-72 0" dur="1.15s" repeatCount="indefinite"/>
-    <path d="M18 112V143M90 112V143M162 112V143M234 112V143M306 112V143M378 112V143M450 112V143M522 112V143M594 112V143M666 112V143M738 112V143M810 112V143M882 112V143"/>
+  <g id="frontTenderBogie">
+   <path d="M1615 572H1950" stroke="#10151F" stroke-width="24" stroke-linecap="round"/>
+   <path d="M1623 580H1942" stroke="#6B6D6B" stroke-width="10"/>
+   <path d="M1645 565H1920" stroke="#222C3D" stroke-width="18"/>
+   <path d="M1660 555V584M1900 555V584" stroke="#6E7177" stroke-width="12"/>
+   <path d="M1680 565Q1750 636 1820 565" fill="none" stroke="#494A4A" stroke-width="17"/>
+   <path d="M1680 565Q1750 626 1820 565" fill="none" stroke="#A09A8E" stroke-width="6"/>
+   <path d="M1690 578H1810M1695 590H1805" stroke="#252D3C" stroke-width="8"/>
+   <path d="M1735 551V580M1760 551V580" stroke="#77746F" stroke-width="8"/>
+   <g transform="translate(1670 614)"><g class="wheel-spin" data-radius="72"><use xlink:href="#tenderWheel"/></g></g>
+   <g transform="translate(1878 614)"><g class="wheel-spin" data-radius="72"><use xlink:href="#tenderWheel"/></g></g>
   </g>
-  <path d="M0 127H860" stroke="#08D6D0" stroke-width="1" stroke-dasharray="3 12" opacity=".6">
-    <animate attributeName="stroke-dashoffset" from="0" to="120" dur="1.8s" repeatCount="indefinite"/>
-  </path>
-
-  <ellipse cx="452" cy="111" rx="330" ry="5" fill="#00030D" opacity=".7"/>
-
-  <!-- Steam drifting up and back -->
-  <g fill="#DCEBFF" opacity=".48">
-    <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;-24 -31;-52 -56" dur="3.4s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values=".55;.34;0" dur="3.4s" repeatCount="indefinite"/>
-      <circle cx="700" cy="30" r="9"/><circle cx="711" cy="24" r="12"/><circle cx="724" cy="30" r="8"/>
-    </g>
-    <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;-18 -25;-43 -46" dur="4.1s" begin="1.2s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values=".5;.3;0" dur="4.1s" begin="1.2s" repeatCount="indefinite"/>
-      <circle cx="704" cy="35" r="7"/><circle cx="715" cy="29" r="10"/><circle cx="727" cy="34" r="7"/>
-    </g>
-  </g>
-
-  <!-- Stationary vintage locomotive and tender -->
-  <g id="steam-locomotive">
-    <!-- tender -->
-    <path d="M160 56H355L371 70V103H151V70Z" fill="url(#iron)" stroke="#080D2A" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M165 61H347L357 73H165Z" fill="#25334D" stroke="#D9A832" stroke-width="2"/>
-    <path d="M174 57L195 43L224 50L247 40L270 51L300 43L330 55L348 60Z" fill="#080D2A" stroke="#A8792A" stroke-width="2"/>
-    <path d="M178 60L201 47L221 54L244 44L266 55L292 47L323 58" fill="none" stroke="#526078" stroke-width="3"/>
-    <path d="M160 78H357" stroke="#D9A832" stroke-width="3"/>
-    <path d="M160 91H357" stroke="#080D2A" stroke-width="4"/>
-    <rect x="176" y="65" width="12" height="27" fill="#101A30" stroke="#D9A832" stroke-width="1.5"/>
-    <rect x="335" y="65" width="12" height="27" fill="#101A30" stroke="#D9A832" stroke-width="1.5"/>
-
-    <!-- coupling -->
-    <path d="M367 91H405" stroke="#A9B6C9" stroke-width="5"/>
-    <circle cx="369" cy="91" r="4" fill="#D9A832"/><circle cx="405" cy="91" r="4" fill="#D9A832"/>
-
-    <!-- cab -->
-    <path d="M393 39H522V101H383V58Q383 39 393 39Z" fill="url(#iron)" stroke="#080D2A" stroke-width="4"/>
-    <path d="M404 46H449V78H404Z" fill="url(#glass)" stroke="#D9A832" stroke-width="3"/>
-    <path d="M461 46H509V78H461Z" fill="url(#glass)" stroke="#D9A832" stroke-width="3"/>
-    <path d="M454 43V81" stroke="#080D2A" stroke-width="5"/>
-    <path d="M393 34H522V41H393Z" fill="url(#brass)" stroke="#080D2A" stroke-width="2"/>
-    <path d="M389 81H522V88H389Z" fill="#D9A832"/>
-    <path d="M400 89H511V101H400Z" fill="#101A30" stroke="#080D2A" stroke-width="2"/>
-    <path d="M414 48V76M498 48V76" stroke="#8FA8C9" stroke-width="1.5" opacity=".45"/>
-
-    <!-- boiler -->
-    <path d="M502 53Q502 38 520 38H699Q722 38 736 55L749 75V96H497V67Q497 53 502 53Z" fill="url(#iron)" stroke="#080D2A" stroke-width="4"/>
-    <path d="M517 43H696Q717 43 729 59L738 73H510V53Q510 43 517 43Z" fill="#25334D" opacity=".85"/>
-    <path d="M500 48H712" stroke="#D9A832" stroke-width="4"/>
-    <path d="M501 85H745" stroke="#D9A832" stroke-width="5"/>
-    <path d="M503 94H746" stroke="#080D2A" stroke-width="5"/>
-    <path d="M520 39V32H542V39M565 39V32H585V39M611 39V32H631V39" fill="#D9A832" stroke="#080D2A" stroke-width="2"/>
-    <path d="M541 53V84M570 53V84M600 53V84M630 53V84M660 53V84M690 53V84" stroke="#526078" stroke-width="2" opacity=".65"/>
-
-    <!-- front smokebox and circular door -->
-    <path d="M706 45Q741 43 754 66L763 87V100H716V62Z" fill="#111B31" stroke="#080D2A" stroke-width="4"/>
-    <circle cx="739" cy="72" r="17" fill="#202A45" stroke="#D9A832" stroke-width="3"/>
-    <circle cx="739" cy="72" r="11" fill="#101A30" stroke="#8FA8C9" stroke-width="1.5"/>
-    <path d="M739 61V83M728 72H750M731 64L747 80M747 64L731 80" stroke="#D9A832" stroke-width="1.5"/>
-    <circle cx="739" cy="72" r="3" fill="#D7F51D"/>
-
-    <!-- chimney, dome and whistle -->
-    <path d="M701 43L706 18H725L731 43Z" fill="#080D2A" stroke="#D9A832" stroke-width="3"/>
-    <path d="M700 18H731L736 24H696Z" fill="url(#brass)" stroke="#080D2A" stroke-width="2"/>
-    <path d="M642 38Q642 24 654 24Q666 24 666 38Z" fill="url(#brass)" stroke="#080D2A" stroke-width="2"/>
-    <path d="M677 37V25H683V37" fill="#D9A832" stroke="#080D2A" stroke-width="1.5"/>
-    <path d="M684 25H691L694 29H684Z" fill="#D9A832" stroke="#080D2A" stroke-width="1.5"/>
-
-    <!-- front lamp and cowcatcher -->
-    <path d="M752 53L766 62L778 88" fill="none" stroke="#080D2A" stroke-width="5"/>
-    <rect x="755" y="48" width="15" height="13" rx="2" fill="#D7F51D" stroke="#080D2A" stroke-width="2"/>
-    <path d="M750 96H784L803 108H741Z" fill="#D3266E" stroke="#080D2A" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M755 98L766 106M768 98L779 106M781 98L792 106" stroke="#F4F5FF" stroke-width="2"/>
-    <path d="M786 87L803 101" stroke="#080D2A" stroke-width="4"/>
-    <path d="M745 106H805" stroke="#D9A832" stroke-width="4"/>
-
-    <!-- running board and undercarriage -->
-    <path d="M373 99H754V107H373Z" fill="#080D2A" stroke="#D9A832" stroke-width="1.5"/>
-    <path d="M392 101V109M515 101V109M642 101V109M733 101V109" stroke="#A9B6C9" stroke-width="3"/>
-    <path d="M384 108H782" stroke="#080D2A" stroke-width="4"/>
-
-    <!-- Three large spoked driving wheels and small tender wheel -->
-    <g>
-      <circle cx="222" cy="105" r="16" fill="#050812" stroke="#F4F5FF" stroke-width="2"/>
-      <circle cx="222" cy="105" r="12" fill="#242C3E" stroke="#D9A832" stroke-width="2"/>
-      <g transform="translate(222 105)">
-        <g stroke="#D7F51D" stroke-width="2.2" stroke-linecap="round">
-          <path d="M0 -10V10M-10 0H10M-7 -7L7 7M7 -7L-7 7"/>
-          <circle r="4.5" fill="#D9A832" stroke="#080D2A" stroke-width="1.5"/>
-          <circle r="2" fill="#08D6D0" stroke="none"/>
-          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".9s" repeatCount="indefinite"/>
-        </g>
-      </g>
-    </g>
-    <g>
-      <circle cx="432" cy="105" r="18" fill="#050812" stroke="#F4F5FF" stroke-width="2"/>
-      <circle cx="432" cy="105" r="13.5" fill="#242C3E" stroke="#D9A832" stroke-width="2"/>
-      <g transform="translate(432 105)">
-        <g stroke="#D7F51D" stroke-width="2.3" stroke-linecap="round">
-          <path d="M0 -12V12M-12 0H12M-8.5 -8.5L8.5 8.5M8.5 -8.5L-8.5 8.5"/>
-          <circle r="5" fill="#D9A832" stroke="#080D2A" stroke-width="1.5"/>
-          <circle r="2" fill="#08D6D0" stroke="none"/>
-          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".9s" repeatCount="indefinite"/>
-        </g>
-      </g>
-    </g>
-    <g>
-      <circle cx="552" cy="105" r="18" fill="#050812" stroke="#F4F5FF" stroke-width="2"/>
-      <circle cx="552" cy="105" r="13.5" fill="#242C3E" stroke="#D9A832" stroke-width="2"/>
-      <g transform="translate(552 105)">
-        <g stroke="#D7F51D" stroke-width="2.3" stroke-linecap="round">
-          <path d="M0 -12V12M-12 0H12M-8.5 -8.5L8.5 8.5M8.5 -8.5L-8.5 8.5"/>
-          <circle r="5" fill="#D9A832" stroke="#080D2A" stroke-width="1.5"/>
-          <circle r="2" fill="#08D6D0" stroke="none"/>
-          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".9s" repeatCount="indefinite"/>
-        </g>
-      </g>
-    </g>
-    <g>
-      <circle cx="700" cy="105" r="13" fill="#050812" stroke="#F4F5FF" stroke-width="2"/>
-      <circle cx="700" cy="105" r="9" fill="#242C3E" stroke="#D9A832" stroke-width="2"/>
-      <g transform="translate(700 105)">
-        <g stroke="#D7F51D" stroke-width="1.8" stroke-linecap="round">
-          <path d="M0 -7V7M-7 0H7M-5 -5L5 5M5 -5L-5 5"/>
-          <circle r="3" fill="#D9A832" stroke="#080D2A" stroke-width="1"/>
-          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".7s" repeatCount="indefinite"/>
-        </g>
-      </g>
-    </g>
-    <!-- connecting rods -->
-    <path d="M222 105L432 105L552 105" fill="none" stroke="#A9B6C9" stroke-width="2.5" opacity=".9"/>
-    <path d="M222 105L432 105" fill="none" stroke="#D9A832" stroke-width="1"/>
-    <circle cx="222" cy="105" r="2.5" fill="#F4F5FF"/><circle cx="432" cy="105" r="2.5" fill="#F4F5FF"/><circle cx="552" cy="105" r="2.5" fill="#F4F5FF"/>
-  </g>
+  <!-- bogie pivot plates and tender suspension -->
+  <path d="M1350 548H1400V570H1350Z M1750 548H1800V570H1750Z" fill="#182238" stroke="#8B7440" stroke-width="5"/>
+  <path d="M1360 540H1390M1760 540H1790" stroke="#D2B03C" stroke-width="7"/>
+  <!-- piston rod reciprocates while locomotive body stays fixed -->
+  <g class="rod-cycle"><path d="M480 536H695" stroke="#A7A49A" stroke-width="13"/><path d="M480 536H695" stroke="#343A46" stroke-width="4"/></g>
+ </g>
+ <!-- chimney exhaust curls up and trails to the right -->
+ <g fill="#DCE8FF" opacity=".65">
+  <g><animateTransform attributeName="transform" type="translate" values="0 0;25 -35;65 -75" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".62;.35;0" dur="4s" repeatCount="indefinite"/><circle cx="325" cy="105" r="23"/><circle cx="365" cy="84" r="34"/><circle cx="408" cy="96" r="24"/></g>
+  <g><animateTransform attributeName="transform" type="translate" values="0 0;22 -32;57 -68" dur="4.4s" begin="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;.3;0" dur="4.4s" begin="1.4s" repeatCount="indefinite"/><circle cx="319" cy="105" r="18"/><circle cx="355" cy="91" r="27"/><circle cx="392" cy="99" r="19"/></g>
+ </g>
+ <path d="M0 684H2048" stroke="#D3266E" stroke-width="5"/>
 </g>
 </svg>
