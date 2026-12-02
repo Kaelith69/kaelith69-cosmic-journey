@@ -158,6 +158,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 .train-rig {
   position: relative;
+  isolation: isolate;
   width: clamp(780px, 90vw, 1340px);
   aspect-ratio: 1380 / 250;
   flex: 0 0 auto;
@@ -166,7 +167,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 .train-rig > .locomotive-svg {
   display: block;
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
   width: 100%;
   height: 100%;
@@ -175,11 +177,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   visibility: visible;
   opacity: 1;
 }
-
 .train-rig #repo-wagons {
   position: absolute;
   right: 100%;
   bottom: 0;
+  z-index: 1;
   height: 100%;
   width: auto;
   max-width: none;
@@ -355,7 +357,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border-top:2px solid #171717;
   box-shadow:0 3px 0 #171717,0 6px 0 #D9F04A;
 }
-.locomotive-showcase 
 .locomotive-showcase .train-rig #repo-wagons .repo-carriage-shadow{
   fill:#171717;opacity:1;
 }
@@ -401,10 +402,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-rear > g{
   stroke-linejoin:round;
 }
-@media(max-width:620px){
-
-}
-
 /* High contrast train finish: cobalt enamel, legible cream lettering and luminous windows. */
 .locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(1),
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(1){stop-color:#4F7CFF!important}
