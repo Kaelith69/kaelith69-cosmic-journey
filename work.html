@@ -9498,9 +9498,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           <g id="locomotive">
             <defs>
               <linearGradient id="ir-body-red" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#d51b2b"/>
-                <stop offset=".24" stop-color="#c81022"/>
-                <stop offset=".72" stop-color="#b90d1e"/>
+                <stop offset="0" stop-color="#c21c2b"/>
+                <stop offset=".24" stop-color="#b81725"/>
+                <stop offset=".72" stop-color="#a90f20"/>
                 <stop offset="1" stop-color="#790916"/>
               </linearGradient>
               <linearGradient id="ir-nose-red" x1="0" y1="0" x2="1" y2="0">
@@ -10388,10 +10388,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     // Continuous world distance accumulation (zero discontinuity between scroll & cruise)
     if (isAutoCruising) {
-      const currentTheta = worldTravelSvgX / R_DRIVE;
-      const pistonTorquePulse = Math.abs(Math.sin(currentTheta * 2));
-      const instantCruiseVel = cruiseVelocity * (0.94 + 0.12 * pistonTorquePulse);
-      worldTravelSvgX += instantCruiseVel * dt;
+      // Electric traction is continuous, with no steam piston torque pulses.
+      worldTravelSvgX += cruiseVelocity * dt;
     } else {
       worldTravelSvgX += deltaScreenX * currentSvgScale;
     }
@@ -10636,10 +10634,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const cruiseBlend = 1 - Math.exp(-3.2 * dt);
       currentCruiseVel += (autoCruiseVel - currentCruiseVel) * cruiseBlend;
 
-      const currentTheta = worldTravelSvgX / R_DRIVE;
-      const pistonTorquePulse = Math.abs(Math.sin(currentTheta * 2));
-      const instantCruiseVel = currentCruiseVel * (0.94 + 0.12 * pistonTorquePulse);
-      currentProgress += (instantCruiseVel * rigScale * dt) / Math.max(1, trainTravelDistance);
+      currentProgress += (currentCruiseVel * rigScale * dt) / Math.max(1, trainTravelDistance);
       if (currentProgress >= 1) currentProgress %= 1;
     }
 
