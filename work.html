@@ -673,6 +673,43 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   display:none;
 }
 
+
+/* High contrast train finish: cobalt enamel, legible cream lettering and luminous windows. */
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(1),
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(1){stop-color:#4F7CFF!important}
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(2),
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(2){stop-color:#245BFF!important}
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(3),
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(3){stop-color:#173CC4!important}
+.locomotive-showcase .train-rig #repo-wagons #repo-cab-crimson stop:nth-child(4),
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop:nth-child(4){stop-color:#0B205F!important}
+.locomotive-showcase .train-rig #repo-wagons #repo-window-warm stop,
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #window-warm stop{
+  stop-color:#FFD84D!important;
+}
+.locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit text{
+  fill:#FFF4D6!important;
+  stroke:#101B35!important;
+  stroke-width:1.35px!important;
+  stroke-linejoin:round;
+  paint-order:stroke fill;
+  font-size:14px!important;
+  font-weight:900!important;
+  letter-spacing:.25px;
+}
+.locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit rect[fill="url(#repo-window-warm)"],
+.locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit g[fill="url(#repo-window-warm)"] rect{
+  stroke:#101B35!important;
+  stroke-width:2px!important;
+}
+.locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit g[stroke="url(#repo-polished-brass)"]{
+  stroke:#101B35!important;
+  stroke-width:2px!important;
+}
+.locomotive-showcase .train-rig svg:not(#repo-wagons) #window-warm stop{
+  stop-color:#FFD84D!important;
+}
+
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
