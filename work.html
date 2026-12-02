@@ -246,16 +246,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   height: 100svh;
 }
 
-.stage {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: visible;
+.
+
+/* Layered midnight landscape: distant peaks, orbital moonlight and drifting cloud banks. */
+.sky-backdrop {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse at 74% 30%,rgba(36,91,255,.17),transparent 38%),radial-gradient(ellipse at 18% 52%,rgba(36,91,255,.09),transparent 42%),linear-gradient(180deg,#071329 0%,#0b1d3c 54%,#10264a 100%);
 }
+.sky-stars {
+  position: absolute; inset: 0; opacity: .8;
+  background-image: radial-gradient(1.4px 1.4px at 8% 18%,#dce9ff 98%,transparent),radial-gradient(1px 1px at 17% 35%,#8fb8ff 98%,transparent),radial-gradient(1.5px 1.5px at 29% 12%,#fff 98%,transparent),radial-gradient(1px 1px at 41% 28%,#9fc2ff 98%,transparent),radial-gradient(1.2px 1.2px at 56% 16%,#dce9ff 98%,transparent),radial-gradient(1px 1px at 68% 38%,#8fb8ff 98%,transparent),radial-gradient(1.5px 1.5px at 83% 13%,#fff 98%,transparent),radial-gradient(1px 1px at 94% 31%,#9fc2ff 98%,transparent);
+  background-size: 420px 190px;
+}
+.sky-moon {
+  position: absolute; width: clamp(58px,7vw,100px); aspect-ratio: 1; top: 13%; right: 17%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%,#f3f7ff 0 8%,#c7dcff 38%,#7fa9ef 72%,#3c69b5 100%);
+  box-shadow: 0 0 22px rgba(157,194,255,.42),0 0 90px rgba(64,119,255,.2); opacity: .88;
+}
+.sky-moon::after { content: ""; position: absolute; inset: -34%; border: 1px solid rgba(142,181,255,.18); border-radius: 50%; transform: rotate(-18deg) scaleY(.34); }
+.sky-clouds { position: absolute; left: -520px; width: 2600px; height: 190px; pointer-events: none; will-change: transform; background-repeat: no-repeat; }
+.sky-clouds--high {
+  top: 18%; opacity: .34;
+  background-image: radial-gradient(ellipse 170px 30px at 12% 65%,rgba(130,164,222,.55),transparent 72%),radial-gradient(ellipse 230px 42px at 20% 56%,rgba(91,132,204,.44),transparent 72%),radial-gradient(ellipse 150px 27px at 29% 72%,rgba(153,183,232,.36),transparent 74%),radial-gradient(ellipse 190px 34px at 55% 46%,rgba(119,157,218,.42),transparent 72%),radial-gradient(ellipse 240px 40px at 64% 58%,rgba(105,145,209,.38),transparent 74%),radial-gradient(ellipse 180px 32px at 86% 68%,rgba(142,174,226,.4),transparent 72%);
+}
+.sky-clouds--low {
+  top: 34%; opacity: .48;
+  background-image: radial-gradient(ellipse 220px 36px at 8% 58%,rgba(67,103,170,.68),transparent 72%),radial-gradient(ellipse 170px 28px at 17% 48%,rgba(123,155,207,.5),transparent 72%),radial-gradient(ellipse 260px 43px at 39% 66%,rgba(58,91,151,.7),transparent 74%),radial-gradient(ellipse 190px 31px at 49% 52%,rgba(128,158,208,.48),transparent 72%),radial-gradient(ellipse 240px 40px at 76% 62%,rgba(62,96,157,.68),transparent 74%),radial-gradient(ellipse 170px 28px at 91% 48%,rgba(133,164,215,.48),transparent 72%);
+}
+.sky-ridge { position: absolute; left: -4%; width: 108%; bottom: 150px; height: clamp(110px,23vh,240px); pointer-events: none; }
+.sky-ridge--far { opacity: .72; background: linear-gradient(180deg,#1b3765 0%,#10264a 76%); clip-path: polygon(0 77%,8% 56%,15% 70%,25% 28%,34% 62%,43% 38%,53% 72%,64% 23%,73% 57%,82% 35%,91% 68%,100% 43%,100% 100%,0 100%); }
+.sky-ridge--near { bottom: 136px; height: clamp(70px,14vh,150px); opacity: .88; background: linear-gradient(180deg,#10264a 0%,#091a35 100%); clip-path: polygon(0 57%,12% 38%,22% 65%,34% 30%,46% 63%,58% 42%,70% 68%,82% 35%,92% 58%,100% 44%,100% 100%,0 100%); }
 
 /* Extended repeating layer moves on the compositor instead of repainting its background. */
 .lineside-parallax {
@@ -475,6 +495,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <section class="melody locomotive-showcase" id="work" aria-label="Steam locomotive showcase">
 <div class="runway" id="runway">
   <div class="stage">
+    <div class="sky-backdrop" aria-hidden="true">
+      <div class="sky-stars"></div><div class="sky-moon"></div>
+      <div class="sky-clouds sky-clouds--high"></div><div class="sky-clouds sky-clouds--low"></div>
+      <div class="sky-ridge sky-ridge--far"></div><div class="sky-ridge sky-ridge--near"></div>
+    </div>
     <div class="lineside-parallax" aria-hidden="true"></div>
     <div class="corridor">
       <div class="train-rig" id="train-rig">
@@ -9475,6 +9500,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const railwayTrack = document.querySelector('.railway-track');
   const railwayTies = document.querySelector('.railway-ties');
   const linesideParallax = document.querySelector('.lineside-parallax');
+  const highClouds = document.querySelector('.sky-clouds--high');
+  const lowClouds = document.querySelector('.sky-clouds--low');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
   // Circle-circle intersection solver for exact rigid-body link kinematics
@@ -9856,6 +9883,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const poleShiftPx = -((groundPx * 0.68) % 480);
       linesideParallax.style.transform = `translate3d(${poleShiftPx.toFixed(2)}px, 0, 0)`;
     }
+    // Distant clouds drift more slowly than the railway for layered depth.
+    if (highClouds) highClouds.style.transform = `translate3d(${-((groundPx * 0.10) % 2600).toFixed(2)}px, 0, 0)`;
+    if (lowClouds) lowClouds.style.transform = `translate3d(${-((groundPx * 0.19) % 2600).toFixed(2)}px, 0, 0)`;
 
     // Filter scroll pulses before deriving acceleration for the suspension and couplers.
     const rawVel = dt > 0 ? deltaSvgX / dt : 0;
