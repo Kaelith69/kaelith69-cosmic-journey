@@ -9796,7 +9796,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       repoWagons.getBoundingClientRect().width || (locomotiveHeight * REPO_VIEWBOX_WIDTH / 430);
     repoSvgScale = repoWagonsWidth / REPO_VIEWBOX_WIDTH;
 
-    trainStartX = -rigWidth * 0.42;
+    // Keep the entire locomotive beyond the left edge before each automatic loop.
+    // Repository coaches trail behind it, so they remain offscreen as well.
+    trainStartX = -rigWidth;
     trainTravelDistance = viewportWidth + repoWagonsWidth - trainStartX;
     runway.style.height = `${Math.ceil(window.innerHeight + trainTravelDistance / 1.5)}px`;
 
