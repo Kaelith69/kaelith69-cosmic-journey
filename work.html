@@ -183,16 +183,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .archive-controls select:last-child{grid-column:1/-1}
  .dossier-meta{grid-template-columns:1fr 1fr}
 }
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
- .railway-scroll-track{height:auto!important}
- .railway-pin{position:relative;top:auto;height:clamp(390px,62vh,520px)}
- .railway-scene{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
- .train-consist{position:relative;left:auto;bottom:auto;width:max-content;min-width:0;height:100%;padding:35px 24px 70px;transform:none!important;will-change:auto}
- .railway-shadow{display:none}
- .project-carriage{align-self:flex-end}
-}
+
 .dossier{position:fixed;inset:0;z-index:2000;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);background:var(--paper);color:var(--ink);visibility:hidden;opacity:0;pointer-events:none;overflow:auto;clip-path:inset(0 0 100% 0);transition:clip-path .72s var(--ease),opacity .3s}
 .dossier.is-open{visibility:visible;opacity:1;pointer-events:auto;clip-path:inset(0)}
 .dossier-visual{position:relative;min-height:100svh;background:var(--blue);color:var(--paper);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,5vw,72px);overflow:hidden}
