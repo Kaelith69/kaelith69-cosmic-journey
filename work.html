@@ -9569,7 +9569,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                 <path d="M-25 19 H27" stroke="#b4b8b5" stroke-width="1.2"/>
               </g>
 
-<g id="drive-wheel-1" class="engine-wheel" data-cx="824" data-cy="201.9" data-r="22.1" transform="translate(824,201.9)">
+<g id="drive-wheel-1" class="engine-wheel" data-cx="824" data-cy="201.5" data-r="22.5" transform="translate(824,201.5)">
         <!-- Outer tyre, machined flange and recessed steel wheel web -->
         <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
         <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
@@ -9593,7 +9593,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
         <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-2" class="engine-wheel" data-cx="895" data-cy="201.9" data-r="22.1" transform="translate(895,201.9)">
+              <g id="drive-wheel-2" class="engine-wheel" data-cx="895" data-cy="201.5" data-r="22.5" transform="translate(895,201.5)">
         <!-- Outer tyre, machined flange and recessed steel wheel web -->
         <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
         <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
@@ -9617,7 +9617,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
         <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-3" class="engine-wheel" data-cx="966" data-cy="201.9" data-r="22.1" transform="translate(966,201.9)">
+              <g id="drive-wheel-3" class="engine-wheel" data-cx="966" data-cy="201.5" data-r="22.5" transform="translate(966,201.5)">
         <!-- Outer tyre, machined flange and recessed steel wheel web -->
         <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
         <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
@@ -9641,7 +9641,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
         <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-4" class="engine-wheel" data-cx="1144" data-cy="201.9" data-r="22.1" transform="translate(1144,201.9)">
+              <g id="drive-wheel-4" class="engine-wheel" data-cx="1144" data-cy="201.5" data-r="22.5" transform="translate(1144,201.5)">
         <!-- Outer tyre, machined flange and recessed steel wheel web -->
         <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
         <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
@@ -9665,7 +9665,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
         <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-5" class="engine-wheel" data-cx="1215" data-cy="201.9" data-r="22.1" transform="translate(1215,201.9)">
+              <g id="drive-wheel-5" class="engine-wheel" data-cx="1215" data-cy="201.5" data-r="22.5" transform="translate(1215,201.5)">
         <!-- Outer tyre, machined flange and recessed steel wheel web -->
         <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
         <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
@@ -9689,7 +9689,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         <circle r="2.25" fill="#aeb8b6" stroke="#172024" stroke-width=".7"/>
         <circle r=".85" fill="#303a3d"/>
       </g>
-              <g id="drive-wheel-6" class="engine-wheel" data-cx="1286" data-cy="201.9" data-r="22.1" transform="translate(1286,201.9)">
+              <g id="drive-wheel-6" class="engine-wheel" data-cx="1286" data-cy="201.5" data-r="22.5" transform="translate(1286,201.5)">
         <!-- Outer tyre, machined flange and recessed steel wheel web -->
         <circle r="22.1" fill="url(#ir-wheel-tire)" stroke="#aeb7b8" stroke-width=".8"/>
         <circle r="20.3" fill="none" stroke="#667174" stroke-width=".75"/>
@@ -10429,7 +10429,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           `translate(${(slack * 1.45 + sunShiftX).toFixed(2)}, ${(rearCarBounce * 0.35).toFixed(2)})`
         );
       }
-    // Rolling angle follows each monobloc wheel's actual radius.
+    // Rolling angle follows each wheel's actual tyre contact radius.
     for (let i = 0; i < driveWheels.length; i++) {
       const w = driveWheels[i];
       const angle = (((worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
