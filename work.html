@@ -9743,7 +9743,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       const instantCruiseVel = cruiseVelocity * (0.94 + 0.12 * pistonTorquePulse);
       worldTravelSvgX += instantCruiseVel * dt;
     } else {
-      worldTravelSvgX += deltaScreenX * svgScale;
+      worldTravelSvgX += deltaScreenX * currentSvgScale;
     }
 
     const deltaSvgX = worldTravelSvgX - lastWorldSvgX;
