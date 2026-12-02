@@ -10028,7 +10028,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let wasAutoCruising = true;
   let scrollCatchUpOffset = 0;
   let scrollCatchUpElapsed = 0;
-  const SCROLL_CATCHUP_RATE = 16;
+  let scrollCatchUpRate = 12;
+  const SCROLL_CATCHUP_RATE = 12;
+  const MAX_SCROLL_CATCHUP_SPEED = 750;
   let smokeTimer = 0;
   const autoCruiseVel = 155;
   let currentCruiseVel = autoCruiseVel;
@@ -10594,10 +10596,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       if (wasAutoCruising) {
         scrollCatchUpOffset = currentProgress - targetProgress;
         scrollCatchUpElapsed = 0;
+        const offsetPixels = Math.abs(scrollCatchUpOffset * trainTravelDistance);
+        scrollCatchUpRate = Math.min(
+          SCROLL_CATCHUP_RATE,
+          MAX_SCROLL_CATCHUP_SPEED / Math.max(offsetPixels, 1)
+        );
       }
       scrollCatchUpElapsed += dt;
       currentProgress = clamp(
-        targetProgress + scrollCatchUpOffset * Math.exp(-SCROLL_CATCHUP_RATE * scrollCatchUpElapsed),
+        targetProgress + scrollCatchUpOffset * Math.exp(-scrollCatchUpRate * scrollCatchUpElapsed),
         0,
         1
       );
