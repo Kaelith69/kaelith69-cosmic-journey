@@ -9387,6 +9387,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
   // Locomotive Mechanical Geometry (SVG Units)
   const SVG_W = 1380;
+
+  // Coach centers are 267 SVG units apart along the full consist.
+  // Phase offsets are anchored to the original front and rear coaches.
+  const COACH_CENTER_PITCH = 267;
+  const FRONT_COACH_PHASE = 243;
+  const REAR_COACH_PHASE = FRONT_COACH_PHASE + COACH_CENTER_PITCH;
+  const FIRST_REPO_COACH_PHASE = REAR_COACH_PHASE + COACH_CENTER_PITCH;
+
   const R_DRIVE = 33;          // Driving wheel rolling radius
   const R_CRANK = 14;          // Main crankpin throw radius
   const R_ECC = 6.2;           // Eccentric crank throw radius (90° + lap/lead angle from main crank)
@@ -9727,8 +9735,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       );
       // Suspension phase follows the actual 267-unit coach-center spacing.
       // The original rear coach is centered at x=143; the front coach is at x=410.
-      const frontCarBounce = Math.sin((worldTravelSvgX - 243) * 0.38) * 0.38 * speedFactor;
-      const rearCarBounce = Math.sin((worldTravelSvgX - 510) * 0.38) * 0.38 * speedFactor;
+      const frontCarBounce = Math.sin((worldTravelSvgX - FRONT_COACH_PHASE) * 0.38) * 0.38 * speedFactor;
+      const rearCarBounce = Math.sin((worldTravelSvgX - REAR_COACH_PHASE) * 0.38) * 0.38 * speedFactor;
       const sunShiftX = ((screenX / Math.max(1, vw)) - 0.5) * 14;
 
       carFrontSprung.setAttribute('transform', `translate(0, ${frontCarBounce.toFixed(2)})`);
@@ -9736,7 +9744,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
       // Continue the same suspension wave through every repository carriage.
       for (let i = 0; i < repoCarriageSprings.length; i++) {
-        const phaseOffset = 777 + i * 267;
+        const phaseOffset = FIRST_REPO_COACH_PHASE + i * COACH_CENTER_PITCH;
         const bounce = Math.sin((worldTravelSvgX - phaseOffset) * 0.38) * 0.38 * speedFactor;
         repoCarriageSprings[i].setAttribute('transform', `translate(0, ${bounce.toFixed(2)})`);
         if (repoCarriageShadows[i]) {
