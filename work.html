@@ -290,7 +290,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   width: clamp(780px, 90vw, 1340px);
   flex: 0 0 auto;
   z-index: 2;
-  will-change: transform;
   transform: translate3d(0, 0, 0);
 }
 
@@ -9544,6 +9543,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   let targetProgress = 0;
   let currentProgress = 0;
   let prevScreenX = null;
+  let lastTrainTransform = '';
   let worldTravelSvgX = 0;
   let lastWorldSvgX = 0;
   let prevVel = 0;
@@ -9557,6 +9557,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   let currentCruiseVel = autoCruiseVel;
   let totalTime = 0;
   const puffs = [];
+  const MAX_STEAM_PARTICLES = 72;
+
+  function addSteamParticle(el, particle) {
+    if (puffs.length >= MAX_STEAM_PARTICLES) {
+      const oldest = puffs.shift();
+      if (oldest) oldest.el.remove();
+    }
+    steamLayer.appendChild(el);
+    puffs.push({ el, ...particle });
+  }
 
   window.addEventListener('scroll', () => {
     lastScrollTime = performance.now();
@@ -9573,11 +9583,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     puff.setAttribute('cy', startY.toFixed(1));
     puff.setAttribute('r', startR.toFixed(1));
     puff.setAttribute('fill', isDarkCoal ? 'url(#coal-smoke-grad)' : 'url(#smoke-plume-grad)');
-    steamLayer.appendChild(puff);
-
     const airSlipVx = -groundVel * 0.72 - dir * 18;
-    puffs.push({
-      el: puff,
+    addSteamParticle(puff, {
       x: startX,
       y: startY,
       vx: airSlipVx + (Math.random() - 0.5) * 16,
@@ -9604,9 +9611,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       puff.setAttribute('cy', '28');
       puff.setAttribute('r', startR.toFixed(1));
       puff.setAttribute('fill', k === 0 ? 'url(#smoke-plume-grad)' : 'url(#coal-smoke-grad)');
-      steamLayer.appendChild(puff);
-      puffs.push({
-        el: puff,
+      addSteamParticle(puff, {
         x: startX,
         y: 28,
         vx: airSlipVx + (Math.random() - 0.5) * 20,
@@ -9632,9 +9637,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     wisp.setAttribute('cy', '210');
     wisp.setAttribute('r', '5');
     wisp.setAttribute('fill', 'url(#steam-wisp-grad)');
-    steamLayer.appendChild(wisp);
-    puffs.push({
-      el: wisp,
+    addSteamParticle(wisp, {
       x: cockX,
       y: 210,
       vx: -groundVel * 0.65 + (isFrontCock ? 18 : -28) - dir * 16,
@@ -9734,7 +9737,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     const deltaScreenX = screenX - prevScreenX;
     prevScreenX = screenX;
 
-    trainRig.style.transform = `translate3d(${screenX.toFixed(2)}px, 0, 0)`;
+    const trainTransform = `translate3d(${screenX.toFixed(3)}px, 0, 0)`;
+    if (trainTransform !== lastTrainTransform) {
+      trainRig.style.transform = trainTransform;
+      lastTrainTransform = trainTransform;
+    }
 
     // Continuous world distance accumulation (zero discontinuity between scroll & cruise)
     if (isAutoCruising) {
@@ -9932,7 +9939,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     smokeTimer += dt;
     const smokeInterval = Math.max(0.055, 0.125 - speedFactor * 0.06);
     if (smokeTimer >= smokeInterval) {
-      smokeTimer = 0;
+      smokeTimer -= smokeInterval;
       spawnRisingSmoke(dir, speedFactor, vel);
     }
 
@@ -10061,6 +10068,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   window.addEventListener('resize', () => {
     syncRunwayLength();
     prevScreenX = null;
+    lastTrainTransform = '';
     targetProgress = getScrollProgress();
     currentProgress = targetProgress;
   }, { passive: true });
@@ -10086,12 +10094,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     animationFrameId = null;
     if (document.hidden || !runwayInView) return;
 
-    const dt = clamp((now - prevTime) / 1000, 1 / 240, 1 / 20);
+    const elapsed = Math.max(0, (now - prevTime) / 1000);
+    const dt = Math.min(elapsed, 1 / 20);
     prevTime = now;
     totalTime += dt;
 
     targetProgress = getScrollProgress();
-    const recentlyScrolled = (now - lastScrollTime) < 180;
+    const recentlyScrolled = (now - lastScrollTime) < 600;
 
     if (recentlyScrolled) {
       const scrollBlend = 1 - Math.exp(-22 * dt);
