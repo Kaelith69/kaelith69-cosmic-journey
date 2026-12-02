@@ -185,7 +185,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     // Add project-specific media and editorial information here as real assets become available.
     // Example: "Emo": {featured:true,category:"Application",summary:"...",image:"assets/projects/emo/cover.webp",demo:"https://example.com"}
   };
-  let repositories=[],visible=[],rows=[],selectedId=null,lastFocus=null,raf=0,lastTime=0,scrollY=window.scrollY;
+  let repositories=[],visible=[],rows=[],selectedId=null,selectedElement=null,lastFocus=null,raf=0,lastTime=0,scrollY=window.scrollY;
   let drag=null,suppressClick=false,velocity=[0,0,0],offsets=[0,0,0],hoverTimer=0,closeTimer=0,selectionProgress=new Map(),rowHeights=[0,0,0],baseWidths=[0,0,0],itemBaseSizes=new WeakMap(),loopReady=false;
   const safeDate=v=>v?new Date(v).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"Unknown";
   const displayName=v=>String(v||"").replace(/[-_]+/g," ").replace(/([a-z])([A-Z])/g,"$1 $2");
@@ -253,20 +253,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   const selectProject=(id,button)=>{
     clearTimeout(closeTimer);clearTimeout(hoverTimer);
     if(selectedId===id)return;
-    selectedId=id;
-    rows.forEach(r=>r.items.forEach(item=>item.classList.toggle("is-selected",item.dataset.repoId===String(id))));
+    selectedId=id;selectedElement=button;
+    rows.forEach(r=>r.items.forEach(item=>item.classList.toggle("is-selected",item===button)));
     stage.classList.add("is-active");
   };
   const layoutRows=()=>{
     if(!rows.length)return;
-    const activeRow=rows.findIndex(r=>r.items.some(item=>item.dataset.repoId===String(selectedId)));
+    const activeRow=rows.findIndex(r=>r.items.includes(selectedElement));
     rows.forEach((r,i)=>{
       const baseRow=r.baseHeight||150;
       const targetHeight=selectedId===null?baseRow:baseRow*(i===activeRow?1.66:.82);
       rowHeights[i]=reduceMotion.matches?targetHeight:rowHeights[i]+(targetHeight-rowHeights[i])*.14;
       r.row.style.height=rowHeights[i]+"px";
       r.items.forEach(item=>{
-        const active=item.dataset.repoId===String(selectedId);
+        const active=item===selectedElement;
         const p=selectionProgress.get(item)||0;
         const target=active?1:0;
         const value=reduceMotion.matches?target:p+(target-p)*.16;
@@ -338,14 +338,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     dossier.dataset.index=String(i);openDossier(visible[i],lastFocus);dossier.dataset.index=String(i);updateDossierNav();
   };
   const render=()=>{
-    visible=filtered();selectedId=null;selectionProgress.clear();
+    visible=filtered();selectedId=null;selectionProgress.clear();selectedElement=null;
     rows.forEach(r=>r.items.forEach(item=>selectionProgress.set(item,0)));
     buildRows();
   };
   const pointerDown=e=>{
     if(e.pointerType==="mouse"&&e.button!==0)return;
     drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,lastTime:performance.now(),moved:false};
-    stage.setPointerCapture?.(e.pointerId);
+    const capture=e.target.closest(".melody-item")||stage;capture.setPointerCapture?.(e.pointerId);
     velocity=[0,0,0];
   };
   const pointerMove=e=>{
@@ -355,7 +355,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     if(drag.moved){
       if(e.cancelable)e.preventDefault();
       rows.forEach((r,i)=>{offsets[i]+=dx*[1,-.72,.48][i];velocity[i]=dx*[1,-.72,.48][i]*.72});
-      selectedId=null;stage.classList.remove("is-active");rows.forEach(r=>r.items.forEach(item=>item.classList.remove("is-selected")));
+      selectedId=null;selectedElement=null;stage.classList.remove("is-active");rows.forEach(r=>r.items.forEach(item=>item.classList.remove("is-selected")));
     }
     drag.lastX=e.clientX;drag.lastY=e.clientY;drag.lastTime=performance.now();
   };
