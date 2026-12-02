@@ -659,6 +659,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .locomotive-showcase .train-rig svg:not(#repo-wagons){filter:none}
 }
 
+/* Minimal solid midnight backdrop. Keep the train and railway as the focal point. */
+.locomotive-showcase,
+.locomotive-showcase .sky-backdrop{
+  background:#080D19;
+}
+.locomotive-showcase .sky-backdrop::after,
+.locomotive-showcase .sky-stars,
+.locomotive-showcase .sky-moon,
+.locomotive-showcase .sky-clouds,
+.locomotive-showcase .sky-ridge,
+.locomotive-showcase .lineside-parallax{
+  display:none;
+}
+
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
