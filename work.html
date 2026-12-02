@@ -34,16 +34,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .nav .nav-contact:hover{color:#fff}
 .nav-contact-icon{width:15px;height:15px;transition:transform .35s var(--ease)}
 .nav-contact:hover .nav-contact-icon{transform:translate(2px,-2px)}
-.intro{position:relative;min-height:clamp(450px,66vh,760px);padding:clamp(130px,17vh,190px) var(--gutter) 70px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;isolation:isolate}
+.intro{position:relative;min-height:clamp(360px,54vh,620px);padding:clamp(130px,17vh,190px) var(--gutter) 54px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
 .intro::before{content:"";position:absolute;z-index:-2;width:min(58vw,760px);aspect-ratio:1;border-radius:50%;background:var(--blue);right:-13%;top:8%;clip-path:circle(50%)}
 .intro::after{content:"";position:absolute;z-index:-1;width:min(46vw,590px);aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;right:-4%;top:16%;box-shadow:0 0 0 22px transparent,0 0 0 24px rgba(23,23,23,.18);pointer-events:none}
 .intro h1{margin:0;max-width:100%;font:900 clamp(100px,20vw,290px)/.72 var(--display);letter-spacing:-.035em;text-transform:uppercase;position:relative;z-index:2}
 .intro h1 span{display:block;color:var(--orange);margin-left:clamp(28px,11vw,170px)}
-.intro-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;max-width:1040px;margin-top:65px;position:relative;z-index:3}
-.intro-bottom p{max-width:440px;margin:0;font:400 clamp(18px,2vw,25px)/1.16 "Bangers","Impact",sans-serif;letter-spacing:.01em;text-transform:uppercase;text-shadow:2px 2px 0 var(--orange)}
-.intro-note{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.melody{padding:clamp(112px,13vh,148px) 0 42px;background:var(--ink);color:var(--paper);overflow:hidden;position:relative;min-height:100svh;scroll-margin-top:84px}
-.melody-head{padding:0 var(--gutter);display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:20px}
+.melody{padding:clamp(76px,9vh,104px) 0 42px;background:var(--ink);color:var(--paper);overflow:hidden;position:relative;min-height:80svh;scroll-margin-top:84px}
+.melody-head{padding:0 var(--gutter);display:flex;align-items:center;justify-content:flex-end;gap:28px;margin-bottom:18px}
 .melody-head h2{margin:0;font:900 clamp(54px,7.2vw,104px)/.82 var(--display);letter-spacing:-.035em;text-transform:uppercase;white-space:nowrap}
 .melody-head h2 span{color:var(--lime)}
 .melody-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
@@ -53,7 +50,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .melody-controls select option{background:var(--ink);color:var(--paper)}
 .melody-controls input::placeholder{color:rgba(241,235,221,.65)}
 .melody-controls input:focus,.melody-controls select:focus{outline:2px solid var(--lime);outline-offset:3px}
-.melody-count{padding:0 var(--gutter);margin:0 0 16px;font-size:10px;letter-spacing:.1em;color:rgba(241,235,221,.58);text-transform:uppercase}
+ .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .external{--gallery-size:clamp(500px,72vh,820px);position:relative;height:var(--gallery-size);overflow:hidden;background:var(--ink);isolation:isolate}
 .horizontal-scroll-wrapper{display:flex;flex-direction:column;align-items:center;width:var(--gallery-size);height:100vw;transform:rotate(-90deg) translate3d(0,calc(0px - var(--gallery-size)),0);transform-origin:right top;overflow-y:auto;overflow-x:hidden;padding:0 0 10rem;perspective:1px;transform-style:preserve-3d;scrollbar-width:none;overscroll-behavior:contain;touch-action:auto}
 .horizontal-scroll-wrapper::-webkit-scrollbar{display:none}
@@ -61,18 +58,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .img-wrapper:hover,.img-wrapper:focus-within{min-height:65vh;z-index:4}
 .img-wrapper a{position:relative;display:block;overflow:hidden;padding:1vh;background:var(--paper);border:1px solid rgba(241,235,221,.28);box-shadow:0 10px 50px rgba(0,0,0,.42);line-height:0;transition:box-shadow .55s var(--ease),transform .55s var(--ease)}
 .img-wrapper a:hover,.img-wrapper a:focus-visible{transform:translateY(-5px);box-shadow:0 22px 65px rgba(0,0,0,.58)}
-.project-image{display:block;width:clamp(260px,39vh,470px);height:clamp(190px,32vh,380px);max-width:45vh;max-height:50vh;object-fit:cover;vertical-align:top;filter:saturate(40%) sepia(30%) hue-rotate(5deg);transition:filter .55s var(--ease),transform .75s var(--ease)}
+.project-image{display:block;width:clamp(330px,49vh,590px);height:clamp(245px,40vh,470px);max-width:56vh;max-height:58vh;object-fit:cover;vertical-align:top;filter:saturate(40%) sepia(30%) hue-rotate(5deg);transition:filter .55s var(--ease),transform .75s var(--ease)}
 .img-wrapper:hover .project-image,.img-wrapper:focus-within .project-image,.img-wrapper:active .project-image{filter:none;transform:scale(1.045)}
-.img-wrapper:nth-child(4n+1) .project-image{width:clamp(250px,35vh,420px);height:clamp(220px,40vh,450px)}
-.img-wrapper:nth-child(4n+2) .project-image{width:clamp(280px,43vh,500px);height:clamp(180px,29vh,340px)}
-.img-wrapper:nth-child(4n+3) .project-image{width:clamp(245px,32vh,390px);height:clamp(235px,42vh,470px)}
-.img-wrapper:nth-child(4n) .project-image{width:clamp(270px,40vh,470px);height:clamp(195px,33vh,380px)}
+.img-wrapper:nth-child(4n+1) .project-image{width:clamp(320px,46vh,550px);height:clamp(270px,46vh,530px)}
+.img-wrapper:nth-child(4n+2) .project-image{width:clamp(350px,52vh,620px);height:clamp(235px,37vh,440px)}
+.img-wrapper:nth-child(4n+3) .project-image{width:clamp(310px,43vh,520px);height:clamp(285px,48vh,560px)}
+.img-wrapper:nth-child(4n) .project-image{width:clamp(340px,49vh,590px);height:clamp(250px,41vh,480px)}
 .project-overlay{position:absolute;inset:1vh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(13px,1.8vw,22px);color:#fff;line-height:1.1;background:linear-gradient(180deg,rgba(0,0,0,.46),transparent 32%,transparent 47%,rgba(0,0,0,.66));opacity:.94;transition:opacity .45s var(--ease)}
 .img-wrapper:hover .project-overlay,.img-wrapper:focus-within .project-overlay{opacity:1}
 .project-overlay-top,.project-overlay-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;font:800 9px var(--body);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 9px rgba(0,0,0,.55)}
 .project-overlay-title{max-width:95%;font:900 clamp(32px,5.1vh,66px)/.82 var(--display);letter-spacing:-.035em;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 2px 14px rgba(0,0,0,.55)}
 .project-overlay-bottom{font-size:8px;opacity:.9}
-.work-cover{position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;width:clamp(260px,39vh,470px);height:clamp(190px,32vh,380px);padding:clamp(14px,2vw,24px);background:var(--cover,var(--blue));color:var(--cover-ink,var(--paper));isolation:isolate;line-height:1.1;filter:saturate(40%) sepia(30%) hue-rotate(5deg);transition:filter .55s var(--ease),transform .75s var(--ease)}
+.work-cover{position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;width:clamp(330px,49vh,590px);height:clamp(245px,40vh,470px);padding:clamp(18px,2.4vw,30px);background:var(--cover,var(--blue));color:var(--cover-ink,var(--paper));isolation:isolate;line-height:1.1;filter:saturate(40%) sepia(30%) hue-rotate(5deg);transition:filter .55s var(--ease),transform .75s var(--ease)}
 .img-wrapper:hover .work-cover,.img-wrapper:focus-within .work-cover,.img-wrapper:active .work-cover{filter:none;transform:scale(1.045)}
 .work-cover::before{content:"";position:absolute;width:76%;aspect-ratio:1;border:1px solid currentColor;border-radius:50%;right:-22%;top:12%;opacity:.48;z-index:-1}
 .work-cover::after{content:"";position:absolute;width:48%;aspect-ratio:1;border:clamp(12px,2vw,24px) solid var(--cover-accent,var(--pink));border-radius:50%;right:-9%;top:29%;opacity:.9;z-index:-1}
@@ -88,8 +85,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .fastest{transform:rotate(90deg) translateZ(.22px) scale(.7) translateX(-10vh) translateY(-15vh)}
 .vertical{transform:rotate(90deg) translateZ(-.15px) scale(1.15) translateX(0%) translateY(0%)}
 .last{transform:rotate(90deg) translateZ(-.2px) scale(1.1) translateX(25vh) translateY(-8vh)}
-.scroll-info{position:absolute;left:var(--gutter);top:18px;z-index:5;display:flex;align-items:center;gap:12px;color:var(--lime);font:800 9px var(--body);letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
-.scroll-info svg{width:24px;height:24px;fill:currentColor}
 .melody-empty{padding:70px var(--gutter);font:900 clamp(36px,7vw,90px)/.8 var(--display);color:var(--lime)}
 .dossier{position:fixed;inset:0;z-index:2000;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);background:var(--paper);color:var(--ink);visibility:hidden;opacity:0;pointer-events:none;overflow:auto;clip-path:inset(0 0 100% 0);transition:clip-path .72s var(--ease),opacity .3s}
 .dossier.is-open{visibility:visible;opacity:1;pointer-events:auto;clip-path:inset(0)}
@@ -134,21 +129,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <main>
 <section class="intro" aria-label="Work">
   <h1>SELECTED<span>WORK.</span></h1>
-  <div class="intro-bottom"><p>Independent software, experiments and things built out of curiosity.</p><span class="intro-note">Scroll to explore / Drag to move</span></div>
+
 </section>
 <section class="melody" id="work" aria-label="Selected projects">
   <div class="melody-head">
-    <h2>SELECTED <span>WORKS.</span></h2>
     <div class="melody-controls">
       <input id="project-search" type="search" placeholder="FIND A PROJECT" aria-label="Search projects" autocomplete="off">
       <select id="project-language" aria-label="Filter by programming language"><option value="">ALL LANGUAGES</option></select>
       <select id="project-sort" aria-label="Sort projects"><option value="updated">RECENT</option><option value="name">A TO Z</option><option value="stars">POPULAR</option></select>
     </div>
   </div>
-  <p class="melody-count" id="project-count" aria-live="polite">Connecting to GitHub</p>
+  <p class="melody-count visually-hidden" id="project-count" aria-live="polite">Connecting to GitHub</p>
   <div class="external">
     <div class="horizontal-scroll-wrapper" id="melody-stage" aria-label="Project gallery. Scroll to move through the works." aria-busy="true"></div>
-    <p class="scroll-info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v14.2l-4.1-4.1-1.4 1.4 6.5 6.5 6.5-6.5-1.4-1.4-4.1 4.1V3z"/></svg> Scroll to explore</p>
+
   </div>
   <p class="melody-empty" id="project-empty" hidden>NO PROJECTS FOUND</p>
 </section>
@@ -168,7 +162,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   </div>
   <div class="dossier-nav"><button id="dossier-prev" type="button">← PREVIOUS</button><button id="dossier-next" type="button">NEXT →</button></div>
 </section>
-<footer class="footer"><a href="index.html">KAELITH69</a><span>© KAELITH69</span></footer>
+<footer class="footer"><a href="index.html">KAELITH69</a></footer>
 <script>
 (() => {
   const stage=document.getElementById("melody-stage"),search=document.getElementById("project-search"),language=document.getElementById("project-language"),sort=document.getElementById("project-sort"),count=document.getElementById("project-count"),empty=document.getElementById("project-empty"),dossier=document.getElementById("project-dossier");
@@ -242,13 +236,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   const createOverlay=(repo,index)=>{
     const overlay=document.createElement("span");overlay.className="project-overlay";
     const top=document.createElement("span");top.className="project-overlay-top";
-    const number=document.createElement("span");number.textContent=String(index+1).padStart(2,"0");
     const language=document.createElement("span");language.textContent=repo.language||metaFor(repo).category||"EXPERIMENT";
-    top.append(number,language);
+    top.append(language);
     const title=document.createElement("strong");title.className="project-overlay-title";title.textContent=displayName(repo.name);
     const bottom=document.createElement("span");bottom.className="project-overlay-bottom";
-    const maker=document.createElement("span");maker.textContent="KAELITH69 / SELECTED WORK";
-    const stars=document.createElement("span");stars.textContent="★ "+(repo.stargazers_count||0);bottom.append(maker,stars);
+    const stars=document.createElement("span");stars.textContent="★ "+(repo.stargazers_count||0);bottom.append(stars);
     overlay.append(top,title,bottom);return overlay;
   };
   const createFallback=(repo,index)=>{
