@@ -179,8 +179,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 @media(max-width:390px){
  .nav a{padding:0 7px}.nav .nav-contact{padding:0 8px}
- .melody-controls{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
- .melody-controls select:last-child{grid-column:1/-1}
+ .archive-controls{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+ .archive-controls select:last-child{grid-column:1/-1}
  .dossier-meta{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){
@@ -280,7 +280,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       <span>AN ONGOING COLLECTION</span>
     </div>
     <div class="archive-title-wrap">
-      <h2 class="archive-title"><span>SELECTED</span><span class="archive-title-accent">WORKS!</span></h2>
+      <h2 class="archive-title"><span>PROJECT</span><span class="archive-title-accent">ARCHIVE!</span></h2>
       <div class="archive-subline">
         <p class="archive-description">Independent tools, experiments and digital worlds. Each one built from an idea that refused to stay on paper.</p>
         <div class="archive-index"><strong id="project-count-number">00</strong><span id="project-count">INDEXING FILES</span></div>
@@ -378,7 +378,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     if(sort.value==="updated")list.sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
     return list;
   };
-  const panelTone=index=>tones[(index*5+index%3)%tones.length];
+  const panelTone=index=>tones[(index*5)%tones.length];
   const panelLayout=index=>layouts[index%layouts.length];
 
   const openDossier=(repo,trigger)=>{
@@ -495,7 +495,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     const stamp=document.createElement("span");
     stamp.className="project-panel-stamp";
     stamp.setAttribute("aria-hidden","true");
-    stamp.textContent=index%2===0?"K69!":"NEW!";
+    stamp.textContent=index%2===0?"K69!":"ZAP!";
     panel.append(art,meta,title,action,stamp);
     addPanelPointerMotion(panel);
     return panel;
