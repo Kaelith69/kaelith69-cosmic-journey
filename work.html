@@ -8809,6 +8809,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   const runway = document.getElementById('runway');
   const trainRig = document.getElementById('train-rig');
   const repoWagons = document.getElementById('repo-wagons');
+  const locomotiveSvg = trainRig.querySelector('svg:not(#repo-wagons)');
   const railwayTrack = document.querySelector('.railway-track');
   const railwayTies = document.querySelector('.railway-ties');
   const linesideParallax = document.querySelector('.lineside-parallax');
@@ -9065,7 +9066,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   function syncRunwayLength() {
     if (!runway || !trainRig || !repoWagons) return;
     const rigW = trainRig.offsetWidth || 1000;
-    repoWagonsWidth = repoWagons.getBoundingClientRect().width || (rigW * 22974 / SVG_W);
+    const locomotiveHeight =
+      locomotiveSvg?.getBoundingClientRect().height || (rigW * 430 / SVG_W);
+    repoWagons.style.height = `${locomotiveHeight}px`;
+    repoWagons.style.width = 'auto';
+    repoWagonsWidth =
+      repoWagons.getBoundingClientRect().width || (locomotiveHeight * 22974 / 430);
     if (reduced) {
       runway.style.height = '100svh';
       const corridor = trainRig.parentElement;
