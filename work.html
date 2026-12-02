@@ -243,6 +243,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 @media(prefers-reduced-motion:reduce){.carriage-bogie::before,.carriage-bogie::after{animation:none}}
 
+
+/* Keep carriage bogies seated on the same rail line as the SVG locomotive. */
+.horizontal-scroll-wrapper::before{bottom:138px}
+.horizontal-scroll-wrapper::after{height:150px}
+.img-wrapper{padding-bottom:139px}
+.train-engine{margin-bottom:98px}
+@media(max-width:620px){
+ .horizontal-scroll-wrapper::before{bottom:84px}
+ .horizontal-scroll-wrapper::after{height:96px}
+ .img-wrapper{padding-bottom:85px}
+ .train-engine{margin-bottom:54px}
+}
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
