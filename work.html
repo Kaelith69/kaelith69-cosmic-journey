@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#F1EBDD">
+<meta name="theme-color" content="#0A1122">
 <meta name="description" content="Explore software projects and experiments by KAELITH69">
 <title>Selected Work | KAELITH69</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light;
@@ -27,7 +30,22 @@ body{margin:0;background:var(--cobalt);color:var(--navy);font-family:var(--body)
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 ::selection{background:var(--blue);color:var(--white)}
-.site-header{position:fixed;top:0;left:0;right:0;height:72px;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;z-index:1000}
+.site-header{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:72px;
+  padding:0 var(--gutter);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  z-index:1000;
+  background:rgba(10,17,34,.88);
+  border-bottom:1px solid rgba(234,240,255,.1);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+}
 .wordmark{font:900 17px/1 var(--body);letter-spacing:-.01em}
 .nav{display:flex;align-items:center;gap:clamp(20px,4vw,58px);font-size:12px;font-weight:700}
 .nav a{transition:color .2s}
@@ -293,16 +311,17 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 
 /* Record shop */
 .record-shop{
-  --shop-paper:#F1EBDD;
-  --shop-ink:#171717;
-  --shop-blue:#244BFF;
-  --shop-orange:#FF4D00;
-  --shop-lime:#D9F04A;
-  --shop-pink:#E83F78;
-  background:var(--shop-ink);
-  color:var(--shop-paper);
-  padding:clamp(76px,9vw,124px) var(--gutter) clamp(70px,8vw,110px);
+  --shop-paper:#EAF0FF;
+  --shop-ink:#0A1020;
+  --shop-blue:#5578FF;
+  --shop-orange:#35D6E8;
+  --shop-lime:#C6F36B;
+  --shop-pink:#FF6685;
+  background:#0A1122;
+  color:#EAF0FF;
+  padding:calc(72px + clamp(36px,4vw,52px)) var(--gutter) clamp(70px,8vw,110px);
   overflow:hidden;
+  scroll-margin-top:80px;
 }
 .record-shop::before{display:none}
 .record-shop-head{
@@ -364,12 +383,12 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   min-height:420px;
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  align-items:start;
+  align-items:stretch;
   gap:clamp(28px,3.2vw,46px) clamp(22px,2.8vw,38px);
   padding:clamp(26px,3.5vw,46px);
-  border:1px solid #51483d;
-  background:linear-gradient(180deg,#302c27 0%,#211f1c 76%,#171717 100%);
-  box-shadow:inset 0 1px rgba(255,255,255,.09),0 20px 40px rgba(0,0,0,.24);
+  border:1px solid #263A60;
+  background:linear-gradient(180deg,#111D34 0%,#0C162A 68%,#080F1E 100%);
+  box-shadow:inset 0 1px rgba(174,198,255,.07),0 22px 48px rgba(0,0,0,.38);
   isolation:isolate;
 }
 .record-wall::before{
@@ -384,7 +403,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   position:relative;
   z-index:1;
   min-width:0;
-  aspect-ratio:.82;
+  min-height:420px;
   isolation:isolate;
 }
 .record-unit:has(.record-sleeve.is-selected){z-index:5}
@@ -392,29 +411,38 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   --sleeve:#244BFF;
   --sleeve-ink:#F1EBDD;
   --disc-label:#FF4D00;
-  position:absolute;
-  inset:0;
-  display:block;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
   width:100%;
   height:100%;
+  min-height:420px;
   padding:0;
   border:0;
   background:transparent;
   color:var(--sleeve-ink);
+  font:inherit;
+  text-align:left;
   cursor:pointer;
   isolation:isolate;
-  transform:translateY(0);
-  transition:transform .32s ease,filter .32s ease;
+  backface-visibility:hidden;
+  appearance:none;
+  -webkit-appearance:none;
 }
 .record-sleeve-face{
-  position:absolute;
-  inset:0;
+  position:relative;
   z-index:3;
-  display:block;
+  display:flex;
+  flex:1 0 auto;
+  flex-direction:column;
+  align-items:stretch;
+  min-height:420px;
+  padding:8% 9% 7%;
   overflow:hidden;
-  border:1px solid rgba(0,0,0,.55);
+  border:1px solid rgba(180,202,255,.2);
   background:var(--sleeve);
-  box-shadow:0 8px 14px rgba(0,0,0,.38),inset 4px 0 rgba(255,255,255,.12),inset -4px 0 rgba(0,0,0,.18);
+  box-shadow:0 12px 24px rgba(0,0,0,.48),inset 4px 0 rgba(255,255,255,.08),inset -4px 0 rgba(0,0,0,.25);
   transition:box-shadow .38s ease;
 }
 .record-sleeve-face::before{
@@ -433,9 +461,13 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   pointer-events:none;
 }
 .record-art{
-  position:absolute;
-  inset:9% 9% 29%;
+  position:relative;
+  flex:0 0 auto;
+  inset:auto;
   display:block;
+  width:100%;
+  aspect-ratio:1.8;
+  margin:0;
   overflow:hidden;
   background:var(--sleeve-ink);
 }
@@ -546,22 +578,20 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   transform:none;
 }
 .record-sleeve-title{
-  position:absolute;
+  position:relative;
   z-index:4;
-  left:9%;
-  right:9%;
-  bottom:8%;
-  max-height:23%;
-  overflow:hidden;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  text-align:left;
-  text-transform:uppercase;
+  display:block;
+  max-height:none;
+  margin:clamp(12px,1.2vw,16px) 0 0;
   overflow-wrap:anywhere;
   color:var(--sleeve-ink);
-  font:900 clamp(12px,1.3vw,19px)/.92 var(--display);
-  letter-spacing:-.015em;
+  font-family:"Bangers","Impact","Arial Narrow",sans-serif;
+  font-size:clamp(20px,1.9vw,28px);
+  font-weight:400;
+  line-height:1.02;
+  letter-spacing:.025em;
+  text-align:left;
+  text-transform:uppercase;
 }
 
 .record-vinyl{
@@ -620,21 +650,21 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   z-index:8;
 }
 .record-sleeve-details{
-  position:absolute;
-  z-index:5;
-  left:9%;
-  right:9%;
-  top:58%;
-  bottom:8%;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:clamp(4px,.55vw,7px);
+  position:relative;
+  z-index:4;
+  display:block;
+  flex:0 0 auto;
+  inset:auto;
+  margin:clamp(11px,1.15vw,15px) 0 0;
+  padding:clamp(11px,1.15vw,15px);
+  border:1px solid rgba(10,16,32,.2);
+  background:#EAF0FF;
+  color:#0A1020;
+  box-shadow:0 7px 16px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.9);
   text-align:left;
-  opacity:0;
-  visibility:hidden;
-  transform:translateY(7px);
-  transition:opacity .24s ease,transform .3s ease,visibility .24s;
+  opacity:1;
+  visibility:visible;
+  transform:none;
 }
 .record-sleeve.is-selected .record-art{inset:9% 9% 56%}
 .record-sleeve.is-selected .record-sleeve-title{
@@ -651,14 +681,18 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   transition-delay:.12s;
 }
 .record-detail-description{
-  display:-webkit-box;
-  -webkit-line-clamp:3;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
+  display:block;
+  max-width:100%;
+  overflow:visible;
   overflow-wrap:anywhere;
-  color:var(--sleeve-ink);
-  font:600 clamp(9px,.82vw,11px)/1.3 var(--body);
-  opacity:.96;
+  word-break:normal;
+  color:#0A1020;
+  font-family:"Comic Neue","Comic Sans MS",cursive;
+  font-size:clamp(12px,.95vw,14px);
+  font-weight:700;
+  line-height:1.34;
+  letter-spacing:0;
+  opacity:1;
 }
 .record-detail-meta{
   color:var(--sleeve-ink);
@@ -717,8 +751,11 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   .record-shop{padding:76px 18px 70px}
   .record-shop-title{font-size:clamp(66px,13vw,100px)}
   .record-wall{grid-template-columns:repeat(2,minmax(0,1fr));padding:20px;gap:26px 20px}
-  .record-detail-description{font-size:clamp(9px,1.8vw,11px)}
   .record-detail-meta{font-size:8px}
+}
+@media(max-width:520px){
+  .record-wall{grid-template-columns:minmax(0,1fr);padding:16px 12px;gap:22px 14px}
+  .record-unit,.record-sleeve,.record-sleeve-face{min-height:390px}
 }
 @media(max-width:440px){
   .record-shop{padding-inline:12px}
@@ -727,58 +764,40 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   .record-controls label{grid-column:1/-1}
   .record-controls input,.record-controls select{width:100%;max-width:none}
   .record-wall{padding:16px 12px;gap:22px 14px}
-  .record-detail-description{font-size:10px}
   .record-detail-meta{font-size:8px}
   .record-github{width:26px;height:26px}
 }
 
-/* Hover preview: sleeve stays fixed while the record emerges */
+/* Vinyl pullout interaction. Sleeve content remains in a stable layout. */
 .record-unit{position:relative;isolation:isolate}
 .record-unit:has(.record-sleeve:hover),
 .record-unit:has(.record-sleeve:focus-visible),
 .record-unit:has(.record-sleeve.is-selected){z-index:30}
-.record-sleeve{
-  transform:none!important;
-  filter:none!important;
-  transition:none!important;
-  overflow:visible;
-  backface-visibility:hidden;
-}
 .record-vinyl{
-  top:2%;left:2%;width:96%;
+  position:absolute;
+  z-index:1;
+  top:2%;
+  left:2%;
+  width:96%;
+  aspect-ratio:1;
   transform:translate3d(0,0,0);
   transform-origin:50% 50%;
-  transition:transform 3600ms cubic-bezier(.42,0,.58,1);
+  transition:transform 2200ms cubic-bezier(.25,.1,.25,1);
   backface-visibility:hidden;
 }
-.record-sleeve-face{z-index:3}
 .record-sleeve:hover .record-vinyl,
 .record-sleeve:focus-visible .record-vinyl,
 .record-sleeve.is-selected .record-vinyl{
   transform:translate3d(43%,0,0);
-  transition-duration:3600ms;
-  transition-timing-function:cubic-bezier(.42,0,.58,1);
 }
 .record-sleeve:hover .record-disc,
 .record-sleeve:focus-visible .record-disc,
-.record-sleeve.is-selected .record-disc{animation:record-spin 6s linear infinite}
+.record-sleeve.is-selected .record-disc{animation:record-spin 5.2s linear infinite}
 .record-sleeve:hover .record-sleeve-face,
-.record-sleeve:focus-visible .record-sleeve-face{
-  box-shadow:0 14px 22px rgba(0,0,0,.5),inset 4px 0 rgba(255,255,255,.12),inset -4px 0 rgba(0,0,0,.18);
+.record-sleeve:focus-visible .record-sleeve-face,
+.record-sleeve.is-selected .record-sleeve-face{
+  box-shadow:0 14px 26px rgba(0,0,0,.52),inset 4px 0 rgba(255,255,255,.1),inset -4px 0 rgba(0,0,0,.24);
 }
-.record-sleeve:hover .record-art,
-.record-sleeve:focus-visible .record-art{inset:9% 9% 56%}
-.record-sleeve:hover .record-sleeve-title,
-.record-sleeve:focus-visible .record-sleeve-title{
-  top:46%;bottom:auto;max-height:10%;
-  font-size:clamp(11px,1.12vw,16px);-webkit-line-clamp:1;
-}
-.record-sleeve:hover .record-sleeve-details,
-.record-sleeve:focus-visible .record-sleeve-details{
-  opacity:1;visibility:visible;transform:translateY(0);transition-delay:.12s;
-}
-.record-sleeve:hover .record-github,
-.record-sleeve:focus-visible .record-github{left:7%}
 @media(max-width:700px){
   .record-vinyl{width:94%;left:2%;top:3%}
   .record-sleeve:hover .record-vinyl,
@@ -947,8 +966,8 @@ body{background:linear-gradient(180deg,#080D1B 0%,#0A1122 48%,#080D1B 100%)}
 .repo-loading-caption{color:#DDE7FF}
 .record-sleeve-face{border-color:rgba(180,202,255,.2);box-shadow:0 12px 24px rgba(0,0,0,.48),inset 4px 0 rgba(255,255,255,.08),inset -4px 0 rgba(0,0,0,.25)}
 .record-sleeve-face::after{border-color:rgba(234,240,255,.75)}
-.record-sleeve-details{background:#101D34;border-color:rgba(133,166,235,.3);box-shadow:0 10px 26px rgba(0,0,0,.42)}
-.record-detail-description{color:#D6E0F5}
+.record-sleeve-details{background:#EAF0FF;border-color:rgba(10,16,32,.2);box-shadow:0 7px 16px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.9)}
+.record-detail-description{color:#0A1020}
 .record-detail-meta{color:#8FA3C8}
 .record-github{background:#0A1224;border-color:rgba(190,208,255,.7);color:#EAF0FF}
 .record-github:hover{background:#5578FF;color:#FFFFFF}
@@ -1020,110 +1039,63 @@ body{background:linear-gradient(180deg,#080D1B 0%,#0A1122 48%,#080D1B 100%)}
 /* Focus view for a selected repository record */
 body.record-focus-open{overflow:hidden}
 body.record-focus-open::before{
-  content:"";position:fixed;inset:0;z-index:9990;
-  background:rgba(3,7,18,.66);
-  -webkit-backdrop-filter:blur(7px);
-  backdrop-filter:blur(7px);
-  opacity:1;pointer-events:auto;
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:9990;
+  background:rgba(3,7,18,.72);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  opacity:1;
+  pointer-events:auto;
   animation:record-backdrop-in 420ms ease both;
 }
 .record-unit.is-focus-view{
   position:fixed!important;
   z-index:10000!important;
-  left:50%!important;top:50%!important;
-  width:min( min(68vw,460px), calc(100vw - 40px))!important;
-  max-width:460px!important;
-  aspect-ratio:.82!important;
+  left:50%!important;
+  top:50%!important;
+  width:min( min(68vw,520px), calc(100vw - 40px))!important;
+  max-width:520px!important;
+  min-height:0!important;
   margin:0!important;
   transform:translate3d(-50%,-50%,0)!important;
   isolation:isolate;
   animation:record-focus-in 520ms cubic-bezier(.2,.8,.2,1) both;
 }
 .record-unit.is-focus-view .record-sleeve{
-  position:absolute;
-  inset:0;
-  width:100%;height:100%;
-  transform:none!important;
-  filter:drop-shadow(0 24px 32px rgba(0,0,0,.5))!important;
+  min-height:0;
+  height:auto;
+  filter:drop-shadow(0 24px 32px rgba(0,0,0,.5));
 }
-.record-unit.is-focus-view .record-sleeve-face{z-index:3;box-shadow:0 18px 36px rgba(0,0,0,.5)}
+.record-unit.is-focus-view .record-sleeve-face{min-height:0}
 .record-unit.is-focus-view .record-vinyl{
-  z-index:4;
-  top:6%;left:5%;width:88%;
-  transition:transform 1800ms cubic-bezier(.22,.7,.2,1);
+  z-index:1;
+  top:2%;
+  left:5%;
+  width:104%;
+  transition:transform 1900ms cubic-bezier(.22,.7,.2,1);
 }
 .record-unit.is-focus-view .record-sleeve .record-vinyl{
-  transform:translate3d(58%,0,0);
+  transform:translate3d(40%,0,0);
 }
 .record-unit.is-focus-view .record-sleeve .record-disc{
   animation:record-spin 6s linear infinite;
 }
-.record-unit.is-focus-view .record-sleeve-title,
-.record-unit.is-focus-view .record-sleeve-details{z-index:5}
+.record-unit.is-focus-view .record-sleeve-face,
+.record-unit.is-focus-view .record-sleeve-details{z-index:4}
 @keyframes record-backdrop-in{from{opacity:0}to{opacity:1}}
 @keyframes record-focus-in{
   from{opacity:.7;transform:translate3d(-50%,-47%,0) scale(.94)}
   to{opacity:1;transform:translate3d(-50%,-50%,0) scale(1)}
 }
 @media(max-width:700px){
-  .record-unit.is-focus-view{width:min( min(86vw,420px), calc(100vw - 32px))!important}
-  .record-unit.is-focus-view .record-sleeve .record-vinyl{transform:translate3d(48%,0,0)}
+  .record-unit.is-focus-view{width:min( min(86vw,460px), calc(100vw - 32px))!important}
+  .record-unit.is-focus-view .record-sleeve .record-vinyl{transform:translate3d(36%,0,0)}
 }
 @media(prefers-reduced-motion:reduce){
   body.record-focus-open::before,.record-unit.is-focus-view{animation:none!important}
   .record-unit.is-focus-view .record-vinyl{transition:none!important}
-}
-
-
-
-/* Focus composition: vinyl sits behind the sleeve, with a partial reveal */
-.record-unit.is-focus-view .record-vinyl{
-  top:2%;
-  left:5%;
-  width:104%;
-  z-index:2;
-  transition:transform 1900ms cubic-bezier(.22,.7,.2,1);
-}
-.record-unit.is-focus-view .record-sleeve .record-vinyl{
-  transform:translate3d(43%,0,0);
-}
-.record-unit.is-focus-view .record-sleeve-face{z-index:3;position:absolute}
-.record-unit.is-focus-view .record-art{inset:9% 9% 34%}
-.record-unit.is-focus-view .record-sleeve-title{
-  top:68%;
-  bottom:auto;
-  max-height:7%;
-  font-size:clamp(15px,1.55vw,21px);
-  -webkit-line-clamp:1;
-}
-.record-unit.is-focus-view .record-sleeve-details{
-  top:76%;
-  left:9%;
-  right:9%;
-  bottom:6%;
-  gap:clamp(5px,.7vw,9px);
-}
-.record-unit.is-focus-view .record-detail-description{
-  max-width:100%;
-  font-size:clamp(10px,.9vw,12px);
-  line-height:1.35;
-  -webkit-line-clamp:2;
-}
-.record-unit.is-focus-view .record-detail-meta{
-  font-size:clamp(8px,.68vw,9px);
-}
-@media(max-width:700px){
-  .record-unit.is-focus-view .record-vinyl{
-    top:2%;
-    left:5%;
-    width:96%;
-  }
-  .record-unit.is-focus-view .record-sleeve .record-vinyl{
-    transform:translate3d(38%,0,0);
-  }
-  .record-unit.is-focus-view .record-art{inset:9% 9% 34%}
-  .record-unit.is-focus-view .record-sleeve-title{top:68%}
-  .record-unit.is-focus-view .record-sleeve-details{top:76%}
 }
 
 /* iOS Liquid Glass navigation pill, adapted to the Cosmic Journey palette */
@@ -1264,90 +1236,6 @@ body.record-focus-open::before{
 }
 
 
-/* Minimal content pass */
-.record-shop-head{justify-content:flex-start}
-.record-shop-title,.record-count,.record-foot{display:none!important}
-/* Sleeve copy: always visible, comic lettering */
-.record-sleeve .record-art{inset:9% 9% 53%}
-.record-sleeve .record-sleeve-title{
-  top:51%;
-  bottom:auto;
-  max-height:9%;
-  font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;
-  font-size:clamp(11px,1.15vw,16px);
-  line-height:1;
-  letter-spacing:.015em;
-  -webkit-line-clamp:1;
-}
-.record-sleeve .record-sleeve-details{
-  top:63%;
-  left:9%;
-  right:9%;
-  bottom:8%;
-  opacity:1;
-  visibility:visible;
-  transform:none;
-  transition:none;
-  overflow:hidden;
-}
-.record-sleeve .record-detail-description{
-  display:-webkit-box;
-  -webkit-line-clamp:5;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
-  font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;
-  font-size:clamp(9px,.82vw,11px);
-  font-weight:700;
-  line-height:1.2;
-  letter-spacing:.005em;
-}
-.record-sleeve:hover .record-sleeve-details,
-.record-sleeve:focus-visible .record-sleeve-details,
-.record-sleeve.is-selected .record-sleeve-details{
-  opacity:1;
-  visibility:visible;
-  transform:none;
-}
-
-/* Final sleeve layout fix: copy is a direct layer above the sleeve face */
-.record-sleeve .record-art{inset:8% 9% 57% !important}
-.record-sleeve .record-sleeve-title{
-  top:45% !important;
-  bottom:auto !important;
-  max-height:11% !important;
-  font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive !important;
-  font-size:clamp(11px,1.12vw,16px) !important;
-  line-height:1 !important;
-  -webkit-line-clamp:1 !important;
-}
-.record-sleeve > .record-sleeve-details{
-  position:absolute !important;
-  z-index:7 !important;
-  display:flex !important;
-  top:59% !important;
-  left:9% !important;
-  right:9% !important;
-  bottom:7% !important;
-  opacity:1 !important;
-  visibility:visible !important;
-  transform:none !important;
-  transition:none !important;
-  overflow:hidden !important;
-  pointer-events:none !important;
-}
-.record-sleeve > .record-sleeve-details .record-detail-description{
-  display:-webkit-box !important;
-  -webkit-box-orient:vertical !important;
-  -webkit-line-clamp:6 !important;
-  overflow:hidden !important;
-  color:var(--sleeve-ink) !important;
-  font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive !important;
-  font-size:clamp(9px,.82vw,12px) !important;
-  font-weight:700 !important;
-  line-height:1.2 !important;
-  letter-spacing:0 !important;
-  text-align:left !important;
-}
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
@@ -1518,16 +1406,21 @@ body.record-focus-open::before{
       const title = document.createElement("span");
       title.className = "record-sleeve-title";
       title.textContent = repo.name.replace(/[-_]+/g," ");
-      const details = document.createElement("span");
-      details.className = "record-sleeve-details";
-      if (repo.description) {
+      const descriptionText = (repo.description || "").trim();
+      face.append(art,title);
+      if (descriptionText) {
+        button.classList.add("has-description");
+        const details = document.createElement("span");
+        details.className = "record-sleeve-details";
         const description = document.createElement("span");
         description.className = "record-detail-description";
-        description.textContent = repo.description;
+        description.id = "repo-description-" + repo.id;
+        description.textContent = descriptionText;
         details.append(description);
+        face.append(details);
+        button.setAttribute("aria-describedby",description.id);
       }
-      face.append(art,title);
-      button.append(vinyl,face,details);
+      button.append(vinyl,face);
       disc.append(center);
       vinyl.append(disc);
       button.addEventListener("click",()=>selectRecord(repo.id));
@@ -1542,8 +1435,9 @@ body.record-focus-open::before{
       wall.append(unit);
       sleeves.set(String(repo.id),unit);
     });
-    selectedId = visible.some(repo=>String(repo.id)===previousSelection) ? previousSelection : null;
-    if (selectedId) selectRecord(selectedId);
+    const restoreSelection = visible.some(repo=>String(repo.id)===previousSelection);
+    selectedId = null;
+    if (restoreSelection) selectRecord(previousSelection);
   }
   search.addEventListener("input",render);
   language.addEventListener("change",render);
