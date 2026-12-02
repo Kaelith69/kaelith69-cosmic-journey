@@ -1,841 +1,680 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>Steam Locomotive — Mechanically Accurate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F1EBDD">
+<meta name="description" content="Selected software, experiments and independent projects by KAELITH69.">
+<title>Work | KAELITH69</title>
 <style>
-:root {
-  --bg-top: #f5efe6;
-  --bg-bot: #e3d7c3;
-  --rail-top: #e8edf7;
-  --rail-web: #2d3345;
-  --tie-wood: #473527;
-  --ballast: #7a6f62;
-  --pole-ink: rgba(58, 50, 42, 0.14);
-  --ground-shadow: rgba(24, 18, 14, 0.36);
-  --hard-shadow: rgba(16, 12, 14, 0.44);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-top: #141724;
-    --bg-bot: #0b0d14;
-    --rail-top: #a7b3cc;
-    --rail-web: #1f2433;
-    --tie-wood: #2e241d;
-    --ballast: #1b1917;
-    --pole-ink: rgba(160, 176, 215, 0.09);
-    --ground-shadow: rgba(0, 0, 4, 0.68);
-    --hard-shadow: rgba(4, 5, 10, 0.64);
-  }
-}
+:root{color-scheme:light;--paper:#F1EBDD;--ink:#171717;--blue:#244BFF;--orange:#FF4D00;--lime:#D9F04A;--pink:#E83F78;--gutter:clamp(20px,5.8vw,92px);--display:Impact,"Arial Narrow",sans-serif;--body:Arial,Helvetica,sans-serif;--ease:cubic-bezier(.22,.72,.18,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);overflow-x:clip}
+body.is-exploring{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+::selection{background:var(--blue);color:var(--paper)}
+.site-header{position:fixed;inset:0 0 auto;height:72px;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:24px;z-index:1000;color:var(--ink)}
+.wordmark{font:400 29px/.9 "Bangers","Impact","Arial Black",sans-serif;letter-spacing:.015em;color:#cfe0ff;-webkit-text-stroke:1.15px #03050f;paint-order:stroke fill;text-shadow:3px 3px 0 #3a63ff;transform:rotate(-1.5deg);white-space:nowrap}
+.nav{--ang:135deg;--mx:28%;--my:22%;--spec:.55;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:2px;padding:6px;border:0;border-radius:999px;color:var(--ink);background:transparent;box-shadow:0 0 0 .5px rgba(255,255,255,.52),0 1px 3px rgba(15,22,110,.10),0 12px 26px -8px rgba(18,26,118,.28),0 30px 54px -22px rgba(18,26,118,.26);font-size:12px;font-weight:700}
+.nav__glass,.nav__tint,.nav__spec,.nav__rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.nav__glass{z-index:0;backdrop-filter:blur(18px) saturate(1.85) brightness(1.05)}
+.nav__tint{z-index:1;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(232,236,255,.52) 54%,rgba(208,214,248,.58));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.92),inset 0 -1.5px 1.5px rgba(255,255,255,.34),inset 0 0 22px rgba(255,255,255,.28)}
+.nav__spec{z-index:2;opacity:var(--spec);background:radial-gradient(135px 58px at var(--mx) var(--my),rgba(255,255,255,.86),transparent 70%);mix-blend-mode:soft-light}
+.nav__rim{z-index:3;padding:1.25px;background:linear-gradient(var(--ang),rgba(255,255,255,.98),rgba(255,255,255,.12) 38%,rgba(255,255,255,.12) 64%,rgba(255,255,255,.78));mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.nav__pill{position:absolute;left:0;top:6px;width:40px;height:42px;border-radius:999px;pointer-events:none;z-index:4;opacity:0;will-change:transform,width;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.50) 50%,rgba(236,240,255,.72));box-shadow:inset 0 2px 1.5px #fff,inset 0 -1.5px 2px rgba(255,255,255,.62),0 7px 18px -5px rgba(20,32,140,.22);transition:opacity .25s}
+.nav__pill[data-ready]{opacity:1}
+.nav__pill::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(82% 68% at 50% 10%,#fff,transparent 72%)}
+.nav a{position:relative;z-index:5;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 17px;border-radius:999px;color:rgba(10,11,20,.68);white-space:nowrap;transition:color .25s,transform .35s var(--ease)}
+.nav a:hover,.nav a[aria-current=page]{color:#0a0b14}
+.nav a[aria-current=page]{transform:scale(1.02)}
+.nav .nav-contact{margin-left:2px;color:#fff;background:linear-gradient(180deg,#4d66ff,#243dff 45%,#162ad9);box-shadow:inset 0 1px 0 rgba(255,255,255,.54),inset 0 -3px 8px rgba(0,10,130,.4),0 6px 14px -5px rgba(30,50,255,.55)}
+.nav .nav-contact:hover{color:#fff}
+.nav-contact-icon{width:15px;height:15px;transition:transform .35s var(--ease)}
+.nav-contact:hover .nav-contact-icon{transform:translate(2px,-2px)}
+.intro{position:relative;min-height:clamp(360px,54vh,620px);padding:clamp(130px,17vh,190px) var(--gutter) 54px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
+.intro::before{content:"";position:absolute;z-index:-2;width:min(58vw,760px);aspect-ratio:1;border-radius:50%;background:var(--blue);right:-13%;top:8%;clip-path:circle(50%)}
+.intro::after{content:"";position:absolute;z-index:-1;width:min(46vw,590px);aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;right:-4%;top:16%;box-shadow:0 0 0 22px transparent,0 0 0 24px rgba(23,23,23,.18);pointer-events:none}
+.intro h1{margin:0;max-width:100%;font:900 clamp(100px,20vw,290px)/.72 var(--display);letter-spacing:-.035em;text-transform:uppercase;position:relative;z-index:2}
+.intro h1 span{display:block;color:var(--orange);margin-left:clamp(28px,11vw,170px)}
 
-*, *::before, *::after { box-sizing: border-box; }
-html, body {
-  margin: 0;
-  padding: 0;
-  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
-  overflow-x: clip;
+.melody{position:relative;padding:0;background:var(--ink);color:var(--paper);overflow:visible}
+.melody-head{min-height:100px;padding:20px var(--gutter);display:grid;grid-template-columns:minmax(220px,1fr) auto;align-items:center;gap:28px;background:var(--ink);border-bottom:1px solid rgba(241,235,221,.22)}
+.railway-heading{display:flex;align-items:baseline;justify-content:space-between;gap:22px;min-width:0}
+.railway-instruction{margin:0;color:var(--lime);font:900 clamp(17px,2.2vw,27px)/.9 var(--display);letter-spacing:-.015em;text-transform:uppercase}
+.melody-count{margin:0;color:rgba(241,235,221,.68);font:700 9px/1.2 var(--body);letter-spacing:.14em;white-space:nowrap}
+.melody-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.melody-controls input,.melody-controls select{height:42px;min-width:0;padding:0 13px;border:1px solid rgba(241,235,221,.48);border-radius:0;background:transparent;color:var(--paper);font:700 10px var(--body);letter-spacing:.07em;text-transform:uppercase}
+.melody-controls input{width:clamp(150px,16vw,218px)}
+.melody-controls select{max-width:145px}
+.melody-controls select option{background:var(--ink);color:var(--paper)}
+.melody-controls input::placeholder{color:rgba(241,235,221,.6)}
+.melody-controls input:focus,.melody-controls select:focus{outline:2px solid var(--lime);outline-offset:3px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.railway-scroll-track{position:relative;height:calc(100svh - 72px + 120vh);background:var(--ink)}
+.railway-pin{position:sticky;top:72px;height:calc(100svh - 72px);overflow:hidden}
+.railway-scene{position:relative;width:100%;height:100%;min-height:390px;overflow:hidden;isolation:isolate;background:#171717}
+.railway-scene::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#171717 0%,#1b2023 52%,#222725 100%)}
+.railway-scene::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,#171717 0,rgba(23,23,23,.3) 5%,transparent 13%,transparent 87%,rgba(23,23,23,.3) 95%,#171717 100%)}
+.railway-yard{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.railway-yard::before{content:"";position:absolute;left:0;right:0;top:18%;height:1px;background:rgba(241,235,221,.22);box-shadow:0 34px 0 rgba(241,235,221,.06),0 68px 0 rgba(241,235,221,.04)}
+.railway-yard::after{content:"";position:absolute;left:0;right:0;top:18%;height:40%;opacity:.16;background:repeating-linear-gradient(90deg,transparent 0 8.2%,rgba(205,211,205,.52) 8.2% 8.32%,transparent 8.32% 16.4%)}
+.railway-yard-light{position:absolute;top:18%;right:13%;width:8px;height:36%;background:#59605c;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.railway-yard-light::before{content:"";position:absolute;top:-8px;left:-8px;width:24px;height:19px;background:#2b3030;border:2px solid #92978c}
+.railway-yard-light::after{content:"";position:absolute;top:-2px;left:0;width:8px;height:7px;background:var(--orange);box-shadow:0 0 18px rgba(255,77,0,.48)}
+.railway-horizon{position:absolute;left:0;right:0;bottom:150px;height:1px;background:rgba(241,235,221,.18)}
+.railway-track{position:absolute;left:0;right:0;bottom:0;height:91px;z-index:1;background:linear-gradient(180deg,#262b2c 0,#1b1f20 100%)}
+.railway-track::before{content:"";position:absolute;z-index:1;left:0;right:0;top:21px;height:12px;background:linear-gradient(180deg,#d0d1c7 0,#727c7d 22%,#343c3f 55%,#a0a39a 75%,#303536 100%);box-shadow:0 2px 0 #101314,0 5px 0 rgba(0,0,0,.3)}
+.railway-track::after{content:"";position:absolute;z-index:0;inset:0;background:repeating-linear-gradient(90deg,transparent 0 17px,#6b5946 17px 29px,#302b26 29px 32px,transparent 32px 71px);opacity:.76}
+.train-consist{position:absolute;z-index:3;left:0;bottom:70px;display:flex;align-items:flex-end;width:max-content;min-width:100%;height:290px;transform:translate3d(0,0,0);will-change:transform}
+.project-carriage{position:relative;display:block;flex:0 0 clamp(248px,25vw,338px);width:clamp(248px,25vw,338px);height:262px;color:var(--paper);outline-offset:-5px}
+.carriage-shell{position:absolute;left:8px;right:8px;top:24px;height:189px;overflow:hidden;border:2px solid #8d9691;border-bottom:7px solid #111718;background:linear-gradient(180deg,#4b5150 0,#343b3a 54%,#252a2a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -12px 18px rgba(0,0,0,.2),0 8px 12px rgba(0,0,0,.25)}
+.carriage-shell::before{content:"";position:absolute;left:0;right:0;top:12px;height:5px;background:var(--coach-accent,#244BFF);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.carriage-shell::after{content:"";position:absolute;left:16px;right:16px;bottom:9px;height:1px;background:rgba(241,235,221,.48)}
+.carriage-art{position:absolute;left:22px;right:22px;top:24px;height:111px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111516;border:5px solid #171b1b;outline:1px solid rgba(221,218,203,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.carriage-art img{display:block;width:100%;height:100%;padding:5px;object-fit:contain;background:#111516;filter:saturate(.8) contrast(1.08);transition:filter .3s ease,transform .35s ease}
+.project-carriage:hover .carriage-art img,.project-carriage:focus-visible .carriage-art img{filter:saturate(1.1) contrast(1.08);transform:scale(1.035)}
+.carriage-art.is-fallback{background:#222827;color:var(--paper)}
+.carriage-art.is-fallback::after{content:attr(data-name);max-width:92%;padding:8px;font:900 clamp(22px,2.6vw,36px)/.82 var(--display);text-align:center;text-transform:uppercase;overflow-wrap:anywhere}
+.carriage-name{position:absolute;left:23px;right:23px;bottom:10px;z-index:2;height:25px;display:flex;align-items:center;overflow:hidden;border-top:2px solid var(--coach-accent,#244BFF);color:#f1ebdd;font:900 15px/.9 var(--display);letter-spacing:.035em;text-transform:uppercase;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.carriage-bogie{position:absolute;bottom:0;width:108px;height:58px}
+.carriage-bogie--front{left:9%}.carriage-bogie--rear{right:9%}
+.bogie-frame{position:absolute;left:8px;right:8px;top:22px;height:13px;border:2px solid #687276;border-top:4px solid #aeb3ad;background:linear-gradient(180deg,#596368,#1d2427 75%);box-shadow:0 3px 0 #090d0e}
+.bogie-frame::before,.bogie-frame::after{content:"";position:absolute;top:-14px;width:11px;height:12px;border:2px solid #a38b63;background:#30383a}
+.bogie-frame::before{left:12px}.bogie-frame::after{right:12px}
+.carriage-bogie::before,.carriage-bogie::after{content:"";position:absolute;bottom:0;width:43px;height:43px;border:2px solid #111718;border-radius:50%;background:radial-gradient(circle,#c2a06a 0 3px,#20292d 4px 8px,transparent 9px),repeating-conic-gradient(from 0deg,#aeb5b1 0 4deg,#344047 4deg 35deg),radial-gradient(circle,#263138 0 51%,#aeb5b1 53% 61%,#1a2226 63% 74%,#737e82 76% 82%,#0b1114 84%);box-shadow:0 2px 0 #080c0d,0 0 0 1px rgba(220,222,214,.18);transform:rotate(var(--coach-wheel-angle,0deg));transform-origin:center}
+.carriage-bogie::before{left:2px}.carriage-bogie::after{right:2px}
+.carriage-coupler{position:absolute;z-index:3;top:190px;width:23px;height:10px;border:2px solid #151b1c;background:linear-gradient(180deg,#c0c4bc,#60696c);box-shadow:0 2px 0 #090d0e}
+.carriage-coupler--left{left:-13px}.carriage-coupler--right{right:-13px}
+.train-engine-wrap{position:relative;display:flex;flex:0 0 980px;width:980px;align-items:flex-end;margin-left:-8px;padding:0;filter:drop-shadow(0 10px 9px rgba(0,0,0,.34))}
+.locomotive-svg{display:block;width:100%;height:auto;overflow:visible}
+.train-engine-wrap{flex-basis:980px;width:980px}
+@media(max-width:1000px){.train-engine-wrap{flex-basis:820px;width:820px}}
+@media(max-width:620px){.train-engine-wrap{flex-basis:700px;width:700px}}
+.railway-shadow{position:absolute;z-index:2;left:12%;right:12%;bottom:71px;height:16px;background:rgba(0,0,0,.38);filter:blur(11px);pointer-events:none}
+.melody-empty{padding:54px var(--gutter) 72px;color:var(--lime);font:900 clamp(34px,6vw,76px)/.85 var(--display);text-transform:uppercase}
+.melody-empty[hidden]{display:none}
+.railway-scroll-track[hidden]{display:none}
+@media(max-width:1000px){
+ .melody-head{grid-template-columns:1fr;gap:16px}
+ .railway-heading{max-width:100%}
+ .melody-controls{justify-content:flex-start}
+ .project-carriage{flex-basis:286px;width:286px;height:239px}
+ .carriage-shell{top:18px;height:178px}
+ .carriage-art{top:21px;height:91px}
+ .carriage-name{bottom:8px;height:22px}
+ .carriage-coupler{top:178px}
+ .train-consist{height:244px}
+ .train-engine-wrap{flex-basis:820px;width:820px}
 }
-
-.runway {
-  position: relative;
-  height: 440vh;
+@media(max-width:620px){
+ .railway-scroll-track{height:calc(100svh - 64px + 180vh)}
+ .railway-pin{top:64px;height:calc(100svh - 64px)}
+ .melody-head{padding:18px var(--gutter);gap:14px}
+ .railway-heading{align-items:flex-start;flex-direction:column;gap:7px}
+ .railway-instruction{font-size:21px}
+ .melody-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,auto);width:100%;gap:6px}
+ .melody-controls input{width:100%;grid-column:1/-1}
+ .melody-controls select{width:100%;max-width:none;padding-inline:8px;font-size:9px}
+ .railway-scene{min-height:360px}
+ .railway-track{height:78px}
+ .railway-track::before{top:19px}
+ .train-consist{height:220px;bottom:59px}
+ .project-carriage{flex-basis:244px;width:244px;height:204px}
+ .carriage-shell{top:15px;height:144px;left:6px;right:6px}
+ .carriage-art{left:16px;right:16px;top:18px;height:78px;border-width:4px}
+ .carriage-name{left:17px;right:17px;bottom:7px;height:21px;font-size:13px}
+ .carriage-bogie{width:84px;height:48px}
+ .bogie-frame{top:18px;height:11px}
+ .carriage-bogie::before,.carriage-bogie::after{width:37px;height:37px}
+ .carriage-coupler{top:152px;width:19px}
+ .carriage-coupler--left{left:-10px}.carriage-coupler--right{right:-10px}
+ .train-engine-wrap{flex-basis:700px;width:700px;margin-left:-6px}
+ .railway-shadow{bottom:60px}
+ .dossier{display:flex;flex-direction:column}
+ .dossier-visual{min-height:48svh;flex:0 0 48svh;padding:28px 24px}
+ .dossier-title{font-size:clamp(65px,17vw,110px)}
+ .dossier-copy{min-height:auto;padding:40px 24px 100px}
+ .dossier-close{top:16px;right:16px;width:42px;height:42px;background:var(--paper);z-index:5}
+ .dossier-nav{position:fixed;bottom:0;left:0;right:0;padding:0 20px;background:var(--ink);color:var(--paper)}
+ .dossier-description{font-size:18px}
 }
-
-.stage {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: visible;
+@media(max-width:390px){
+ .nav a{padding:0 7px}.nav .nav-contact{padding:0 8px}
+ .melody-controls{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+ .melody-controls select:last-child{grid-column:1/-1}
+ .dossier-meta{grid-template-columns:1fr 1fr}
 }
-
-/* Distant lineside telegraph poles parallax layer */
-.lineside-parallax {
-  --pole-offset: 0px;
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 360px;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    linear-gradient(to right, var(--pole-ink) 3px, transparent 3px),
-    linear-gradient(to right, var(--pole-ink) 2px, transparent 2px);
-  background-size: 480px 260px, 480px 14px;
-  background-position: var(--pole-offset) bottom, calc(var(--pole-offset) - 18px) calc(100% - 238px);
-  background-repeat: repeat-x;
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+ .railway-scroll-track{height:auto!important}
+ .railway-pin{position:relative;top:auto;height:clamp(390px,62vh,520px)}
+ .railway-scene{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+ .train-consist{position:relative;left:auto;bottom:auto;width:max-content;min-width:0;height:100%;padding:35px 24px 70px;transform:none!important;will-change:auto}
+ .railway-shadow{display:none}
+ .project-carriage{align-self:flex-end}
 }
+.dossier{position:fixed;inset:0;z-index:2000;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);background:var(--paper);color:var(--ink);visibility:hidden;opacity:0;pointer-events:none;overflow:auto;clip-path:inset(0 0 100% 0);transition:clip-path .72s var(--ease),opacity .3s}
+.dossier.is-open{visibility:visible;opacity:1;pointer-events:auto;clip-path:inset(0)}
+.dossier-visual{position:relative;min-height:100svh;background:var(--blue);color:var(--paper);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,5vw,72px);overflow:hidden}
+.dossier-visual::before{content:"";position:absolute;width:76%;aspect-ratio:1;border:2px solid currentColor;border-radius:50%;right:-24%;top:8%;opacity:.45}
+.dossier-visual::after{content:"";position:absolute;width:52%;aspect-ratio:1;border:clamp(14px,2.5vw,34px) solid var(--pink);border-radius:50%;right:-12%;top:22%;opacity:.95}
+.dossier-number{position:relative;z-index:2;font-size:10px;letter-spacing:.12em}
+.dossier-title{position:relative;z-index:2;margin:0;font:900 clamp(70px,12vw,170px)/.72 var(--display);letter-spacing:-.04em;text-transform:uppercase;overflow-wrap:anywhere}
+.dossier-copy{position:relative;padding:clamp(36px,6vw,82px);padding-top:110px;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.dossier-close{position:absolute;top:clamp(24px,4vw,54px);right:clamp(24px,4vw,54px);width:46px;height:46px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:25px;cursor:pointer}
+.dossier-description{font-size:clamp(18px,2vw,24px);line-height:1.45;max-width:600px;margin:0 0 34px}
+.dossier-meta{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(23,23,23,.5);border-bottom:1px solid rgba(23,23,23,.5);margin:0 0 28px}
+.dossier-meta div{padding:16px 12px 16px 0;border-bottom:1px solid rgba(23,23,23,.18)}
+.dossier-meta dt{font:800 9px var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin-bottom:8px}
+.dossier-meta dd{font:900 15px var(--body);margin:0;overflow-wrap:anywhere}
+.dossier-links{display:flex;flex-wrap:wrap;gap:12px}
+.dossier-link{display:inline-flex;align-items:center;gap:12px;padding:14px 17px;background:var(--blue);color:var(--paper);border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);font:900 10px var(--body);letter-spacing:.1em;text-transform:uppercase;transition:transform .2s,box-shadow .2s}
+.dossier-link:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
+.dossier-nav{position:absolute;left:clamp(24px,4vw,54px);right:clamp(24px,4vw,54px);bottom:22px;display:flex;justify-content:space-between;gap:12px;z-index:5}
+.dossier-nav button{border:0;background:transparent;color:inherit;padding:12px 0;font:900 10px var(--body);letter-spacing:.1em;cursor:pointer}
+.dossier-nav button:disabled{opacity:.25;cursor:default}
+.footer{background:var(--ink);color:var(--paper);padding:22px var(--gutter);display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:11px;min-height:64px}
+.footer a:hover{color:var(--lime)}
 
-.corridor {
-  position: relative;
-  width: 100%;
-  height: min(64svh, 520px);
-  display: flex;
-  align-items: flex-end;
-  overflow: visible;
-  z-index: 1;
+@media(max-width:900px){
+ .intro{min-height:590px}
+ .intro::before{width:76vw;right:-24%}
+ .intro::after{width:60vw;right:-13%}
+ .dossier{grid-template-columns:1fr 1fr}
+ .dossier-copy{padding-inline:30px}
 }
-
-.train-rig {
-  position: relative;
-  width: clamp(780px, 90vw, 1340px);
-  flex: 0 0 auto;
-  z-index: 2;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
+@media(max-width:620px){
+ .site-header{height:64px}
+ .wordmark{font-size:24px}
+ .nav{gap:0;padding:3px;font-size:10px}
+ .nav a{height:35px;padding:0 9px}
+ .nav__pill{top:3px;height:35px}
+ .nav .nav-contact{padding:0 10px;gap:5px}
+ .nav-contact-icon{width:12px;height:12px}
+ .nav__glass{backdrop-filter:none}
+ .nav__tint{background:rgba(245,246,255,.96)}
+ .nav__pill{background:#fff}
+ .intro{min-height:620px;padding-top:120px}
+ .intro::before{width:112vw;right:-54%;top:5%}
+ .intro::after{width:86vw;right:-30%;top:12%}
+ .intro h1{font-size:clamp(86px,21vw,150px)}
+ .intro h1 span{margin-left:7vw}
+ .dossier{display:flex;flex-direction:column}
+ .dossier-visual{min-height:48svh;flex:0 0 48svh;padding:28px 24px}
+ .dossier-title{font-size:clamp(65px,17vw,110px)}
+ .dossier-copy{min-height:auto;padding:40px 24px 100px}
+ .dossier-close{top:16px;right:16px;width:42px;height:42px;background:var(--paper);z-index:5}
+ .dossier-nav{position:fixed;bottom:0;left:0;right:0;padding:0 20px;background:var(--ink);color:var(--paper)}
+ .dossier-description{font-size:18px}
 }
-
-.train-rig svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
+@media(max-width:390px){
+ .nav a{padding:0 7px}.nav .nav-contact{padding:0 8px}
+ .dossier-meta{grid-template-columns:1fr 1fr}
 }
-
-/* Railway Track Bed scaled dynamically via --rail-scale to lock rail head at SVG Y=224 */
-.railway-track {
-  --rail-scale: 1;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(26px * var(--rail-scale));
-  pointer-events: none;
-  z-index: 3;
-}
-
-.railway-ballast {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(15px * var(--rail-scale));
-  background: linear-gradient(180deg, var(--ballast), rgba(20, 16, 12, 0.72));
-}
-
-.railway-ties {
-  --tie-pitch: 32px;
-  --track-offset: 0px;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(9px * var(--rail-scale));
-  height: calc(9px * var(--rail-scale));
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--tie-wood) 0,
-    var(--tie-wood) calc(14px * var(--rail-scale)),
-    transparent calc(14px * var(--rail-scale)),
-    transparent var(--tie-pitch)
-  );
-  background-position: var(--track-offset) 0;
-}
-
-.railway-rail {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(18px * var(--rail-scale));
-  height: calc(8px * var(--rail-scale));
-  background: linear-gradient(
-    180deg,
-    var(--rail-top) 0%,
-    var(--rail-top) 32%,
-    var(--rail-web) 34%,
-    var(--rail-web) 78%,
-    #141722 100%
-  );
-  box-shadow: 0 calc(2px * var(--rail-scale)) calc(5px * var(--rail-scale)) rgba(0, 0, 0, 0.35);
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
+<script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
+<script src="assets/js/page-transition.js?v=20261201-single-clock-smile"></script>
 </head>
 <body>
-<div class="runway" id="runway">
-  <div class="stage">
-    <div class="lineside-parallax" aria-hidden="true"></div>
-    <div class="corridor">
-      <div class="train-rig" id="train-rig">
-        <svg viewBox="0 -180 1380 430" width="1380" height="430" role="img" aria-label="4-6-2 Pacific steam locomotive with tender and passenger carriages">
-          <defs>
-            <!-- Cylindrical Vermilion-Crimson Boiler Lacquer with Crisp Specular & Hard Underside Shade -->
-            <linearGradient id="boiler-crimson" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f04354"/>
-              <stop offset="16%" stop-color="#d41d31"/>
-              <stop offset="58%" stop-color="#9e1020"/>
-              <stop offset="86%" stop-color="#6b0814"/>
-              <stop offset="100%" stop-color="#45040c"/>
-            </linearGradient>
+<header class="site-header">
+<a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
+<nav class="nav" aria-label="Main navigation">
+<span class="nav__glass" aria-hidden="true"></span><span class="nav__tint" aria-hidden="true"></span><span class="nav__spec" aria-hidden="true"></span><span class="nav__rim" aria-hidden="true"></span><span class="nav__pill" aria-hidden="true"></span>
+<a href="work.html" data-nav-tab aria-current="page">Work</a><a href="about.html" data-nav-tab>About</a><a class="nav-contact" href="contact.html" data-nav-tab>Contact <svg class="nav-contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</nav>
+</header>
+<main>
+<section class="intro" aria-label="Work">
+  <h1>SELECTED<span>WORK.</span></h1>
 
-            <!-- Cab & Carriage Heritage Crimson Livery -->
-            <linearGradient id="cab-crimson" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#db2236"/>
-              <stop offset="48%" stop-color="#a61122"/>
-              <stop offset="88%" stop-color="#700915"/>
-              <stop offset="100%" stop-color="#4a040c"/>
-            </linearGradient>
-
-            <!-- Warm Ivory Pullman Clerestory Upper Band -->
-            <linearGradient id="coach-cream" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fffcf5"/>
-              <stop offset="72%" stop-color="#efe6d5"/>
-              <stop offset="100%" stop-color="#d6c8b0"/>
-            </linearGradient>
-
-            <!-- Deep Gunmetal Smokebox, Cylinder & Underframe Cast Iron -->
-            <linearGradient id="cast-iron" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#4e566b"/>
-              <stop offset="38%" stop-color="#282d3b"/>
-              <stop offset="82%" stop-color="#151821"/>
-              <stop offset="100%" stop-color="#0c0e14"/>
-            </linearGradient>
-
-            <!-- Burnished Antique Brass Fittings -->
-            <linearGradient id="polished-brass" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fff5bd"/>
-              <stop offset="30%" stop-color="#ebb442"/>
-              <stop offset="70%" stop-color="#b37a14"/>
-              <stop offset="100%" stop-color="#6b4404"/>
-            </linearGradient>
-
-            <!-- Machined Forged Steel Connecting & Valve Rods -->
-            <linearGradient id="forged-steel" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="42%" stop-color="#ced7e8"/>
-              <stop offset="85%" stop-color="#8590ab"/>
-              <stop offset="100%" stop-color="#586178"/>
-            </linearGradient>
-
-            <!-- Warm Amber Cab & Coach Window Glow -->
-            <linearGradient id="window-warm" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fff9db"/>
-              <stop offset="55%" stop-color="#ffd470"/>
-              <stop offset="100%" stop-color="#cf8b28"/>
-            </linearGradient>
-
-            <!-- Charcoal Clerestory Roof Slate -->
-            <linearGradient id="roof-slate" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#596075"/>
-              <stop offset="65%" stop-color="#2b303d"/>
-              <stop offset="100%" stop-color="#171a22"/>
-            </linearGradient>
-
-            <!-- Crisp Hard Directional Shadow Filter for Rods & Valve Gear -->
-            <filter id="rod-hard-shadow" x="-10%" y="-15%" width="125%" height="145%">
-              <feDropShadow dx="2.2" dy="3.4" stdDeviation="0.45" flood-color="#0a0c12" flood-opacity="0.58"/>
-            </filter>
-
-            <!-- Soft Radial Gradients for Volumetric Rising Smoke & Steam -->
-            <radialGradient id="smoke-plume-grad" cx="42%" cy="38%" r="58%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
-              <stop offset="38%" stop-color="#b8c0d4" stop-opacity="0.88"/>
-              <stop offset="75%" stop-color="#7c859c" stop-opacity="0.52"/>
-              <stop offset="100%" stop-color="#5d657a" stop-opacity="0"/>
-            </radialGradient>
-
-            <radialGradient id="coal-smoke-grad" cx="45%" cy="42%" r="58%">
-              <stop offset="0%" stop-color="#3c414f" stop-opacity="0.95"/>
-              <stop offset="45%" stop-color="#272b36" stop-opacity="0.78"/>
-              <stop offset="80%" stop-color="#1b1e26" stop-opacity="0.38"/>
-              <stop offset="100%" stop-color="#14161c" stop-opacity="0"/>
-            </radialGradient>
-
-            <radialGradient id="steam-wisp-grad" cx="50%" cy="50%" r="55%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-              <stop offset="55%" stop-color="#cbd3e6" stop-opacity="0.6"/>
-              <stop offset="100%" stop-color="#9aa3ba" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-
-          <!-- Dynamic Rising Smoke Plumes, Exhaust Chuffs & Cylinder Drain Wisps -->
-          <g id="steam-layer"></g>
-
-          <!-- Dynamic Ground Contact & Undercarriage Hard Cast Shadows on Track Bed -->
-          <g id="ground-shadow-layer" opacity="0.92">
-            <rect id="shadow-rear-car" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)"/>
-            <rect id="shadow-front-car" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)"/>
-            <rect id="shadow-tender" x="554" y="218" width="206" height="8" rx="4" fill="var(--ground-shadow)"/>
-            <polygon id="shadow-loco" points="776,218 1344,218 1336,226 780,226" fill="var(--ground-shadow)"/>
-          </g>
-
-          <!-- ================================================================
-               1. REAR PASSENGER CARRIAGE (x = 16..270)
-               ================================================================ -->
-          <g id="carriage-rear">
-            <g id="carriage-rear-sprung">
-              <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#cast-iron)"/>
-              <rect x="4" y="168" width="6" height="6" rx="1.5" fill="url(#polished-brass)"/>
-              <rect x="18" y="68" width="7" height="100" rx="2" fill="#1e222d"/>
-
-              <path d="M18 66 Q143 52 268 66 L268 72 L18 72 Z" fill="url(#roof-slate)"/>
-              <rect x="46" y="55" width="194" height="7" rx="3" fill="#3a3f4f" stroke="#1c1f29" stroke-width="1"/>
-              <g fill="#262a36">
-                <rect x="64" y="51" width="8" height="4" rx="1"/>
-                <rect x="114" y="51" width="8" height="4" rx="1"/>
-                <rect x="164" y="51" width="8" height="4" rx="1"/>
-                <rect x="214" y="51" width="8" height="4" rx="1"/>
-              </g>
-              <rect x="24" y="72" width="238" height="96" rx="3" fill="url(#cab-crimson)" stroke="#45050d" stroke-width="1.2"/>
-              <rect x="25" y="77" width="236" height="36" fill="url(#coach-cream)"/>
-              <!-- Hard roof-eave overhang shadow cast onto cream clerestory -->
-              <rect x="25" y="72" width="236" height="7" fill="#171922" opacity="0.48"/>
-              <line x1="25" y1="113" x2="261" y2="113" stroke="url(#polished-brass)" stroke-width="2.4"/>
-              <line x1="25" y1="162" x2="261" y2="162" stroke="url(#polished-brass)" stroke-width="2"/>
-
-              <rect x="30" y="78" width="16" height="84" rx="2" fill="#700b16" stroke="url(#polished-brass)" stroke-width="1"/>
-              <rect x="34" y="84" width="8" height="24" rx="1.5" fill="url(#window-warm)"/>
-              <rect x="240" y="78" width="16" height="84" rx="2" fill="#700b16" stroke="url(#polished-brass)" stroke-width="1"/>
-              <rect x="244" y="84" width="8" height="24" rx="1.5" fill="url(#window-warm)"/>
-
-              <g stroke="url(#polished-brass)" stroke-width="1.5" fill="url(#window-warm)">
-                <rect x="56" y="81" width="28" height="27" rx="3.5"/>
-                <rect x="93" y="81" width="28" height="27" rx="3.5"/>
-                <rect x="130" y="81" width="28" height="27" rx="3.5"/>
-                <rect x="167" y="81" width="28" height="27" rx="3.5"/>
-                <rect x="204" y="81" width="28" height="27" rx="3.5"/>
-              </g>
-              <g stroke="#8c111e" stroke-width="1.2">
-                <line x1="57" y1="88" x2="83" y2="88"/>
-                <line x1="94" y1="88" x2="120" y2="88"/>
-                <line x1="131" y1="88" x2="157" y2="88"/>
-                <line x1="168" y1="88" x2="194" y2="88"/>
-                <line x1="205" y1="88" x2="231" y2="88"/>
-              </g>
-
-              <rect x="22" y="168" width="242" height="10" rx="2" fill="url(#cast-iron)"/>
-              <!-- Hard underframe shadow cast onto bogie trucks -->
-              <rect x="24" y="178" width="238" height="7" fill="#0b0d14" opacity="0.56"/>
-              <rect x="108" y="178" width="46" height="14" rx="2" fill="#232734" stroke="#484f63" stroke-width="1"/>
-              <rect x="162" y="178" width="24" height="11" rx="4" fill="#2d3242"/>
-            </g>
-
-            <!-- Rear Carriage 4-Wheel Bogie Trucks (r = 15, cy = 209) -->
-            <g class="wheel-rot" data-cx="54" data-cy="209" data-r="15" transform="translate(54, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <g class="wheel-rot" data-cx="96" data-cy="209" data-r="15" transform="translate(96, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <path d="M44 202 L106 202 L100 212 L50 212 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-            <rect x="68" y="196" width="14" height="7" rx="1.5" fill="url(#polished-brass)"/>
-
-            <g class="wheel-rot" data-cx="190" data-cy="209" data-r="15" transform="translate(190, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <g class="wheel-rot" data-cx="232" data-cy="209" data-r="15" transform="translate(232, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <path d="M180 202 L242 202 L236 212 L186 212 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-            <rect x="204" y="196" width="14" height="7" rx="1.5" fill="url(#polished-brass)"/>
-          </g>
-
-          <!-- Gangway Bellows & Janney Coupler 1 (x = 262..286) -->
-          <g id="coupler-1">
-            <rect x="262" y="72" width="24" height="96" fill="#232733"/>
-            <line x1="268" y1="72" x2="268" y2="168" stroke="#13161f" stroke-width="2"/>
-            <line x1="274" y1="72" x2="274" y2="168" stroke="#13161f" stroke-width="2"/>
-            <line x1="280" y1="72" x2="280" y2="168" stroke="#13161f" stroke-width="2"/>
-            <rect x="264" y="169" width="20" height="7" rx="2" fill="url(#polished-brass)"/>
-          </g>
-
-          <!-- ================================================================
-               2. FRONT PASSENGER CARRIAGE (x = 286..534)
-               ================================================================ -->
-          <g id="carriage-front">
-            <g id="carriage-front-sprung">
-              <path d="M280 66 Q410 52 540 66 L540 72 L280 72 Z" fill="url(#roof-slate)"/>
-              <rect x="312" y="55" width="196" height="7" rx="3" fill="#3a3f4f" stroke="#1c1f29" stroke-width="1"/>
-              <g fill="#262a36">
-                <rect x="330" y="51" width="8" height="4" rx="1"/>
-                <rect x="380" y="51" width="8" height="4" rx="1"/>
-                <rect x="430" y="51" width="8" height="4" rx="1"/>
-                <rect x="480" y="51" width="8" height="4" rx="1"/>
-              </g>
-              <rect x="286" y="72" width="248" height="96" rx="3" fill="url(#cab-crimson)" stroke="#45050d" stroke-width="1.2"/>
-              <rect x="287" y="77" width="246" height="36" fill="url(#coach-cream)"/>
-              <!-- Hard roof-eave overhang shadow cast onto cream clerestory -->
-              <rect x="287" y="72" width="246" height="7" fill="#171922" opacity="0.48"/>
-              <line x1="287" y1="113" x2="533" y2="113" stroke="url(#polished-brass)" stroke-width="2.4"/>
-              <line x1="287" y1="162" x2="533" y2="162" stroke="url(#polished-brass)" stroke-width="2"/>
-
-              <rect x="292" y="78" width="16" height="84" rx="2" fill="#700b16" stroke="url(#polished-brass)" stroke-width="1"/>
-              <rect x="296" y="84" width="8" height="24" rx="1.5" fill="url(#window-warm)"/>
-              <rect x="512" y="78" width="16" height="84" rx="2" fill="#700b16" stroke="url(#polished-brass)" stroke-width="1"/>
-              <rect x="516" y="84" width="8" height="24" rx="1.5" fill="url(#window-warm)"/>
-
-              <g stroke="url(#polished-brass)" stroke-width="1.5" fill="url(#window-warm)">
-                <rect x="320" y="81" width="29" height="27" rx="3.5"/>
-                <rect x="358" y="81" width="29" height="27" rx="3.5"/>
-                <rect x="396" y="81" width="29" height="27" rx="3.5"/>
-                <rect x="434" y="81" width="29" height="27" rx="3.5"/>
-                <rect x="472" y="81" width="29" height="27" rx="3.5"/>
-              </g>
-              <g stroke="#8c111e" stroke-width="1.2">
-                <line x1="321" y1="88" x2="348" y2="88"/>
-                <line x1="359" y1="88" x2="386" y2="88"/>
-                <line x1="397" y1="88" x2="424" y2="88"/>
-                <line x1="435" y1="88" x2="462" y2="88"/>
-                <line x1="473" y1="88" x2="500" y2="88"/>
-              </g>
-
-              <rect x="284" y="168" width="252" height="10" rx="2" fill="url(#cast-iron)"/>
-              <!-- Hard underframe shadow cast onto bogie trucks -->
-              <rect x="286" y="178" width="248" height="7" fill="#0b0d14" opacity="0.56"/>
-              <rect x="374" y="178" width="46" height="14" rx="2" fill="#232734" stroke="#484f63" stroke-width="1"/>
-              <rect x="428" y="178" width="24" height="11" rx="4" fill="#2d3242"/>
-            </g>
-
-            <!-- Front Carriage 4-Wheel Bogie Trucks -->
-            <g class="wheel-rot" data-cx="320" data-cy="209" data-r="15" transform="translate(320, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <g class="wheel-rot" data-cx="362" data-cy="209" data-r="15" transform="translate(362, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <path d="M310 202 L372 202 L366 212 L316 212 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-            <rect x="334" y="196" width="14" height="7" rx="1.5" fill="url(#polished-brass)"/>
-
-            <g class="wheel-rot" data-cx="458" data-cy="209" data-r="15" transform="translate(458, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <g class="wheel-rot" data-cx="500" data-cy="209" data-r="15" transform="translate(500, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <path d="M448 202 L510 202 L504 212 L454 212 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-            <rect x="472" y="196" width="14" height="7" rx="1.5" fill="url(#polished-brass)"/>
-          </g>
-
-          <!-- Coupler 2 (Tender to Front Carriage, x = 534..560) -->
-          <g id="coupler-2">
-            <rect x="534" y="168" width="26" height="8" rx="2.5" fill="url(#polished-brass)"/>
-            <rect x="541" y="165" width="12" height="14" rx="2" fill="url(#cast-iron)"/>
-          </g>
-
-          <!-- ================================================================
-               3. 12-WHEEL COAL & WATER TENDER (x = 560..756)
-               ================================================================ -->
-          <g id="loco-tender">
-            <g id="tender-sprung">
-              <path d="M578 88 Q620 67 668 69 Q715 65 748 88 Z" fill="#1c1f29"/>
-              <rect x="560" y="88" width="194" height="80" rx="3" fill="url(#cab-crimson)" stroke="#45050d" stroke-width="1.2"/>
-              <rect x="558" y="85" width="198" height="5" rx="2" fill="url(#cast-iron)"/>
-              <!-- Hard top-flange shadow cast onto tender side -->
-              <rect x="560" y="90" width="194" height="5" fill="#140407" opacity="0.46"/>
-              <line x1="562" y1="98" x2="752" y2="98" stroke="url(#polished-brass)" stroke-width="2.2"/>
-              <line x1="562" y1="158" x2="752" y2="158" stroke="url(#polished-brass)" stroke-width="2.2"/>
-              <!-- Rivet rows along tender tank -->
-              <line x1="564" y1="92" x2="750" y2="92" stroke="#520811" stroke-width="1.4" stroke-dasharray="1.5 6"/>
-              <line x1="564" y1="164" x2="750" y2="164" stroke="#520811" stroke-width="1.4" stroke-dasharray="1.5 6"/>
-
-              <rect x="572" y="79" width="24" height="7" rx="2" fill="url(#cast-iron)"/>
-              <line x1="565" y1="88" x2="565" y2="168" stroke="url(#polished-brass)" stroke-width="1.8"/>
-
-              <rect x="556" y="168" width="202" height="12" rx="2" fill="url(#cast-iron)"/>
-              <!-- Hard underframe shadow cast onto tender bogie trucks -->
-              <rect x="558" y="180" width="198" height="7" fill="#0b0d14" opacity="0.58"/>
-            </g>
-
-            <g class="wheel-rot" data-cx="592" data-cy="209" data-r="15" transform="translate(592, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <g class="wheel-rot" data-cx="634" data-cy="209" data-r="15" transform="translate(634, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <path d="M582 202 L644 202 L638 212 L588 212 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-            <rect x="606" y="196" width="14" height="7" rx="1.5" fill="url(#polished-brass)"/>
-
-            <g class="wheel-rot" data-cx="684" data-cy="209" data-r="15" transform="translate(684, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <g class="wheel-rot" data-cx="726" data-cy="209" data-r="15" transform="translate(726, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="11" fill="none" stroke="#181a24" stroke-width="1.4"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#8f98b2" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#8f98b2" stroke-width="1.8"/>
-            </g>
-            <path d="M674 202 L736 202 L730 212 L680 212 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-            <rect x="698" y="196" width="14" height="7" rx="1.5" fill="url(#polished-brass)"/>
-          </g>
-
-          <!-- Engine-to-Tender Drawbar & Cab Apron Plate (x = 754..782) -->
-          <rect x="752" y="166" width="32" height="6" rx="2" fill="url(#cast-iron)"/>
-          <line x1="754" y1="175" x2="782" y2="175" stroke="url(#polished-brass)" stroke-width="2.5"/>
-
-          <!-- ================================================================
-               4. 4-6-2 PACIFIC STEAM LOCOMOTIVE (x = 780..1338)
-               ================================================================ -->
-          <g id="locomotive">
-            <!-- SPRUNG SUPERSTRUCTURE (pitches slightly under acceleration & track joints) -->
-            <g id="loco-sprung">
-              <!-- Engineer's Cab & Overhanging Roof (x = 782..884) -->
-              <path d="M772 62 Q832 48 892 62 L890 67 L774 67 Z" fill="url(#roof-slate)"/>
-              <rect x="782" y="66" width="102" height="100" rx="2" fill="url(#cab-crimson)" stroke="#45050d" stroke-width="1.2"/>
-              <!-- Hard cab roof overhang shadow -->
-              <rect x="782" y="67" width="102" height="6.5" fill="#170408" opacity="0.52"/>
-              <!-- Warm Firebox Draft Glow inside Cab -->
-              <rect id="firebox-glow" x="852" y="114" width="28" height="44" rx="4" fill="#ff7324" opacity="0.9"/>
-              <!-- Cab Side Windows with Brass Frames -->
-              <rect x="794" y="76" width="34" height="36" rx="3" fill="url(#window-warm)" stroke="url(#polished-brass)" stroke-width="1.6"/>
-              <rect x="836" y="76" width="34" height="36" rx="3" fill="url(#window-warm)" stroke="url(#polished-brass)" stroke-width="1.6"/>
-              <!-- Cab Armrest & Brass Number Plate -->
-              <rect x="790" y="112" width="84" height="4" rx="1.5" fill="url(#polished-brass)"/>
-              <rect x="814" y="128" width="38" height="16" rx="3" fill="#181a24" stroke="url(#polished-brass)" stroke-width="1.4"/>
-              <line x1="821" y1="136" x2="845" y2="136" stroke="url(#polished-brass)" stroke-width="2.4" stroke-dasharray="4 3"/>
-
-              <!-- Belpaire Firebox & Tapered Wagon-Top Crimson Boiler (x = 884..1168) -->
-              <path d="M884 74 L946 74 L978 78 L1168 78 L1168 160 L978 160 L946 164 L884 164 Z" fill="url(#boiler-crimson)" stroke="#45050d" stroke-width="1.2"/>
-              <!-- Crisp hard shadow cast under boiler barrel & domes -->
-              <path d="M884 148 L1168 148 L1168 160 L978 160 L946 164 L884 164 Z" fill="#180307" opacity="0.46"/>
-              <path d="M988 78 L1034 78 L1036 83 L990 83 Z" fill="#24060b" opacity="0.45"/>
-              <path d="M1076 78 L1118 78 L1120 83 L1078 83 Z" fill="#24060b" opacity="0.45"/>
-
-              <!-- Polished Brass Boiler Bands -->
-              <g fill="url(#polished-brass)">
-                <rect x="936" y="74" width="4.5" height="90"/>
-                <rect x="992" y="78" width="4.5" height="82"/>
-                <rect x="1048" y="78" width="4.5" height="82"/>
-                <rect x="1104" y="78" width="4.5" height="82"/>
-                <rect x="1164" y="78" width="4.5" height="82"/>
-              </g>
-
-              <!-- Brass Handrail, Stanchions & Boiler Check Valve / Injector Piping -->
-              <line x1="884" y1="104" x2="1244" y2="104" stroke="url(#polished-brass)" stroke-width="2.2"/>
-              <g fill="url(#polished-brass)">
-                <circle cx="938" cy="104" r="2.4"/>
-                <circle cx="994" cy="104" r="2.4"/>
-                <circle cx="1050" cy="104" r="2.4"/>
-                <circle cx="1106" cy="104" r="2.4"/>
-                <circle cx="1166" cy="104" r="2.4"/>
-                <circle cx="1226" cy="104" r="2.4"/>
-                <!-- Boiler Feedwater Check Valve & Washout Plugs -->
-                <circle cx="1136" cy="112" r="3.4"/>
-                <circle cx="904" cy="154" r="2.2"/>
-                <circle cx="928" cy="154" r="2.2"/>
-              </g>
-              <path d="M884 152 L1128 152 Q1136 152 1136 144 L1136 115" fill="none" stroke="#c89632" stroke-width="1.8"/>
-
-              <!-- Westinghouse Cross-Compound Air Compressor & Piping on Boiler Side -->
-              <rect x="952" y="114" width="18" height="36" rx="4" fill="url(#cast-iron)" stroke="#586078" stroke-width="1.2"/>
-              <rect x="955" y="122" width="12" height="3" fill="url(#polished-brass)"/>
-              <rect x="955" y="138" width="12" height="3" fill="url(#polished-brass)"/>
-
-              <!-- Brass Steam Whistle, Safety Valves, Steam Dome & Sand Dome -->
-              <rect x="904" y="61" width="5" height="13" rx="2" fill="url(#polished-brass)"/>
-              <rect x="914" y="64" width="4" height="10" rx="1.5" fill="url(#polished-brass)"/>
-              <path d="M988 78 Q988 53 1010 53 Q1032 53 1032 78 Z" fill="url(#polished-brass)" stroke="#734b09" stroke-width="1"/>
-              <path d="M1076 78 Q1076 57 1096 57 Q1116 57 1116 78 Z" fill="url(#boiler-crimson)" stroke="url(#polished-brass)" stroke-width="1.4"/>
-              <!-- Sand Delivery Pipes curving down toward driving wheels -->
-              <path d="M1088 78 Q1084 128 1094 182" fill="none" stroke="#8c95ad" stroke-width="1.5"/>
-              <path d="M1104 78 Q1100 128 1012 182" fill="none" stroke="#8c95ad" stroke-width="1.5"/>
-
-              <!-- Brass Locomotive Bell in Yoke -->
-              <path d="M1134 78 L1134 64 M1148 78 L1148 64" stroke="url(#polished-brass)" stroke-width="2"/>
-              <g id="loco-bell" transform="translate(1141, 65)">
-                <path d="M-5 9 Q0 -3 5 9 Z" fill="url(#polished-brass)"/>
-                <circle cx="0" cy="9.5" r="1.4" fill="#734b09"/>
-              </g>
-
-              <!-- Extended Graphite-Iron Smokebox (x = 1168..1248) -->
-              <rect x="1168" y="78" width="80" height="82" rx="3" fill="url(#cast-iron)"/>
-              <line x1="1172" y1="81" x2="1172" y2="157" stroke="#5a6278" stroke-width="1.5" stroke-dasharray="2 4"/>
-              <line x1="1243" y1="81" x2="1243" y2="157" stroke="#5a6278" stroke-width="1.5" stroke-dasharray="2 4"/>
-              <path d="M1248 82 Q1264 119 1248 156 Z" fill="#2b303f" stroke="#11131a" stroke-width="1.4"/>
-              <circle cx="1254" cy="119" r="8" fill="#181a24" stroke="url(#polished-brass)" stroke-width="1.6"/>
-              <circle cx="1254" cy="119" r="3" fill="url(#polished-brass)"/>
-
-              <!-- Tapered Cast-Iron Smokestack with Brass Cap -->
-              <path d="M1198 78 L1193 38 L1225 38 L1220 78 Z" fill="url(#cast-iron)"/>
-              <rect x="1189" y="32" width="40" height="7" rx="3.5" fill="url(#polished-brass)"/>
-
-              <!-- Pyle-National Brass Headlamp & Warm Beam -->
-              <rect x="1242" y="56" width="16" height="18" rx="3" fill="url(#polished-brass)" stroke="#734b09" stroke-width="1"/>
-              <ellipse cx="1259" cy="65" rx="3.5" ry="7.5" fill="#fffce6"/>
-              <polygon points="1262,59 1372,30 1372,100 1262,71" fill="url(#polished-brass)" opacity="0.16"/>
-
-              <!-- Stepped Running Board / Footplate with Brass Edge Trim -->
-              <path d="M778 164 L1120 164 L1132 156 L1264 156 L1264 163 L1135 163 L1123 171 L778 171 Z" fill="url(#cast-iron)"/>
-              <path d="M778 169 L1122 169 L1134 161 L1264 161" fill="none" stroke="url(#polished-brass)" stroke-width="2"/>
-              <!-- Hard running-board shadow cast onto upper driving wheels & bar frame -->
-              <path d="M780 171 L1123 171 L1135 163 L1262 163 L1262 171 L1137 171 L1125 179 L780 179 Z" fill="#090b12" opacity="0.62"/>
-
-              <!-- Bar Frame & Leaf Springs over Driving Axles -->
-              <rect x="812" y="172" width="444" height="16" rx="2.5" fill="#161822"/>
-              <g fill="url(#cast-iron)" stroke="#484f63" stroke-width="1">
-                <path d="M884 168 Q902 178 920 168 Z"/>
-                <path d="M966 168 Q984 178 1002 168 Z"/>
-                <path d="M1048 168 Q1066 178 1084 168 Z"/>
-              </g>
-
-              <!-- Front Pilot Deck, Buffer Beam, Coupler & Slatted Cowcatcher -->
-              <rect x="1254" y="156" width="24" height="22" rx="2" fill="url(#cab-crimson)" stroke="#4f0810" stroke-width="1"/>
-              <rect x="1278" y="162" width="14" height="9" rx="2" fill="url(#polished-brass)"/>
-              <polygon points="1256,178 1338,220 1256,220" fill="url(#cast-iron)" stroke="#383e52" stroke-width="1.3"/>
-              <g stroke="#9aa3ba" stroke-width="2.2">
-                <line x1="1268" y1="184" x2="1268" y2="220"/>
-                <line x1="1280" y1="190" x2="1280" y2="220"/>
-                <line x1="1292" y1="196" x2="1292" y2="220"/>
-                <line x1="1304" y1="202" x2="1304" y2="220"/>
-                <line x1="1316" y1="208" x2="1316" y2="220"/>
-              </g>
-            </g>
-
-            <!-- ==============================================================
-                 UNDERFRAME WHEELS (Unsprung: locked directly to Rail Head y=224)
-                 ============================================================== -->
-            <!-- Rear Trailing Truck Wheel (r = 17, cx = 824, cy = 207) -->
-            <g class="wheel-rot" data-cx="824" data-cy="207" data-r="17" transform="translate(824, 207)">
-              <circle r="18.6" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="17" fill="url(#boiler-crimson)" stroke="#dfe4f2" stroke-width="2.2"/>
-              <circle r="13" fill="none" stroke="#181a22" stroke-width="1.6"/>
-              <g stroke="#1c1f29" stroke-width="2">
-                <line x1="-13" y1="0" x2="13" y2="0"/>
-                <line x1="0" y1="-13" x2="0" y2="13"/>
-                <line x1="-9.2" y1="-9.2" x2="9.2" y2="9.2"/>
-                <line x1="-9.2" y1="9.2" x2="9.2" y2="-9.2"/>
-              </g>
-              <circle r="5" fill="url(#polished-brass)"/>
-            </g>
-            <path d="M800 198 L848 198 L842 209 L806 209 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-
-            <!-- Front 4-Wheel Leading Bogie Truck (r = 15, cx = 1172 & 1222, cy = 209) -->
-            <g class="wheel-rot" data-cx="1172" data-cy="209" data-r="15" transform="translate(1172, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#9aa3ba" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#9aa3ba" stroke-width="1.8"/>
-            </g>
-            <g class="wheel-rot" data-cx="1222" data-cy="209" data-r="15" transform="translate(1222, 209)">
-              <circle r="16.5" fill="#1b1f2b" stroke="#626b82" stroke-width="0.8"/>
-              <circle r="15" fill="url(#cast-iron)" stroke="#dfe4f2" stroke-width="2"/>
-              <circle r="4.5" fill="url(#polished-brass)"/>
-              <line x1="-11" y1="0" x2="11" y2="0" stroke="#9aa3ba" stroke-width="1.8"/>
-              <line x1="0" y1="-11" x2="0" y2="11" stroke="#9aa3ba" stroke-width="1.8"/>
-            </g>
-            <path d="M1162 203 L1232 203 L1226 212 L1168 212 Z" fill="none" stroke="#2c3140" stroke-width="3.5"/>
-
-            <!-- 3 COUPLED 80-INCH BOXPOK / SPOKED DRIVING WHEELS (r = 33, cy = 191, flange r = 35)
-                 Note: Crankpin at (0, +14) [bottom], Counterweight crescent at (0, -21) [top, 180° opposite] -->
-            <g id="drive-wheel-1" transform="translate(902, 191)">
-              <circle r="35" fill="#1b1f2b" stroke="#78829c" stroke-width="0.9"/>
-              <circle r="33" fill="url(#boiler-crimson)" stroke="#e6ebf7" stroke-width="2.6"/>
-              <circle r="27.5" fill="#181a22"/>
-              <g stroke="#b81728" stroke-width="2.6">
-                <line x1="-27" y1="0" x2="27" y2="0"/>
-                <line x1="0" y1="-27" x2="0" y2="27"/>
-                <line x1="-19" y1="-19" x2="19" y2="19"/>
-                <line x1="-19" y1="19" x2="19" y2="-19"/>
-                <line x1="-25" y1="-10" x2="25" y2="10"/>
-                <line x1="-25" y1="10" x2="25" y2="-10"/>
-                <line x1="-10" y1="-25" x2="10" y2="25"/>
-                <line x1="-10" y1="25" x2="10" y2="-25"/>
-              </g>
-              <path d="M-21 -15 A26 26 0 0 1 21 -15 L12 -7 A14 14 0 0 0 -12 -7 Z" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle cx="0" cy="14" r="6.5" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle r="8" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.3"/>
-            </g>
-
-            <g id="drive-wheel-2" transform="translate(984, 191)">
-              <circle r="35" fill="#1b1f2b" stroke="#78829c" stroke-width="0.9"/>
-              <circle r="33" fill="url(#boiler-crimson)" stroke="#e6ebf7" stroke-width="2.6"/>
-              <circle r="27.5" fill="#181a22"/>
-              <g stroke="#b81728" stroke-width="2.6">
-                <line x1="-27" y1="0" x2="27" y2="0"/>
-                <line x1="0" y1="-27" x2="0" y2="27"/>
-                <line x1="-19" y1="-19" x2="19" y2="19"/>
-                <line x1="-19" y1="19" x2="19" y2="-19"/>
-                <line x1="-25" y1="-10" x2="25" y2="10"/>
-                <line x1="-25" y1="10" x2="25" y2="-10"/>
-                <line x1="-10" y1="-25" x2="10" y2="25"/>
-                <line x1="-10" y1="25" x2="10" y2="-25"/>
-              </g>
-              <path d="M-24 -12 A27 27 0 0 1 24 -12 L13 -5 A14 14 0 0 0 -13 -5 Z" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle cx="0" cy="14" r="7.2" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle r="8.5" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.3"/>
-            </g>
-
-            <g id="drive-wheel-3" transform="translate(1066, 191)">
-              <circle r="35" fill="#1b1f2b" stroke="#78829c" stroke-width="0.9"/>
-              <circle r="33" fill="url(#boiler-crimson)" stroke="#e6ebf7" stroke-width="2.6"/>
-              <circle r="27.5" fill="#181a22"/>
-              <g stroke="#b81728" stroke-width="2.6">
-                <line x1="-27" y1="0" x2="27" y2="0"/>
-                <line x1="0" y1="-27" x2="0" y2="27"/>
-                <line x1="-19" y1="-19" x2="19" y2="19"/>
-                <line x1="-19" y1="19" x2="19" y2="-19"/>
-                <line x1="-25" y1="-10" x2="25" y2="10"/>
-                <line x1="-25" y1="10" x2="25" y2="-10"/>
-                <line x1="-10" y1="-25" x2="10" y2="25"/>
-                <line x1="-10" y1="25" x2="10" y2="-25"/>
-              </g>
-              <path d="M-21 -15 A26 26 0 0 1 21 -15 L12 -7 A14 14 0 0 0 -12 -7 Z" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle cx="0" cy="14" r="6.5" fill="url(#boiler-crimson)" stroke="#181a22" stroke-width="1.2"/>
-              <circle r="8" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.3"/>
-            </g>
-
-            <!-- Brake Shoes & Brake Rigging Pull-Rods -->
-            <g fill="#2b303f" stroke="#14161e" stroke-width="1">
-              <path d="M934 176 A34 34 0 0 1 934 206 L938 206 A38 38 0 0 0 938 176 Z"/>
-              <path d="M1016 176 A34 34 0 0 1 1016 206 L1020 206 A38 38 0 0 0 1020 176 Z"/>
-              <path d="M1098 176 A34 34 0 0 1 1098 206 L1102 206 A38 38 0 0 0 1102 176 Z"/>
-            </g>
-            <line x1="936" y1="205" x2="1100" y2="205" stroke="#242836" stroke-width="1.8"/>
-
-            <!-- ==============================================================
-                 5. RIGID-BODY WALSCHAERTS VALVE GEAR & CYLINDER ASSEMBLY
-                 Exact circle-circle link lengths + Forward/Reverse Die Block
-                 ============================================================== -->
-            <g id="valve-gear-group" filter="url(#rod-hard-shadow)">
-              <g id="cylinder-assembly">
-                <!-- Upper Piston Valve Chamber -->
-                <rect x="1166" y="156" width="52" height="18" rx="6" fill="url(#cast-iron)" stroke="#4c5368" stroke-width="1.2"/>
-                <rect x="1172" y="160" width="40" height="4" rx="1.5" fill="url(#polished-brass)"/>
-                <!-- Lower Main Power Cylinder -->
-                <rect x="1162" y="172" width="60" height="32" rx="7" fill="url(#cast-iron)" stroke="#525970" stroke-width="1.4"/>
-                <rect x="1169" y="177" width="46" height="5" rx="2" fill="url(#polished-brass)"/>
-                <!-- Hard shadow under valve chamber cast onto main cylinder -->
-                <rect x="1165" y="173" width="54" height="4.5" fill="#080a10" opacity="0.62"/>
-                <!-- Cylinder Relief Valves (front & rear cylinder ends) -->
-                <rect x="1172" y="204" width="6" height="5" rx="1" fill="url(#polished-brass)"/>
-                <rect x="1206" y="204" width="6" height="5" rx="1" fill="url(#polished-brass)"/>
-
-                <!-- Dual Alligator Crosshead Slidebars -->
-                <line x1="1104" y1="181" x2="1164" y2="181" stroke="#9aa3ba" stroke-width="2.6" stroke-linecap="round"/>
-                <line x1="1104" y1="195" x2="1164" y2="195" stroke="#9aa3ba" stroke-width="2.6" stroke-linecap="round"/>
-
-                <!-- Valve Gear Support Bracket & Reversing Lifting Shaft -->
-                <path d="M1046 156 L1062 156 L1058 172 L1050 172 Z" fill="url(#cast-iron)" stroke="#525970" stroke-width="1"/>
-                <line id="reach-rod" x1="880" y1="154" x2="1064" y2="154" stroke="#8f98b2" stroke-width="1.8" stroke-linecap="round"/>
-                <line id="lifting-arm" x1="1064" y1="154" x2="1076" y2="162" stroke="url(#forged-steel)" stroke-width="2.4" stroke-linecap="round"/>
-                <line id="lifting-link" x1="1076" y1="162" x2="1076" y2="168" stroke="url(#forged-steel)" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="1064" cy="154" r="2.4" fill="url(#polished-brass)"/>
-              </g>
-
-              <!-- Reciprocating Piston Rod & Valve Stem -->
-              <line id="valve-stem" x1="1132" y1="162.5" x2="1168" y2="162.5" stroke="#e4e8f5" stroke-width="2.6" stroke-linecap="round"/>
-              <line id="piston-rod" x1="1126" y1="188" x2="1164" y2="188" stroke="#f0f4ff" stroke-width="3.8" stroke-linecap="round"/>
-
-              <!-- Horizontal Coupling Side Rod + I-Beam Flute -->
-              <line id="coupling-rod" x1="902" y1="205" x2="1066" y2="205" stroke="url(#forged-steel)" stroke-width="6.4" stroke-linecap="round"/>
-              <line id="coupling-flute" x1="902" y1="205" x2="1066" y2="205" stroke="#3c4254" stroke-width="2" stroke-linecap="round"/>
-
-              <!-- Main Connecting Rod + I-Beam Flute -->
-              <line id="main-rod" x1="1126" y1="188" x2="984" y2="205" stroke="url(#forged-steel)" stroke-width="5.8" stroke-linecap="round"/>
-              <line id="main-flute" x1="1126" y1="188" x2="984" y2="205" stroke="#3c4254" stroke-width="1.8" stroke-linecap="round"/>
-
-              <!-- Walschaerts Eccentric Crank -->
-              <line id="eccentric-crank" x1="984" y1="205" x2="978" y2="196" stroke="url(#forged-steel)" stroke-width="3.8" stroke-linecap="round"/>
-              <!-- Eccentric Rod (Rigid Length L_ECC_ROD) -->
-              <line id="eccentric-rod" x1="978" y1="196" x2="1054" y2="177" stroke="url(#forged-steel)" stroke-width="2.8" stroke-linecap="round"/>
-              <!-- Slotted Curved Expansion Link (oscillates around trunnion 1054, 165.5) -->
-              <path id="expansion-link" d="M1054 154 Q1056 165.5 1054 177" fill="none" stroke="url(#forged-steel)" stroke-width="4.8" stroke-linecap="round"/>
-              <path id="expansion-slot" d="M1054 156 Q1055.6 165.5 1054 175" fill="none" stroke="#181a24" stroke-width="1.6" stroke-linecap="round"/>
-              <!-- Radius Rod (Rigid Length L_RADIUS) -->
-              <line id="radius-rod" x1="1054" y1="169" x2="1132" y2="162.5" stroke="url(#forged-steel)" stroke-width="2.8" stroke-linecap="round"/>
-              <!-- Union Link (Rigid Length L_UNION) -->
-              <line id="union-link" x1="1126" y1="198" x2="1134" y2="184" stroke="url(#forged-steel)" stroke-width="2.6" stroke-linecap="round"/>
-              <!-- Combination Lever (Rigid Length L_COMB) -->
-              <line id="combination-lever" x1="1134" y1="184" x2="1132" y2="162.5" stroke="url(#forged-steel)" stroke-width="3.2" stroke-linecap="round"/>
-
-              <!-- Alligator Crosshead Block & Drop Arm -->
-              <g id="crosshead-group" transform="translate(1126, 188)">
-                <rect x="-8" y="-8" width="16" height="16" rx="2.5" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.2"/>
-                <line x1="0" y1="6" x2="0" y2="11" stroke="#cfd6e6" stroke-width="3" stroke-linecap="round"/>
-                <circle r="3" fill="#181a22"/>
-              </g>
-
-              <!-- Brass Crankpin Journals, Die Block & Pivot Pins -->
-              <circle id="crankpin-1" cx="902" cy="205" r="4.2" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1"/>
-              <circle id="crankpin-2" cx="984" cy="205" r="5" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1.1"/>
-              <circle id="crankpin-3" cx="1066" cy="205" r="4.2" fill="url(#polished-brass)" stroke="#181a22" stroke-width="1"/>
-              <circle id="eccentric-pin" cx="978" cy="196" r="2.8" fill="url(#polished-brass)" stroke="#181a22" stroke-width="0.9"/>
-              <circle id="die-block-pin" cx="1054" cy="169" r="2.3" fill="url(#polished-brass)" stroke="#181a22" stroke-width="0.8"/>
-              <circle cx="1054" cy="165.5" r="2.5" fill="url(#polished-brass)" stroke="#181a22" stroke-width="0.9"/>
-            </g>
-          </g>
-        </svg>
-      </div>
-
-      <!-- Continuous Sleeper & Steel Rail -->
-      <div class="railway-track" aria-hidden="true">
-        <div class="railway-ballast"></div>
-        <div class="railway-ties"></div>
-        <div class="railway-rail"></div>
+</section>
+<section class="melody" id="work" aria-label="Selected projects">
+  <div class="melody-head">
+    <div class="railway-heading">
+      <p class="railway-instruction">SCROLL TO SET IT IN MOTION</p>
+      <p class="melody-count" id="project-count" aria-live="polite">INDEXING PROJECTS</p>
+    </div>
+    <div class="melody-controls">
+      <input id="project-search" type="search" placeholder="FIND A PROJECT" aria-label="Search projects" autocomplete="off">
+      <select id="project-language" aria-label="Filter by programming language"><option value="">ALL LANGUAGES</option></select>
+      <select id="project-sort" aria-label="Sort projects"><option value="updated">RECENT</option><option value="name">A TO Z</option><option value="stars">POPULAR</option></select>
+    </div>
+  </div>
+  <p class="visually-hidden" id="railway-status" aria-live="polite">Loading selected projects from GitHub.</p>
+  <div class="railway-scroll-track" id="railway-runway">
+    <div class="railway-pin" id="railway-pin">
+      <div class="railway-scene" id="railway-viewport" aria-label="Scroll driven railway carrying selected software projects">
+        <div class="railway-yard" aria-hidden="true">
+          <span class="railway-yard-light"></span>
+          <span class="railway-horizon"></span>
+        </div>
+        <div class="railway-shadow" aria-hidden="true"></div>
+        <div class="railway-track" aria-hidden="true"></div>
+        <div class="train-consist" id="melody-stage" role="list" aria-label="Project carriages followed by the locomotive" aria-busy="true"></div>
       </div>
     </div>
   </div>
-</div>
+  <p class="melody-empty" id="project-empty" hidden>NO PROJECTS FOUND</p>
+</section>
+<section class="dossier" id="project-dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" aria-hidden="true">
+  <div class="dossier-visual"><span class="dossier-number" id="dossier-number"></span><h2 class="dossier-title" id="dossier-title"></h2></div>
+  <div class="dossier-copy">
+    <button class="dossier-close" id="dossier-close" type="button" aria-label="Close project">×</button>
+    <p class="dossier-description" id="dossier-description"></p>
+    <dl class="dossier-meta">
+      <div><dt>LANGUAGE</dt><dd id="dossier-language"></dd></div>
+      <div><dt>STARS</dt><dd id="dossier-stars"></dd></div>
+      <div><dt>FORKS</dt><dd id="dossier-forks"></dd></div>
+      <div><dt>LAST UPDATED</dt><dd id="dossier-updated"></dd></div>
+    </dl>
+    <div class="dossier-links"><a class="dossier-link" id="dossier-github" href="#" target="_blank" rel="noopener noreferrer">SOURCE ↗</a><a class="dossier-link" id="dossier-demo" href="#" target="_blank" rel="noopener noreferrer" hidden>LIVE DEMO ↗</a></div>
+  </div>
+  <div class="dossier-nav"><button id="dossier-prev" type="button">← PREVIOUS</button><button id="dossier-next" type="button">NEXT →</button></div>
+</section>
+<footer class="footer"><a href="index.html">KAELITH69</a></footer>
+<script>
+(() => {
+  const stage=document.getElementById("melody-stage");
+  const runway=document.getElementById("railway-runway");
+  const pin=document.getElementById("railway-pin");
+  const scene=document.getElementById("railway-viewport");
+  const search=document.getElementById("project-search");
+  const language=document.getElementById("project-language");
+  const sort=document.getElementById("project-sort");
+  const count=document.getElementById("project-count");
+  const status=document.getElementById("railway-status");
+  const empty=document.getElementById("project-empty");
+  const dossier=document.getElementById("project-dossier");
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const palette=["#244BFF","#FF4D00","#D9F04A","#E83F78","#F1EBDD","#6A8174"];
+  const manifest={
+    "ConverToe":{image:"https://raw.githubusercontent.com/Kaelith69/ConverToe/main/docs/assets/banner.svg",category:"Desktop utility"},
+    "CineCommon":{image:"https://raw.githubusercontent.com/Kaelith69/CineCommon/main/docs/assets/banner.svg",category:"Android application"},
+    "pickme":{image:"https://raw.githubusercontent.com/Kaelith69/pickme/main/assets/banner.svg",category:"Web application"},
+    "GodView":{image:"https://raw.githubusercontent.com/Kaelith69/GodView/main/assets/hero-banner.svg",category:"JavaScript library"},
+    "WRDLiNK-Web":{image:"https://raw.githubusercontent.com/Kaelith69/WRDLiNK-Web/main/assets/readme-banner.svg",category:"Web game"},
+    "WRDHOUND":{image:"https://raw.githubusercontent.com/Kaelith69/WRDHOUND/main/readme-hero.svg",category:"Word game"},
+    "RedditDNA":{image:"https://raw.githubusercontent.com/Kaelith69/RedditDNA/main/docs/assets/banner.svg",category:"Research tool"}
+  };
+  let repositories=[];
+  let visible=[];
+  let lastFocus=null;
+  let locomotive=null;
+  let engineWheels=[];
+  let rodLinkage=null;
+  let frame=0;
+  let resizeObserver=null;
+  let metrics={startY:0,span:1,startX:0,travel:0,sceneWidth:0,stageWidth:0};
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  const safeDate=v=>v?new Date(v).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"Unknown";
+  const displayName=v=>String(v||"").replace(/[-_]+/g," ").replace(/([a-z])([A-Z])/g,"$1 $2");
+  const metaFor=repo=>manifest[repo.name]||{};
+  const summaryFor=repo=>metaFor(repo).summary||repo.description||"An independent software project built through experimentation and curiosity.";
+  const colorFor=repo=>{const value=String(repo.name).split("").reduce((sum,char)=>sum+char.charCodeAt(0),0);return palette[value%palette.length]};
+  const filtered=()=>{
+    const query=search.value.trim().toLowerCase();
+    const lang=language.value;
+    const list=repositories.filter(repo=>
+      (!query||(repo.name+" "+(repo.description||"")+" "+(repo.language||"")).toLowerCase().includes(query))&&
+      (!lang||repo.language===lang)
+    );
+    if(sort.value==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
+    if(sort.value==="stars")list.sort((a,b)=>(b.stargazers_count||0)-(a.stargazers_count||0));
+    if(sort.value==="updated")list.sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
+    return list;
+  };
+  const makeBogie=position=>{
+    const bogie=document.createElement("span");
+    bogie.className="carriage-bogie carriage-bogie--"+position;
+    const frame=document.createElement("span");
+    frame.className="bogie-frame";
+    bogie.append(frame);
+    return bogie;
+  };
+  const createCard=(repo,index)=>{
+    const link=document.createElement("a");
+    link.className="project-carriage";
+    link.href="#"+encodeURIComponent(repo.name);
+    link.setAttribute("role","listitem");
+    link.setAttribute("aria-label","Open "+displayName(repo.name)+" project details");
+    link.style.setProperty("--coach-accent",colorFor(repo));
+    link.addEventListener("click",event=>{
+      event.preventDefault();
+      openDossier(repo,link);
+    });
+
+    const shell=document.createElement("span");
+    shell.className="carriage-shell";
+    const art=document.createElement("span");
+    art.className="carriage-art";
+    const meta=metaFor(repo);
+    if(meta.image){
+      const img=document.createElement("img");
+      img.src=meta.image;
+      img.alt=displayName(repo.name)+" project artwork";
+      img.loading="lazy";
+      img.decoding="async";
+      img.addEventListener("error",()=>{
+        art.classList.add("is-fallback");
+        art.dataset.name=displayName(repo.name);
+        img.remove();
+      });
+      art.append(img);
+    }else{
+      art.classList.add("is-fallback");
+      art.dataset.name=displayName(repo.name);
+    }
+    const label=document.createElement("span");
+    label.className="carriage-name";
+    label.textContent=displayName(repo.name);
+    shell.append(art,label);
+
+    const leftCoupler=document.createElement("span");
+    leftCoupler.className="carriage-coupler carriage-coupler--left";
+    const rightCoupler=document.createElement("span");
+    rightCoupler.className="carriage-coupler carriage-coupler--right";
+    link.append(shell,makeBogie("front"),makeBogie("rear"),leftCoupler,rightCoupler);
+    return link;
+  };
+
+  const loadLocomotive=async()=>{
+    const response=await fetch("assets/steam-train.svg",{cache:"force-cache"});
+    if(!response.ok)throw new Error("Locomotive artwork unavailable");
+    const source=await response.text();
+    const parsed=new DOMParser().parseFromString(source,"image/svg+xml");
+    if(parsed.querySelector("parsererror"))throw new Error("Invalid locomotive SVG");
+    const svg=document.importNode(parsed.documentElement,true);
+    svg.classList.add("locomotive-svg");
+    locomotive=svg;
+    const wrapper=document.createElement("div");
+    wrapper.className="train-engine-wrap";
+    wrapper.setAttribute("role","img");
+    wrapper.setAttribute("aria-label","Mechanically detailed 4-6-2 Pacific steam locomotive with tender, passenger carriages and animated valve gear");
+    wrapper.append(svg);
+    window.dispatchEvent(new CustomEvent("accurate-locomotive-ready",{detail:{svg}}));
+    return wrapper;
+  };
+
+  const openDossier=(repo,trigger)=>{
+    lastFocus=trigger;
+    const index=repositories.findIndex(item=>item.id===repo.id);
+    document.getElementById("dossier-number").textContent="K69 / "+String(index+1).padStart(2,"0");
+    document.getElementById("dossier-title").textContent=displayName(repo.name);
+    document.getElementById("dossier-description").textContent=summaryFor(repo);
+    document.getElementById("dossier-language").textContent=repo.language||"Not specified";
+    document.getElementById("dossier-stars").textContent=String(repo.stargazers_count||0);
+    document.getElementById("dossier-forks").textContent=String(repo.forks_count||0);
+    document.getElementById("dossier-updated").textContent=safeDate(repo.updated_at);
+    document.getElementById("dossier-github").href=repo.html_url;
+    const demo=document.getElementById("dossier-demo");
+    const url=metaFor(repo).demo||repo.homepage;
+    if(url){demo.href=url;demo.hidden=false}else demo.hidden=true;
+    dossier.dataset.index=String(visible.findIndex(item=>item.id===repo.id));
+    dossier.classList.add("is-open");
+    dossier.setAttribute("aria-hidden","false");
+    document.body.classList.add("is-exploring");
+    history.replaceState({project:repo.name},"","#"+encodeURIComponent(repo.name));
+    document.getElementById("dossier-close").focus();
+    updateDossierNav();
+  };
+  const closeDossier=()=>{
+    dossier.classList.remove("is-open");
+    dossier.setAttribute("aria-hidden","true");
+    document.body.classList.remove("is-exploring");
+    history.replaceState({},"",location.pathname+location.search);
+    if(lastFocus&&lastFocus.isConnected)lastFocus.focus();
+  };
+  const updateDossierNav=()=>{
+    const index=Number(dossier.dataset.index||0);
+    document.getElementById("dossier-prev").disabled=index<=0;
+    document.getElementById("dossier-next").disabled=index>=visible.length-1;
+  };
+  const moveDossier=delta=>{
+    const index=Number(dossier.dataset.index||0)+delta;
+    if(index<0||index>=visible.length)return;
+    openDossier(visible[index],lastFocus);
+    dossier.dataset.index=String(index);
+    updateDossierNav();
+  };
+
+  const currentProgress=()=>{
+    if(reduceMotion.matches)return 0;
+    const range=Math.max(1,runway.offsetHeight-pin.offsetHeight);
+    const start=metrics.startY;
+    return clamp((window.scrollY-start)/range,0,1);
+  };
+  const updateMechanics=distance=>{
+    const bogie=stage.querySelector(".carriage-bogie");
+    const wheelSize=bogie?parseFloat(getComputedStyle(bogie,"::before").width):43;
+    const coachRadius=(Number.isFinite(wheelSize)&&wheelSize>0?wheelSize:43)/2;
+    stage.style.setProperty("--coach-wheel-angle",(distance/coachRadius*180/Math.PI)+"deg");
+    if(!locomotive)return;
+    const scale=locomotive.getBoundingClientRect().width/1600;
+    if(scale>0){
+      engineWheels.forEach(wheel=>{
+        const radius=Number(wheel.dataset.radius)||36;
+        const degrees=distance/(radius*scale)*180/Math.PI;
+        wheel.style.transform="rotate("+degrees+"deg)";
+      });
+      if(rodLinkage){
+        const phase=distance/(59*scale);
+        const crankRadius=38;
+        const x=crankRadius*Math.cos(phase);
+        const y=crankRadius*Math.sin(phase);
+        rodLinkage.setAttribute("transform","translate("+x.toFixed(3)+" "+y.toFixed(3)+")");
+      }
+    }
+    locomotive.classList.toggle("is-steaming",distance>42);
+  };
+  const renderMotion=()=>{
+    frame=0;
+    if(reduceMotion.matches)return;
+    const progress=currentProgress();
+    const distance=metrics.travel*progress;
+    const x=metrics.startX+distance;
+    stage.style.transform="translate3d("+x.toFixed(2)+"px,0,0)";
+    updateMechanics(distance);
+  };
+  const scheduleMotion=()=>{
+    if(frame||reduceMotion.matches)return;
+    frame=requestAnimationFrame(renderMotion);
+  };
+  const measureRunway=()=>{
+    if(!visible.length){
+      runway.hidden=true;
+      return;
+    }
+    runway.hidden=false;
+    if(reduceMotion.matches){
+      runway.style.height="";
+      stage.style.transform="none";
+      updateMechanics(0);
+      return;
+    }
+    const previous= currentProgress();
+    const stickyTop=parseFloat(getComputedStyle(pin).top)||72;
+    const pinHeight=pin.getBoundingClientRect().height||window.innerHeight-stickyTop;
+    const sceneWidth=scene.clientWidth;
+    const stageWidth=[...stage.children].reduce((total,child)=>{
+      const style=getComputedStyle(child);
+      return total+child.getBoundingClientRect().width+
+        (parseFloat(style.marginLeft)||0)+(parseFloat(style.marginRight)||0);
+    },0);
+    const startX=-(stageWidth-34);
+    const travel=Math.max(0,sceneWidth-34-startX);
+    const mobile=window.matchMedia("(max-width: 620px)").matches;
+    const scrollSpeed=mobile?2.25:1.75;
+    const span=Math.max(window.innerHeight*.9,travel/scrollSpeed);
+    const startY=runway.getBoundingClientRect().top+window.scrollY-stickyTop;
+    metrics={startY,span,startX,travel,sceneWidth,stageWidth};
+    runway.style.height=(pinHeight+span)+"px";
+    if(previous>0&&previous<1){
+      window.scrollTo(0,startY+previous*span);
+    }
+    scheduleMotion();
+  };
+
+  const render=()=>{
+    visible=filtered();
+    stage.replaceChildren();
+    empty.hidden=visible.length>0;
+    count.textContent=String(visible.length).padStart(2,"0")+" PROJECTS";
+    status.textContent=visible.length+" projects shown";
+    if(visible.length){
+      visible.forEach((repo,index)=>stage.append(createCard(repo,index)));
+      if(locomotive){
+        const wrapper=document.createElement("div");
+        wrapper.className="train-engine-wrap";
+        wrapper.setAttribute("role","img");
+        wrapper.setAttribute("aria-label","Detailed side view of a steam locomotive with articulated tender, coupled driving wheels and connecting rods");
+        wrapper.append(locomotive);
+        stage.append(wrapper);
+      }
+      stage.setAttribute("aria-busy","false");
+    }else{
+      stage.setAttribute("aria-busy","false");
+    }
+    requestAnimationFrame(measureRunway);
+  };
+
+  const load=async()=>{
+    try{
+      const [repoResponse,engineResult]=await Promise.all([
+        fetch("https://api.github.com/users/Kaelith69/repos?per_page=100&sort=updated&type=public",{headers:{Accept:"application/vnd.github+json"}}),
+        loadLocomotive().catch(error=>{console.warn(error);return null})
+      ]);
+      if(!repoResponse.ok)throw new Error("GitHub returned "+repoResponse.status);
+      const data=await repoResponse.json();
+      if(!Array.isArray(data))throw new Error("Unexpected repository response");
+      repositories=data.filter(repo=>repo&&!repo.fork&&!repo.archived&&!repo.disabled&&(repo.visibility==="public"||repo.private===false)).map(repo=>({
+        id:repo.id,
+        name:repo.name,
+        html_url:repo.html_url,
+        homepage:repo.homepage||"",
+        description:repo.description||"",
+        language:repo.language||"",
+        stargazers_count:repo.stargazers_count||0,
+        forks_count:repo.forks_count||0,
+        updated_at:repo.updated_at
+      }));
+      [...new Set(repositories.map(repo=>repo.language).filter(Boolean))].sort().forEach(value=>{
+        const option=document.createElement("option");
+        option.value=value;
+        option.textContent=value.toUpperCase();
+        language.append(option);
+      });
+      if(!locomotive&&engineResult){
+        locomotive=engineResult.querySelector("svg");
+      }
+      render();
+    }catch(error){
+      count.textContent="GITHUB UNAVAILABLE";
+      status.textContent="The project index could not be loaded.";
+      empty.hidden=false;
+      empty.textContent="PROJECT INDEX UNAVAILABLE";
+      runway.hidden=true;
+      console.error(error);
+    }
+  };
+
+  const nav=document.querySelector(".nav");
+  if(nav){
+    const pill=nav.querySelector(".nav__pill");
+    const tabs=[...nav.querySelectorAll("[data-nav-tab]")];
+    let hover=null,target=null,x=0,width=0,vx=0,vw=0,navFrame=0,ready=false;
+    const measure=instant=>{
+      const tab=hover||tabs.find(item=>item.hasAttribute("aria-current"))||tabs[0];
+      const navRect=nav.getBoundingClientRect();
+      const rect=tab.getBoundingClientRect();
+      target={x:rect.left-navRect.left,width:rect.width};
+      if(!ready||instant||reduceMotion.matches){
+        x=target.x;width=target.width;vx=vw=0;ready=true;
+        pill.style.width=width+"px";
+        pill.style.transform="translate3d("+x+"px,0,0)";
+        pill.dataset.ready="";
+        return;
+      }
+      if(!navFrame)navFrame=requestAnimationFrame(step);
+    };
+    const step=()=>{
+      navFrame=0;
+      const dx=target.x-x,dw=target.width-width;
+      vx=(vx+dx*.2)*.7;vw=(vw+dw*.2)*.7;
+      x+=vx;width+=vw;
+      pill.style.width=width+"px";
+      pill.style.transform="translate3d("+x+"px,0,0)";
+      if(Math.abs(dx)+Math.abs(dw)+Math.abs(vx)+Math.abs(vw)>.3)navFrame=requestAnimationFrame(step);
+    };
+    tabs.forEach(tab=>{
+      tab.addEventListener("mouseenter",()=>{hover=tab;measure(false)});
+      tab.addEventListener("focus",()=>{hover=tab;measure(false)});
+    });
+    nav.addEventListener("mouseleave",()=>{hover=null;measure(false)});
+    nav.addEventListener("focusout",event=>{if(!nav.contains(event.relatedTarget)){hover=null;measure(false)}});
+    nav.addEventListener("pointermove",event=>{
+      if(event.pointerType==="touch")return;
+      const rect=nav.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      nav.style.setProperty("--mx",((event.clientX-rect.left)/rect.width*100)+"%");
+      nav.style.setProperty("--my",((event.clientY-rect.top)/rect.height*100)+"%");
+    },{passive:true});
+    window.addEventListener("resize",()=>measure(true),{passive:true});
+    window.addEventListener("pageshow",()=>measure(true));
+    measure(true);
+  }
+
+  search.addEventListener("input",render);
+  language.addEventListener("change",render);
+  sort.addEventListener("change",render);
+  window.addEventListener("scroll",scheduleMotion,{passive:true});
+  window.addEventListener("resize",()=>requestAnimationFrame(measureRunway),{passive:true});
+  window.addEventListener("pageshow",scheduleMotion);
+  reduceMotion.addEventListener?.("change",()=>requestAnimationFrame(measureRunway));
+  if("ResizeObserver" in window){
+    resizeObserver=new ResizeObserver(()=>requestAnimationFrame(measureRunway));
+    resizeObserver.observe(scene);
+  }
+  document.getElementById("dossier-close").addEventListener("click",closeDossier);
+  document.getElementById("dossier-prev").addEventListener("click",()=>moveDossier(-1));
+  document.getElementById("dossier-next").addEventListener("click",()=>moveDossier(1));
+  dossier.addEventListener("click",event=>{if(event.target===dossier)closeDossier()});
+  document.addEventListener("keydown",event=>{
+    if(!dossier.classList.contains("is-open"))return;
+    if(event.key==="Escape"){event.preventDefault();closeDossier()}
+    if(event.key==="ArrowLeft")moveDossier(-1);
+    if(event.key==="ArrowRight")moveDossier(1);
+    if(event.key==="Tab"){
+      const focusable=[...dossier.querySelectorAll('button:not(:disabled),a[href]:not([hidden])')];
+      if(event.shiftKey&&document.activeElement===focusable[0]){
+        event.preventDefault();focusable.at(-1).focus();
+      }else if(!event.shiftKey&&document.activeElement===focusable.at(-1)){
+        event.preventDefault();focusable[0].focus();
+      }
+    }
+  });
+  load();
+})();
+</script>
 
 <script>
+
 (() => {
   'use strict';
 
-  const runway = document.getElementById('runway');
-  const trainRig = document.getElementById('train-rig');
+  const runway = document.getElementById('railway-runway');
+  let trainRig = null;
   const railwayTrack = document.querySelector('.railway-track');
-  const railwayTies = document.querySelector('.railway-ties');
-  const linesideParallax = document.querySelector('.lineside-parallax');
+  const railwayTies = null;
+  const linesideParallax = null;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
@@ -1102,7 +941,7 @@ html, body {
     const deltaScreenX = screenX - prevScreenX;
     prevScreenX = screenX;
 
-    trainRig.style.transform = `translate3d(${screenX.toFixed(2)}px, 0, 0)`;
+    if (trainRig) trainRig.style.transform = 'translate3d(0, 0, 0)';
 
     // Continuous world distance accumulation (zero discontinuity between scroll & cruise)
     if (isAutoCruising && !reduced) {
@@ -1402,10 +1241,18 @@ html, body {
     requestAnimationFrame(loop);
   }
 
-  currentProgress = getScrollProgress();
-  updateKinematics(currentProgress, 1 / 60, true);
-  requestAnimationFrame(loop);
+  const startMechanics = (svg) => {
+    trainRig = svg;
+    currentProgress = getScrollProgress();
+    prevScreenX = null;
+    updateKinematics(currentProgress, 1 / 60, false);
+    requestAnimationFrame(loop);
+  };
+  window.addEventListener('accurate-locomotive-ready', event => startMechanics(event.detail.svg), { once: true });
+  const existingSvg = document.querySelector('.train-engine-wrap .locomotive-svg');
+  if (existingSvg) startMechanics(existingSvg);
 })();
+
 </script>
 </body>
 </html>
