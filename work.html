@@ -327,6 +327,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 .train-rig {
   position: relative;
+  will-change: transform;
   width: clamp(780px, 90vw, 1340px);
   flex: 0 0 auto;
   z-index: 2;
@@ -590,7 +591,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .locomotive-showcase .railway-ties{
   background-image:repeating-linear-gradient(to right,#FF4D00 0 14px,transparent 14px 32px);
-  filter:drop-shadow(2px 2px 0 #171717);
+  filter:none;
+  box-shadow:0 2px 0 #171717;
 }
 .locomotive-showcase .railway-rail{
   background:linear-gradient(180deg,#F1EBDD 0 32%,#171717 34% 78%,#080808 100%);
@@ -621,14 +623,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .locomotive-showcase .train-rig #repo-wagons #repo-roof-slate stop{stop-color:#171717}
 .locomotive-showcase .train-rig #repo-wagons #repo-cast-iron stop{stop-color:#171717}
 .locomotive-showcase .train-rig svg:not(#repo-wagons){
-  filter:drop-shadow(7px 7px 0 #171717) saturate(1.18) contrast(1.12);
+  /* Static ink outlines and contact shadows replace expensive live SVG filters. */
+  filter:none;
 }
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #locomotive,
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #loco-tender,
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-front,
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #carriage-rear{
   stroke:#171717;stroke-width:1.25;stroke-linejoin:round;
-  filter:drop-shadow(3px 3px 0 #171717);
+  filter:none;
 }
 .locomotive-showcase .train-rig svg:not(#repo-wagons) #cab-crimson stop{
   stop-color:#244BFF;
@@ -654,7 +657,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media(max-width:620px){
   .locomotive-showcase .sky-clouds{filter:drop-shadow(3px 4px 0 #171717)}
-  .locomotive-showcase .train-rig svg:not(#repo-wagons){filter:drop-shadow(4px 5px 0 #171717) saturate(1.15) contrast(1.1)}
+  .locomotive-showcase .train-rig svg:not(#repo-wagons){filter:none}
 }
 
 </style>
@@ -9071,9 +9074,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
             </linearGradient>
 
             <!-- Crisp Hard Directional Shadow Filter for Rods & Valve Gear -->
-            <filter id="rod-hard-shadow" x="-10%" y="-15%" width="125%" height="145%">
-              <feDropShadow dx="2.2" dy="3.4" stdDeviation="0.45" flood-color="#0a0c12" flood-opacity="0.58"/>
-            </filter>
+            <!-- Crisp ink outlines avoid a per-frame SVG drop-shadow filter. -->
 
             <!-- Soft Radial Gradients for Volumetric Rising Smoke & Steam -->
             <radialGradient id="smoke-plume-grad" cx="42%" cy="38%" r="58%">
@@ -9592,7 +9593,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                  5. RIGID-BODY WALSCHAERTS VALVE GEAR & CYLINDER ASSEMBLY
                  Exact circle-circle link lengths + Forward/Reverse Die Block
                  ============================================================== -->
-            <g id="valve-gear-group" filter="url(#rod-hard-shadow)">
+            <g id="valve-gear-group">
               <g id="cylinder-assembly">
                 <!-- Upper Piston Valve Chamber -->
                 <rect x="1166" y="156" width="52" height="18" rx="6" fill="url(#cast-iron)" stroke="#4c5368" stroke-width="1.2"/>
@@ -9935,7 +9936,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const baseX = Number(el.dataset.baseX);
     let boundsLeft = baseX;
     let boundsRight = baseX + 560;
-    let hasBounds = false;
+    let hasBounds = true;
 
     try {
       const box = el.getBBox();
@@ -9984,9 +9985,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const shadowTender = document.getElementById('shadow-tender');
   const shadowFrontCar = document.getElementById('shadow-front-car');
   const shadowRearCar = document.getElementById('shadow-rear-car');
-  const rodHardShadow = document.getElementById('rod-hard-shadow');
-  const rodDropShadowEl = rodHardShadow ? rodHardShadow.firstElementChild : null;
-
   const crankpin1 = document.getElementById('crankpin-1');
   const crankpin2 = document.getElementById('crankpin-2');
   const crankpin3 = document.getElementById('crankpin-3');
@@ -10027,19 +10025,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let reverserRatio = 0.65;
   let lastChuffBeat = 0;
   let lastScrollTime = -Infinity;
+  let wasAutoCruising = true;
+  let scrollCatchUpOffset = 0;
+  let scrollCatchUpElapsed = 0;
+  const SCROLL_CATCHUP_RATE = 16;
   let smokeTimer = 0;
   const autoCruiseVel = 155;
   let currentCruiseVel = autoCruiseVel;
   let totalTime = 0;
   const puffs = [];
-  const MAX_STEAM_PARTICLES = 72;
+  const particlePool = [];
+  const MAX_STEAM_PARTICLES = 56;
 
-  function addSteamParticle(el, particle) {
+  function acquireSteamParticleElement() {
     if (puffs.length >= MAX_STEAM_PARTICLES) {
       const oldest = puffs.shift();
-      if (oldest) oldest.el.remove();
+      if (oldest) return oldest.el;
     }
-    steamLayer.appendChild(el);
+    return particlePool.pop() ||
+      document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  }
+
+  function addSteamParticle(el, particle) {
+    if (!el.isConnected) steamLayer.appendChild(el);
     puffs.push({ el, ...particle });
   }
 
@@ -10050,7 +10058,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   // Continuous rising coal smoke & draft wisps from the smokestack
   function spawnRisingSmoke(dir, speedFactor, groundVel) {
     const isDarkCoal = Math.random() < 0.52;
-    const puff = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    const puff = acquireSteamParticleElement();
     const startX = 1209 + (Math.random() - 0.5) * 6;
     const startY = 30;
     const startR = 7.5 + Math.random() * 4.5;
@@ -10079,7 +10087,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   function spawnExhaustChuff(dir, speedFactor, groundVel) {
     const airSlipVx = -groundVel * 0.78 - dir * 24;
     for (let k = 0; k < 2; k++) {
-      const puff = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      const puff = acquireSteamParticleElement();
       const startX = 1209 + (Math.random() - 0.5) * 5;
       const startR = 9 + speedFactor * 4.5 + k * 2.5;
       puff.setAttribute('cx', startX.toFixed(1));
@@ -10107,7 +10115,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   function spawnCylinderDrainSteam(dir, groundVel, beatIndex) {
     const isFrontCock = (beatIndex & 1) === 0;
     const cockX = isFrontCock ? 1209 : 1175;
-    const wisp = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    const wisp = acquireSteamParticleElement();
     wisp.setAttribute('cx', String(cockX));
     wisp.setAttribute('cy', '210');
     wisp.setAttribute('r', '5');
@@ -10129,11 +10137,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
 
   function updateSteam(dt) {
+    const dampingX = Math.exp(-0.2744368457017603 * dt);
+    const dampingY = Math.exp(-0.22314355131420976 * dt);
     for (let i = puffs.length - 1; i >= 0; i--) {
       const p = puffs[i];
       p.life += dt;
       if (p.life >= p.maxLife) {
-        p.el.remove();
+        p.el.setAttribute('opacity', '0');
+        particlePool.push(p.el);
         puffs.splice(i, 1);
         continue;
       }
@@ -10142,8 +10153,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       p.vy += p.buoyancy * dt;
       p.x += (p.vx + swirl) * dt;
       p.y += p.vy * dt;
-      p.vx *= Math.pow(0.76, dt);
-      p.vy *= Math.pow(0.80, dt);
+      p.vx *= dampingX;
+      p.vy *= dampingY;
       p.r += p.grow * dt * (1 - t * 0.35);
 
       const fadeIn = Math.min(1, t * 14);
@@ -10329,7 +10340,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
         for (let j = 0; j < unit.wheels.length; j++) {
           const wheel = unit.wheels[j];
-          const wheelAngle = ((worldTravelSvgX / wheel.r) * 180) / Math.PI;
+          const wheelAngle = (((worldTravelSvgX / wheel.r) * 180) / Math.PI % 360 + 360) % 360;
           wheel.el.setAttribute(
             'transform',
             `translate(${wheel.cx}, ${wheel.cy}) rotate(${wheelAngle.toFixed(2)})`
@@ -10374,13 +10385,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           `translate(${(slack * 1.45 + sunShiftX).toFixed(2)}, ${(rearCarBounce * 0.35).toFixed(2)})`
         );
       }
-      if (rodDropShadowEl) {
-        const dynamicDx = 2.0 + (sunShiftX * 0.18) - (pitchDeg * 0.8);
-        const dynamicDy = 3.2 - (bounceY * 0.7);
-        rodDropShadowEl.setAttribute('dx', dynamicDx.toFixed(2));
-        rodDropShadowEl.setAttribute('dy', dynamicDy.toFixed(2));
-      }
-
       // 3) Swinging brass locomotive bell & pulsing firebox draft
       if (locoBell) {
         const bellAngle = Math.sin(totalTime * 5.2) * (6 + speedFactor * 14);
@@ -10393,7 +10397,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     // 1. Driving Wheel Rotation: theta = distance / R_DRIVE
     const theta = worldTravelSvgX / R_DRIVE;
-    const degDrive = (theta * 180) / Math.PI;
+    const degDrive = (((theta * 180) / Math.PI) % 360 + 360) % 360;
     for (let i = 0; i < driveWheels.length; i++) {
       const w = driveWheels[i];
       w.el.setAttribute('transform', `translate(${w.cx}, ${w.cy}) rotate(${degDrive.toFixed(2)})`);
@@ -10403,7 +10407,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // are updated only while their parent coach is in the viewport buffer.
     for (let i = 0; i < smallWheels.length; i++) {
       const w = smallWheels[i];
-      const degSmall = ((worldTravelSvgX / w.r) * 180) / Math.PI;
+      const degSmall = (((worldTravelSvgX / w.r) * 180) / Math.PI % 360 + 360) % 360;
       w.el.setAttribute('transform', `translate(${w.cx}, ${w.cy}) rotate(${degSmall.toFixed(2)})`);
     }
 
@@ -10575,7 +10579,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     if (document.hidden || !runwayInView) return;
 
     const elapsed = Math.max(0, (now - prevTime) / 1000);
-    const dt = Math.min(elapsed, 1 / 20);
+    // Keep the real frame interval. A capped dt made velocity and acceleration
+    // mathematically wrong whenever the browser missed a frame.
+    const dt = elapsed;
     prevTime = now;
     totalTime += dt;
 
@@ -10583,13 +10589,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const recentlyScrolled = (now - lastScrollTime) < 600;
 
     if (recentlyScrolled) {
-      // Scroll is already sampled once per animation frame. A second easing
-      // layer makes the train lag behind fast or irregular scroll frames.
-      // Follow the sampled position directly; velocity and suspension remain
-      // filtered independently in updateKinematics().
-      currentProgress = targetProgress;
+      // Preserve position when switching from autonomous motion to scroll.
+      // The decaying offset avoids a snap and its artificial velocity spike.
+      if (wasAutoCruising) {
+        scrollCatchUpOffset = currentProgress - targetProgress;
+        scrollCatchUpElapsed = 0;
+      }
+      scrollCatchUpElapsed += dt;
+      currentProgress = clamp(
+        targetProgress + scrollCatchUpOffset * Math.exp(-SCROLL_CATCHUP_RATE * scrollCatchUpElapsed),
+        0,
+        1
+      );
       currentCruiseVel = 0;
+      wasAutoCruising = false;
     } else {
+      wasAutoCruising = true;
+      scrollCatchUpOffset = 0;
+      scrollCatchUpElapsed = 0;
       const cruiseBlend = 1 - Math.exp(-3.2 * dt);
       currentCruiseVel += (autoCruiseVel - currentCruiseVel) * cruiseBlend;
 
