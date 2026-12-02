@@ -246,7 +246,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   height: 100svh;
 }
 
-.
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: visible;
+}
 
 /* Layered midnight landscape: distant peaks, orbital moonlight and drifting cloud banks. */
 .sky-backdrop {
@@ -264,7 +273,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   box-shadow: 0 0 22px rgba(157,194,255,.42),0 0 90px rgba(64,119,255,.2); opacity: .88;
 }
 .sky-moon::after { content: ""; position: absolute; inset: -34%; border: 1px solid rgba(142,181,255,.18); border-radius: 50%; transform: rotate(-18deg) scaleY(.34); }
-.sky-clouds { position: absolute; left: -520px; width: 2600px; height: 190px; pointer-events: none; will-change: transform; background-repeat: no-repeat; }
+.sky-clouds {
+  position: absolute;
+  left: -1300px;
+  width: calc(100% + 2600px);
+  height: 190px;
+  pointer-events: none;
+  will-change: transform;
+  background-size: 1300px 190px;
+  background-repeat: repeat-x;
+}
 .sky-clouds--high {
   top: 18%; opacity: .34;
   background-image: radial-gradient(ellipse 170px 30px at 12% 65%,rgba(130,164,222,.55),transparent 72%),radial-gradient(ellipse 230px 42px at 20% 56%,rgba(91,132,204,.44),transparent 72%),radial-gradient(ellipse 150px 27px at 29% 72%,rgba(153,183,232,.36),transparent 74%),radial-gradient(ellipse 190px 34px at 55% 46%,rgba(119,157,218,.42),transparent 72%),radial-gradient(ellipse 240px 40px at 64% 58%,rgba(105,145,209,.38),transparent 74%),radial-gradient(ellipse 180px 32px at 86% 68%,rgba(142,174,226,.4),transparent 72%);
@@ -280,6 +298,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Extended repeating layer moves on the compositor instead of repainting its background. */
 .lineside-parallax {
   position: absolute;
+  z-index: 1;
   left: -480px;
   right: -480px;
   bottom: 0;
@@ -297,6 +316,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 .corridor {
   position: relative;
+  z-index: 2;
   width: 100%;
   height: min(64svh, 520px);
   display: flex;
@@ -9884,8 +9904,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       linesideParallax.style.transform = `translate3d(${poleShiftPx.toFixed(2)}px, 0, 0)`;
     }
     // Distant clouds drift more slowly than the railway for layered depth.
-    if (highClouds) highClouds.style.transform = `translate3d(${-((groundPx * 0.10) % 2600).toFixed(2)}px, 0, 0)`;
-    if (lowClouds) lowClouds.style.transform = `translate3d(${-((groundPx * 0.19) % 2600).toFixed(2)}px, 0, 0)`;
+    if (highClouds) highClouds.style.transform = `translate3d(${-((groundPx * 0.10) % 1300).toFixed(2)}px, 0, 0)`;
+    if (lowClouds) lowClouds.style.transform = `translate3d(${-((groundPx * 0.19) % 1300).toFixed(2)}px, 0, 0)`;
 
     // Filter scroll pulses before deriving acceleration for the suspension and couplers.
     const rawVel = dt > 0 ? deltaSvgX / dt : 0;
