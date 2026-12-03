@@ -397,7 +397,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit .ir-coach-roof,
 .locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit .ir-coach-bogie-frame,
 .locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit .ir-coach-axle-boxes * { vector-effect:non-scaling-stroke; }
- { font-family: "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif; font-size: 23px; font-weight: 700; letter-spacing: .45px; }
+.locomotive-showcase .train-rig #locomotive-svg .engine-identification { font-family: "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif; font-size: 23px; font-weight: 700; letter-spacing: .45px; }
 .locomotive-showcase .train-rig #locomotive-svg .engine-number { font-family: "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif; font-size: 16px; font-weight: 700; letter-spacing: .8px; }
 @media (max-width: 620px) {
   .locomotive-showcase .train-rig { width: min(1340px, 94vw); }
@@ -8097,7 +8097,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       if (unit.shadow) unit.shadow.setAttribute('transform',
         `translate(${sunShiftX.toFixed(2)}, ${(bounce * 0.35).toFixed(2)})`);
 
-      const tx = (unit.baseX + slack * 2 * (1.9 + Math.min(unit.index, 12) * 0.025)).toFixed(2);
+      const tx = (unit.xOffset + slack * 2 * (1.9 + Math.min(unit.index, 12) * 0.025)).toFixed(2);
       if (unit.lastTransformX !== tx) {
         unit.el.setAttribute('transform', `translate(${tx}, 0) translate(0, 224) scale(${unit.scaleX}, 1.1) translate(0, -224)`);
         unit.lastTransformX = tx;
