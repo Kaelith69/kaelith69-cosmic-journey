@@ -65,7 +65,7 @@ sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " script
 sourceChecks.push("Train structure: 85 independent coach SVG viewports, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
 sourceChecks.push("Timing: variable frame delta with 100 ms safety cap, rate limited manual scroll and analytic cruise integration");
-sourceChecks.push("Compositing: fixed viewport clip, separate full train motion layer, one shared locomotive and wheel transform");
+sourceChecks.push("Compositing: fixed viewport clip, viewport sized motion layer, compact per coach SVG viewports and one shared transform");
 sourceChecks.push("Page optimization: deferred scripts, batched wheel geometry, coalesced resize work and deduplicated repository requests");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
 sourceChecks.push("Wheels: passenger artwork shares one persistent overlay layer; visible wheel art is shown without per wheel layer promotion");
@@ -209,6 +209,7 @@ const structure = await page.evaluate(() => {
     ),
     passengerRootWidth: wagons.getBoundingClientRect().width,
     motionLayerWidth: document.getElementById("train-motion-layer").getBoundingClientRect().width,
+    viewportWidth: innerWidth,
     wheels: wagons.querySelectorAll(".wheel-rot").length,
     bogies: wagons.querySelectorAll('[href="#coach-bogie-art"]').length,
     couplings: wagons.querySelectorAll(".repo-carriage-coupler").length,
@@ -234,8 +235,8 @@ assert.equal(structure.promotedPassengerWheels, 0,
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
 assert.equal(structure.coachViewports, 85, "Every passenger coach has its own compact SVG viewport");
 assert.equal(structure.coachViewportsAreLocal, true, "Every coach viewport is limited to its local 928 by 430 unit canvas");
-assert.ok(structure.passengerRootWidth <= 1440 + 1, "Passenger SVG root is viewport sized rather than train length sized");
-assert.ok(structure.motionLayerWidth <= 1440 + 1, "Moving transform layer is viewport sized");
+assert.ok(structure.passengerRootWidth <= structure.viewportWidth + 1, "Passenger SVG root is viewport sized rather than train length sized");
+assert.ok(structure.motionLayerWidth <= structure.viewportWidth + 1, "Moving transform layer is viewport sized");
 
 const motion = await page.evaluate(async () => {
   const rig = document.getElementById("train-motion-layer");
