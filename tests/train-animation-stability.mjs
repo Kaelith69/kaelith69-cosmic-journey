@@ -230,7 +230,11 @@ const motion = await page.evaluate(async () => {
     }
     requestAnimationFrame(sample);
   });
-  const longTasks = window.__trainLongTasks.slice();
+  const end = performance.now();
+  const allLongTasks = window.__trainLongTasks.slice();
+  const longTasks = allLongTasks.filter(task =>
+    task.startTime < end && task.startTime + task.duration > start
+  );
   return {
     startX,
     endX: samples.length ? samples[samples.length - 1].x : startX,
@@ -239,7 +243,8 @@ const motion = await page.evaluate(async () => {
     startPassengerWheel,
     endPassengerWheel: passengerWheel && getComputedStyle(passengerWheel).transform,
     samples,
-    longTasks
+    longTasks,
+    longTasksOutsideSampleCount: allLongTasks.length - longTasks.length
   };
 });
 const intervals = motion.samples.slice(1).map((sample, index) => sample.t - motion.samples[index].t);
@@ -450,6 +455,27 @@ assert.equal(mobile.couplings, 85, "Couplings survive mobile resize");
 assert.equal(mobile.links, 85, "Repository links survive mobile resize");
 await page.screenshot({ path: resolve(artifacts, "train-mobile.png"), fullPage: false });
 
+// Separate visual recording for frame-by-frame inspection. It runs after the
+// measured performance sample so video encoding cannot contaminate FPS results.
+const visualContext = await browser.newContext({
+  viewport: { width: 1440, height: 900 },
+  deviceScaleFactor: 1,
+  recordVideo: { dir: artifacts, size: { width: 1440, height: 900 } }
+});
+const visualPage = await visualContext.newPage();
+await visualPage.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+await visualPage.waitForFunction(() =>
+  document.querySelectorAll("#repo-wagons .repo-carriage-unit").length === 85
+);
+await visualPage.waitForTimeout(3300);
+await visualPage.evaluate(() => {
+  const runway = document.getElementById("runway");
+  const top = runway.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo(0, top + 600);
+});
+await visualPage.waitForTimeout(4000);
+await visualContext.close();
+
 const performanceTarget = {
   targetFps: 60,
   minimumAverageFps: 58,
@@ -482,6 +508,8 @@ const report = {
     intervalsOver33ms: intervals.filter(value => value > 33).length,
     longTaskCount: baselineLongTasks.length,
     longTaskDurationMs: baselineLongTaskDuration,
+    longTasksOutsideSampleCount: motion.longTasksOutsideSampleCount,
+    sampleLongTasks: baselineLongTasks,
     maxNormalTrainDeltaCssPx: deltas.length ? Math.max(...deltas) : null,
     normalCruiseTrainDeltaCssPx: motion.endX - motion.startX,
     injected120msStallTrainDeltaCssPx: stallDelta
