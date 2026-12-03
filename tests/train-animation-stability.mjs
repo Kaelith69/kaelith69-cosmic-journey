@@ -21,7 +21,8 @@ assert.equal(count(/class="wheel-rot"/g, trainSvg), 340, "340 passenger wheel gr
 assert.equal(count(/href="#coach-bogie-art"/g, trainSvg), 170, "170 bogie symbol uses");
 assert.equal(count(/class="repo-carriage-coupler"/g, trainSvg), 85, "85 couplings");
 assert.equal(count(/<a href="https:\/\/github\.com\//g, trainSvg), 85, "85 repository links");
-assert.equal(count(/requestAnimationFrame\(loop\)/g, html), 1, "one train animation loop scheduling site");
+assert.equal(count(/function loop\(now\)/g, html), 1, "one train animation loop function");
+assert.equal(count(/requestAnimationFrame\(loop\)/g, html), 2, "one initial and one recursive RAF scheduling site");
 assert.match(html, /MAX_FRAME_DELTA_SECONDS\s*=\s*1\s*\/\s*30/, "long frame delta is capped");
 assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cruise displacement uses analytic integration");
 assert.doesNotMatch(html, /PASSENGER_SUSPENSION|Math\.sin\(worldTravelSvgX|locoSprung\.setAttribute|shadowLoco\.setAttribute/, "body oscillators removed");
@@ -129,7 +130,7 @@ await page.waitForFunction(() => {
   const rig = document.getElementById("train-rig");
   const wagons = document.getElementById("repo-wagons");
   return rig && wagons && wagons.querySelectorAll(".repo-carriage-unit").length === 85;
-}, { timeout: 30000 });
+}, null, { timeout: 30000 });
 
 // Let the one-shot page entry loader finish before timing the train.
 await page.waitForTimeout(3300);
@@ -174,7 +175,7 @@ const motion = await page.evaluate(async () => {
   const rig = document.getElementById("train-rig");
   const firstWheel = document.querySelector("#locomotive .engine-wheel");
   const wagons = document.getElementById("repo-wagons");
-  const lastCoach = wagons.querySelector(".repo-carriage-unit:last-of-type") || [...wagons.querySelectorAll(".repo-carriage-unit")].at(-1);
+  const lastCoach = [...wagons.querySelectorAll(".repo-carriage-unit")].at(-1);
   const passengerWheel = lastCoach && lastCoach.querySelector(".wheel-rot");
   const startX = getTranslateX();
   const startEngineWheel = firstWheel && firstWheel.getAttribute("transform");
