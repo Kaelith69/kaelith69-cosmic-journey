@@ -1593,16 +1593,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const COACH_EDGE_BLEED = 16;
   const TRACK_TIE_PITCH = 32;
   const RAD_TO_DEG = 180 / Math.PI;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
   const passengerWheelRotationGroups = new Map();
 
-  const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(el => {
-    const cx = Number(el.dataset.cx);
-    const cy = Number(el.dataset.cy);
-    const r = Number(el.dataset.r);
-    return {
-      el, cx, cy, r, lastAngleText: null,
-      transformPrefix: `translate(${cx}, ${cy}) rotate(`
-    };
+  // Keep wheel placement and scaling on the outer SVG group. Rotate only a
+  // small nested group so Chromium can composite the wheel independently.
+  function createWheelSpinLayer(outerEl, className) {
+    const spinEl = document.createElementNS(SVG_NS, 'g');
+    spinEl.setAttribute('class', className);
+    spinEl.style.transformBox = 'fill-box';
+    spinEl.style.transformOrigin = 'center';
+    while (outerEl.firstChild) spinEl.appendChild(outerEl.firstChild);
+    outerEl.appendChild(spinEl);
+    return spinEl;
+  }
+
+  const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
+    const cx = Number(outerEl.dataset.cx);
+    const cy = Number(outerEl.dataset.cy);
+    const r = Number(outerEl.dataset.r);
+    const el = createWheelSpinLayer(outerEl, 'engine-wheel-spin');
+    el.style.willChange = 'transform';
+    return { el, cx, cy, r, lastAngleText: null };
   });
 
   let cumulativeCoachWidth = 0;
@@ -1644,10 +1656,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           passengerWheelRotationGroups.set(r, rotationGroup);
         }
 
+        const spinEl = createWheelSpinLayer(wheel, 'wheel-spin');
         return {
-          el: wheel, rotationGroup,
-          transformPrefix: `translate(${cx}, ${cy}) scale(${(1.62 / scaleX).toFixed(6)}, 1.5) rotate(`,
-          lastAngleText: null
+          el: spinEl, rotationGroup,
+          lastAngleText: null,
+          isPromoted: false
         };
       })
     };
@@ -1780,12 +1793,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     for (const unit of repoCarriageUnits) {
       const left = repoSvgLeft + (unit.boundsLeft - REPO_VIEWBOX_MIN_X) * repoSvgScale;
       const right = repoSvgLeft + (unit.boundsRight - REPO_VIEWBOX_MIN_X) * repoSvgScale;
-      if (right < -240 || left > viewportWidth + 240) continue;
+      if (right < -240 || left > viewportWidth + 240) {
+        for (const wheel of unit.wheels) {
+          if (wheel.isPromoted) {
+            wheel.el.style.willChange = 'auto';
+            wheel.isPromoted = false;
+          }
+        }
+        continue;
+      }
 
       for (const wheel of unit.wheels) {
+        if (!wheel.isPromoted) {
+          wheel.el.style.willChange = 'transform';
+          wheel.isPromoted = true;
+        }
         const angleText = wheel.rotationGroup.angleText;
         if (angleText !== wheel.lastAngleText) {
-          wheel.el.setAttribute('transform', `${wheel.transformPrefix}${angleText})`);
+          wheel.el.style.transform = `rotate(${angleText}deg)`;
           wheel.lastAngleText = angleText;
         }
       }
@@ -1795,7 +1820,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const angle = (((worldTravelSvgX / wheel.r) * RAD_TO_DEG) % 360 + 360) % 360;
       const angleText = angle.toFixed(2);
       if (angleText !== wheel.lastAngleText) {
-        wheel.el.setAttribute('transform', `${wheel.transformPrefix}${angleText})`);
+        wheel.el.style.transform = `rotate(${angleText}deg)`;
         wheel.lastAngleText = angleText;
       }
     }
