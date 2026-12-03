@@ -1918,7 +1918,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
             wheel.animation.currentTime = wheelPhaseTime(wheel.r, worldTravelSvgX);
           }
           wheel.animation.updatePlaybackRate(lastWheelPlaybackRate);
-          wheel.animation.play();
+          if (!document.hidden && runwayInView) wheel.animation.play();
         }
       }
     }
