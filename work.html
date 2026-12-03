@@ -1584,24 +1584,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const repoWagons = document.getElementById('repo-wagons');
   const railwayTrack = document.querySelector('.railway-track');
   const railwayTies = document.querySelector('.railway-ties');
-  const locoSprung = document.getElementById('loco-sprung');
-  const shadowLoco = document.getElementById('shadow-loco');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const SVG_W = 920;
   const COACH_HORIZONTAL_SCALE = 4;
   const COACH_GAP = 16;
   const COACH_EDGE_BLEED = 16;
   const TRACK_TIE_PITCH = 32;
-  const PASSENGER_SUSPENSION_TIE_PERIODS = 4;
-  const PASSENGER_SUSPENSION_AMPLITUDE = 0.24;
-  const PASSENGER_SUSPENSION_PHASE_PER_UNIT =
-    (2 * Math.PI) / (TRACK_TIE_PITCH * PASSENGER_SUSPENSION_TIE_PERIODS);
   const RAD_TO_DEG = 180 / Math.PI;
   const passengerWheelRotationGroups = new Map();
 
-  const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(el => ({
-    el, cx: Number(el.dataset.cx), cy: Number(el.dataset.cy), r: Number(el.dataset.r)
-  }));
+  const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(el => {
+    const cx = Number(el.dataset.cx);
+    const cy = Number(el.dataset.cy);
+    const r = Number(el.dataset.r);
+    return {
+      el, cx, cy, r, lastAngleText: null,
+      transformPrefix: `translate(${cx}, ${cy}) rotate(`
+    };
+  });
 
   let cumulativeCoachWidth = 0;
   const repoCarriageUnits = [...repoWagons.querySelectorAll('.repo-carriage-unit')].map((el, index) => {
@@ -1627,8 +1627,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     } catch (_) {}
     return {
       el, bodyX, bodyWidth, scaleX, xOffset, boundsLeft, boundsRight,
-      spring: el.querySelector('[id^="repo-carriage-sprung-"]'),
-      shadow: el.querySelector('.repo-carriage-shadow'),
       label: el.querySelector('.repo-coach-label'),
       wheels: [...el.querySelectorAll('.wheel-rot')].map(wheel => {
         const cx = Number(wheel.dataset.cx);
@@ -1649,9 +1647,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           transformPrefix: `translate(${cx}, ${cy}) scale(${(1.62 / scaleX).toFixed(6)}, 1.5) rotate(`,
           lastAngleText: null
         };
-      }),
-      lastSpringTransform: null,
-      lastShadowTransform: null
+      })
     };
   });
   // Fix coach spacing once. No per-frame horizontal slack is applied, so all
@@ -1695,9 +1691,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let trainTravelDistance = 1, runwayDocumentTop = 0, runwayScrollable = 1;
   let currentProgress = 0, prevScreenX = null, lastTrainTransform = '';
   let lastRailwayTiesTransform = '';
-  let worldTravelSvgX = 0, lastWorldSvgX = 0, prevVel = 0, smoothedVel = 0, smoothedAccel = 0;
+  let worldTravelSvgX = 0;
   const MIN_SCROLL_CATCHUP_DURATION = 0.22;
   const MAX_SCROLL_CATCHUP_SPEED = 750;
+  const MAX_FRAME_DELTA_SECONDS = 1 / 30;
   const autoCruiseVel = 155;
   let lastScrollTime = -Infinity, wasAutoCruising = true;
   let scrollCatchUpOffset = 0;
@@ -1730,7 +1727,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // Apply dimensions only after geometry reads are complete.
     repoWagons.style.height = `${repoSvgHeight}px`;
     runway.style.height = `${runwayHeight}px`;
-    if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', rigScale.toFixed(4));
+    // Use the same full precision scale for the CSS sleeper pitch and JS wrap distance.
+    if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', String(rigScale));
   }
 
   function getScrollProgress() {
@@ -1761,10 +1759,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       lastTrainTransform = transform;
     }
 
+    // One world-distance accumulator drives coach wheels, locomotive wheels and track ties.
+    // Manual scrolling derives distance from the train's screen displacement; automatic
+    // cruising derives it from the same timestamp-based velocity used for train position.
     if (isAutoCruising) worldTravelSvgX += cruiseVelocity * dt;
     else worldTravelSvgX += deltaScreenX * svgScale;
-    const deltaSvgX = worldTravelSvgX - lastWorldSvgX;
-    lastWorldSvgX = worldTravelSvgX;
 
     if (railwayTies) {
       const pitch = TRACK_TIE_PITCH * rigScale;
@@ -1776,33 +1775,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       }
     }
 
-    const rawVelocity = dt > 0 ? deltaSvgX / dt : 0;
-    smoothedVel += (rawVelocity - smoothedVel) * (1 - Math.exp(-14 * dt));
-    const rawAcceleration = dt > 0 ? (smoothedVel - prevVel) / dt : 0;
-    prevVel = smoothedVel;
-    smoothedAccel += (rawAcceleration - smoothedAccel) * (1 - Math.exp(-10 * dt));
-
-    const speedFactor = clamp(Math.abs(smoothedVel) / 550, 0, 1);
-    // Suspension follows the same travelled-distance state as the wheels.
-    // One gentle cycle spans four sleeper pitches and reverses naturally with the train.
-    const passengerSuspensionPhase = worldTravelSvgX * PASSENGER_SUSPENSION_PHASE_PER_UNIT;
-    const pitchDeg = clamp(-smoothedAccel * 0.00028, -0.55, 0.55);
-    const bounceY = Math.sin(worldTravelSvgX * 0.38) * 0.42 * speedFactor;
-    locoSprung.setAttribute('transform',
-      `translate(0, ${bounceY.toFixed(2)}) rotate(${pitchDeg.toFixed(3)}, 460, 168)`);
-
-    const sunShiftX = ((screenX / Math.max(1, viewportWidth)) - 0.5) * 14;
-    if (shadowLoco) {
-      shadowLoco.setAttribute('transform',
-        `translate(${sunShiftX.toFixed(2)}, 0) scale(1, ${(1 - bounceY * 0.14).toFixed(3)})`);
-    }
-
     const repoSvgLeft = screenX - repoWagonsWidth;
-    const passengerBounceY = Math.sin(passengerSuspensionPhase) *
-      PASSENGER_SUSPENSION_AMPLITUDE * speedFactor;
-    const passengerSpringTransform = `translate(0, ${passengerBounceY.toFixed(3)})`;
-    const passengerShadowTransform =
-      `translate(${sunShiftX.toFixed(2)}, ${(passengerBounceY * 0.35).toFixed(3)})`;
 
     // Calculate one angular phase per effective wheel radius, not once per wheel.
     for (const rotationGroup of passengerWheelRotationGroups.values()) {
@@ -1815,15 +1788,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const right = repoSvgLeft + (unit.boundsRight - REPO_VIEWBOX_MIN_X) * repoSvgScale;
       if (right < -240 || left > viewportWidth + 240) continue;
 
-      if (unit.spring && unit.lastSpringTransform !== passengerSpringTransform) {
-        unit.spring.setAttribute('transform', passengerSpringTransform);
-        unit.lastSpringTransform = passengerSpringTransform;
-      }
-      if (unit.shadow && unit.lastShadowTransform !== passengerShadowTransform) {
-        unit.shadow.setAttribute('transform', passengerShadowTransform);
-        unit.lastShadowTransform = passengerShadowTransform;
-      }
-
       for (const wheel of unit.wheels) {
         const angleText = wheel.rotationGroup.angleText;
         if (angleText !== wheel.lastAngleText) {
@@ -1834,9 +1798,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     }
 
     for (const wheel of driveWheels) {
-      const angle = (((worldTravelSvgX / wheel.r) * 180 / Math.PI) % 360 + 360) % 360;
-      wheel.el.setAttribute('transform',
-        `translate(${wheel.cx}, ${wheel.cy}) rotate(${angle.toFixed(2)})`);
+      const angle = (((worldTravelSvgX / wheel.r) * RAD_TO_DEG) % 360 + 360) % 360;
+      const angleText = angle.toFixed(2);
+      if (angleText !== wheel.lastAngleText) {
+        wheel.el.setAttribute('transform', `${wheel.transformPrefix}${angleText})`);
+        wheel.lastAngleText = angleText;
+      }
     }
   }
 
@@ -1866,8 +1833,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   function loop(now) {
     animationFrameId = null;
     if (document.hidden || !runwayInView) return;
-    const dt = Math.max(0, (now - prevTime) / 1000);
+    const elapsedSeconds = Math.max(0, (now - prevTime) / 1000);
     prevTime = now;
+    // Do not convert a main-thread stall into a multi-frame positional jump.
+    // The same capped delta drives train progress, wheel distance and scroll catch-up.
+    const dt = Math.min(elapsedSeconds, MAX_FRAME_DELTA_SECONDS);
     const targetProgress = getScrollProgress();
     const recentlyScrolled = (now - lastScrollTime) < 600;
     const catchUpActive =
