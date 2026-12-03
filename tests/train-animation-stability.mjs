@@ -266,21 +266,6 @@ const motion = await page.evaluate(async () => {
     longTasksOutsideSampleCount: allLongTasks.length - longTasks.length
   };
 });
-const motionDiagnostic = await page.evaluate(() => {
-  const layer = document.getElementById("train-motion-layer");
-  const animations = layer.getAnimations();
-  const animation = animations[0];
-  return {
-    transform: getComputedStyle(layer).transform,
-    animationCount: animations.length,
-    playState: animation?.playState ?? null,
-    currentTime: animation?.currentTime ?? null,
-    startTime: animation?.startTime ?? null,
-    playbackRate: animation?.playbackRate ?? null,
-    timing: animation?.effect?.getComputedTiming?.() ?? null
-  };
-});
-console.log("MOTION_DIAGNOSTIC", JSON.stringify({ startX: motion.startX, endX: motion.endX, ...motionDiagnostic }));
 const intervals = motion.samples.slice(1).map((sample, index) => sample.t - motion.samples[index].t);
 const sorted = [...intervals].sort((a, b) => a - b);
 const percentile = (values, p) => values.length ? values[Math.min(values.length - 1, Math.floor((values.length - 1) * p))] : null;
@@ -428,7 +413,6 @@ assert.ok(!traceSummary.available || traceSummary.trainMotionPaintCount <= 4,
 // does not expose Emulation.setPageVisibilityState in every supported build.
 const visibilityProbe = await page.evaluate(async () => {
   const rig = document.getElementById("train-motion-layer");
-  const layer = rig;
   const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
   let hidden = false;
   try {
@@ -436,37 +420,26 @@ const visibilityProbe = await page.evaluate(async () => {
   } catch (error) {
     return { supported: false, reason: String(error) };
   }
-  const readState = () => {
-    const animation = layer.getAnimations()[0];
-    return {
-      x: readX(),
-      playState: animation?.playState ?? null,
-      pending: animation?.pending ?? null,
-      currentTime: animation?.currentTime ?? null,
-      startTime: animation?.startTime ?? null,
-      playbackRate: animation?.playbackRate ?? null
-    };
-  };
-  const before = readState();
+  const before = readX();
   hidden = true;
   document.dispatchEvent(new Event("visibilitychange"));
   // Allow the browser to finish the one in flight compositor frame and apply pause.
   await new Promise(resolveWait => setTimeout(resolveWait, 40));
-  const pauseSettled = readState();
+  const pauseSettled = readX();
   await new Promise(resolveWait => setTimeout(resolveWait, 100));
-  const whileHidden = readState();
+  const whileHidden = readX();
   hidden = false;
   document.dispatchEvent(new Event("visibilitychange"));
   await new Promise(resolveWait => setTimeout(resolveWait, 180));
-  const afterResume = readState();
+  const afterResume = readX();
   return { supported: true, before, pauseSettled, whileHidden, afterResume };
 });
 if (visibilityProbe.supported) {
-  assert.ok(Math.abs(visibilityProbe.pauseSettled.x - visibilityProbe.before.x) < 10,
+  assert.ok(Math.abs(visibilityProbe.pauseSettled - visibilityProbe.before) < 10,
     "Visibility pause permits at most one final in flight compositor frame");
-  assert.ok(Math.abs(visibilityProbe.whileHidden.x - visibilityProbe.pauseSettled.x) < 0.1,
+  assert.ok(Math.abs(visibilityProbe.whileHidden - visibilityProbe.pauseSettled) < 0.1,
     "Train remains stationary after the visibility pause settles");
-  assert.ok(visibilityProbe.afterResume.x > visibilityProbe.whileHidden.x,
+  assert.ok(visibilityProbe.afterResume > visibilityProbe.whileHidden,
     "Train resumes without a position reset");
 }
 
