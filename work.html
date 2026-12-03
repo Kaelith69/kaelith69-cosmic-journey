@@ -106,12 +106,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   z-index: 1;
 }
 
+.train-motion-layer{
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  overflow: hidden;
+  contain: paint;
+  isolation: isolate;
+  will-change: transform;
+  pointer-events: none;
+}
 .train-wheel-overlay{
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  will-change: transform;
 }
 .train-wheel-overlay-item{
   position: absolute;
@@ -131,8 +143,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   aspect-ratio: 920 / 250;
   flex: 0 0 auto;
   z-index: 2;
-  /* Profiling showed this moving parent was repainted and layerized every frame. */
-  will-change: transform;
+  pointer-events: auto;
 }
 .train-rig > .locomotive-svg{
   display: block;
@@ -287,7 +298,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <div class="runway" id="runway">
   <div class="stage">
     <div class="corridor">
-      <div class="train-rig" id="train-rig">
+      <div class="train-motion-layer" id="train-motion-layer">
+        <div class="train-rig" id="train-rig">
         <svg id="repo-wagons" xmlns="http://www.w3.org/2000/svg" viewBox="-78896 -180 78896 430" role="group" aria-label="85 GitHub repositories shown as connected Indian Railways passenger coaches" preserveAspectRatio="xMinYMax meet">
 <defs>
 <linearGradient id="coach-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cbcc"/><stop offset=".32" stop-color="#b5b8ba"/><stop offset=".78" stop-color="#a4a8aa"/><stop offset="1" stop-color="#8d9295"/></linearGradient>
@@ -1341,6 +1353,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </g>
 </g>
 </svg>
+        </div>
       </div>
 
       <!-- Continuous Sleeper & Steel Rail -->
@@ -1555,12 +1568,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   'use strict';
   const runway = document.getElementById('runway');
   const corridor = document.querySelector('.corridor');
+  const trainMotionLayer = document.getElementById('train-motion-layer');
   const trainRig = document.getElementById('train-rig');
   const repoWagons = document.getElementById('repo-wagons');
   const coachWheelArt = repoWagons.querySelector('#coach-wheel-art');
   const wheelOverlay = document.createElement('div');
   wheelOverlay.className = 'train-wheel-overlay';
-  corridor.appendChild(wheelOverlay);
+  trainMotionLayer.appendChild(wheelOverlay);
   const railwayTrack = document.querySelector('.railway-track');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const SVG_W = 920;
@@ -1648,12 +1662,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
 
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
-    const cx = Number(outerEl.dataset.cx);
-    const cy = Number(outerEl.dataset.cy);
     const r = Number(outerEl.dataset.r);
     const el = createWheelSpinLayer(outerEl, 'engine-wheel-spin', 24);
     el.style.willChange = 'transform';
-    return { el, cx, cy, r, lastAngleText: null };
+    return { el, r, lastAngleText: null };
   });
 
   let cumulativeCoachWidth = 0;
@@ -1804,8 +1816,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const screenX = trainTravelDistance * progress;
     const transform = `translate3d(${screenX.toFixed(3)}px, 0, 0)`;
     if (transform !== lastTrainTransform) {
-      trainRig.style.transform = transform;
-      wheelOverlay.style.transform = transform;
+      trainMotionLayer.style.transform = transform;
       lastTrainTransform = transform;
     }
 
