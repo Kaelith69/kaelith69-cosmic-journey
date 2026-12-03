@@ -106,16 +106,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   z-index: 1;
 }
 
-.train-motion-layer{
+.train-motion-viewport{
   position: absolute;
   inset: 0;
   z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
   overflow: hidden;
   contain: paint;
   isolation: isolate;
+  pointer-events: none;
+}
+.train-motion-layer{
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
   will-change: transform;
   pointer-events: none;
 }
@@ -137,11 +142,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   transform-origin: center;
 }
 .train-rig{
-  position: relative;
+  position: absolute;
+  left: 0;
+  bottom: 0;
   isolation: isolate;
   width: min(550px, 37vw);
   aspect-ratio: 920 / 250;
-  flex: 0 0 auto;
   z-index: 2;
   pointer-events: auto;
 }
@@ -298,8 +304,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <div class="runway" id="runway">
   <div class="stage">
     <div class="corridor">
-      <div class="train-motion-layer" id="train-motion-layer">
-        <div class="train-rig" id="train-rig">
+      <div class="train-motion-viewport">
+        <div class="train-motion-layer" id="train-motion-layer">
+          <div class="train-rig" id="train-rig">
         <svg id="repo-wagons" xmlns="http://www.w3.org/2000/svg" viewBox="-78896 -180 78896 430" role="group" aria-label="85 GitHub repositories shown as connected Indian Railways passenger coaches" preserveAspectRatio="xMinYMax meet">
 <defs>
 <linearGradient id="coach-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cbcc"/><stop offset=".32" stop-color="#b5b8ba"/><stop offset=".78" stop-color="#a4a8aa"/><stop offset="1" stop-color="#8d9295"/></linearGradient>
@@ -1353,6 +1360,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </g>
 </g>
 </svg>
+          </div>
         </div>
       </div>
 
@@ -1795,6 +1803,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const runwayRect = runway.getBoundingClientRect();
     runwayDocumentTop = runwayRect.top + window.scrollY;
     runwayScrollable = Math.max(1, runwayHeight - viewportHeight);
+
+    // Give the moving scene enough width for the complete train to clear the
+    // stationary viewport at both ends. The viewport itself never translates.
+    trainMotionLayer.style.width = `${trainTravelDistance + rigWidth}px`;
 
     // Apply dimensions only after geometry reads are complete.
     repoWagons.style.height = `${repoSvgHeight}px`;
