@@ -243,6 +243,48 @@ assert.ok(Math.max(...deltas) < 30, "No oversized train position jump during nor
 const baselineLongTasks = motion.longTasks;
 const baselineLongTaskDuration = baselineLongTasks.reduce((sum, task) => sum + task.duration, 0);
 
+// Diagnostic A/B: suppress only wheel transform writes for a short sample.
+// Train translation, track movement and the rest of the page remain active.
+// This identifies whether SVG wheel mutations are responsible for the train paint cost.
+const wheelRotationDiagnostic = await page.evaluate(async () => {
+  const rig = document.getElementById("train-rig");
+  const originalSetAttribute = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function(name, value) {
+    const isWheel = this.classList &&
+      (this.classList.contains("wheel-rot") || this.classList.contains("engine-wheel"));
+    if (name === "transform" && isWheel) return;
+    return originalSetAttribute.call(this, name, value);
+  };
+  try {
+    const samples = [];
+    const started = performance.now();
+    await new Promise(resolveSamples => {
+      function sample(now) {
+        samples.push(now);
+        if (now - started < 3000) requestAnimationFrame(sample);
+        else resolveSamples();
+      }
+      requestAnimationFrame(sample);
+    });
+    const intervals = samples.slice(1).map((value, index) => value - samples[index]);
+    const sorted = [...intervals].sort((a, b) => a - b);
+    const mean = intervals.reduce((sum, value) => sum + value, 0) / Math.max(1, intervals.length);
+    const percentile = p => sorted.length
+      ? sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p))]
+      : null;
+    return {
+      sampleCount: samples.length,
+      durationMs: samples.length ? samples[samples.length - 1] - samples[0] : 0,
+      averageFps: mean ? 1000 / mean : null,
+      p95FrameIntervalMs: percentile(0.95),
+      p99FrameIntervalMs: percentile(0.99),
+      trainAdvanced: new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41 > 0
+    };
+  } finally {
+    Element.prototype.setAttribute = originalSetAttribute;
+  }
+});
+
 // Exercise slow scrolling, a single large scroll jump, backlog consumption and cruise resumption.
 const scrollScenarios = await page.evaluate(async () => {
   const rig = document.getElementById("train-rig");
@@ -467,6 +509,7 @@ const report = {
     normalCruiseTrainDeltaCssPx: motion.endX - motion.startX,
     injected120msStallTrainDeltaCssPx: stallDelta
   },
+  wheelRotationDiagnostic,
   initialTrainX,
   structure,
   scrollScenarios,
