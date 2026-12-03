@@ -398,8 +398,9 @@ try {
   } else {
     traceSummary = { available: false, reason: "Chromium returned no trace stream." };
   }
-  await session.detach();
+  try { await session.detach(); } catch {}
 } catch (error) {
+  console.error("TRACE_CAPTURE_ERROR", String(error));
   traceSummary = { available: false, reason: String(error) };
 }
 assert.ok(traceSummary.available, "Chromium compositor trace is available for regression checks");
