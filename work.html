@@ -131,8 +131,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   aspect-ratio: 920 / 250;
   flex: 0 0 auto;
   z-index: 2;
-  /* Profiling showed this moving parent was repainted and layerized every frame. */
-  will-change: transform;
 }
 .train-rig > .locomotive-svg{
   display: block;
@@ -143,6 +141,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   height: 100%;
   max-width: none;
   overflow: visible;
+  /* Move the locomotive independently so its pixels are composited, not repainted. */
+  will-change: transform;
 }
 .train-rig #repo-wagons{
   position: absolute;
@@ -155,6 +155,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   overflow: visible;
   pointer-events: auto;
   display: block;
+  /* The 85 coach SVG is a separate moving surface, not part of the small rig layer. */
+  will-change: transform;
 }
 /* Railway Track Bed scaled dynamically via --rail-scale to lock rail head at SVG Y=224 */
 .railway-track{
@@ -1804,7 +1806,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const screenX = trainTravelDistance * progress;
     const transform = `translate3d(${screenX.toFixed(3)}px, 0, 0)`;
     if (transform !== lastTrainTransform) {
-      trainRig.style.transform = transform;
+      // The locomotive and 85 coach SVG are separate compositor surfaces.
+      // Moving the small wrapper forced the oversized wagon SVG to repaint.
+      trainRig.querySelector('.locomotive-svg').style.transform = transform;
+      repoWagons.style.transform = transform;
       wheelOverlay.style.transform = transform;
       lastTrainTransform = transform;
     }
