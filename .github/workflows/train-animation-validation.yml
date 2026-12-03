@@ -3,6 +3,7 @@ name: Validate train animation
 on:
   push:
     branches:
+      - main
       - fix/train-animation-stability-20261203
   pull_request:
     branches:
