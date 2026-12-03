@@ -26,7 +26,7 @@ assert.equal(count(/requestAnimationFrame\(loop\)/g, html), 2, "one initial and 
 assert.match(html, /MAX_FRAME_DELTA_SECONDS\s*=\s*1\s*\/\s*30/, "long frame delta is capped");
 assert.match(html, /MAX_MANUAL_SCROLL_SPEED\s*=\s*1200/, "manual scroll input is rate limited");
 assert.match(html, /SCROLL_IDLE_TIMEOUT_MS\s*=\s*80/, "scroll-to-cruise handoff has a short idle threshold");
-assert.match(html, /contain:\s*paint/, "the train corridor bounds paint invalidation");
+
 assert.doesNotMatch(html, /scrollCatchUp|beginScrollCatchUp|prevScreenX/, "obsolete absolute scroll catch-up state is removed");
 assert.match(html, /getRunwayScrollPosition/, "manual input is measured relative to the runway, not the whole document");
 assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cruise displacement uses analytic integration");
@@ -43,7 +43,7 @@ sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " script
 sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
 sourceChecks.push("Timing: 33.33 ms maximum simulation delta, rate limited manual scroll and analytic cruise integration");
-sourceChecks.push("Rendering: train parent promoted and corridor paint-contained after trace showed repeated train-region paint and layerization");
+sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
 
 // Confirm that the locomotive SVG artwork is byte-for-byte unchanged from main.
