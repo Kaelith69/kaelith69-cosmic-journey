@@ -118,11 +118,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   transform-origin: center;
   pointer-events: none;
 }
-.train-wheel-overlay-item .wheel-spin{
+.train-wheel-rotator{
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+}
+.train-wheel-rotator > .wheel-spin{
   display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
-  transform-box: fill-box;
-  transform-origin: center;
 }
 .train-rig{
   position: relative;
@@ -1634,22 +1639,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     wrapper.style.width = `${localBox.width}px`;
     wrapper.style.height = `${localBox.height}px`;
 
+    const rotator = document.createElement('div');
+    rotator.className = 'train-wheel-rotator';
+
     const spinEl = document.createElementNS(SVG_NS, 'svg');
     spinEl.setAttribute('class', 'wheel-spin');
     spinEl.setAttribute('viewBox', `${localBox.x} ${localBox.y} ${localBox.width} ${localBox.height}`);
     spinEl.setAttribute('preserveAspectRatio', 'none');
-    spinEl.style.width = `${localBox.width}px`;
-    spinEl.style.height = `${localBox.height}px`;
-    spinEl.style.transformBox = 'fill-box';
-    spinEl.style.transformOrigin = 'center';
 
     const artClone = coachWheelArt.cloneNode(true);
     artClone.removeAttribute('id');
     spinEl.appendChild(artClone);
-    wrapper.appendChild(spinEl);
+    rotator.appendChild(spinEl);
+    wrapper.appendChild(rotator);
     wheelOverlay.appendChild(wrapper);
     sourceEl.style.visibility = 'hidden';
-    return { wrapper, el: spinEl, localBox };
+    return { wrapper, rotator, localBox };
   }
 
   function updateWheelOverlayGeometry() {
@@ -1727,7 +1732,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         // after the wheel's 1.5 vertical scale: (14.5 + 0.45) * 1.5 = 22.425.
         const overlay = createPassengerWheelOverlay(wheel);
         return {
-          el: overlay.el,
+          rotator: overlay.rotator,
           wrapper: overlay.wrapper,
           sourceEl: wheel,
           localBox: overlay.localBox,
@@ -1913,7 +1918,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           wheel.wrapper.style.display = 'block';
           wheel.isVisible = true;
           if (!wheel.animation) {
-            wheel.animation = createWheelRotationAnimation(wheel.el, wheel.r, worldTravelSvgX);
+            wheel.animation = createWheelRotationAnimation(wheel.rotator, wheel.r, worldTravelSvgX);
           } else {
             wheel.animation.currentTime = wheelPhaseTime(wheel.r, worldTravelSvgX);
           }
