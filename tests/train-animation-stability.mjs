@@ -34,7 +34,10 @@ assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its
 assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating wheel has an independent SVG viewport");
 assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through a compositable CSS transform");
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
-assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "profile guided train compositor promotion is enabled");
+assert.match(html, /\.train-rig\s*>\s*\.locomotive-svg\s*\{[^}]*will-change:\s*transform/s, "locomotive SVG has its own compositor surface");
+assert.match(html, /\.train-rig\s+#repo-wagons\s*\{[^}]*will-change:\s*transform/s, "passenger coach SVG has its own compositor surface");
+assert.match(html, /locomotiveSvg\.style\.transform = transform[\s\S]*repoWagons\.style\.transform = transform/, "both SVG surfaces receive the same train translation");
+assert.doesNotMatch(html, /trainRig\.style\.transform\s*=\s*transform/, "the oversized coach SVG is not moved through the small parent wrapper");
 assert.match(html, /const measurements = \[\]/, "wheel overlay geometry reads are collected before style writes");
 assert.match(html, /for \(const item of measurements\)/, "wheel overlay geometry writes run in a separate batch");
 assert.match(html, /resizeFrameId = requestAnimationFrame/, "resize geometry work is coalesced to one animation frame");
@@ -56,7 +59,7 @@ sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " script
 sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
 sourceChecks.push("Timing: variable frame delta with 100 ms safety cap, rate limited manual scroll and analytic cruise integration");
-sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
+sourceChecks.push("Rendering architecture: locomotive and oversized passenger coach SVGs move as independent compositor surfaces");
 sourceChecks.push("Page optimization: deferred scripts, batched wheel geometry, coalesced resize work and deduplicated repository requests");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
 sourceChecks.push("Wheels: passenger artwork shares one persistent overlay layer; visible wheel art is shown without per wheel layer promotion");
