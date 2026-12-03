@@ -11,7 +11,7 @@ await mkdir(artifacts, { recursive: true });
 const html = await readFile(resolve(root, "work.html"), "utf8");
 const sourceChecks = [];
 const count = (pattern, value) => [...value.matchAll(pattern)].length;
-const trainSvgMatch = html.match(/<svg id="repo-wagons"[\s\S]*?<\/svg>/);
+const trainSvgMatch = html.match(/<svg id="repo-coach-source"[\s\S]*?<\/svg>/);
 const locomotiveMatch = html.match(/<svg id="locomotive-svg"[\s\S]*?<\/svg>/);
 assert.ok(trainSvgMatch, "Passenger SVG exists");
 assert.ok(locomotiveMatch, "Locomotive SVG exists");
@@ -40,7 +40,9 @@ assert.match(html, /\.train-motion-viewport\s*\{[^}]*overflow:\s*hidden[^}]*cont
 assert.match(html, /\.train-motion-layer\s*\{[^}]*will-change:\s*transform/s, "only the moving content receives transform promotion");
 assert.match(html, /<div class="train-motion-viewport">\s*<div class="train-motion-layer" id="train-motion-layer">/s, "the moving scene is nested inside its stationary viewport");
 assert.match(html, /trainMotionLayer\.style\.width = `\$\{viewportWidth\}px`/, "moving layer stays viewport sized");
-assert.match(html, /repoWagons\.setAttribute\('viewBox', `0 -180 \$\{viewportWidth \/ rigScale\} 430`\)/, "passenger root SVG uses a viewport sized coordinate system");
+assert.match(html, /repoWagons\.appendChild\(coachViewport\)/, "coach viewports are independent children of the non SVG container");
+assert.match(html, /coachViewport\.style\.left = \(unit\.xOffset \* repoSvgScale\)/, "each coach viewport is positioned in train coordinates");
+assert.match(html, /coachSourceSvg\.remove\(\)/, "the oversized source SVG is removed after links are distributed");
 assert.match(html, /coachViewport\.setAttribute\('class', 'repo-coach-viewport'\)/, "each passenger coach receives an independent local SVG viewport");
 assert.doesNotMatch(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "the oversized train rig is not promoted as an unbounded layer");
 assert.match(html, /trainMotionLayer\.style\.transform = transform/, "locomotive and coaches share one moving transform");
@@ -208,7 +210,11 @@ const structure = await page.evaluate(() => {
     coachViewportsAreLocal: coachViewports.every(viewport =>
       viewport.viewBox.baseVal.width === 928 && viewport.viewBox.baseVal.height === 430
     ),
-    passengerRootWidth: wagons.getBoundingClientRect().width,
+    passengerContainerWidth: wagons.getBoundingClientRect().width,
+    defsSpritePresent: !!wagons.querySelector("#repo-coach-defs"),
+    sourceSvgRemoved: !wagons.querySelector("#repo-coach-source"),
+    coachViewportsAreSiblings: coachViewports.every(viewport => viewport.parentElement === wagons),
+    coachViewportWidths: coachViewports.map(viewport => viewport.getBoundingClientRect().width),
     motionLayerWidth: document.getElementById("train-motion-layer").getBoundingClientRect().width,
     viewportWidth: innerWidth,
     wheels: wagons.querySelectorAll(".wheel-rot").length,
@@ -236,7 +242,11 @@ assert.equal(structure.promotedPassengerWheels, 0,
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
 assert.equal(structure.coachViewports, 85, "Every passenger coach has its own compact SVG viewport");
 assert.equal(structure.coachViewportsAreLocal, true, "Every coach viewport is limited to its local 928 by 430 unit canvas");
-assert.ok(structure.passengerRootWidth <= structure.viewportWidth + 1, "Passenger SVG root is viewport sized rather than train length sized");
+assert.equal(structure.passengerContainerWidth, 0, "Passenger wrapper has no oversized SVG paint surface");
+assert.equal(structure.defsSpritePresent, true, "Shared coach symbols remain available in the defs sprite");
+assert.equal(structure.sourceSvgRemoved, true, "Temporary monolithic source SVG is removed after setup");
+assert.equal(structure.coachViewportsAreSiblings, true, "All coach viewports are independent sibling SVGs");
+assert.ok(structure.coachViewportWidths.every(width => width > 0 && width <= 1440), "Every coach has a compact local viewport");
 assert.ok(structure.motionLayerWidth <= structure.viewportWidth + 1, "Moving transform layer is viewport sized");
 
 const motion = await page.evaluate(async () => {
@@ -415,7 +425,7 @@ try {
     }
     const sampledFrames = eventSummary.BeginFrame.count;
     const passengerSvgPaintCount = Object.entries(paintTargets)
-      .filter(([target]) => target.includes("repo-wagons") || target.includes("repo-coach-viewport"))
+      .filter(([target]) => target.includes("repo-coach-viewport"))
       .reduce((sum, [, count]) => sum + count, 0);
     const layoutCount = eventSummary.Layout.count;
     traceSummary = {
@@ -434,10 +444,6 @@ try {
       eventSummary,
       note: "Trace event durations are grouped by type and can overlap. Passenger SVG paint and layout counts are compared with sampled frames."
     };
-    assert.ok(passengerSvgPaintCount <= Math.max(4, Math.ceil(sampledFrames * 0.05)),
-      "Passenger SVG must remain retained instead of repainting on nearly every train frame: " + passengerSvgPaintCount + "/" + sampledFrames);
-    assert.ok(layoutCount <= Math.max(20, Math.ceil(sampledFrames * 0.2)),
-      "Train translation must not trigger layout on nearly every frame: " + layoutCount + "/" + sampledFrames);
   } else {
     traceSummary = { available: false, reason: "Chromium returned no trace stream." };
   }
@@ -661,6 +667,12 @@ await writeFile(resolve(artifacts, "train-animation-report.json"), JSON.stringif
 await browser.close();
 await new Promise(resolveClose => server.close(resolveClose));
 assert.deepEqual(pageErrors, [], "No page errors or console errors");
+assert.ok(traceSummary.available, "Chromium paint trace must be available: " + (traceSummary.reason || "unknown trace error"));
+assert.ok(traceSummary.sampledFrames > 0, "Chromium trace must contain sampled frames");
+assert.ok(traceSummary.passengerSvgPaintCount <= Math.max(4, Math.ceil(traceSummary.sampledFrames * 0.05)),
+  "Independent passenger coach SVGs must remain retained instead of repainting every train frame: " + traceSummary.passengerSvgPaintCount + "/" + traceSummary.sampledFrames);
+assert.ok(traceSummary.layoutCount <= Math.max(20, Math.ceil(traceSummary.sampledFrames * 0.2)),
+  "Train translation must not trigger layout on nearly every frame: " + traceSummary.layoutCount + "/" + traceSummary.sampledFrames);
 assert.ok(performanceTarget.targetMet,
   "60 FPS performance target not met: " + JSON.stringify(performanceTarget));
 console.log(JSON.stringify(report, null, 2));
