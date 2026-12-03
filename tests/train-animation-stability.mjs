@@ -307,6 +307,10 @@ const scrollScenarios = await page.evaluate(async () => {
   const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
   const nextFrame = () => new Promise(resolveFrame => requestAnimationFrame(() => resolveFrame()));
   const originalY = scrollY;
+  const passengerWheel = [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
+    .find(el => el.style.willChange === "transform");
+  const readPassengerWheel = () => passengerWheel ? getComputedStyle(passengerWheel).transform : null;
+  const wheelBeforeManualScroll = readPassengerWheel();
   const slowPositions = [];
   for (let step = 1; step <= 12; step++) {
     window.scrollTo(0, originalY + step * 8);
@@ -314,6 +318,7 @@ const scrollScenarios = await page.evaluate(async () => {
     slowPositions.push(readX());
   }
   const beforeSlowStop = readX();
+  const wheelAfterManualScroll = readPassengerWheel();
   await new Promise(resolveWait => setTimeout(resolveWait, 150));
   const afterSlowStop = readX();
   const beforeFast = readX();
@@ -327,6 +332,8 @@ const scrollScenarios = await page.evaluate(async () => {
   await new Promise(resolveWait => setTimeout(resolveWait, 1600));
   return {
     slowPositions,
+    wheelBeforeManualScroll,
+    wheelAfterManualScroll,
     beforeSlowStop,
     afterSlowStop,
     beforeFast,
@@ -340,6 +347,7 @@ assert.equal(scrollScenarios.slowPositions.length, 12, "Repeated manual scroll s
 assert.ok(scrollScenarios.slowPositions.every(Number.isFinite), "Slow scroll positions remain finite");
 assert.ok(scrollScenarios.slowPositions.every((x, i, a) => i === 0 || x >= a[i - 1] - 0.1), "Forward slow scrolling never reverses train movement");
 assert.ok(scrollScenarios.slowPositions.at(-1) > scrollScenarios.slowPositions[0], "Slow manual scroll advances the train");
+assert.ok(scrollScenarios.wheelBeforeManualScroll !== scrollScenarios.wheelAfterManualScroll, "Passenger wheel rotation stays synchronized during manual scrolling");
 assert.ok(scrollScenarios.afterSlowStop > scrollScenarios.beforeSlowStop + 1, "Train coasts into automatic cruise after slow scrolling stops");
 assert.ok(scrollScenarios.fastPositions.every(Number.isFinite), "Fast scroll samples remain finite");
 assert.ok(fastDeltas.every(delta => delta >= -0.1), "Rate limited fast scrolling never reverses train movement");
