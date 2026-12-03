@@ -49,7 +49,7 @@ sourceChecks.push("Animation architecture: one train RAF loop with initial and r
 sourceChecks.push("Timing: 33.33 ms maximum simulation delta, rate limited manual scroll and analytic cruise integration");
 sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
-sourceChecks.push("Wheels: static placement is separated from small nested SVG rotation viewports; only visible passenger wheels are promoted");
+sourceChecks.push("Wheels: passenger artwork is rendered in independent HTML overlay SVG roots; only visible wheels are promoted");
 
 // Confirm that the locomotive SVG artwork is byte-for-byte unchanged from main.
 const baseHtml = execFileSync("git", ["show", "origin/main:work.html"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
@@ -190,6 +190,8 @@ const structure = await page.evaluate(() => {
     locomotive: !!locomotive,
     firstCoach: units.length ? units[0].getAttribute("transform") : null,
     wheelSpinLayers: document.querySelectorAll(".train-wheel-overlay .wheel-spin").length,
+    promotedPassengerWheels: [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
+      .filter(el => el.style.willChange === "transform").length,
     engineWheelSpinLayers: locomotive.querySelectorAll(".engine-wheel-spin").length,
     firstCoachWheelSpinTransforms: [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
       .slice(0, 4).map(el => getComputedStyle(el).transform)
@@ -201,6 +203,8 @@ assert.deepEqual(
   "Browser DOM inventory matches expected train"
 );
 assert.equal(structure.wheelSpinLayers, 340, "Every passenger wheel has an independent rotation layer");
+assert.ok(structure.promotedPassengerWheels > 0 && structure.promotedPassengerWheels < 340,
+  "Only visible passenger wheels are promoted for compositing");
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
 
 const motion = await page.evaluate(async () => {
