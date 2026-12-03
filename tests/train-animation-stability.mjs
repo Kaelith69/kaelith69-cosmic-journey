@@ -159,9 +159,9 @@ const structure = await page.evaluate(() => {
     couplings: wagons.querySelectorAll(".repo-carriage-coupler").length,
     links: wagons.querySelectorAll("a[href^='https://github.com/']").length,
     locomotive: !!locomotive,
-    lastCoach: units.length ? units[units.length - 1].getAttribute("transform") : null,
-    lastCoachWheelTransforms: units.length
-      ? [...units[units.length - 1].querySelectorAll(".wheel-rot")].map(el => el.getAttribute("transform"))
+    firstCoach: units.length ? units[0].getAttribute("transform") : null,
+    firstCoachWheelTransforms: units.length
+      ? [...units[0].querySelectorAll(".wheel-rot")].map(el => el.getAttribute("transform"))
       : []
   };
 });
@@ -175,8 +175,9 @@ const motion = await page.evaluate(async () => {
   const rig = document.getElementById("train-rig");
   const firstWheel = document.querySelector("#locomotive .engine-wheel");
   const wagons = document.getElementById("repo-wagons");
-  const lastCoach = [...wagons.querySelectorAll(".repo-carriage-unit")].at(-1);
-  const passengerWheel = lastCoach && lastCoach.querySelector(".wheel-rot");
+  // The first SVG coach is nearest the locomotive and enters the viewport first.
+  const firstCoach = wagons.querySelector(".repo-carriage-unit");
+  const passengerWheel = firstCoach && firstCoach.querySelector(".wheel-rot");
   const startX = getTranslateX();
   const startEngineWheel = firstWheel && firstWheel.getAttribute("transform");
   const startPassengerWheel = passengerWheel && passengerWheel.getAttribute("transform");
