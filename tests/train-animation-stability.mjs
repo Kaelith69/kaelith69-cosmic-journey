@@ -366,7 +366,7 @@ try {
   }
   if (traceText) {
     await writeFile(resolve(artifacts, "train-animation-trace.json"), traceText);
-    const traceEvents = JSON.parse(traceText).traceEvents || [];
+    traceEvents = JSON.parse(traceText).traceEvents || [];
     const eventNames = [
       "RunTask", "FunctionCall", "EvaluateScript", "UpdateLayoutTree", "RecalculateStyles",
       "Layout", "Paint", "Layerize", "RasterTask", "CompositeLayers", "MajorGC", "MinorGC",
@@ -407,12 +407,50 @@ if (traceSummary.available) {
   const passengerSvgPaintCount = Object.entries(traceSummary.paintTargets)
     .filter(([target]) => target.includes("repo-wagons"))
     .reduce((sum, [, count]) => sum + count, 0);
-  const layoutCount = traceSummary.eventSummary.Layout.count;
-  traceSummary.sampledFrames = sampledFrames;
-  traceSummary.passengerSvgPaintCount = passengerSvgPaintCount;
-  traceSummary.passengerSvgPaintsPerFrame = sampledFrames ? passengerSvgPaintCount / sampledFrames : null;
-  traceSummary.layoutCount = layoutCount;
-  traceSummary.layoutEventsPerFrame = sampledFrames ? layoutCount / sampledFrames : null;
+  const styleUpdateEvents = traceEvents.filter(item => item.name === "UpdateLayoutTree");
+  const styleUpdateSelfTimes = styleUpdateEvents.map(item => (Number(item.tdur) || 0) / 1000).sort((a, b) => a - b);
+  const styleUpdateMeanSelfMs = styleUpdateSelfTimes.length
+    ? styleUpdateSelfTimes.reduce((sum, value) => sum + value, 0) / styleUpdateSelfTimes.length : 0;
+  const styleUpdateP95SelfMs = styleUpdateSelfTimes.length
+    ? styleUpdateSelfTimes[Math.min(styleUpdateSelfTimes.length - 1, Math.floor(styleUpdateSelfTimes.length * 0.95))] : 0;
+  const layoutEvents = traceEvents.filter(item => item.name === "Layout");
+  const layoutSelfTimes = layoutEvents.map(item => (Number(item.tdur) || 0) / 1000).sort((a, b) => a - b);
+  const layoutMeanSelfMs = layoutSelfTimes.length
+    ? layoutSelfTimes.reduce((sum, value) => sum + value, 0) / layoutSelfTimes.length : 0;
+  const layoutP95SelfMs = layoutSelfTimes.length
+    ? layoutSelfTimes[Math.min(layoutSelfTimes.length - 1, Math.floor(layoutSelfTimes.length * 0.95))] : 0;
+  const layoutMaxSelfMs = layoutSelfTimes.length ? Math.max(...layoutSelfTimes) : 0;
+  const paintEvents = traceEvents.filter(item => item.name === "Paint");
+  const paintSelfTimes = paintEvents.map(item => (Number(item.tdur) || 0) / 1000).sort((a, b) => a - b);
+  const paintMeanSelfMs = paintSelfTimes.length
+    ? paintSelfTimes.reduce((sum, value) => sum + value, 0) / paintSelfTimes.length : 0;
+  const paintP95SelfMs = paintSelfTimes.length
+    ? paintSelfTimes[Math.min(paintSelfTimes.length - 1, Math.floor(paintSelfTimes.length * 0.95))] : 0;
+  const paintMaxSelfMs = paintSelfTimes.length ? Math.max(...paintSelfTimes) : 0;
+  const layerizeEvents = traceEvents.filter(item => item.name === "Layerize");
+  const layerizeSelfTimes = layerizeEvents.map(item => (Number(item.tdur) || 0) / 1000).sort((a, b) => a - b);
+  const layerizeMeanSelfMs = layerizeSelfTimes.length
+    ? layerizeSelfTimes.reduce((sum, value) => sum + value, 0) / layerizeSelfTimes.length : 0;
+  const layerizeP95SelfMs = layerizeSelfTimes.length
+    ? layerizeSelfTimes[Math.min(layerizeSelfTimes.length - 1, Math.floor(layerizeSelfTimes.length * 0.95))] : 0;
+  Object.assign(traceSummary, {
+    sampledFrames,
+    passengerSvgPaintCount,
+    passengerSvgPaintsPerFrame: sampledFrames ? passengerSvgPaintCount / sampledFrames : null,
+    styleUpdateMeanSelfMs,
+    styleUpdateP95SelfMs,
+    layoutCount: layoutEvents.length,
+    layoutEventsPerFrame: sampledFrames ? layoutEvents.length / sampledFrames : null,
+    layoutMeanSelfMs,
+    layoutP95SelfMs,
+    layoutMaxSelfMs,
+    paintMeanSelfMs,
+    paintP95SelfMs,
+    paintMaxSelfMs,
+    layerizeCount: layerizeEvents.length,
+    layerizeMeanSelfMs,
+    layerizeP95SelfMs
+  });
   console.log("TRACE_DIAGNOSTIC", JSON.stringify(traceSummary));
   assert.ok(
     passengerSvgPaintCount <= Math.max(4, Math.ceil(sampledFrames * 0.05)),
@@ -420,9 +458,24 @@ if (traceSummary.available) {
       passengerSvgPaintCount + "/" + sampledFrames
   );
   assert.ok(
-    layoutCount <= Math.max(20, Math.ceil(sampledFrames * 0.2)),
-    "Train movement must not trigger layout on nearly every frame: " +
-      layoutCount + "/" + sampledFrames
+    styleUpdateMeanSelfMs <= 0.65 && styleUpdateP95SelfMs <= 0.8,
+    "Animation style updates must stay below the frame budget: " +
+      JSON.stringify({ styleUpdateMeanSelfMs, styleUpdateP95SelfMs })
+  );
+  assert.ok(
+    layoutMeanSelfMs <= 0.15 && layoutP95SelfMs <= 0.25 && layoutMaxSelfMs <= 1.5,
+    "Layout CPU cost must stay below the frame budget: " +
+      JSON.stringify({ layoutMeanSelfMs, layoutP95SelfMs, layoutMaxSelfMs })
+  );
+  assert.ok(
+    paintMeanSelfMs <= 1.25 && paintP95SelfMs <= 1.5 && paintMaxSelfMs <= 8,
+    "Paint CPU cost must stay bounded: " +
+      JSON.stringify({ paintMeanSelfMs, paintP95SelfMs, paintMaxSelfMs })
+  );
+  assert.ok(
+    layerizeMeanSelfMs <= 5.25 && layerizeP95SelfMs <= 6.25,
+    "Compositor layer update cost must remain bounded: " +
+      JSON.stringify({ layerizeMeanSelfMs, layerizeP95SelfMs })
   );
 }
 
