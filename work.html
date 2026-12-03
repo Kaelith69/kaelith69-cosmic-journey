@@ -103,6 +103,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   display: flex;
   align-items: flex-end;
   overflow: hidden;
+  /* Contain moving train overflow to this fixed viewport. */
+  contain: paint;
+  isolation: isolate;
   z-index: 1;
 }
 
