@@ -31,8 +31,8 @@ assert.doesNotMatch(html, /scrollCatchUp|beginScrollCatchUp|prevScreenX/, "obsol
 assert.match(html, /getRunwayScrollPosition/, "manual input is measured relative to the runway, not the whole document");
 assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cruise displacement uses analytic integration");
 assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its rotation layer");
-assert.match(html, /animation\.currentTime = phaseTime/, "wheel animation phase is scrubbed from travelled distance");
-assert.match(html, /animation\.pause\(\)/, "wheel animation cannot drift during main thread stalls");
+assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating wheel has an independent SVG viewport");
+assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through a compositable CSS transform");
 assert.match(html, /style\.willChange = 'transform'/, "wheel rotation layers are promoted for compositing");
 assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "profile guided train compositor promotion is enabled");
 assert.doesNotMatch(html, /PASSENGER_SUSPENSION|Math\.sin\(worldTravelSvgX|locoSprung\.setAttribute|shadowLoco\.setAttribute/, "body oscillators removed");
@@ -49,7 +49,7 @@ sourceChecks.push("Animation architecture: one train RAF loop with initial and r
 sourceChecks.push("Timing: 33.33 ms maximum simulation delta, rate limited manual scroll and analytic cruise integration");
 sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
-sourceChecks.push("Wheels: static SVG placement is separated from CSS composited rotation; only visible passenger wheels are promoted");
+sourceChecks.push("Wheels: static placement is separated from small nested SVG rotation viewports; only visible passenger wheels are promoted");
 
 // Confirm that the locomotive SVG artwork is byte-for-byte unchanged from main.
 const baseHtml = execFileSync("git", ["show", "origin/main:work.html"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
