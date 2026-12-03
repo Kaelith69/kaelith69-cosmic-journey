@@ -7,19 +7,19 @@
 <meta name="description" content="Selected software, experiments and independent projects by KAELITH69.">
 <title>Work | KAELITH69</title>
 <style>
+
 :root{color-scheme:light;--paper:#F1EBDD;--ink:#171717;--blue:#244BFF;--orange:#FF4D00;--lime:#D9F04A;--pink:#E83F78;--gutter:clamp(20px,5.8vw,92px);--display:Impact,"Arial Narrow",sans-serif;--body:Arial,Helvetica,sans-serif;--ease:cubic-bezier(.22,.72,.18,1)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);overflow-x:clip}
-body.is-exploring{overflow:hidden}
 a{color:inherit;text-decoration:none}
-button,input,select{font:inherit}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+button, input, select{font:inherit}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
 ::selection{background:var(--blue);color:var(--paper)}
 .site-header{position:fixed;inset:0 0 auto;height:72px;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:24px;z-index:1000;color:var(--ink)}
 .wordmark{font:400 29px/.9 "Bangers","Impact","Arial Black",sans-serif;letter-spacing:.015em;color:#cfe0ff;-webkit-text-stroke:1.15px #03050f;paint-order:stroke fill;text-shadow:3px 3px 0 #3a63ff;transform:rotate(-1.5deg);white-space:nowrap}
 .nav{--ang:135deg;--mx:28%;--my:22%;--spec:.55;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:2px;padding:6px;border:0;border-radius:999px;color:var(--ink);background:transparent;box-shadow:0 0 0 .5px rgba(255,255,255,.52),0 1px 3px rgba(15,22,110,.10),0 12px 26px -8px rgba(18,26,118,.28),0 30px 54px -22px rgba(18,26,118,.26);font-size:12px;font-weight:700}
-.nav__glass,.nav__tint,.nav__spec,.nav__rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.nav__glass, .nav__tint, .nav__spec, .nav__rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .nav__glass{z-index:0;backdrop-filter:blur(18px) saturate(1.85) brightness(1.05)}
 .nav__tint{z-index:1;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(232,236,255,.52) 54%,rgba(208,214,248,.58));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.92),inset 0 -1.5px 1.5px rgba(255,255,255,.34),inset 0 0 22px rgba(255,255,255,.28)}
 .nav__spec{z-index:2;opacity:var(--spec);background:radial-gradient(135px 58px at var(--mx) var(--my),rgba(255,255,255,.86),transparent 70%);mix-blend-mode:soft-light}
@@ -28,7 +28,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .nav__pill[data-ready]{opacity:1}
 .nav__pill::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(82% 68% at 50% 10%,#fff,transparent 72%)}
 .nav a{position:relative;z-index:5;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 17px;border-radius:999px;color:rgba(10,11,20,.68);white-space:nowrap;transition:color .25s,transform .35s var(--ease)}
-.nav a:hover,.nav a[aria-current=page]{color:#0a0b14}
+.nav a:hover, .nav a[aria-current=page]{color:#0a0b14}
 .nav a[aria-current=page]{transform:scale(1.02)}
 .nav .nav-contact{margin-left:2px;color:#fff;background:linear-gradient(180deg,#4d66ff,#243dff 45%,#162ad9);box-shadow:inset 0 1px 0 rgba(255,255,255,.54),inset 0 -3px 8px rgba(0,10,130,.4),0 6px 14px -5px rgba(30,50,255,.55)}
 .nav .nav-contact:hover{color:#fff}
@@ -41,56 +41,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .intro h1 span{display:block;color:var(--orange);margin-left:clamp(28px,11vw,170px)}
 
 .melody{position:relative;padding:0;background:var(--ink);color:var(--paper);overflow:visible}
-
-
-
-
-
-@media(max-width:620px){
-
- .dossier{display:flex;flex-direction:column}
- .dossier-visual{min-height:48svh;flex:0 0 48svh;padding:28px 24px}
- .dossier-title{font-size:clamp(65px,17vw,110px)}
- .dossier-copy{min-height:auto;padding:40px 24px 100px}
- .dossier-close{top:16px;right:16px;width:42px;height:42px;background:var(--paper);z-index:5}
- .dossier-nav{position:fixed;bottom:0;left:0;right:0;padding:0 20px;background:var(--ink);color:var(--paper)}
- .dossier-description{font-size:18px}
-}
 @media(max-width:390px){
  .nav a{padding:0 7px}.nav .nav-contact{padding:0 8px}
- 
- .melody-controls select:last-child{grid-column:1/-1}
- .dossier-meta{grid-template-columns:1fr 1fr}
 }
-.dossier{position:fixed;inset:0;z-index:2000;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);background:var(--paper);color:var(--ink);visibility:hidden;opacity:0;pointer-events:none;overflow:auto;clip-path:inset(0 0 100% 0);transition:clip-path .72s var(--ease),opacity .3s}
-.dossier.is-open{visibility:visible;opacity:1;pointer-events:auto;clip-path:inset(0)}
-.dossier-visual{position:relative;min-height:100svh;background:var(--blue);color:var(--paper);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,5vw,72px);overflow:hidden}
-.dossier-visual::before{content:"";position:absolute;width:76%;aspect-ratio:1;border:2px solid currentColor;border-radius:50%;right:-24%;top:8%;opacity:.45}
-.dossier-visual::after{content:"";position:absolute;width:52%;aspect-ratio:1;border:clamp(14px,2.5vw,34px) solid var(--pink);border-radius:50%;right:-12%;top:22%;opacity:.95}
-.dossier-number{position:relative;z-index:2;font-size:10px;letter-spacing:.12em}
-.dossier-title{position:relative;z-index:2;margin:0;font:900 clamp(70px,12vw,170px)/.72 var(--display);letter-spacing:-.04em;text-transform:uppercase;overflow-wrap:anywhere}
-.dossier-copy{position:relative;padding:clamp(36px,6vw,82px);padding-top:110px;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
-.dossier-close{position:absolute;top:clamp(24px,4vw,54px);right:clamp(24px,4vw,54px);width:46px;height:46px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:25px;cursor:pointer}
-.dossier-description{font-size:clamp(18px,2vw,24px);line-height:1.45;max-width:600px;margin:0 0 34px}
-.dossier-meta{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(23,23,23,.5);border-bottom:1px solid rgba(23,23,23,.5);margin:0 0 28px}
-.dossier-meta div{padding:16px 12px 16px 0;border-bottom:1px solid rgba(23,23,23,.18)}
-.dossier-meta dt{font:800 9px var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin-bottom:8px}
-.dossier-meta dd{font:900 15px var(--body);margin:0;overflow-wrap:anywhere}
-.dossier-links{display:flex;flex-wrap:wrap;gap:12px}
-.dossier-link{display:inline-flex;align-items:center;gap:12px;padding:14px 17px;background:var(--blue);color:var(--paper);border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);font:900 10px var(--body);letter-spacing:.1em;text-transform:uppercase;transition:transform .2s,box-shadow .2s}
-.dossier-link:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
-.dossier-nav{position:absolute;left:clamp(24px,4vw,54px);right:clamp(24px,4vw,54px);bottom:22px;display:flex;justify-content:space-between;gap:12px;z-index:5}
-.dossier-nav button{border:0;background:transparent;color:inherit;padding:12px 0;font:900 10px var(--body);letter-spacing:.1em;cursor:pointer}
-.dossier-nav button:disabled{opacity:.25;cursor:default}
-.footer{background:var(--ink);color:var(--paper);padding:22px var(--gutter);display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:11px;min-height:64px}
-.footer a:hover{color:var(--lime)}
 
 @media(max-width:900px){
  .intro{min-height:590px}
  .intro::before{width:76vw;right:-24%}
  .intro::after{width:60vw;right:-13%}
- .dossier{grid-template-columns:1fr 1fr}
- .dossier-copy{padding-inline:30px}
 }
 @media(max-width:620px){
  .site-header{height:64px}
@@ -108,34 +66,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .intro::after{width:86vw;right:-30%;top:12%}
  .intro h1{font-size:clamp(86px,21vw,150px)}
  .intro h1 span{margin-left:7vw}
- .dossier{display:flex;flex-direction:column}
- .dossier-visual{min-height:48svh;flex:0 0 48svh;padding:28px 24px}
- .dossier-title{font-size:clamp(65px,17vw,110px)}
- .dossier-copy{min-height:auto;padding:40px 24px 100px}
- .dossier-close{top:16px;right:16px;width:42px;height:42px;background:var(--paper);z-index:5}
- .dossier-nav{position:fixed;bottom:0;left:0;right:0;padding:0 20px;background:var(--ink);color:var(--paper)}
- .dossier-description{font-size:18px}
 }
 @media(max-width:390px){
  .nav a{padding:0 7px}.nav .nav-contact{padding:0 8px}
- .dossier-meta{grid-template-columns:1fr 1fr}
 }
 
 /* Train animation stage and railway geometry */
 
-.locomotive-showcase *, .locomotive-showcase *::before, .locomotive-showcase *::after { box-sizing: border-box; }
-.locomotive-showcase {
+.locomotive-showcase *, .locomotive-showcase *::before, .locomotive-showcase *::after{ box-sizing: border-box; }
+.locomotive-showcase{
   margin: 0;
   padding: 0;
   overflow: clip;
 }
 
-.runway {
+.runway{
   position: relative;
   height: 100svh;
 }
 
-.stage {
+.stage{
   position: sticky;
   top: 0;
   height: 100svh;
@@ -146,7 +96,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   overflow: visible;
 }
 
-.corridor {
+.corridor{
   position: relative;
   width: 100%;
   height: min(64svh, 520px);
@@ -156,25 +106,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   z-index: 1;
 }
 
-.train-wheel-overlay {
+.train-wheel-overlay{
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   will-change: transform;
 }
-.train-wheel-overlay-item {
+.train-wheel-overlay-item{
   position: absolute;
   transform-origin: center;
   pointer-events: none;
 }
-.train-wheel-overlay-item .wheel-spin {
+.train-wheel-overlay-item .wheel-spin{
   display: block;
   overflow: visible;
   transform-box: fill-box;
   transform-origin: center;
 }
-.train-rig {
+.train-rig{
   position: relative;
   isolation: isolate;
   width: min(1340px, 90vw);
@@ -184,7 +134,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   /* Profiling showed this moving parent was repainted and layerized every frame. */
   will-change: transform;
 }
-.train-rig > .locomotive-svg {
+.train-rig > .locomotive-svg{
   display: block;
   position: absolute;
   inset: 0;
@@ -194,7 +144,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   max-width: none;
   overflow: visible;
 }
-.train-rig #repo-wagons {
+.train-rig #repo-wagons{
   position: absolute;
   right: 100%;
   bottom: 0;
@@ -207,7 +157,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   display: block;
 }
 /* Railway Track Bed scaled dynamically via --rail-scale to lock rail head at SVG Y=224 */
-.railway-track {
+.railway-track{
   --rail-scale: 1;
   position: absolute;
   left: 0;
@@ -218,7 +168,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   z-index: 3;
 }
 
-.railway-ballast {
+.railway-ballast{
   position: absolute;
   left: 0;
   right: 0;
@@ -226,7 +176,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   height: calc(15px * var(--rail-scale));
 }
 
-.railway-ties {
+.railway-ties{
   position: absolute;
   left: calc(-32px * var(--rail-scale));
   right: calc(-32px * var(--rail-scale));
@@ -235,7 +185,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   will-change: transform;
 }
 
-.railway-rail {
+.railway-rail{
   position: absolute;
   left: 0;
   right: 0;
@@ -243,9 +193,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   height: calc(8px * var(--rail-scale));
 }
 
-/* Midnight blue visual system: deep navy foundations, saturated cobalt accents,
-   crisp steel highlights and high contrast text. */
-:root {
+/* Midnight blue visual system: deep navy foundations, saturated cobalt accents, crisp steel highlights and high contrast text. */
+:root{
   color-scheme: dark;
   --paper: #071329;
   --ink: #eaf1ff;
@@ -254,45 +203,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   --lime: #d7ff36;
   --pink: #ff3d86;
 }
-html, body { background: #071329; color: #eaf1ff; }
-::selection { background: #245bff; color: #ffffff; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline-color: #d7ff36; }
-.site-header { color: #eaf1ff; }
-.wordmark { color: #f3f7ff; -webkit-text-stroke-color: #020817; text-shadow: 3px 3px 0 #245bff, 0 0 18px rgba(36,91,255,.28); }
-.nav { color: #f1f5ff; box-shadow: 0 0 0 1px rgba(112,157,255,.34),0 8px 26px rgba(0,0,0,.34),0 20px 48px rgba(0,20,70,.38); }
-.nav__glass { backdrop-filter: blur(18px) saturate(1.5) brightness(.72); }
-.nav__tint { background: linear-gradient(180deg,rgba(35,58,102,.92),rgba(12,28,59,.94) 54%,rgba(5,17,39,.96)); box-shadow: inset 0 1px 0 rgba(190,213,255,.24),inset 0 -1px 2px rgba(0,0,0,.48),inset 0 0 22px rgba(36,91,255,.14); }
-.nav__spec { background: radial-gradient(135px 58px at var(--mx) var(--my),rgba(139,181,255,.5),transparent 70%); mix-blend-mode: screen; }
-.nav__rim { background: linear-gradient(var(--ang),rgba(178,207,255,.9),rgba(74,119,214,.2) 38%,rgba(74,119,214,.16) 64%,rgba(123,164,255,.78)); }
-.nav__pill { background: linear-gradient(180deg,rgba(91,132,219,.92),rgba(29,61,125,.96) 55%,rgba(12,31,69,.98)); box-shadow: inset 0 1px 1px rgba(224,237,255,.5),inset 0 -2px 3px rgba(0,0,0,.4),0 7px 18px rgba(0,0,0,.32); }
-.nav__pill::before { background: radial-gradient(82% 68% at 50% 10%,rgba(214,231,255,.58),transparent 72%); }
-.nav a { color: rgba(235,243,255,.82); }
-.nav a:hover, .nav a[aria-current=page] { color: #ffffff; }
-.nav .nav-contact { color: #ffffff; background: linear-gradient(180deg,#477aff,#245bff 48%,#1239c9); box-shadow: inset 0 1px 0 rgba(255,255,255,.42),inset 0 -3px 8px rgba(0,8,70,.5),0 6px 18px rgba(36,91,255,.4); }
-.intro { background: #071329; }
-.intro::before { background: radial-gradient(circle at 42% 38%,#3474ff 0%,#1748d8 48%,#0b2464 100%); box-shadow: 0 0 90px rgba(36,91,255,.22); }
-.intro::after { border-color: #8fb8ff; box-shadow: 0 0 0 22px transparent,0 0 0 24px rgba(112,157,255,.2); }
-.intro h1 { color: #edf3ff; }
-.intro h1 span { color: #ff642e; }
-.melody { background: #061127; color: #edf3ff; }
-
-.dossier { background: #091832; color: #edf3ff; }
-.dossier-visual { background: linear-gradient(145deg,#1747b8 0%,#0a245f 58%,#071329 100%); color: #f2f6ff; }
-.dossier-visual::before { border-color: #8fb8ff; opacity: .58; }
-.dossier-visual::after { border-color: #ff3d86; opacity: .98; }
-.dossier-copy { background: #091832; color: #edf3ff; }
-.dossier-close { border-color: #6d91d0; color: #f2f6ff; background: #10264b; }
-.dossier-meta { border-color: rgba(137,174,241,.62); }
-.dossier-meta div { border-bottom-color: rgba(137,174,241,.24); }
-.dossier-meta dt { color: #a9c3f2; opacity: 1; }
-.dossier-link { background: linear-gradient(180deg,#3972ff,#1747d8); color: #ffffff; border-color: #8fb8ff; box-shadow: 5px 5px 0 #020817; }
-.dossier-link:hover { box-shadow: 8px 8px 0 #020817; }
-.dossier-nav { color: #edf3ff; }
-.dossier-nav button:disabled { opacity: .35; }
+html, body{ background: #071329; color: #eaf1ff; }
+::selection{ background: #245bff; color: #ffffff; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible{ outline-color: #d7ff36; }
+.site-header{ color: #eaf1ff; }
+.wordmark{ color: #f3f7ff; -webkit-text-stroke-color: #020817; text-shadow: 3px 3px 0 #245bff, 0 0 18px rgba(36,91,255,.28); }
+.nav{ color: #f1f5ff; box-shadow: 0 0 0 1px rgba(112,157,255,.34),0 8px 26px rgba(0,0,0,.34),0 20px 48px rgba(0,20,70,.38); }
+.nav__glass{ backdrop-filter: blur(18px) saturate(1.5) brightness(.72); }
+.nav__tint{ background: linear-gradient(180deg,rgba(35,58,102,.92),rgba(12,28,59,.94) 54%,rgba(5,17,39,.96)); box-shadow: inset 0 1px 0 rgba(190,213,255,.24),inset 0 -1px 2px rgba(0,0,0,.48),inset 0 0 22px rgba(36,91,255,.14); }
+.nav__spec{ background: radial-gradient(135px 58px at var(--mx) var(--my),rgba(139,181,255,.5),transparent 70%); mix-blend-mode: screen; }
+.nav__rim{ background: linear-gradient(var(--ang),rgba(178,207,255,.9),rgba(74,119,214,.2) 38%,rgba(74,119,214,.16) 64%,rgba(123,164,255,.78)); }
+.nav__pill{ background: linear-gradient(180deg,rgba(91,132,219,.92),rgba(29,61,125,.96) 55%,rgba(12,31,69,.98)); box-shadow: inset 0 1px 1px rgba(224,237,255,.5),inset 0 -2px 3px rgba(0,0,0,.4),0 7px 18px rgba(0,0,0,.32); }
+.nav__pill::before{ background: radial-gradient(82% 68% at 50% 10%,rgba(214,231,255,.58),transparent 72%); }
+.nav a{ color: rgba(235,243,255,.82); }
+.nav a:hover, .nav a[aria-current=page]{ color: #ffffff; }
+.nav .nav-contact{ color: #ffffff; background: linear-gradient(180deg,#477aff,#245bff 48%,#1239c9); box-shadow: inset 0 1px 0 rgba(255,255,255,.42),inset 0 -3px 8px rgba(0,8,70,.5),0 6px 18px rgba(36,91,255,.4); }
+.intro{ background: #071329; }
+.intro::before{ background: radial-gradient(circle at 42% 38%,#3474ff 0%,#1748d8 48%,#0b2464 100%); box-shadow: 0 0 90px rgba(36,91,255,.22); }
+.intro::after{ border-color: #8fb8ff; box-shadow: 0 0 0 22px transparent,0 0 0 24px rgba(112,157,255,.2); }
+.intro h1{ color: #edf3ff; }
+.intro h1 span{ color: #ff642e; }
+.melody{ background: #061127; color: #edf3ff; }
 @media(max-width:620px) {
-  .nav__tint { background: linear-gradient(180deg,rgba(35,58,102,.96),rgba(8,22,48,.98)); }
-  .nav__pill { background: linear-gradient(180deg,#477aff,#183c91); }
-  .dossier-close { background: #10264b; }
+  .nav__tint{ background: linear-gradient(180deg,rgba(35,58,102,.96),rgba(8,22,48,.98)); }
+  .nav__pill{ background: linear-gradient(180deg,#477aff,#183c91); }
 }
 
 /* Compact comic-book repository panel, matched to the homepage art direction. */
@@ -313,7 +247,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #repo-preview-github:hover{transform:translate(-2px,-2px) rotate(-5deg);box-shadow:5px 5px 0 #171717;background:#D9F04A}
 #repo-preview-github svg{width:18px;height:18px;fill:currentColor}
 @media(max-width:620px){#repo-preview-card{top:auto;right:15px;bottom:calc(16px + env(safe-area-inset-bottom));left:15px;width:auto;padding:14px 15px 12px;transform:translate3d(0,7px,0) rotate(-.35deg);transform-origin:bottom center}#repo-preview-card.is-visible{transform:translate3d(0,0,0) rotate(-.35deg)}.repo-preview-title{font-size:32px;margin-bottom:6px}.repo-preview-description{font-size:12px;line-height:1.28;margin-bottom:9px}.repo-preview-stats{gap:8px}}
-@media(prefers-reduced-motion:reduce){#repo-preview-card,#repo-preview-github{transition:none}}
+@media(prefers-reduced-motion:reduce){#repo-preview-card, #repo-preview-github{transition:none}}
 
 /* Reference-matched Indian Railways passenger coach artwork. */
 .locomotive-showcase{background:#080D19}
@@ -330,11 +264,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .locomotive-showcase .train-rig #repo-wagons .coach-underframe{pointer-events:none}
 .locomotive-showcase .train-rig #locomotive-svg .engine-identification{font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;font-size:23px;font-weight:700;letter-spacing:.45px}
 .locomotive-showcase .train-rig #locomotive-svg .engine-number{font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:.8px}
-@media(max-width:620px){.locomotive-showcase .train-rig{width:min(1340px,94vw)}}</style>
+@media(max-width:620px){.locomotive-showcase .train-rig{width:min(1340px,94vw)}}
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
-<script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
-<script src="assets/js/page-transition.js?v=20261201-single-clock-smile"></script>
+<script src="assets/js/progress-face.js?v=20261201-single-clock-smile" defer></script>
+<script src="assets/js/page-transition.js?v=20261201-single-clock-smile" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -1454,14 +1389,54 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const forksEl = document.getElementById('repo-preview-forks');
   const githubLink = document.getElementById('repo-preview-github');
   const cache = new Map();
+  const pendingRequests = new Map();
   let activeAnchor = null;
   let requestToken = 0;
   let suppressNextFocus = null;
 
-  const formatCount = (value) => new Intl.NumberFormat(undefined, {
-    notation: value >= 1000 ? 'compact' : 'standard',
+  const compactCountFormatter = new Intl.NumberFormat(undefined, {
+    notation: 'compact',
     maximumFractionDigits: 1
-  }).format(value);
+  });
+  const standardCountFormatter = new Intl.NumberFormat(undefined, {
+    notation: 'standard',
+    maximumFractionDigits: 1
+  });
+  const formatCount = value =>
+    (value >= 1000 ? compactCountFormatter : standardCountFormatter).format(value);
+
+  function getRepositoryDetails(owner, repo) {
+    const fullName = owner + '/' + repo;
+    if (cache.has(fullName)) return Promise.resolve(cache.get(fullName));
+    if (pendingRequests.has(fullName)) return pendingRequests.get(fullName);
+
+    const request = fetch(
+      'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo),
+      { headers: { Accept: 'application/vnd.github+json' } }
+    ).then(response => {
+      if (!response.ok) throw new Error('GitHub API returned ' + response.status);
+      return response.json();
+    }).then(data => {
+      const details = {
+        name: data.name || repo,
+        description: data.description || 'No public description has been added to this repository yet.',
+        language: data.language || '',
+        stars: Number(data.stargazers_count) || 0,
+        forks: Number(data.forks_count) || 0,
+        url: data.html_url || ('https://github.com/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo))
+      };
+      cache.set(fullName, details);
+      return details;
+    });
+
+    pendingRequests.set(fullName, request);
+    // Clear either outcome without creating an unhandled rejected promise.
+    request.then(
+      () => { if (pendingRequests.get(fullName) === request) pendingRequests.delete(fullName); },
+      () => { if (pendingRequests.get(fullName) === request) pendingRequests.delete(fullName); }
+    );
+    return request;
+  }
 
   const repoAnchor = (target) => {
     const anchor = target instanceof Element ? target.closest('a[href*="github.com/"]') : null;
@@ -1492,26 +1467,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     card.setAttribute('aria-hidden', 'false');
     anchor.setAttribute('aria-controls', 'repo-preview-card');
 
-    if (cache.has(fullName)) {
-      render(cache.get(fullName), token);
-      return;
-    }
-
-    fetch('https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo), {
-      headers: { Accept: 'application/vnd.github+json' }
-    }).then((response) => {
-      if (!response.ok) throw new Error('GitHub API returned ' + response.status);
-      return response.json();
-    }).then((data) => {
-      const details = {
-        name: data.name || repo,
-        description: data.description || 'No public description has been added to this repository yet.',
-        language: data.language || '',
-        stars: Number(data.stargazers_count) || 0,
-        forks: Number(data.forks_count) || 0,
-        url: data.html_url || githubLink.href
-      };
-      cache.set(fullName, details);
+    getRepositoryDetails(owner, repo).then(details => {
       render(details, token);
     }).catch(() => {
       if (token !== requestToken) return;
@@ -1667,18 +1623,31 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   function updateWheelOverlayGeometry() {
     const rigRect = trainRig.getBoundingClientRect();
     const corridorRect = corridor.getBoundingClientRect();
+    const measurements = [];
+
+    // Read every source rectangle before writing any overlay styles. Interleaving
+    // these operations forces Chromium to flush layout repeatedly during resize.
     for (const unit of repoCarriageUnits) {
       for (const wheel of unit.wheels) {
         const rect = wheel.sourceEl.getBoundingClientRect();
         const box = wheel.localBox;
         const centerX = rect.left + rect.width / 2 - rigRect.left;
         const centerY = rect.top + rect.height / 2 - corridorRect.top;
-        const scaleX = rect.width / box.width;
-        const scaleY = rect.height / box.height;
-        wheel.wrapper.style.left = `${centerX - box.width / 2}px`;
-        wheel.wrapper.style.top = `${centerY - box.height / 2}px`;
-        wheel.wrapper.style.transform = `scale(${scaleX}, ${scaleY})`;
+        measurements.push({
+          wheel,
+          left: centerX - box.width / 2,
+          top: centerY - box.height / 2,
+          scaleX: rect.width / box.width,
+          scaleY: rect.height / box.height
+        });
       }
+    }
+
+    // Apply the writes as a separate phase, so the next resize starts cleanly.
+    for (const item of measurements) {
+      item.wheel.wrapper.style.left = `${item.left}px`;
+      item.wheel.wrapper.style.top = `${item.top}px`;
+      item.wheel.wrapper.style.transform = `scale(${item.scaleX}, ${item.scaleY})`;
     }
   }
 
@@ -1910,12 +1879,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   syncRunwayLength();
   lastObservedRunwayScroll = getRunwayScrollPosition();
+  let resizeFrameId = null;
   window.addEventListener('resize', () => {
-    syncRunwayLength();
-    // Ignore scroll offsets caused by layout changes during resize.
-    lastObservedRunwayScroll = getRunwayScrollPosition();
-    pendingScrollDelta = 0;
-    lastTrainTransform = '';
+    // Resize can fire many times while a window is being dragged. Coalesce all
+    // geometry reads and writes into one animation-frame update.
+    if (resizeFrameId !== null) return;
+    resizeFrameId = requestAnimationFrame(() => {
+      resizeFrameId = null;
+      syncRunwayLength();
+      // Ignore scroll offsets caused by layout changes during resize.
+      lastObservedRunwayScroll = getRunwayScrollPosition();
+      pendingScrollDelta = 0;
+      lastTrainTransform = '';
+    });
   }, { passive: true });
 
   let prevTime = performance.now(), animationFrameId = null;
