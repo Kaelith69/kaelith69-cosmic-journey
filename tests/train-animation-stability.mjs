@@ -44,6 +44,7 @@ assert.match(html, /<script src="assets\/js\/page-transition\.js\?[^"]+" defer>/
 assert.doesNotMatch(html, /PASSENGER_SUSPENSION|Math\.sin\(worldTravelSvgX|locoSprung\.setAttribute|shadowLoco\.setAttribute/, "body oscillators removed");
 assert.match(html, /setProperty\('--rail-scale', String\(rigScale\)\)/, "CSS tie pitch uses full precision rig scale");
 assert.doesNotMatch(html, /railwayTies\.style\.transform|railwayTies\.style\.translate/, "railway sleepers remain stationary while the train moves");
+assert.doesNotMatch(html, /\.railway-ties\s*\{[^}]*will-change:\s*transform/s, "stationary sleepers are not needlessly promoted to a compositor layer");
 assert.match(html, /Only the train advances[\s\S]*used exclusively for wheel rotation/, "world distance drives wheel rotation only, not track movement");
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
