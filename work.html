@@ -1585,7 +1585,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const COACH_HORIZONTAL_SCALE = 4;
   const COACH_GAP = 16;
   const COACH_EDGE_BLEED = 16;
-  const RAD_TO_DEG = 180 / Math.PI;
   const autoCruiseVel = 552;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1692,7 +1691,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
     const r = Number(outerEl.dataset.r);
     const el = createWheelSpinLayer(outerEl, 'engine-wheel-spin', 24);
-    return { el, animation: createWheelRotationAnimation(el, r), r };
+    return { animation: createWheelRotationAnimation(el, r) };
   });
 
   let cumulativeCoachWidth = 0;
