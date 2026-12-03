@@ -2006,6 +2006,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
       const manualDistanceDelta =
         (currentProgress - previousProgress) * trainTravelDistance * svgScale;
+      worldTravelSvgX += manualDistanceDelta;
 
       if (elapsedSeconds > 0 && manualDistanceDelta !== 0) {
         // Reverse page scrolling rewinds the train. Automatic cruise restarts
