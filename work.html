@@ -182,7 +182,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   right: calc(-32px * var(--rail-scale));
   bottom: calc(9px * var(--rail-scale));
   height: calc(9px * var(--rail-scale));
-  will-change: transform;
 }
 
 .railway-rail{
@@ -1563,13 +1562,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   wheelOverlay.className = 'train-wheel-overlay';
   corridor.appendChild(wheelOverlay);
   const railwayTrack = document.querySelector('.railway-track');
-  const railwayTies = document.querySelector('.railway-ties');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const SVG_W = 920;
   const COACH_HORIZONTAL_SCALE = 4;
   const COACH_GAP = 16;
   const COACH_EDGE_BLEED = 16;
-  const TRACK_TIE_PITCH = 32;
   const RAD_TO_DEG = 180 / Math.PI;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const passengerWheelRotationGroups = new Map();
@@ -1751,7 +1748,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let viewportWidth = window.innerWidth, rigWidth = 920, rigScale = 1, svgScale = 1;
   let trainTravelDistance = 1, runwayDocumentTop = 0, runwayScrollable = 1;
   let currentProgress = 0, lastTrainTransform = '';
-  let lastRailwayTiesTransform = '';
   let worldTravelSvgX = 0;
   const MAX_FRAME_DELTA_SECONDS = 1 / 30;
   const MAX_MANUAL_SCROLL_SPEED = 1200;
@@ -1814,21 +1810,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       lastTrainTransform = transform;
     }
 
-    // One world-distance accumulator drives coach wheels, locomotive wheels and track ties.
-    // Automatic travel receives the exact integrated cruise displacement. Manual scrolling
-    // derives distance from the train's screen displacement.
+    // Only the train advances. The railway bed, rails and sleepers remain fixed.
+    // This world-distance accumulator is used exclusively for wheel rotation.
     if (isAutoCruising) worldTravelSvgX += cruiseDistanceDelta;
     else worldTravelSvgX += manualDistanceDelta;
-
-    if (railwayTies) {
-      const pitch = TRACK_TIE_PITCH * rigScale;
-      const tiesTransform =
-        `translate3d(${(-(worldTravelSvgX * rigScale) % pitch).toFixed(2)}px, 0, 0)`;
-      if (tiesTransform !== lastRailwayTiesTransform) {
-        railwayTies.style.transform = tiesTransform;
-        lastRailwayTiesTransform = tiesTransform;
-      }
-    }
 
     const repoSvgLeft = screenX - repoWagonsWidth;
 
