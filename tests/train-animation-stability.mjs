@@ -26,6 +26,7 @@ assert.equal(count(/requestAnimationFrame\(loop\)/g, html), 2, "one initial and 
 assert.match(html, /MAX_FRAME_DELTA_SECONDS\s*=\s*1\s*\/\s*30/, "long frame delta is capped");
 assert.match(html, /MAX_MANUAL_SCROLL_SPEED\s*=\s*1200/, "manual scroll input is rate limited");
 assert.doesNotMatch(html, /scrollCatchUp|beginScrollCatchUp|prevScreenX/, "obsolete absolute scroll catch-up state is removed");
+assert.match(html, /getRunwayScrollPosition/, "manual input is measured relative to the runway, not the whole document");
 assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cruise displacement uses analytic integration");
 assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "profile guided train compositor promotion is enabled");
 assert.doesNotMatch(html, /PASSENGER_SUSPENSION|Math\.sin\(worldTravelSvgX|locoSprung\.setAttribute|shadowLoco\.setAttribute/, "body oscillators removed");
@@ -150,8 +151,13 @@ const runwayInfo = await page.evaluate(() => {
     viewportHeight: innerHeight
   };
 });
-// The small initial scroll exposes the leading coaches without an enormous manual catch-up.
+// The small initial scroll exposes the leading coaches. Scrolling through the intro must
+// not be counted as train travel before the runway itself begins.
 await page.waitForTimeout(2700);
+const initialTrainX = await page.evaluate(() =>
+  new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform).m41
+);
+assert.ok(initialTrainX < 2500, "Scroll movement before the runway is not added to train travel");
 const structure = await page.evaluate(() => {
   const wagons = document.getElementById("repo-wagons");
   const units = [...wagons.querySelectorAll(".repo-carriage-unit")];
@@ -452,6 +458,7 @@ const report = {
     normalCruiseTrainDeltaCssPx: motion.endX - motion.startX,
     injected120msStallTrainDeltaCssPx: stallDelta
   },
+  initialTrainX,
   structure,
   scrollScenarios,
   traceSummary,
