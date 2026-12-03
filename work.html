@@ -1823,24 +1823,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       rotationGroup.angleText = angle.toFixed(2);
     }
 
+    // Keep the wheel overlay as one persistent compositor layer. Per-wheel
+    // layer promotion on viewport entry repeatedly triggers layer allocation.
     for (const unit of repoCarriageUnits) {
       const left = repoSvgLeft + (unit.boundsLeft - REPO_VIEWBOX_MIN_X) * repoSvgScale;
       const right = repoSvgLeft + (unit.boundsRight - REPO_VIEWBOX_MIN_X) * repoSvgScale;
-      if (right < -240 || left > viewportWidth + 240) {
-        for (const wheel of unit.wheels) {
+      const visible = right >= -240 && left <= viewportWidth + 240;
+
+      for (const wheel of unit.wheels) {
+        if (!visible) {
           if (wheel.isPromoted) {
-            wheel.el.style.willChange = 'auto';
             wheel.wrapper.style.display = 'none';
             wheel.isPromoted = false;
           }
+          continue;
         }
-        continue;
-      }
 
-      for (const wheel of unit.wheels) {
         if (!wheel.isPromoted) {
           wheel.wrapper.style.display = 'block';
-          wheel.el.style.willChange = 'transform';
           wheel.isPromoted = true;
         }
         const angleText = wheel.rotationGroup.angleText;
@@ -1896,9 +1896,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     if (document.hidden || !runwayInView) return;
     const elapsedSeconds = Math.max(0, (now - prevTime) / 1000);
     prevTime = now;
-    // A long main-thread stall must not become one large train movement step.
-    // The same bounded delta drives cruise progress and all distance-based motion.
-    const dt = Math.min(elapsedSeconds, MAX_FRAME_DELTA_SECONDS);
+    // Bound pathological pauses, but preserve ordinary missed-frame time. The
+    // analytic cruise integrator handles variable frame intervals without
+    // refresh-rate-dependent velocity changes.
+    const dt = Math.min(elapsedSeconds, 0.1);
     const recentlyScrolled = (now - lastScrollTime) < SCROLL_IDLE_TIMEOUT_MS;
     const scrollBacklog = Math.abs(pendingScrollDelta) > 0.5;
     let isAutoCruising;
