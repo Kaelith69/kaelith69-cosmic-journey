@@ -1608,6 +1608,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     return spinEl;
   }
 
+  function createWheelRotationAnimation(el) {
+    // A paused Web Animation lets the browser update the transform on its
+    // compositor timeline. Writing SVG style.transform every frame forced layout.
+    const animation = el.animate(
+      [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+      { duration: 1000, iterations: Infinity, easing: 'linear', fill: 'both' }
+    );
+    animation.pause();
+    return animation;
+  }
+
   function createPassengerWheelOverlay(sourceEl) {
     const localBox = coachWheelArt.getBBox();
     const wrapper = document.createElement('div');
@@ -1673,8 +1684,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
     const r = Number(outerEl.dataset.r);
     const el = createWheelSpinLayer(outerEl, 'engine-wheel-spin', 24);
-    el.style.willChange = 'transform';
-    return { el, r, lastAngleText: null };
+    return { el, animation: createWheelRotationAnimation(el), r };
   });
 
   let cumulativeCoachWidth = 0;
@@ -1710,7 +1720,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         // after the wheel's 1.5 vertical scale: (14.5 + 0.45) * 1.5 = 22.425.
         let rotationGroup = passengerWheelRotationGroups.get(r);
         if (!rotationGroup) {
-          rotationGroup = { radius: r, angleText: '' };
+          rotationGroup = { radius: r, phaseMs: 0 };
           passengerWheelRotationGroups.set(r, rotationGroup);
         }
 
@@ -1721,7 +1731,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           sourceEl: wheel,
           localBox: overlay.localBox,
           rotationGroup,
-          lastAngleText: null,
+          animation: null,
           isVisible: false
         };
       })
@@ -1844,9 +1854,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const repoSvgLeft = screenX - repoWagonsWidth;
 
     // Calculate one angular phase per effective wheel radius, not once per wheel.
+    // Updating Animation.currentTime avoids per-frame SVG style recalculation.
     for (const rotationGroup of passengerWheelRotationGroups.values()) {
       const angle = (((worldTravelSvgX / rotationGroup.radius) * RAD_TO_DEG) % 360 + 360) % 360;
-      rotationGroup.angleText = angle.toFixed(2);
+      rotationGroup.phaseMs = (angle / 360) * 1000;
     }
 
     // Keep the wheel overlay as one persistent compositor layer. Per-wheel
@@ -1869,21 +1880,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           wheel.wrapper.style.display = 'block';
           wheel.isVisible = true;
         }
-        const angleText = wheel.rotationGroup.angleText;
-        if (angleText !== wheel.lastAngleText) {
-          wheel.el.style.transform = `rotate(${angleText}deg)`;
-          wheel.lastAngleText = angleText;
+        if (!wheel.animation) {
+          wheel.animation = createWheelRotationAnimation(wheel.el);
         }
+        wheel.animation.currentTime = wheel.rotationGroup.phaseMs;
       }
     }
 
     for (const wheel of driveWheels) {
       const angle = (((worldTravelSvgX / wheel.r) * RAD_TO_DEG) % 360 + 360) % 360;
-      const angleText = angle.toFixed(2);
-      if (angleText !== wheel.lastAngleText) {
-        wheel.el.style.transform = `rotate(${angleText}deg)`;
-        wheel.lastAngleText = angleText;
-      }
+      wheel.animation.currentTime = (angle / 360) * 1000;
     }
   }
 
