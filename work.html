@@ -1702,6 +1702,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const scaledBodyWidth = bodyWidth * scaleX;
     const coachOffset = cumulativeCoachWidth + index * COACH_GAP;
     const targetBodyLeft = -(COACH_EDGE_BLEED + coachOffset + scaledBodyWidth);
+    const xOffset = targetBodyLeft - bodyX * scaleX;
     cumulativeCoachWidth += scaledBodyWidth;
     const link = el.closest('a');
     const coachViewport = link && link.parentElement;
@@ -1719,7 +1720,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       }
     } catch (_) {}
     return {
-      el, coachViewport, bodyX, bodyWidth, scaleX, targetBodyLeft, boundsLeft, boundsRight,
+      el, coachViewport, bodyX, bodyWidth, scaleX, xOffset, boundsLeft, boundsRight,
       label: el.querySelector('.repo-coach-label'),
       wheels: [...el.querySelectorAll('.wheel-rot')].map(wheel => {
         const r = Number(wheel.dataset.r);
@@ -1804,8 +1805,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     svgScale = SVG_W / rigWidth;
 
     const repoSvgHeight = rigWidth * 430 / SVG_W;
-    // The SVG uses an intrinsic auto width and a 430-unit viewBox height.
-    // Its exact rendered scale is therefore rigScale, without a forced layout read.
+    // The root SVG and each local coach viewport use the same uniform rig scale.
     repoSvgScale = rigScale;
     repoWagonsWidth = REPO_VIEWBOX_WIDTH * repoSvgScale;
     trainTravelDistance = viewportWidth + repoWagonsWidth;
@@ -1822,7 +1822,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     repoWagons.style.width = `${viewportWidth}px`;
     repoWagons.setAttribute('viewBox', `0 -180 ${viewportWidth / rigScale} 430`);
     for (const unit of repoCarriageUnits) {
-      unit.coachViewport.setAttribute('x', String(viewportWidth / rigScale + unit.targetBodyLeft));
+      unit.coachViewport.setAttribute('x', String(viewportWidth / rigScale + unit.xOffset));
     }
 
     // Apply dimensions only after geometry reads are complete.
@@ -1863,7 +1863,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // Keep the wheel overlay as one persistent compositor layer. Per-wheel
     // layer promotion on viewport entry repeatedly triggers layer allocation.
     for (const unit of repoCarriageUnits) {
-      const coachScreenLeft = screenX + unit.targetBodyLeft * repoSvgScale;
+      const coachScreenLeft = screenX + unit.xOffset * repoSvgScale;
       const left = coachScreenLeft + unit.boundsLeft * repoSvgScale;
       const right = coachScreenLeft + unit.boundsRight * repoSvgScale;
       const visible = right >= -240 && left <= viewportWidth + 240;
