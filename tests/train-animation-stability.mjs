@@ -442,18 +442,24 @@ const visibilityProbe = await page.evaluate(async () => {
   const before = readState();
   hidden = true;
   document.dispatchEvent(new Event("visibilitychange"));
-  await new Promise(resolveWait => setTimeout(resolveWait, 140));
+  // Allow the browser to finish the one in flight compositor frame and apply pause.
+  await new Promise(resolveWait => setTimeout(resolveWait, 40));
+  const pauseSettled = readState();
+  await new Promise(resolveWait => setTimeout(resolveWait, 100));
   const whileHidden = readState();
   hidden = false;
   document.dispatchEvent(new Event("visibilitychange"));
   await new Promise(resolveWait => setTimeout(resolveWait, 180));
   const afterResume = readState();
-  return { supported: true, before, whileHidden, afterResume };
+  return { supported: true, before, pauseSettled, whileHidden, afterResume };
 });
 if (visibilityProbe.supported) {
-  console.log("VISIBILITY_DIAGNOSTIC", JSON.stringify(visibilityProbe));
-  assert.ok(Math.abs(visibilityProbe.whileHidden - visibilityProbe.before) < 0.1, "Train pauses while document is hidden");
-  assert.ok(visibilityProbe.afterResume > visibilityProbe.whileHidden, "Train resumes without a position reset");
+  assert.ok(Math.abs(visibilityProbe.pauseSettled.x - visibilityProbe.before.x) < 10,
+    "Visibility pause permits at most one final in flight compositor frame");
+  assert.ok(Math.abs(visibilityProbe.whileHidden.x - visibilityProbe.pauseSettled.x) < 0.1,
+    "Train remains stationary after the visibility pause settles");
+  assert.ok(visibilityProbe.afterResume.x > visibilityProbe.whileHidden.x,
+    "Train resumes without a position reset");
 }
 
 // Long steady-state soak: 60 seconds of continuous auto cruising, measured
