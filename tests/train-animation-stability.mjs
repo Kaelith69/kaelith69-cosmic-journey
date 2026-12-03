@@ -420,6 +420,7 @@ assert.ok(!traceSummary.available || traceSummary.trainMotionPaintCount <= 4,
 // does not expose Emulation.setPageVisibilityState in every supported build.
 const visibilityProbe = await page.evaluate(async () => {
   const rig = document.getElementById("train-motion-layer");
+  const layer = rig;
   const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
   let hidden = false;
   try {
