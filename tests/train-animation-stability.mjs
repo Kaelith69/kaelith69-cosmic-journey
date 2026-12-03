@@ -427,18 +427,30 @@ const visibilityProbe = await page.evaluate(async () => {
   } catch (error) {
     return { supported: false, reason: String(error) };
   }
-  const before = readX();
+  const readState = () => {
+    const animation = layer.getAnimations()[0];
+    return {
+      x: readX(),
+      playState: animation?.playState ?? null,
+      pending: animation?.pending ?? null,
+      currentTime: animation?.currentTime ?? null,
+      startTime: animation?.startTime ?? null,
+      playbackRate: animation?.playbackRate ?? null
+    };
+  };
+  const before = readState();
   hidden = true;
   document.dispatchEvent(new Event("visibilitychange"));
   await new Promise(resolveWait => setTimeout(resolveWait, 140));
-  const whileHidden = readX();
+  const whileHidden = readState();
   hidden = false;
   document.dispatchEvent(new Event("visibilitychange"));
   await new Promise(resolveWait => setTimeout(resolveWait, 180));
-  const afterResume = readX();
+  const afterResume = readState();
   return { supported: true, before, whileHidden, afterResume };
 });
 if (visibilityProbe.supported) {
+  console.log("VISIBILITY_DIAGNOSTIC", JSON.stringify(visibilityProbe));
   assert.ok(Math.abs(visibilityProbe.whileHidden - visibilityProbe.before) < 0.1, "Train pauses while document is hidden");
   assert.ok(visibilityProbe.afterResume > visibilityProbe.whileHidden, "Train resumes without a position reset");
 }
