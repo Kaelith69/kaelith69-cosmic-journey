@@ -30,6 +30,9 @@ assert.match(html, /SCROLL_IDLE_TIMEOUT_MS\s*=\s*80/, "scroll-to-cruise handoff 
 assert.doesNotMatch(html, /scrollCatchUp|beginScrollCatchUp|prevScreenX/, "obsolete absolute scroll catch-up state is removed");
 assert.match(html, /getRunwayScrollPosition/, "manual input is measured relative to the runway, not the whole document");
 assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cruise displacement uses analytic integration");
+assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its rotation layer");
+assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through CSS transforms");
+assert.match(html, /style\.willChange = 'transform'/, "wheel rotation layers are promoted for compositing");
 assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "profile guided train compositor promotion is enabled");
 assert.doesNotMatch(html, /PASSENGER_SUSPENSION|Math\.sin\(worldTravelSvgX|locoSprung\.setAttribute|shadowLoco\.setAttribute/, "body oscillators removed");
 assert.match(html, /setProperty\('--rail-scale', String\(rigScale\)\)/, "CSS tie pitch uses full precision rig scale");
@@ -45,6 +48,7 @@ sourceChecks.push("Animation architecture: one train RAF loop with initial and r
 sourceChecks.push("Timing: 33.33 ms maximum simulation delta, rate limited manual scroll and analytic cruise integration");
 sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
+sourceChecks.push("Wheels: static SVG placement is separated from CSS composited rotation; only visible passenger wheels are promoted");
 
 // Confirm that the locomotive SVG artwork is byte-for-byte unchanged from main.
 const baseHtml = execFileSync("git", ["show", "origin/main:work.html"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
@@ -173,8 +177,10 @@ const structure = await page.evaluate(() => {
     links: wagons.querySelectorAll("a[href^='https://github.com/']").length,
     locomotive: !!locomotive,
     firstCoach: units.length ? units[0].getAttribute("transform") : null,
-    firstCoachWheelTransforms: units.length
-      ? [...units[0].querySelectorAll(".wheel-rot")].map(el => el.getAttribute("transform"))
+    wheelSpinLayers: wagons.querySelectorAll(".wheel-spin").length,
+    engineWheelSpinLayers: locomotive.querySelectorAll(".engine-wheel-spin").length,
+    firstCoachWheelSpinTransforms: units.length
+      ? [...units[0].querySelectorAll(".wheel-spin")].map(el => el.style.transform)
       : []
   };
 });
@@ -183,14 +189,16 @@ assert.deepEqual(
   { coaches: 85, wheels: 340, bogies: 170, couplings: 85, links: 85, locomotive: true },
   "Browser DOM inventory matches expected train"
 );
+assert.equal(structure.wheelSpinLayers, 340, "Every passenger wheel has an independent rotation layer");
+assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
 
 const motion = await page.evaluate(async () => {
   const rig = document.getElementById("train-rig");
-  const firstWheel = document.querySelector("#locomotive .engine-wheel");
+  const firstWheel = document.querySelector("#locomotive .engine-wheel-spin");
   const wagons = document.getElementById("repo-wagons");
-  // The first SVG coach is nearest the locomotive and enters the viewport first.
-  const firstCoach = wagons.querySelector(".repo-carriage-unit");
-  const passengerWheel = firstCoach && firstCoach.querySelector(".wheel-rot");
+  // Sample a passenger wheel that is currently promoted because its coach is visible.
+  const passengerWheel = [...wagons.querySelectorAll(".wheel-spin")]
+    .find(el => el.style.willChange === "transform");
   function getTranslateX() {
     const value = getComputedStyle(rig).transform;
     if (!value || value === "none") return 0;
@@ -198,8 +206,8 @@ const motion = await page.evaluate(async () => {
     return matrix.m41;
   }
   const startX = getTranslateX();
-  const startEngineWheel = firstWheel && firstWheel.getAttribute("transform");
-  const startPassengerWheel = passengerWheel && passengerWheel.getAttribute("transform");
+  const startEngineWheel = firstWheel && firstWheel.style.transform;
+  const startPassengerWheel = passengerWheel && passengerWheel.style.transform;
   const samples = [];
   const start = performance.now();
   await new Promise(resolveSamples => {
@@ -216,9 +224,9 @@ const motion = await page.evaluate(async () => {
     startX,
     endX: samples.length ? samples[samples.length - 1].x : startX,
     startEngineWheel,
-    endEngineWheel: firstWheel && firstWheel.getAttribute("transform"),
+    endEngineWheel: firstWheel && firstWheel.style.transform,
     startPassengerWheel,
-    endPassengerWheel: passengerWheel && passengerWheel.getAttribute("transform"),
+    endPassengerWheel: passengerWheel && passengerWheel.style.transform,
     samples,
     longTasks
   };
@@ -242,48 +250,6 @@ assert.ok(deltas.every(delta => delta >= -0.1), "Automatic cruise does not rever
 assert.ok(Math.max(...deltas) < 30, "No oversized train position jump during normal sampling");
 const baselineLongTasks = motion.longTasks;
 const baselineLongTaskDuration = baselineLongTasks.reduce((sum, task) => sum + task.duration, 0);
-
-// Diagnostic A/B: suppress only wheel transform writes for a short sample.
-// Train translation, track movement and the rest of the page remain active.
-// This identifies whether SVG wheel mutations are responsible for the train paint cost.
-const wheelRotationDiagnostic = await page.evaluate(async () => {
-  const rig = document.getElementById("train-rig");
-  const originalSetAttribute = Element.prototype.setAttribute;
-  Element.prototype.setAttribute = function(name, value) {
-    const isWheel = this.classList &&
-      (this.classList.contains("wheel-rot") || this.classList.contains("engine-wheel"));
-    if (name === "transform" && isWheel) return;
-    return originalSetAttribute.call(this, name, value);
-  };
-  try {
-    const samples = [];
-    const started = performance.now();
-    await new Promise(resolveSamples => {
-      function sample(now) {
-        samples.push(now);
-        if (now - started < 3000) requestAnimationFrame(sample);
-        else resolveSamples();
-      }
-      requestAnimationFrame(sample);
-    });
-    const intervals = samples.slice(1).map((value, index) => value - samples[index]);
-    const sorted = [...intervals].sort((a, b) => a - b);
-    const mean = intervals.reduce((sum, value) => sum + value, 0) / Math.max(1, intervals.length);
-    const percentile = p => sorted.length
-      ? sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p))]
-      : null;
-    return {
-      sampleCount: samples.length,
-      durationMs: samples.length ? samples[samples.length - 1] - samples[0] : 0,
-      averageFps: mean ? 1000 / mean : null,
-      p95FrameIntervalMs: percentile(0.95),
-      p99FrameIntervalMs: percentile(0.99),
-      trainAdvanced: new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41 > 0
-    };
-  } finally {
-    Element.prototype.setAttribute = originalSetAttribute;
-  }
-});
 
 // Exercise slow scrolling, a single large scroll jump, backlog consumption and cruise resumption.
 const scrollScenarios = await page.evaluate(async () => {
@@ -509,7 +475,6 @@ const report = {
     normalCruiseTrainDeltaCssPx: motion.endX - motion.startX,
     injected120msStallTrainDeltaCssPx: stallDelta
   },
-  wheelRotationDiagnostic,
   initialTrainX,
   structure,
   scrollScenarios,
