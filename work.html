@@ -111,6 +111,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   inset: 0;
   z-index: 1;
   pointer-events: none;
+}
+.train-motion-layer{
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  isolation: isolate;
+  overflow: visible;
+  pointer-events: none;
   will-change: transform;
 }
 .train-wheel-overlay-item{
@@ -125,14 +133,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   transform-origin: center;
 }
 .train-rig{
-  position: relative;
+  position: absolute;
+  left: 0;
+  bottom: 0;
   isolation: isolate;
   width: min(550px, 37vw);
   aspect-ratio: 920 / 250;
   flex: 0 0 auto;
   z-index: 2;
-  /* Profiling showed this moving parent was repainted and layerized every frame. */
-  will-change: transform;
+  pointer-events: auto;
 }
 .train-rig > .locomotive-svg{
   display: block;
@@ -1560,7 +1569,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const coachWheelArt = repoWagons.querySelector('#coach-wheel-art');
   const wheelOverlay = document.createElement('div');
   wheelOverlay.className = 'train-wheel-overlay';
-  corridor.appendChild(wheelOverlay);
+  const motionLayer = document.createElement('div');
+  motionLayer.className = 'train-motion-layer';
+  motionLayer.id = 'train-motion-layer';
+  corridor.insertBefore(motionLayer, trainRig);
+  motionLayer.appendChild(wheelOverlay);
+  motionLayer.appendChild(trainRig);
   const railwayTrack = document.querySelector('.railway-track');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const SVG_W = 920;
@@ -1744,19 +1758,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     }
   }
 
-  let repoWagonsWidth = 0, repoSvgScale = 0;
-  let viewportWidth = window.innerWidth, rigWidth = 920, rigScale = 1, svgScale = 1;
-  let trainTravelDistance = 1, runwayDocumentTop = 0, runwayScrollable = 1;
-  let currentProgress = 0, lastTrainTransform = '';
+  let repoWagonsWidth = 0;
+  let repoSvgScale = 0;
+  let viewportWidth = window.innerWidth;
+  let rigWidth = 920;
+  let rigScale = 1;
+  let svgScale = 1;
+  let trainTravelDistance = 1;
+  let runwayDocumentTop = 0;
+  let runwayScrollable = 1;
+  let currentProgress = 0;
   let worldTravelSvgX = 0;
-  const MAX_FRAME_DELTA_SECONDS = 1 / 30;
+
   const MAX_MANUAL_SCROLL_SPEED = 1200;
   const SCROLL_IDLE_TIMEOUT_MS = 80;
   const autoCruiseVel = 552;
+
   let lastScrollTime = -Infinity;
   let pendingScrollDelta = 0;
   let lastObservedRunwayScroll = 0;
   let currentCruiseVel = autoCruiseVel;
+  let motionAnimation = null;
+  let motionDurationMs = 1;
+  let previousMotionTime = 0;
 
   window.addEventListener('scroll', () => {
     const nextRunwayScroll = getRunwayScrollPosition();
@@ -1765,16 +1789,76 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     lastScrollTime = performance.now();
   }, { passive: true });
 
+  function getRunwayScrollPosition() {
+    return clamp(window.scrollY - runwayDocumentTop, 0, runwayScrollable);
+  }
+
+  function getScrollProgress() {
+    return clamp((window.scrollY - runwayDocumentTop) / runwayScrollable, 0, 1);
+  }
+
+  function readMotionTime() {
+    if (!motionAnimation) return 0;
+    const value = Number(motionAnimation.currentTime);
+    return Number.isFinite(value) ? value : previousMotionTime;
+  }
+
+  function readMotionProgress() {
+    if (!motionAnimation) return currentProgress;
+    const phase = ((readMotionTime() % motionDurationMs) + motionDurationMs) % motionDurationMs;
+    return phase / motionDurationMs;
+  }
+
+  function syncWorldDistanceFromMotion() {
+    if (!motionAnimation) return 0;
+    const motionTime = readMotionTime();
+    const elapsedMotionTime = motionTime - previousMotionTime;
+    if (elapsedMotionTime !== 0) {
+      worldTravelSvgX +=
+        (elapsedMotionTime / motionDurationMs) * trainTravelDistance * svgScale;
+    }
+    previousMotionTime = motionTime;
+    return elapsedMotionTime;
+  }
+
+  function configureMotionAnimation(progress) {
+    if (motionAnimation) motionAnimation.cancel();
+
+    motionDurationMs = Math.max(
+      1,
+      (trainTravelDistance / Math.max(1, autoCruiseVel * rigScale)) * 1000
+    );
+
+    motionAnimation = motionLayer.animate(
+      [
+        { transform: 'translate3d(0px, 0, 0)' },
+        { transform: `translate3d(${trainTravelDistance}px, 0, 0)` }
+      ],
+      {
+        duration: motionDurationMs,
+        iterations: Infinity,
+        easing: 'linear',
+        fill: 'both'
+      }
+    );
+
+    motionAnimation.pause();
+    const safeProgress = clamp(progress, 0, 1 - 1e-7);
+    motionAnimation.currentTime = safeProgress * motionDurationMs;
+    motionAnimation.playbackRate = Math.max(0, currentCruiseVel / autoCruiseVel);
+    previousMotionTime = readMotionTime();
+    currentProgress = safeProgress;
+  }
+
   function syncRunwayLength() {
     if (!runway || !trainRig || !repoWagons) return;
+
     rigWidth = trainRig.offsetWidth || 920;
     viewportWidth = window.innerWidth;
     rigScale = rigWidth / SVG_W;
     svgScale = SVG_W / rigWidth;
 
     const repoSvgHeight = rigWidth * 430 / SVG_W;
-    // The SVG uses an intrinsic auto width and a 430-unit viewBox height.
-    // Its exact rendered scale is therefore rigScale, without a forced layout read.
     repoSvgScale = rigScale;
     repoWagonsWidth = REPO_VIEWBOX_WIDTH * repoSvgScale;
     trainTravelDistance = viewportWidth + repoWagonsWidth;
@@ -1785,39 +1869,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     runwayDocumentTop = runwayRect.top + window.scrollY;
     runwayScrollable = Math.max(1, runwayHeight - viewportHeight);
 
-    // Apply dimensions only after geometry reads are complete.
     repoWagons.style.height = `${repoSvgHeight}px`;
     runway.style.height = `${runwayHeight}px`;
-    updateWheelOverlayGeometry();
-    // Use the same full precision scale for the CSS sleeper pitch and JS wrap distance.
     if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', String(rigScale));
+    updateWheelOverlayGeometry();
   }
 
-  function getScrollProgress() {
-    return clamp((window.scrollY - runwayDocumentTop) / runwayScrollable, 0, 1);
-  }
-
-  function getRunwayScrollPosition() {
-    return clamp(window.scrollY - runwayDocumentTop, 0, runwayScrollable);
-  }
-
-  function updateKinematics(progress, isAutoCruising, cruiseDistanceDelta, manualDistanceDelta) {
-    const screenX = trainTravelDistance * progress;
-    const transform = `translate3d(${screenX.toFixed(3)}px, 0, 0)`;
-    if (transform !== lastTrainTransform) {
-      trainRig.style.transform = transform;
-      wheelOverlay.style.transform = transform;
-      lastTrainTransform = transform;
-    }
-
-    // Only the train advances. The railway bed, rails and sleepers remain fixed.
-    // This world-distance accumulator is used exclusively for wheel rotation.
-    if (isAutoCruising) worldTravelSvgX += cruiseDistanceDelta;
-    else worldTravelSvgX += manualDistanceDelta;
-
+  function updateWheelRotations() {
+    const screenX = trainTravelDistance * currentProgress;
     const repoSvgLeft = screenX - repoWagonsWidth;
 
-    // Calculate one angular phase per effective wheel radius, not once per wheel.
     for (const rotationGroup of passengerWheelRotationGroups.values()) {
       const angle = (((worldTravelSvgX / rotationGroup.radius) * RAD_TO_DEG) % 360 + 360) % 360;
       rotationGroup.angleText = angle.toFixed(2);
@@ -1826,6 +1887,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     for (const unit of repoCarriageUnits) {
       const left = repoSvgLeft + (unit.boundsLeft - REPO_VIEWBOX_MIN_X) * repoSvgScale;
       const right = repoSvgLeft + (unit.boundsRight - REPO_VIEWBOX_MIN_X) * repoSvgScale;
+
       if (right < -240 || left > viewportWidth + 240) {
         for (const wheel of unit.wheels) {
           if (wheel.isPromoted) {
@@ -1843,6 +1905,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           wheel.el.style.willChange = 'transform';
           wheel.isPromoted = true;
         }
+
         const angleText = wheel.rotationGroup.angleText;
         if (angleText !== wheel.lastAngleText) {
           wheel.el.style.transform = `rotate(${angleText}deg)`;
@@ -1863,91 +1926,113 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   syncRunwayLength();
   lastObservedRunwayScroll = getRunwayScrollPosition();
+  currentProgress = getScrollProgress();
+  configureMotionAnimation(currentProgress);
+  updateWheelRotations();
+
   let resizeFrameId = null;
   window.addEventListener('resize', () => {
-    // Resize can fire many times while a window is being dragged. Coalesce all
-    // geometry reads and writes into one animation-frame update.
     if (resizeFrameId !== null) return;
+
     resizeFrameId = requestAnimationFrame(() => {
       resizeFrameId = null;
+
+      currentProgress = readMotionProgress();
+      syncWorldDistanceFromMotion();
+      if (motionAnimation) motionAnimation.pause();
+
       syncRunwayLength();
-      // Ignore scroll offsets caused by layout changes during resize.
+      configureMotionAnimation(currentProgress);
+
       lastObservedRunwayScroll = getRunwayScrollPosition();
       pendingScrollDelta = 0;
-      lastTrainTransform = '';
+      updateWheelRotations();
     });
   }, { passive: true });
 
-  let prevTime = performance.now(), animationFrameId = null;
+  let previousFrameTime = performance.now();
+  let animationFrameId = null;
   let runwayInView = !('IntersectionObserver' in window);
+
   function stopAnimationLoop() {
     if (animationFrameId !== null) {
       cancelAnimationFrame(animationFrameId);
       animationFrameId = null;
     }
+
+    if (motionAnimation && motionAnimation.playState === 'running') {
+      syncWorldDistanceFromMotion();
+      motionAnimation.pause();
+    }
   }
+
   function startAnimationLoop() {
     if (animationFrameId !== null || document.hidden || !runwayInView) return;
-    prevTime = performance.now();
+    previousFrameTime = performance.now();
     animationFrameId = requestAnimationFrame(loop);
   }
+
   function loop(now) {
     animationFrameId = null;
-    if (document.hidden || !runwayInView) return;
-    const elapsedSeconds = Math.max(0, (now - prevTime) / 1000);
-    prevTime = now;
-    // A long main-thread stall must not become one large train movement step.
-    // The same bounded delta drives cruise progress and all distance-based motion.
-    const dt = Math.min(elapsedSeconds, MAX_FRAME_DELTA_SECONDS);
+    if (document.hidden || !runwayInView) {
+      if (motionAnimation && motionAnimation.playState === 'running') {
+        syncWorldDistanceFromMotion();
+        motionAnimation.pause();
+      }
+      return;
+    }
+
+    const elapsedSeconds = Math.max(0, (now - previousFrameTime) / 1000);
+    previousFrameTime = now;
+
     const recentlyScrolled = (now - lastScrollTime) < SCROLL_IDLE_TIMEOUT_MS;
     const scrollBacklog = Math.abs(pendingScrollDelta) > 0.5;
-    let isAutoCruising;
-    let cruiseDistanceDelta = 0;
-    let manualDistanceDelta = 0;
 
     if (recentlyScrolled || scrollBacklog) {
-      // Consume scroll input at a bounded rate instead of snapping the train to
-      // the absolute page scroll position. This preserves the current auto-cruise
-      // position when manual scrolling begins, so forward scrolling cannot pull
-      // the train backwards merely because auto cruise had moved ahead.
-      const maxScrollStep = MAX_MANUAL_SCROLL_SPEED * dt;
+      // Snapshot the compositor's exact position before pausing for manual input.
+      syncWorldDistanceFromMotion();
+      if (motionAnimation.playState === 'running') motionAnimation.pause();
+
+      const previousProgress = readMotionProgress();
+      const maxScrollStep = MAX_MANUAL_SCROLL_SPEED * elapsedSeconds;
       const appliedScrollDelta = clamp(pendingScrollDelta, -maxScrollStep, maxScrollStep);
       pendingScrollDelta -= appliedScrollDelta;
-      const previousProgress = currentProgress;
+
       currentProgress = clamp(
-        currentProgress + appliedScrollDelta / Math.max(1, runwayScrollable),
-        0, 1
+        previousProgress + appliedScrollDelta / Math.max(1, runwayScrollable),
+        0,
+        1 - 1e-7
       );
-      const appliedProgressDelta = currentProgress - previousProgress;
-      manualDistanceDelta =
-        appliedProgressDelta * trainTravelDistance * svgScale;
-      if (dt > 0 && manualDistanceDelta !== 0) {
-        // Carry the last measured manual velocity into automatic cruise.
-        // The analytic cruise integrator then transitions continuously to cruise speed.
-        currentCruiseVel = manualDistanceDelta / dt;
+
+      const manualDistanceDelta =
+        (currentProgress - previousProgress) * trainTravelDistance * svgScale;
+
+      if (elapsedSeconds > 0 && manualDistanceDelta !== 0) {
+        // Reverse page scrolling rewinds the train. Automatic cruise restarts
+        // forward from rest instead of trying to run a negative WAAPI timeline.
+        currentCruiseVel = Math.max(0, manualDistanceDelta / elapsedSeconds);
       }
-      isAutoCruising = false;
+
+      motionAnimation.currentTime = currentProgress * motionDurationMs;
+      previousMotionTime = readMotionTime();
     } else {
-      isAutoCruising = true;
-      // Integrate the exponential cruise acceleration analytically. This gives the
-      // same travelled distance at 60 Hz, 120 Hz and 144 Hz rather than using a
-      // frame-step approximation that changes slightly with refresh rate.
-      const cruiseDecay = Math.exp(-3.2 * dt);
-      cruiseDistanceDelta =
-        autoCruiseVel * dt +
-        (currentCruiseVel - autoCruiseVel) * (1 - cruiseDecay) / 3.2;
+      // The browser compositor advances the train transform independently of
+      // JavaScript. Read its active time only to keep wheel rotation in phase.
+      syncWorldDistanceFromMotion();
+      currentProgress = readMotionProgress();
+
+      const cruiseDecay = Math.exp(-3.2 * elapsedSeconds);
       currentCruiseVel =
-        autoCruiseVel + (currentCruiseVel - autoCruiseVel) * cruiseDecay;
-      currentProgress += (cruiseDistanceDelta * rigScale) / Math.max(1, trainTravelDistance);
-      if (currentProgress >= 1) currentProgress %= 1;
+        autoCruiseVel + (Math.max(0, currentCruiseVel) - autoCruiseVel) * cruiseDecay;
+
+      motionAnimation.playbackRate = currentCruiseVel / autoCruiseVel;
+      if (motionAnimation.playState !== 'running') motionAnimation.play();
     }
-    updateKinematics(currentProgress, isAutoCruising, cruiseDistanceDelta, manualDistanceDelta);
+
+    updateWheelRotations();
     animationFrameId = requestAnimationFrame(loop);
   }
 
-  currentProgress = getScrollProgress();
-  lastObservedRunwayScroll = getRunwayScrollPosition();
-  updateKinematics(currentProgress, false, 0, 0);
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       runwayInView = entries.some(entry => entry.isIntersecting);
@@ -1955,18 +2040,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       else stopAnimationLoop();
     }, { rootMargin: '120px 0px' });
     observer.observe(runway);
-  } else startAnimationLoop();
+  } else {
+    runwayInView = true;
+    startAnimationLoop();
+  }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopAnimationLoop();
-    else {
-      // Ignore hidden-tab scroll jumps; resume from the last rendered train state.
+    if (document.hidden) {
+      stopAnimationLoop();
+    } else {
       lastObservedRunwayScroll = getRunwayScrollPosition();
       pendingScrollDelta = 0;
       startAnimationLoop();
     }
   });
-})();
+  })();
 </script>
 </section>
 
