@@ -24,7 +24,10 @@ assert.equal(count(/<a href="https:\/\/github\.com\//g, trainSvg), 85, "85 repos
 assert.equal(count(/function loop\(now\)/g, html), 1, "one train animation loop function");
 assert.equal(count(/requestAnimationFrame\(loop\)/g, html), 2, "one initial and one recursive RAF scheduling site");
 assert.match(html, /MAX_FRAME_DELTA_SECONDS\s*=\s*1\s*\/\s*30/, "long frame delta is capped");
+assert.match(html, /MAX_MANUAL_SCROLL_SPEED\s*=\s*1200/, "manual scroll input is rate limited");
+assert.doesNotMatch(html, /scrollCatchUp|beginScrollCatchUp|prevScreenX/, "obsolete absolute scroll catch-up state is removed");
 assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cruise displacement uses analytic integration");
+assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "profile guided train compositor promotion is enabled");
 assert.doesNotMatch(html, /PASSENGER_SUSPENSION|Math\.sin\(worldTravelSvgX|locoSprung\.setAttribute|shadowLoco\.setAttribute/, "body oscillators removed");
 assert.match(html, /setProperty\('--rail-scale', String\(rigScale\)\)/, "CSS tie pitch uses full precision rig scale");
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
@@ -36,7 +39,8 @@ for (let i = 0; i < inlineScripts.length; i++) {
 sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " scripts parsed");
 sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
-sourceChecks.push("Timing: 33.33 ms maximum simulation delta and analytic cruise integration");
+sourceChecks.push("Timing: 33.33 ms maximum simulation delta, rate limited manual scroll and analytic cruise integration");
+sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
 
 // Confirm that the locomotive SVG artwork is byte-for-byte unchanged from main.
 const baseHtml = execFileSync("git", ["show", "origin/main:work.html"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
@@ -193,7 +197,7 @@ const motion = await page.evaluate(async () => {
     function sample(now) {
       const x = getTranslateX();
       samples.push({ t: now, x });
-      if (now - start < 3200) requestAnimationFrame(sample);
+      if (now - start < 6000) requestAnimationFrame(sample);
       else resolveSamples();
     }
     requestAnimationFrame(sample);
@@ -230,7 +234,7 @@ assert.ok(Math.max(...deltas) < 30, "No oversized train position jump during nor
 const baselineLongTasks = motion.longTasks;
 const baselineLongTaskDuration = baselineLongTasks.reduce((sum, task) => sum + task.duration, 0);
 
-// Exercise repeated small scroll updates, a quick scroll jump and the stop-to-cruise handoff.
+// Exercise slow scrolling, a single large scroll jump, backlog consumption and cruise resumption.
 const scrollScenarios = await page.evaluate(async () => {
   const rig = document.getElementById("train-rig");
   const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
@@ -243,22 +247,32 @@ const scrollScenarios = await page.evaluate(async () => {
     slowPositions.push(readX());
   }
   const beforeFast = readX();
-  window.scrollTo(0, originalY + 600);
-  await nextFrame();
-  const afterFast = readX();
-  await new Promise(resolveWait => setTimeout(resolveWait, 2200));
+  window.scrollTo(0, originalY + 608);
+  const fastPositions = [];
+  for (let frame = 0; frame < 42; frame++) {
+    await nextFrame();
+    fastPositions.push(readX());
+  }
+  const afterFastCatchUp = readX();
+  await new Promise(resolveWait => setTimeout(resolveWait, 1600));
   return {
     slowPositions,
     beforeFast,
-    afterFast,
+    fastPositions,
+    afterFastCatchUp,
     afterStopAndCruise: readX()
   };
 });
+const fastDeltas = scrollScenarios.fastPositions.slice(1).map((x, i) => x - scrollScenarios.fastPositions[i]);
 assert.equal(scrollScenarios.slowPositions.length, 12, "Repeated manual scroll samples collected");
 assert.ok(scrollScenarios.slowPositions.every(Number.isFinite), "Slow scroll positions remain finite");
+assert.ok(scrollScenarios.slowPositions.every((x, i, a) => i === 0 || x >= a[i - 1] - 0.1), "Forward slow scrolling never reverses train movement");
 assert.ok(scrollScenarios.slowPositions.at(-1) > scrollScenarios.slowPositions[0], "Slow manual scroll advances the train");
-assert.ok(scrollScenarios.afterFast >= scrollScenarios.beforeFast - 0.1, "Fast scroll does not reverse train movement");
-assert.ok(Number.isFinite(scrollScenarios.afterStopAndCruise), "Stop and cruise handoff remains finite");
+assert.ok(scrollScenarios.fastPositions.every(Number.isFinite), "Fast scroll samples remain finite");
+assert.ok(fastDeltas.every(delta => delta >= -0.1), "Rate limited fast scrolling never reverses train movement");
+assert.ok(Math.max(...fastDeltas) < 65, "Fast scroll backlog is consumed without oversized frame jumps");
+assert.ok(scrollScenarios.afterFastCatchUp > scrollScenarios.beforeFast, "Fast scroll backlog advances the train");
+assert.ok(scrollScenarios.afterStopAndCruise > scrollScenarios.afterFastCatchUp, "Automatic cruise resumes forward from the manual position");
 
 // Capture a short Chromium trace separately from the frame interval measurement.
 // Trace event durations are nested and must not be summed as a single CPU total.
@@ -289,8 +303,8 @@ try {
     const traceEvents = JSON.parse(traceText).traceEvents || [];
     const eventNames = [
       "RunTask", "FunctionCall", "EvaluateScript", "UpdateLayoutTree", "RecalculateStyles",
-      "Layout", "Paint", "RasterTask", "CompositeLayers", "MajorGC", "MinorGC",
-      "V8.GCScavenger", "BeginFrame", "DrawFrame", "FramePresented"
+      "Layout", "Paint", "Layerize", "RasterTask", "CompositeLayers", "MajorGC", "MinorGC",
+      "V8.GCScavenger", "BeginFrame", "DrawFrame", "DroppedFrame", "FramePresented"
     ];
     const eventSummary = {};
     for (const name of eventNames) {
@@ -301,9 +315,16 @@ try {
         maxDurationMs: found.reduce((max, event) => Math.max(max, (Number(event.dur) || 0) / 1000), 0)
       };
     }
+    const paintTargets = {};
+    for (const event of traceEvents.filter(item => item.name === "Paint")) {
+      const target = event.args?.data?.nodeName || "unknown";
+      paintTargets[target] = (paintTargets[target] || 0) + 1;
+    }
     traceSummary = {
       available: true,
       eventCount: traceEvents.length,
+      droppedFrameCount: traceEvents.filter(item => item.name === "DroppedFrame").length,
+      paintTargets,
       eventSummary,
       note: "Trace events can be nested. Durations are reported per event type and are not additive CPU totals."
     };
@@ -315,24 +336,31 @@ try {
   traceSummary = { available: false, reason: String(error) };
 }
 
-// Verify the visibility lifecycle when Chromium exposes the CDP emulation command.
-let visibilityProbe = { supported: false };
-try {
-  const session = await page.context().newCDPSession(page);
-  await session.send("Emulation.setPageVisibilityState", { visibilityState: "hidden" });
-  const hiddenState = await page.evaluate(() => document.hidden);
-  await page.waitForTimeout(100);
-  await session.send("Emulation.setPageVisibilityState", { visibilityState: "visible" });
-  await page.waitForTimeout(120);
-  const visibleState = await page.evaluate(() => document.hidden);
-  const visibleX = await page.evaluate(() => new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform).m41);
-  visibilityProbe = { supported: true, hiddenState, visibleState, resumedTrainX: visibleX };
-  assert.equal(hiddenState, true, "Visibility emulation sets document.hidden");
-  assert.equal(visibleState, false, "Visibility emulation restores the document");
-  assert.ok(Number.isFinite(visibleX), "Train resumes with a finite position after visibility change");
-  await session.detach();
-} catch (error) {
-  visibilityProbe = { supported: false, reason: String(error) };
+// Simulate tab visibility through a configurable own property because headless Chromium
+// does not expose Emulation.setPageVisibilityState in every supported build.
+const visibilityProbe = await page.evaluate(async () => {
+  const rig = document.getElementById("train-rig");
+  const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
+  let hidden = false;
+  try {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+  } catch (error) {
+    return { supported: false, reason: String(error) };
+  }
+  const before = readX();
+  hidden = true;
+  document.dispatchEvent(new Event("visibilitychange"));
+  await new Promise(resolveWait => setTimeout(resolveWait, 140));
+  const whileHidden = readX();
+  hidden = false;
+  document.dispatchEvent(new Event("visibilitychange"));
+  await new Promise(resolveWait => setTimeout(resolveWait, 180));
+  const afterResume = readX();
+  return { supported: true, before, whileHidden, afterResume };
+});
+if (visibilityProbe.supported) {
+  assert.ok(Math.abs(visibilityProbe.whileHidden - visibilityProbe.before) < 0.1, "Train pauses while document is hidden");
+  assert.ok(visibilityProbe.afterResume > visibilityProbe.whileHidden, "Train resumes without a position reset");
 }
 
 await page.screenshot({ path: resolve(artifacts, "train-desktop.png"), fullPage: false });
@@ -351,22 +379,28 @@ const postStallX = await page.evaluate(() => {
 });
 const stallDelta = postStallX - preStallX;
 const rigScale = await page.evaluate(() => document.getElementById("train-rig").getBoundingClientRect().width / 920);
-// Automatic cruise is 155 SVG units/s. Scroll catch-up is separately capped
-// at 750 CSS px/s, so allow the larger of those two velocities for one 33.33 ms step.
-const allowedStallDelta = (Math.max(155 * rigScale, 750) / 30) * 1.25 + 2;
+// Automatic cruise is 155 SVG units/s and the simulation delta is capped at 1/30s.
+const allowedStallDelta = (155 * rigScale / 30) * 3 + 2;
 console.log("STALL_DIAGNOSTIC", JSON.stringify({ preStallX, postStallX, stallDelta, rigScale, allowedStallDelta }));
 assert.ok(stallDelta >= -0.1 && stallDelta < allowedStallDelta,
   "Injected 120 ms main-thread stall remains within the configured one-step movement cap");
 
+const resizeBefore = await page.evaluate(() => {
+  const runway = document.getElementById("runway");
+  const x = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform).m41;
+  return { x, travel: (runway.offsetHeight - innerHeight) * 1.5 };
+});
 await page.setViewportSize({ width: 390, height: 844 });
 await page.waitForTimeout(250);
 const mobile = await page.evaluate(() => {
   const wagons = document.getElementById("repo-wagons");
+  const runway = document.getElementById("runway");
   const matrix = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform);
   return {
     width: innerWidth,
     height: innerHeight,
     trainX: matrix.m41,
+    travel: (runway.offsetHeight - innerHeight) * 1.5,
     coaches: wagons.querySelectorAll(".repo-carriage-unit").length,
     wheels: wagons.querySelectorAll(".wheel-rot").length,
     couplings: wagons.querySelectorAll(".repo-carriage-coupler").length,
@@ -374,14 +408,27 @@ const mobile = await page.evaluate(() => {
   };
 });
 assert.ok(Number.isFinite(mobile.trainX), "Train position remains finite after resize");
+const resizeProgressDelta = Math.abs(mobile.trainX / mobile.travel - resizeBefore.x / resizeBefore.travel);
+assert.ok(resizeProgressDelta < 0.002, "Resize preserves normalized train progress");
 assert.equal(mobile.coaches, 85, "Coach count survives mobile resize");
 assert.equal(mobile.wheels, 340, "Wheel count survives mobile resize");
 assert.equal(mobile.couplings, 85, "Couplings survive mobile resize");
 assert.equal(mobile.links, 85, "Repository links survive mobile resize");
 await page.screenshot({ path: resolve(artifacts, "train-mobile.png"), fullPage: false });
 
+const performanceTarget = {
+  targetFps: 60,
+  minimumAverageFps: 58,
+  maximumP95FrameIntervalMs: 20,
+  maximumP99FrameIntervalMs: 25,
+  averageFps: avgInterval ? 1000 / avgInterval : null,
+  p95FrameIntervalMs: p95,
+  p99FrameIntervalMs: p99,
+  targetMet: !!avgInterval && 1000 / avgInterval >= 58 && p95 <= 20 && p99 <= 25
+};
 const report = {
-  result: "passed",
+  result: performanceTarget.targetMet ? "passed" : "performance_target_not_met",
+  performanceTarget,
   environment: {
     browser: await browser.version(),
     viewport: runwayInfo,
@@ -416,4 +463,6 @@ await writeFile(resolve(artifacts, "train-animation-report.json"), JSON.stringif
 await browser.close();
 await new Promise(resolveClose => server.close(resolveClose));
 assert.deepEqual(pageErrors, [], "No page errors or console errors");
+assert.ok(performanceTarget.targetMet,
+  "60 FPS performance target not met: " + JSON.stringify(performanceTarget));
 console.log(JSON.stringify(report, null, 2));
