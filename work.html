@@ -1663,7 +1663,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           passengerWheelRotationGroups.set(r, rotationGroup);
         }
 
-        const spinEl = createWheelSpinLayer(wheel, 'wheel-spin');
+        const spinEl = createWheelSpinLayer(wheel, 'wheel-spin', 16);
         return {
           el: spinEl, rotationGroup,
           lastAngleText: null,
