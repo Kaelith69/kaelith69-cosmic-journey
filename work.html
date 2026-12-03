@@ -159,6 +159,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .train-rig {
   position: relative;
   isolation: isolate;
+  width: min(1340px, 90vw);
   aspect-ratio: 920 / 250;
   flex: 0 0 auto;
   z-index: 2;
@@ -7941,7 +7942,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       }
     } catch (_) {}
     return {
-      el, index, bodyX, scaleX, xOffset, boundsLeft, boundsRight, trackOffset,
+      el, index, bodyX, bodyWidth, scaleX, xOffset, boundsLeft, boundsRight, trackOffset,
       spring: el.querySelector('[id^="repo-carriage-sprung-"]'),
       shadow: el.querySelector('.repo-carriage-shadow'),
       label: el.querySelector('.repo-coach-label'),
