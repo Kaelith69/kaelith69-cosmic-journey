@@ -1621,7 +1621,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   function updateWheelOverlayGeometry() {
     const rigRect = trainRig.getBoundingClientRect();
+    const locomotiveRect = locomotiveSvg.getBoundingClientRect();
     const corridorRect = corridor.getBoundingClientRect();
+    const rigOriginX = rigRect.left - corridorRect.left;
     const measurements = [];
 
     // Read every source rectangle before writing any overlay styles. Interleaving
@@ -1630,7 +1632,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       for (const wheel of unit.wheels) {
         const rect = wheel.sourceEl.getBoundingClientRect();
         const box = wheel.localBox;
-        const centerX = rect.left + rect.width / 2 - rigRect.left;
+        // Remove the locomotive's current compositor translation before
+        // positioning the wheel in the stationary corridor coordinate space.
+        // The shared overlay receives that same translation independently.
+        const centerX = rect.left + rect.width / 2 - locomotiveRect.left + rigOriginX;
         const centerY = rect.top + rect.height / 2 - corridorRect.top;
         measurements.push({
           wheel,
