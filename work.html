@@ -139,7 +139,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   isolation: isolate;
   width: min(550px, 37vw);
   aspect-ratio: 920 / 250;
-  flex: 0 0 auto;
   z-index: 2;
   pointer-events: auto;
 }
@@ -1662,12 +1661,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
 
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
-    const cx = Number(outerEl.dataset.cx);
-    const cy = Number(outerEl.dataset.cy);
     const r = Number(outerEl.dataset.r);
     const el = createWheelSpinLayer(outerEl, 'engine-wheel-spin', 24);
     el.style.willChange = 'transform';
-    return { el, cx, cy, r, lastAngleText: null };
+    return { el, r, lastAngleText: null };
   });
 
   let cumulativeCoachWidth = 0;
