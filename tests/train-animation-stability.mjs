@@ -36,7 +36,7 @@ assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated throu
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
 assert.match(html, /\.train-locomotive-layer\s*\{[^}]*will-change:\s*transform/s, "locomotive HTML wrapper has its own compositor surface");
 assert.match(html, /\.train-wagons-layer\s*\{[^}]*will-change:\s*transform/s, "passenger HTML wrapper has its own compositor surface");
-assert.match(html, /trainLocomotiveLayer\.style\.transform = transform[\s\S]*wagonLayer\.style\.transform = transform/, "both HTML wrappers receive the same train translation");
+assert.match(html, /locomotiveLayer\.style\.transform = transform[\s\S]*wagonLayer\.style\.transform = transform/, "both HTML wrappers receive the same train translation");
 assert.doesNotMatch(html, /locomotiveSvg\.style\.transform|repoWagons\.style\.transform|trainRig\.style\.transform/, "large SVG documents and the parent rig remain geometrically static");
 assert.match(html, /wagonLayer\.style\.width\s*=/, "passenger wrapper receives the measured full train width");
 assert.match(html, /wagonLayer\.offsetLeft/, "wheel overlay geometry accounts for the stationary wagon wrapper origin");
