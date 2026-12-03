@@ -1,0 +1,56 @@
+name: Validate train animation
+
+on:
+  push:
+    branches:
+      - fix/train-animation-stability-20261203
+  pull_request:
+    branches:
+      - main
+    paths:
+      - work.html
+      - tests/train-animation-stability.mjs
+      - .github/workflows/train-animation-validation.yml
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: npm install --no-save playwright
+
+      - name: Select browser
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+            echo "PLAYWRIGHT_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Install video encoder
+        run: npx playwright install ffmpeg
+
+      - name: Run source and browser validation
+        run: node tests/train-animation-stability.mjs
+
+      - name: Upload browser report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: train-animation-browser-report
+          path: artifacts/
+          if-no-files-found: warn
