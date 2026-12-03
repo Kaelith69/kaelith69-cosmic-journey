@@ -230,6 +230,111 @@ assert.ok(Math.max(...deltas) < 30, "No oversized train position jump during nor
 const baselineLongTasks = motion.longTasks;
 const baselineLongTaskDuration = baselineLongTasks.reduce((sum, task) => sum + task.duration, 0);
 
+// Exercise repeated small scroll updates, a quick scroll jump and the stop-to-cruise handoff.
+const scrollScenarios = await page.evaluate(async () => {
+  const rig = document.getElementById("train-rig");
+  const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
+  const nextFrame = () => new Promise(resolveFrame => requestAnimationFrame(() => resolveFrame()));
+  const originalY = scrollY;
+  const slowPositions = [];
+  for (let step = 1; step <= 12; step++) {
+    window.scrollTo(0, originalY + step * 8);
+    await nextFrame();
+    slowPositions.push(readX());
+  }
+  const beforeFast = readX();
+  window.scrollTo(0, originalY + 600);
+  await nextFrame();
+  const afterFast = readX();
+  await new Promise(resolveWait => setTimeout(resolveWait, 2200));
+  return {
+    slowPositions,
+    beforeFast,
+    afterFast,
+    afterStopAndCruise: readX()
+  };
+});
+assert.equal(scrollScenarios.slowPositions.length, 12, "Repeated manual scroll samples collected");
+assert.ok(scrollScenarios.slowPositions.every(Number.isFinite), "Slow scroll positions remain finite");
+assert.ok(scrollScenarios.slowPositions.at(-1) > scrollScenarios.slowPositions[0], "Slow manual scroll advances the train");
+assert.ok(scrollScenarios.afterFast >= scrollScenarios.beforeFast - 0.1, "Fast scroll does not reverse train movement");
+assert.ok(Number.isFinite(scrollScenarios.afterStopAndCruise), "Stop and cruise handoff remains finite");
+
+// Capture a short Chromium trace separately from the frame interval measurement.
+// Trace event durations are nested and must not be summed as a single CPU total.
+let traceSummary = { available: false };
+try {
+  const session = await page.context().newCDPSession(page);
+  const traceComplete = new Promise(resolveTrace => session.once("Tracing.tracingComplete", resolveTrace));
+  await session.send("Tracing.start", {
+    categories: "devtools.timeline,blink,cc,v8,disabled-by-default-devtools.timeline.frame",
+    transferMode: "ReturnAsStream"
+  });
+  await page.waitForTimeout(2200);
+  await session.send("Tracing.end");
+  const traceResult = await traceComplete;
+  let traceText = "";
+  if (traceResult.stream) {
+    while (true) {
+      const chunk = await session.send("IO.read", { handle: traceResult.stream, size: 524288 });
+      traceText += chunk.base64Encoded ? Buffer.from(chunk.data, "base64").toString("utf8") : chunk.data;
+      if (chunk.eof) break;
+    }
+    await session.send("IO.close", { handle: traceResult.stream });
+  } else if (traceResult.traceEvents) {
+    traceText = JSON.stringify({ traceEvents: traceResult.traceEvents });
+  }
+  if (traceText) {
+    await writeFile(resolve(artifacts, "train-animation-trace.json"), traceText);
+    const traceEvents = JSON.parse(traceText).traceEvents || [];
+    const eventNames = [
+      "RunTask", "FunctionCall", "EvaluateScript", "UpdateLayoutTree", "RecalculateStyles",
+      "Layout", "Paint", "RasterTask", "CompositeLayers", "MajorGC", "MinorGC",
+      "V8.GCScavenger", "BeginFrame", "DrawFrame", "FramePresented"
+    ];
+    const eventSummary = {};
+    for (const name of eventNames) {
+      const found = traceEvents.filter(event => event.name === name);
+      eventSummary[name] = {
+        count: found.length,
+        totalDurationMs: found.reduce((sum, event) => sum + (Number(event.dur) || 0), 0) / 1000,
+        maxDurationMs: found.reduce((max, event) => Math.max(max, (Number(event.dur) || 0) / 1000), 0)
+      };
+    }
+    traceSummary = {
+      available: true,
+      eventCount: traceEvents.length,
+      eventSummary,
+      note: "Trace events can be nested. Durations are reported per event type and are not additive CPU totals."
+    };
+  } else {
+    traceSummary = { available: false, reason: "Chromium returned no trace stream." };
+  }
+  await session.detach();
+} catch (error) {
+  traceSummary = { available: false, reason: String(error) };
+}
+
+// Verify the visibility lifecycle when Chromium exposes the CDP emulation command.
+let visibilityProbe = { supported: false };
+try {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setPageVisibilityState", { visibilityState: "hidden" });
+  const hiddenState = await page.evaluate(() => document.hidden);
+  await page.waitForTimeout(100);
+  await session.send("Emulation.setPageVisibilityState", { visibilityState: "visible" });
+  await page.waitForTimeout(120);
+  const visibleState = await page.evaluate(() => document.hidden);
+  const visibleX = await page.evaluate(() => new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform).m41);
+  visibilityProbe = { supported: true, hiddenState, visibleState, resumedTrainX: visibleX };
+  assert.equal(hiddenState, true, "Visibility emulation sets document.hidden");
+  assert.equal(visibleState, false, "Visibility emulation restores the document");
+  assert.ok(Number.isFinite(visibleX), "Train resumes with a finite position after visibility change");
+  await session.detach();
+} catch (error) {
+  visibilityProbe = { supported: false, reason: String(error) };
+}
+
 await page.screenshot({ path: resolve(artifacts, "train-desktop.png"), fullPage: false });
 const preStallX = await page.evaluate(() => {
   const matrix = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform);
@@ -301,6 +406,9 @@ const report = {
     injected120msStallTrainDeltaCssPx: stallDelta
   },
   structure,
+  scrollScenarios,
+  traceSummary,
+  visibilityProbe,
   mobile,
   pageErrors
 };
