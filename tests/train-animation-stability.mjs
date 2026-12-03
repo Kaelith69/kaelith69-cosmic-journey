@@ -212,11 +212,11 @@ const structure = await page.evaluate(() => {
     links: wagons.querySelectorAll("a[href^='https://github.com/']").length,
     locomotive: !!locomotive,
     firstCoach: units.length ? units[0].getAttribute("transform") : null,
-    wheelSpinLayers: document.querySelectorAll(".train-wheel-overlay .wheel-spin").length,
-    promotedPassengerWheels: [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
+    wheelSpinLayers: document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator").length,
+    promotedPassengerWheels: [...document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator")]
       .filter(el => el.style.willChange === "transform").length,
     engineWheelSpinLayers: locomotive.querySelectorAll(".engine-wheel-spin").length,
-    firstCoachWheelSpinTransforms: [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
+    firstCoachWheelSpinTransforms: [...document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator")]
       .slice(0, 4).map(el => getComputedStyle(el).transform)
   };
 });
@@ -235,7 +235,7 @@ const motion = await page.evaluate(async () => {
   const firstWheel = document.querySelector("#locomotive .engine-wheel-spin");
   const wagons = document.getElementById("repo-wagons");
   // Sample a passenger wheel that is currently promoted because its coach is visible.
-  const passengerWheel = [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
+  const passengerWheel = [...document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator")]
     .find(el => el.parentElement.style.display !== "none");
   function getTranslateX() {
     const value = rig.style.transform;
