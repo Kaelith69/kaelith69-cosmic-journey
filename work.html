@@ -1586,8 +1586,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const COACH_GAP = 16;
   const COACH_EDGE_BLEED = 16;
   const RAD_TO_DEG = 180 / Math.PI;
+  const autoCruiseVel = 552;
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const passengerWheelRotationGroups = new Map();
 
   // Keep wheel placement and scaling on the outer SVG group. Rotate only a
   // small nested group so Chromium can composite the wheel independently.
@@ -1608,14 +1608,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     return spinEl;
   }
 
-  function createWheelRotationAnimation(el) {
-    // A paused Web Animation lets the browser update the transform on its
-    // compositor timeline. Writing SVG style.transform every frame forced layout.
+  function wheelPhaseTime(radius, travelledSvgX) {
+    const duration = (2 * Math.PI * radius / autoCruiseVel) * 1000;
+    const elapsed = (travelledSvgX / autoCruiseVel) * 1000;
+    return ((elapsed % duration) + duration) % duration;
+  }
+
+  function createWheelRotationAnimation(el, radius, travelledSvgX = 0) {
+    // The browser advances this transform on its compositor timeline.
+    // Playback rate follows train velocity; no per-frame style or layout writes.
+    const duration = (2 * Math.PI * radius / autoCruiseVel) * 1000;
     const animation = el.animate(
       [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
-      { duration: 1000, iterations: Infinity, easing: 'linear', fill: 'both' }
+      { duration, iterations: Infinity, easing: 'linear', fill: 'both' }
     );
     animation.pause();
+    animation.currentTime = wheelPhaseTime(radius, travelledSvgX);
     return animation;
   }
 
@@ -1684,7 +1692,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
     const r = Number(outerEl.dataset.r);
     const el = createWheelSpinLayer(outerEl, 'engine-wheel-spin', 24);
-    return { el, animation: createWheelRotationAnimation(el), r };
+    return { el, animation: createWheelRotationAnimation(el, r), r };
   });
 
   let cumulativeCoachWidth = 0;
@@ -1718,19 +1726,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
         // data-r is the outer tyre radius, including half the 0.9-unit outline,
         // after the wheel's 1.5 vertical scale: (14.5 + 0.45) * 1.5 = 22.425.
-        let rotationGroup = passengerWheelRotationGroups.get(r);
-        if (!rotationGroup) {
-          rotationGroup = { radius: r, phaseMs: 0 };
-          passengerWheelRotationGroups.set(r, rotationGroup);
-        }
-
         const overlay = createPassengerWheelOverlay(wheel);
         return {
           el: overlay.el,
           wrapper: overlay.wrapper,
           sourceEl: wheel,
           localBox: overlay.localBox,
-          rotationGroup,
+          r,
           animation: null,
           isVisible: false
         };
@@ -1780,11 +1782,47 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let worldTravelSvgX = 0;
   const MAX_MANUAL_SCROLL_SPEED = 1200;
   const SCROLL_IDLE_TIMEOUT_MS = 80;
-  const autoCruiseVel = 552;
   let lastScrollTime = -Infinity;
   let pendingScrollDelta = 0;
   let lastObservedRunwayScroll = 0;
   let currentCruiseVel = autoCruiseVel;
+  let lastWheelPlaybackRate = 1;
+
+  function updateWheelPlaybackRate() {
+    const playbackRate = clamp(currentCruiseVel / autoCruiseVel, -4, 4);
+    if (Math.abs(playbackRate - lastWheelPlaybackRate) < 0.002) return;
+    for (const wheel of driveWheels) wheel.animation.updatePlaybackRate(playbackRate);
+    for (const unit of repoCarriageUnits) {
+      for (const wheel of unit.wheels) {
+        if (wheel.isVisible && wheel.animation) wheel.animation.updatePlaybackRate(playbackRate);
+      }
+    }
+    lastWheelPlaybackRate = playbackRate;
+  }
+
+  function pauseWheelAnimations() {
+    for (const wheel of driveWheels) wheel.animation.pause();
+    for (const unit of repoCarriageUnits) {
+      for (const wheel of unit.wheels) wheel.animation?.pause();
+    }
+  }
+
+  function resumeWheelAnimations() {
+    const playbackRate = clamp(currentCruiseVel / autoCruiseVel, -4, 4);
+    for (const wheel of driveWheels) {
+      wheel.animation.updatePlaybackRate(playbackRate);
+      wheel.animation.play();
+    }
+    for (const unit of repoCarriageUnits) {
+      for (const wheel of unit.wheels) {
+        if (wheel.isVisible && wheel.animation) {
+          wheel.animation.updatePlaybackRate(playbackRate);
+          wheel.animation.play();
+        }
+      }
+    }
+    lastWheelPlaybackRate = playbackRate;
+  }
 
   window.addEventListener('scroll', () => {
     const nextRunwayScroll = getRunwayScrollPosition();
@@ -1853,12 +1891,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     const repoSvgLeft = screenX - repoWagonsWidth;
 
-    // Calculate one angular phase per effective wheel radius, not once per wheel.
-    // Updating Animation.currentTime avoids per-frame SVG style recalculation.
-    for (const rotationGroup of passengerWheelRotationGroups.values()) {
-      const angle = (((worldTravelSvgX / rotationGroup.radius) * RAD_TO_DEG) % 360 + 360) % 360;
-      rotationGroup.phaseMs = (angle / 360) * 1000;
-    }
+    updateWheelPlaybackRate();
 
     // Keep the wheel overlay as one persistent compositor layer. Per-wheel
     // layer promotion on viewport entry repeatedly triggers layer allocation.
@@ -1871,6 +1904,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         if (!visible) {
           if (wheel.isVisible) {
             wheel.wrapper.style.display = 'none';
+            wheel.animation?.pause();
             wheel.isVisible = false;
           }
           continue;
@@ -1879,18 +1913,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         if (!wheel.isVisible) {
           wheel.wrapper.style.display = 'block';
           wheel.isVisible = true;
+          if (!wheel.animation) {
+            wheel.animation = createWheelRotationAnimation(wheel.el, wheel.r, worldTravelSvgX);
+          } else {
+            wheel.animation.currentTime = wheelPhaseTime(wheel.r, worldTravelSvgX);
+          }
+          wheel.animation.updatePlaybackRate(lastWheelPlaybackRate);
+          wheel.animation.play();
         }
-        if (!wheel.animation) {
-          wheel.animation = createWheelRotationAnimation(wheel.el);
-        }
-        wheel.animation.currentTime = wheel.rotationGroup.phaseMs;
       }
     }
 
-    for (const wheel of driveWheels) {
-      const angle = (((worldTravelSvgX / wheel.r) * RAD_TO_DEG) % 360 + 360) % 360;
-      wheel.animation.currentTime = (angle / 360) * 1000;
-    }
+
   }
 
   syncRunwayLength();
@@ -1917,10 +1951,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       cancelAnimationFrame(animationFrameId);
       animationFrameId = null;
     }
+    pauseWheelAnimations();
   }
   function startAnimationLoop() {
     if (animationFrameId !== null || document.hidden || !runwayInView) return;
     prevTime = performance.now();
+    resumeWheelAnimations();
     animationFrameId = requestAnimationFrame(loop);
   }
   function loop(now) {
