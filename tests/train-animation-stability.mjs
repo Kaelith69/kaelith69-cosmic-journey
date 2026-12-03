@@ -23,7 +23,7 @@ assert.equal(count(/class="repo-carriage-coupler"/g, trainSvg), 85, "85 coupling
 assert.equal(count(/<a href="https:\/\/github\.com\//g, trainSvg), 85, "85 repository links");
 assert.equal(count(/function loop\(now\)/g, html), 1, "one train animation loop function");
 assert.equal(count(/requestAnimationFrame\(loop\)/g, html), 2, "one initial and one recursive RAF scheduling site");
-assert.match(html, /MAX_FRAME_DELTA_SECONDS\s*=\s*1\s*\/\s*30/, "long frame delta is capped");
+assert.match(html, /const dt = Math\.min\(elapsedSeconds, 0\.1\)/, "ordinary missed frame time is retained with a 100 ms safety cap");
 assert.match(html, /MAX_MANUAL_SCROLL_SPEED\s*=\s*1200/, "manual scroll input is rate limited");
 assert.match(html, /SCROLL_IDLE_TIMEOUT_MS\s*=\s*80/, "scroll-to-cruise handoff has a short idle threshold");
 
@@ -33,7 +33,7 @@ assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cru
 assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its rotation layer");
 assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating wheel has an independent SVG viewport");
 assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through a compositable CSS transform");
-assert.match(html, /style\.willChange = 'transform'/, "wheel rotation layers are promoted for compositing");
+assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
 assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "profile guided train compositor promotion is enabled");
 assert.match(html, /const measurements = \[\]/, "wheel overlay geometry reads are collected before style writes");
 assert.match(html, /for \(const item of measurements\)/, "wheel overlay geometry writes run in a separate batch");
@@ -55,11 +55,11 @@ for (let i = 0; i < inlineScripts.length; i++) {
 sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " scripts parsed");
 sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
-sourceChecks.push("Timing: 33.33 ms maximum simulation delta, rate limited manual scroll and analytic cruise integration");
+sourceChecks.push("Timing: variable frame delta with 100 ms safety cap, rate limited manual scroll and analytic cruise integration");
 sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
 sourceChecks.push("Page optimization: deferred scripts, batched wheel geometry, coalesced resize work and deduplicated repository requests");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
-sourceChecks.push("Wheels: passenger artwork is rendered in independent HTML overlay SVG roots; only visible wheels are promoted");
+sourceChecks.push("Wheels: passenger artwork shares one persistent overlay layer; visible wheel art is shown without per wheel layer promotion");
 
 // Confirm that the locomotive SVG artwork is byte-for-byte unchanged from main.
 const baseHtml = execFileSync("git", ["show", "origin/main:work.html"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
@@ -78,9 +78,9 @@ function simulateCruise(hz, seconds = 12) {
   while (elapsed < seconds - 1e-12) {
     const step = Math.min(dt, seconds - elapsed);
     const decay = Math.exp(-3.2 * step);
-    const displacement = 155 * step + (velocity - 155) * (1 - decay) / 3.2;
+    const displacement = 552 * step + (velocity - 552) * (1 - decay) / 3.2;
     distance += displacement;
-    velocity = 155 + (velocity - 155) * decay;
+    velocity = 552 + (velocity - 552) * decay;
     elapsed += step;
   }
   return distance;
@@ -213,8 +213,8 @@ assert.deepEqual(
   "Browser DOM inventory matches expected train"
 );
 assert.equal(structure.wheelSpinLayers, 340, "Every passenger wheel has an independent rotation layer");
-assert.ok(structure.promotedPassengerWheels > 0 && structure.promotedPassengerWheels < 340,
-  "Only visible passenger wheels are promoted for compositing");
+assert.equal(structure.promotedPassengerWheels, 0,
+  "Passenger wheels share the persistent overlay layer without per wheel promotion");
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
 
 const motion = await page.evaluate(async () => {
@@ -223,7 +223,7 @@ const motion = await page.evaluate(async () => {
   const wagons = document.getElementById("repo-wagons");
   // Sample a passenger wheel that is currently promoted because its coach is visible.
   const passengerWheel = [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
-    .find(el => el.style.willChange === "transform");
+    .find(el => el.parentElement.style.display !== "none");
   function getTranslateX() {
     const value = getComputedStyle(rig).transform;
     if (!value || value === "none") return 0;
@@ -481,8 +481,8 @@ const postStallX = await page.evaluate(() => {
 });
 const stallDelta = postStallX - preStallX;
 const rigScale = await page.evaluate(() => document.getElementById("train-rig").getBoundingClientRect().width / 920);
-// Automatic cruise is 155 SVG units/s and the simulation delta is capped at 1/30s.
-const allowedStallDelta = (155 * rigScale / 30) * 3 + 2;
+// Automatic cruise is 552 SVG units/s and the simulation delta has a 100 ms safety cap.
+const allowedStallDelta = 552 * rigScale * 0.1 + 2;
 console.log("STALL_DIAGNOSTIC", JSON.stringify({ preStallX, postStallX, stallDelta, rigScale, allowedStallDelta }));
 assert.ok(stallDelta >= -0.1 && stallDelta < allowedStallDelta,
   "Injected 120 ms main-thread stall remains within the configured one-step movement cap");
