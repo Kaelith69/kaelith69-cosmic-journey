@@ -1703,7 +1703,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           localBox: overlay.localBox,
           rotationGroup,
           lastAngleText: null,
-          isPromoted: false
+          isVisible: false
         };
       })
     };
@@ -1831,16 +1831,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
       for (const wheel of unit.wheels) {
         if (!visible) {
-          if (wheel.isPromoted) {
+          if (wheel.isVisible) {
             wheel.wrapper.style.display = 'none';
-            wheel.isPromoted = false;
+            wheel.isVisible = false;
           }
           continue;
         }
 
-        if (!wheel.isPromoted) {
+        if (!wheel.isVisible) {
           wheel.wrapper.style.display = 'block';
-          wheel.isPromoted = true;
+          wheel.isVisible = true;
         }
         const angleText = wheel.rotationGroup.angleText;
         if (angleText !== wheel.lastAngleText) {
