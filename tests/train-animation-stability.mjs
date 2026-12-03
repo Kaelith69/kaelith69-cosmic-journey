@@ -266,6 +266,21 @@ const motion = await page.evaluate(async () => {
     longTasksOutsideSampleCount: allLongTasks.length - longTasks.length
   };
 });
+const motionDiagnostic = await page.evaluate(() => {
+  const layer = document.getElementById("train-motion-layer");
+  const animations = layer.getAnimations();
+  const animation = animations[0];
+  return {
+    transform: getComputedStyle(layer).transform,
+    animationCount: animations.length,
+    playState: animation?.playState ?? null,
+    currentTime: animation?.currentTime ?? null,
+    startTime: animation?.startTime ?? null,
+    playbackRate: animation?.playbackRate ?? null,
+    timing: animation?.effect?.getComputedTiming?.() ?? null
+  };
+});
+console.log("MOTION_DIAGNOSTIC", JSON.stringify({ startX: motion.startX, endX: motion.endX, ...motionDiagnostic }));
 const intervals = motion.samples.slice(1).map((sample, index) => sample.t - motion.samples[index].t);
 const sorted = [...intervals].sort((a, b) => a - b);
 const percentile = (values, p) => values.length ? values[Math.min(values.length - 1, Math.floor((values.length - 1) * p))] : null;
