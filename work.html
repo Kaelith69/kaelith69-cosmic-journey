@@ -156,6 +156,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   z-index: 1;
 }
 
+.train-wheel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform;
+}
+.train-wheel-overlay-item {
+  position: absolute;
+  transform-origin: center;
+  pointer-events: none;
+}
+.train-wheel-overlay-item .wheel-spin {
+  display: block;
+  overflow: visible;
+  transform-box: fill-box;
+  transform-origin: center;
+}
 .train-rig {
   position: relative;
   isolation: isolate;
@@ -1582,8 +1600,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 (() => {
   'use strict';
   const runway = document.getElementById('runway');
+  const corridor = document.querySelector('.corridor');
   const trainRig = document.getElementById('train-rig');
   const repoWagons = document.getElementById('repo-wagons');
+  const coachWheelArt = repoWagons.querySelector('#coach-wheel-art');
+  const wheelOverlay = document.createElement('div');
+  wheelOverlay.className = 'train-wheel-overlay';
+  corridor.appendChild(wheelOverlay);
   const railwayTrack = document.querySelector('.railway-track');
   const railwayTies = document.querySelector('.railway-ties');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -1613,6 +1636,50 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     while (outerEl.firstChild) spinEl.appendChild(outerEl.firstChild);
     outerEl.appendChild(spinEl);
     return spinEl;
+  }
+
+  function createPassengerWheelOverlay(sourceEl) {
+    const localBox = coachWheelArt.getBBox();
+    const wrapper = document.createElement('div');
+    wrapper.className = 'train-wheel-overlay-item';
+    wrapper.style.display = 'none';
+    wrapper.style.width = `${localBox.width}px`;
+    wrapper.style.height = `${localBox.height}px`;
+
+    const spinEl = document.createElementNS(SVG_NS, 'svg');
+    spinEl.setAttribute('class', 'wheel-spin');
+    spinEl.setAttribute('viewBox', `${localBox.x} ${localBox.y} ${localBox.width} ${localBox.height}`);
+    spinEl.setAttribute('preserveAspectRatio', 'none');
+    spinEl.style.width = `${localBox.width}px`;
+    spinEl.style.height = `${localBox.height}px`;
+    spinEl.style.transformBox = 'fill-box';
+    spinEl.style.transformOrigin = 'center';
+
+    const artClone = coachWheelArt.cloneNode(true);
+    artClone.removeAttribute('id');
+    spinEl.appendChild(artClone);
+    wrapper.appendChild(spinEl);
+    wheelOverlay.appendChild(wrapper);
+    sourceEl.style.visibility = 'hidden';
+    return { wrapper, el: spinEl, localBox };
+  }
+
+  function updateWheelOverlayGeometry() {
+    const rigRect = trainRig.getBoundingClientRect();
+    const corridorRect = corridor.getBoundingClientRect();
+    for (const unit of repoCarriageUnits) {
+      for (const wheel of unit.wheels) {
+        const rect = wheel.sourceEl.getBoundingClientRect();
+        const box = wheel.localBox;
+        const centerX = rect.left + rect.width / 2 - rigRect.left;
+        const centerY = rect.top + rect.height / 2 - corridorRect.top;
+        const scaleX = rect.width / box.width;
+        const scaleY = rect.height / box.height;
+        wheel.wrapper.style.left = `${centerX - box.width / 2}px`;
+        wheel.wrapper.style.top = `${centerY - box.height / 2}px`;
+        wheel.wrapper.style.transform = `scale(${scaleX}, ${scaleY})`;
+      }
+    }
   }
 
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
@@ -1663,9 +1730,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           passengerWheelRotationGroups.set(r, rotationGroup);
         }
 
-        const spinEl = createWheelSpinLayer(wheel, 'wheel-spin', 16);
+        const overlay = createPassengerWheelOverlay(wheel);
         return {
-          el: spinEl, rotationGroup,
+          el: overlay.el,
+          wrapper: overlay.wrapper,
+          sourceEl: wheel,
+          localBox: overlay.localBox,
+          rotationGroup,
           lastAngleText: null,
           isPromoted: false
         };
@@ -1753,6 +1824,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // Apply dimensions only after geometry reads are complete.
     repoWagons.style.height = `${repoSvgHeight}px`;
     runway.style.height = `${runwayHeight}px`;
+    updateWheelOverlayGeometry();
     // Use the same full precision scale for the CSS sleeper pitch and JS wrap distance.
     if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', String(rigScale));
   }
@@ -1770,6 +1842,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const transform = `translate3d(${screenX.toFixed(3)}px, 0, 0)`;
     if (transform !== lastTrainTransform) {
       trainRig.style.transform = transform;
+      wheelOverlay.style.transform = transform;
       lastTrainTransform = transform;
     }
 
@@ -1804,6 +1877,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         for (const wheel of unit.wheels) {
           if (wheel.isPromoted) {
             wheel.el.style.willChange = 'auto';
+            wheel.wrapper.style.display = 'none';
             wheel.isPromoted = false;
           }
         }
@@ -1812,6 +1886,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
       for (const wheel of unit.wheels) {
         if (!wheel.isPromoted) {
+          wheel.wrapper.style.display = 'block';
           wheel.el.style.willChange = 'transform';
           wheel.isPromoted = true;
         }
