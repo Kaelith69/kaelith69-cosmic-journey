@@ -35,7 +35,7 @@ for (let i = 0; i < inlineScripts.length; i++) {
 }
 sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " scripts parsed");
 sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
-sourceChecks.push("Animation architecture: one train RAF scheduling site, no train body oscillators");
+sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
 sourceChecks.push("Timing: 33.33 ms maximum simulation delta and analytic cruise integration");
 
 // Confirm that the locomotive SVG artwork is byte-for-byte unchanged from main.
@@ -146,7 +146,7 @@ const runwayInfo = await page.evaluate(() => {
     viewportHeight: innerHeight
   };
 });
-// The small initial scroll exposes the tail coaches without an enormous manual catch-up.
+// The small initial scroll exposes the leading coaches without an enormous manual catch-up.
 await page.waitForTimeout(2700);
 const structure = await page.evaluate(() => {
   const wagons = document.getElementById("repo-wagons");
@@ -178,6 +178,12 @@ const motion = await page.evaluate(async () => {
   // The first SVG coach is nearest the locomotive and enters the viewport first.
   const firstCoach = wagons.querySelector(".repo-carriage-unit");
   const passengerWheel = firstCoach && firstCoach.querySelector(".wheel-rot");
+  function getTranslateX() {
+    const value = getComputedStyle(rig).transform;
+    if (!value || value === "none") return 0;
+    const matrix = new DOMMatrixReadOnly(value);
+    return matrix.m41;
+  }
   const startX = getTranslateX();
   const startEngineWheel = firstWheel && firstWheel.getAttribute("transform");
   const startPassengerWheel = passengerWheel && passengerWheel.getAttribute("transform");
@@ -189,12 +195,6 @@ const motion = await page.evaluate(async () => {
       samples.push({ t: now, x });
       if (now - start < 3200) requestAnimationFrame(sample);
       else resolveSamples();
-    }
-    function getTranslateX() {
-      const value = getComputedStyle(rig).transform;
-      if (!value || value === "none") return 0;
-      const matrix = new DOMMatrixReadOnly(value);
-      return matrix.m41;
     }
     requestAnimationFrame(sample);
   });
