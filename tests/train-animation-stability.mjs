@@ -34,7 +34,10 @@ assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its
 assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating wheel has an independent SVG viewport");
 assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through a compositable CSS transform");
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
-assert.match(html, /\.train-motion-layer\s*\{[^}]*contain:\s*paint[^}]*will-change:\s*transform/s, "train motion is clipped to a viewport sized compositor surface");
+assert.match(html, /\.train-motion-viewport\s*\{[^}]*overflow:\s*hidden[^}]*contain:\s*paint/s, "a stationary viewport clips the moving train scene");
+assert.match(html, /\.train-motion-layer\s*\{[^}]*will-change:\s*transform/s, "only the moving content receives transform promotion");
+assert.match(html, /<div class="train-motion-viewport">\s*<div class="train-motion-layer" id="train-motion-layer">/s, "the moving scene is nested inside its stationary viewport");
+assert.match(html, /trainMotionLayer\.style\.width[\s\S]*trainTravelDistance \+ rigWidth/, "moving scene width covers the full train travel distance");
 assert.doesNotMatch(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "the oversized train rig is not promoted as an unbounded layer");
 assert.match(html, /trainMotionLayer\.style\.transform = transform/, "locomotive and coaches share one moving transform");
 assert.doesNotMatch(html, /wheelOverlay\.style\.transform/, "wheel overlay inherits the shared train transform");
@@ -59,7 +62,7 @@ sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " script
 sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
 sourceChecks.push("Timing: variable frame delta with 100 ms safety cap, rate limited manual scroll and analytic cruise integration");
-sourceChecks.push("Compositing: viewport bounded paint containment, one shared train and wheel transform, no oversized train layer");
+sourceChecks.push("Compositing: fixed viewport clip, separate full train motion layer, one shared locomotive and wheel transform");
 sourceChecks.push("Page optimization: deferred scripts, batched wheel geometry, coalesced resize work and deduplicated repository requests");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
 sourceChecks.push("Wheels: passenger artwork shares one persistent overlay layer; visible wheel art is shown without per wheel layer promotion");
