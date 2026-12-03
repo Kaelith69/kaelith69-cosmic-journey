@@ -1839,10 +1839,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       }
     );
 
-    motionAnimation.pause();
+    // Element.animate() starts the timeline automatically. Seek it while it
+    // remains running; an immediate pause/play pair can leave Chromium's pending
+    // play task unresolved and freeze the transform despite a running playState.
     const safeProgress = clamp(progress, 0, 1 - 1e-7);
     motionAnimation.currentTime = safeProgress * motionDurationMs;
     motionAnimation.playbackRate = Math.max(0, currentCruiseVel / autoCruiseVel);
+    motionAnimation.play();
     previousMotionTime = readMotionTime();
     currentProgress = safeProgress;
   }
