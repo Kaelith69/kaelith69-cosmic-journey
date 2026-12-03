@@ -35,6 +35,12 @@ assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating 
 assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through a compositable CSS transform");
 assert.match(html, /style\.willChange = 'transform'/, "wheel rotation layers are promoted for compositing");
 assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "profile guided train compositor promotion is enabled");
+assert.match(html, /const measurements = \[\]/, "wheel overlay geometry reads are collected before style writes");
+assert.match(html, /for \(const item of measurements\)/, "wheel overlay geometry writes run in a separate batch");
+assert.match(html, /resizeFrameId = requestAnimationFrame/, "resize geometry work is coalesced to one animation frame");
+assert.match(html, /pendingRequests\.has\(fullName\)/, "repository preview API requests are deduplicated while pending");
+assert.match(html, /<script src="assets\/js\/progress-face\.js\?[^"]+" defer>/, "progress loader script does not block HTML parsing");
+assert.match(html, /<script src="assets\/js\/page-transition\.js\?[^"]+" defer>/, "page transition script does not block HTML parsing");
 assert.doesNotMatch(html, /PASSENGER_SUSPENSION|Math\.sin\(worldTravelSvgX|locoSprung\.setAttribute|shadowLoco\.setAttribute/, "body oscillators removed");
 assert.match(html, /setProperty\('--rail-scale', String\(rigScale\)\)/, "CSS tie pitch uses full precision rig scale");
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
@@ -48,6 +54,7 @@ sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 c
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
 sourceChecks.push("Timing: 33.33 ms maximum simulation delta, rate limited manual scroll and analytic cruise integration");
 sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
+sourceChecks.push("Page optimization: deferred scripts, batched wheel geometry, coalesced resize work and deduplicated repository requests");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
 sourceChecks.push("Wheels: passenger artwork is rendered in independent HTML overlay SVG roots; only visible wheels are promoted");
 
