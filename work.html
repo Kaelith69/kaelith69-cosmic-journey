@@ -1788,15 +1788,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let lastWheelPlaybackRate = 1;
 
   function updateWheelPlaybackRate() {
-    const playbackRate = clamp(currentCruiseVel / autoCruiseVel, -4, 4);
-    if (Math.abs(playbackRate - lastWheelPlaybackRate) < 0.002) return;
-    for (const wheel of driveWheels) wheel.animation.updatePlaybackRate(playbackRate);
-    for (const unit of repoCarriageUnits) {
-      for (const wheel of unit.wheels) {
-        if (wheel.isVisible && wheel.animation) wheel.animation.updatePlaybackRate(playbackRate);
-      }
-    }
-    lastWheelPlaybackRate = playbackRate;
+    // Diagnostic branch: keep wheel animations at their initial compositor rate
+    // to isolate whether playback-rate changes cause the per-frame layout work.
   }
 
   function pauseWheelAnimations() {
@@ -1809,18 +1802,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   function resumeWheelAnimations() {
     const playbackRate = clamp(currentCruiseVel / autoCruiseVel, -4, 4);
     for (const wheel of driveWheels) {
-      wheel.animation.updatePlaybackRate(playbackRate);
       wheel.animation.play();
     }
     for (const unit of repoCarriageUnits) {
       for (const wheel of unit.wheels) {
         if (wheel.isVisible && wheel.animation) {
-          wheel.animation.updatePlaybackRate(playbackRate);
           wheel.animation.play();
         }
       }
     }
-    lastWheelPlaybackRate = playbackRate;
   }
 
   window.addEventListener('scroll', () => {
@@ -1917,7 +1907,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           } else {
             wheel.animation.currentTime = wheelPhaseTime(wheel.r, worldTravelSvgX);
           }
-          wheel.animation.updatePlaybackRate(lastWheelPlaybackRate);
           if (!document.hidden && runwayInView) wheel.animation.play();
         }
       }
