@@ -425,7 +425,7 @@ try {
     }
     const sampledFrames = eventSummary.BeginFrame.count;
     const passengerSvgPaintCount = Object.entries(paintTargets)
-      .filter(([target]) => target.includes("repo-coach-viewport"))
+      .filter(([target]) => target.includes("repo-coach-viewport") || target.includes("repo-carriage-unit"))
       .reduce((sum, [, count]) => sum + count, 0);
     const layoutCount = eventSummary.Layout.count;
     traceSummary = {
