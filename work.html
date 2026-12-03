@@ -1558,6 +1558,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const runway = document.getElementById('runway');
   const corridor = document.querySelector('.corridor');
   const trainRig = document.getElementById('train-rig');
+  const locomotiveSvg = trainRig.querySelector('.locomotive-svg');
   const repoWagons = document.getElementById('repo-wagons');
   const coachWheelArt = repoWagons.querySelector('#coach-wheel-art');
   const wheelOverlay = document.createElement('div');
@@ -1808,7 +1809,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     if (transform !== lastTrainTransform) {
       // The locomotive and 85 coach SVG are separate compositor surfaces.
       // Moving the small wrapper forced the oversized wagon SVG to repaint.
-      trainRig.querySelector('.locomotive-svg').style.transform = transform;
+      locomotiveSvg.style.transform = transform;
       repoWagons.style.transform = transform;
       wheelOverlay.style.transform = transform;
       lastTrainTransform = transform;
