@@ -343,6 +343,7 @@ assert.ok(scrollScenarios.afterStopAndCruise > scrollScenarios.afterFastCatchUp,
 // Capture a short Chromium trace separately from the frame interval measurement.
 // Trace event durations are nested and must not be summed as a single CPU total.
 let traceSummary = { available: false };
+let traceEvents = [];
 try {
   const session = await page.context().newCDPSession(page);
   const traceComplete = new Promise(resolveTrace => session.once("Tracing.tracingComplete", resolveTrace));
