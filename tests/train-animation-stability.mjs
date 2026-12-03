@@ -406,6 +406,55 @@ if (visibilityProbe.supported) {
   assert.ok(visibilityProbe.afterResume > visibilityProbe.whileHidden, "Train resumes without a position reset");
 }
 
+// Long steady-state soak: 60 seconds of continuous auto cruising, measured
+// independently from the shorter traced sample and from the visual recording.
+const longSession = await page.evaluate(async () => {
+  const rig = document.getElementById("train-rig");
+  const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
+  const samples = [];
+  const start = performance.now();
+  const startX = readX();
+  await new Promise(resolveSamples => {
+    function sample(now) {
+      samples.push({ t: now, x: readX() });
+      if (now - start < 60000) requestAnimationFrame(sample);
+      else resolveSamples();
+    }
+    requestAnimationFrame(sample);
+  });
+  const end = performance.now();
+  const intervals = samples.slice(1).map((sample, i) => sample.t - samples[i].t);
+  const sorted = [...intervals].sort((a, b) => a - b);
+  const percentile = p => sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p))];
+  const mean = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
+  const deltas = samples.slice(1).map((sample, i) => sample.x - samples[i].x);
+  const tasks = window.__trainLongTasks.filter(task =>
+    task.startTime < end && task.startTime + task.duration > start
+  );
+  return {
+    sampleCount: samples.length,
+    durationMs: samples.length ? samples.at(-1).t - samples[0].t : 0,
+    startX,
+    endX: samples.length ? samples.at(-1).x : startX,
+    averageFps: mean ? 1000 / mean : 0,
+    p95FrameIntervalMs: percentile(0.95),
+    p99FrameIntervalMs: percentile(0.99),
+    maxFrameIntervalMs: sorted.at(-1),
+    intervalsOver20ms: intervals.filter(value => value > 20).length,
+    intervalsOver33ms: intervals.filter(value => value > 33).length,
+    maxTrainDeltaCssPx: Math.max(...deltas),
+    longTaskCount: tasks.length,
+    longTaskDurationMs: tasks.reduce((sum, task) => sum + task.duration, 0)
+  };
+});
+assert.ok(longSession.sampleCount > 3000, "60 second soak collected continuous frame samples");
+assert.ok(longSession.endX > longSession.startX, "Train continues moving throughout the soak");
+assert.ok(longSession.averageFps >= 58, "60 second soak maintains the FPS target");
+assert.ok(longSession.p95FrameIntervalMs <= 20, "60 second soak p95 remains within budget");
+assert.ok(longSession.p99FrameIntervalMs <= 25, "60 second soak p99 remains within budget");
+assert.equal(longSession.intervalsOver20ms, 0, "No frame intervals exceed 20 ms during soak");
+assert.equal(longSession.longTaskCount, 0, "No long tasks overlap the 60 second soak");
+
 await page.screenshot({ path: resolve(artifacts, "train-desktop.png"), fullPage: false });
 const preStallX = await page.evaluate(() => {
   const matrix = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform);
@@ -488,11 +537,15 @@ const performanceTarget = {
   averageFps: avgInterval ? 1000 / avgInterval : null,
   p95FrameIntervalMs: p95,
   p99FrameIntervalMs: p99,
-  targetMet: !!avgInterval && 1000 / avgInterval >= 58 && p95 <= 20 && p99 <= 25
+  targetMet: !!avgInterval && 1000 / avgInterval >= 58 && p95 <= 20 && p99 <= 25 &&
+    longSession.averageFps >= 58 && longSession.p95FrameIntervalMs <= 20 &&
+    longSession.p99FrameIntervalMs <= 25 && longSession.intervalsOver20ms === 0 &&
+    longSession.longTaskCount === 0
 };
 const report = {
   result: performanceTarget.targetMet ? "passed" : "performance_target_not_met",
   performanceTarget,
+  longSession,
   environment: {
     browser: await browser.version(),
     viewport: runwayInfo,
