@@ -1452,7 +1452,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     activeAnchor = anchor;
     const owner = parts[0];
     const repo = parts[1].replace(/\.git$/i, '');
-    const fullName = owner + '/' + repo;
     const token = ++requestToken;
 
     nameEl.textContent = repo;
