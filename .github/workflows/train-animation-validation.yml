@@ -41,6 +41,8 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
+      - name: Install video encoder
+        run: npx playwright install ffmpeg
 
       - name: Run source and browser validation
         run: node tests/train-animation-stability.mjs
