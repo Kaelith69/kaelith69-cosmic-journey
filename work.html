@@ -1844,8 +1844,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // play task unresolved and freeze the transform despite a running playState.
     const safeProgress = clamp(progress, 0, 1 - 1e-7);
     motionAnimation.currentTime = safeProgress * motionDurationMs;
-    motionAnimation.playbackRate = Math.max(0, currentCruiseVel / autoCruiseVel);
-    motionAnimation.play();
+    motionAnimation.playbackRate = Math.max(0.001, currentCruiseVel / autoCruiseVel);
+    const timelineTime = document.timeline.currentTime;
+    if (timelineTime !== null) {
+      motionAnimation.startTime =
+        timelineTime - (safeProgress * motionDurationMs) / motionAnimation.playbackRate;
+    } else {
+      motionAnimation.play();
+    }
     previousMotionTime = readMotionTime();
     currentProgress = safeProgress;
   }
@@ -2026,8 +2032,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       currentCruiseVel =
         autoCruiseVel + (Math.max(0, currentCruiseVel) - autoCruiseVel) * cruiseDecay;
 
-      motionAnimation.playbackRate = currentCruiseVel / autoCruiseVel;
-      if (motionAnimation.playState !== 'running') motionAnimation.play();
+      motionAnimation.playbackRate = Math.max(0.001, currentCruiseVel / autoCruiseVel);
+      // A Web Animations object may report playState='running' while still
+      // pending with startTime=null. Explicitly anchor that pending timeline.
+      if (motionAnimation.startTime === null || motionAnimation.pending) {
+        const timelineTime = document.timeline.currentTime;
+        if (timelineTime !== null) {
+          motionAnimation.startTime =
+            timelineTime - readMotionTime() / motionAnimation.playbackRate;
+        } else {
+          motionAnimation.play();
+        }
+      }
     }
 
     updateWheelRotations();
