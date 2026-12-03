@@ -32,7 +32,9 @@ assert.match(html, /getRunwayScrollPosition/, "manual input is measured relative
 assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cruise displacement uses analytic integration");
 assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its rotation layer");
 assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating wheel has an independent SVG viewport");
-assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through a compositable CSS transform");
+assert.match(html, /createWheelRotationAnimation/, "wheel rotation uses compositor Web Animations");
+assert.match(html, /animation\.currentTime =/, "wheel phase is synchronized without per-frame style writes");
+assert.doesNotMatch(html, /wheel\.el\.style\.transform/, "per-frame passenger wheel transform writes are removed");
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
 assert.match(html, /\.train-locomotive-layer\s*\{[^}]*will-change:\s*transform/s, "locomotive HTML wrapper has its own compositor surface");
 assert.match(html, /\.train-wagons-layer\s*\{[^}]*will-change:\s*transform/s, "passenger HTML wrapper has its own compositor surface");
