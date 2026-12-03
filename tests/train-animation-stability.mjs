@@ -189,11 +189,10 @@ const structure = await page.evaluate(() => {
     links: wagons.querySelectorAll("a[href^='https://github.com/']").length,
     locomotive: !!locomotive,
     firstCoach: units.length ? units[0].getAttribute("transform") : null,
-    wheelSpinLayers: wagons.querySelectorAll(".wheel-spin").length,
+    wheelSpinLayers: document.querySelectorAll(".train-wheel-overlay .wheel-spin").length,
     engineWheelSpinLayers: locomotive.querySelectorAll(".engine-wheel-spin").length,
-    firstCoachWheelSpinTransforms: units.length
-      ? [...units[0].querySelectorAll(".wheel-spin")].map(el => getComputedStyle(el).transform)
-      : []
+    firstCoachWheelSpinTransforms: [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
+      .slice(0, 4).map(el => getComputedStyle(el).transform)
   };
 });
 assert.deepEqual(
@@ -209,7 +208,7 @@ const motion = await page.evaluate(async () => {
   const firstWheel = document.querySelector("#locomotive .engine-wheel-spin");
   const wagons = document.getElementById("repo-wagons");
   // Sample a passenger wheel that is currently promoted because its coach is visible.
-  const passengerWheel = [...wagons.querySelectorAll(".wheel-spin")]
+  const passengerWheel = [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
     .find(el => el.style.willChange === "transform");
   function getTranslateX() {
     const value = getComputedStyle(rig).transform;
