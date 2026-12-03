@@ -163,6 +163,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   aspect-ratio: 920 / 250;
   flex: 0 0 auto;
   z-index: 2;
+  /* Profiling showed this moving parent was repainted and layerized every frame. */
+  will-change: transform;
 }
 .train-rig > .locomotive-svg {
   display: block;
@@ -1689,20 +1691,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let repoWagonsWidth = 0, repoSvgScale = 0;
   let viewportWidth = window.innerWidth, rigWidth = 920, rigScale = 1, svgScale = 1;
   let trainTravelDistance = 1, runwayDocumentTop = 0, runwayScrollable = 1;
-  let currentProgress = 0, prevScreenX = null, lastTrainTransform = '';
+  let currentProgress = 0, lastTrainTransform = '';
   let lastRailwayTiesTransform = '';
   let worldTravelSvgX = 0;
-  const MIN_SCROLL_CATCHUP_DURATION = 0.22;
-  const MAX_SCROLL_CATCHUP_SPEED = 750;
   const MAX_FRAME_DELTA_SECONDS = 1 / 30;
+  const MAX_MANUAL_SCROLL_SPEED = 1200;
   const autoCruiseVel = 155;
-  let lastScrollTime = -Infinity, wasAutoCruising = true;
-  let scrollCatchUpOffset = 0;
-  let scrollCatchUpElapsed = 0;
-  let scrollCatchUpDuration = MIN_SCROLL_CATCHUP_DURATION;
+  let lastScrollTime = -Infinity;
+  let pendingScrollDelta = 0;
+  let lastObservedScrollY = window.scrollY;
   let currentCruiseVel = autoCruiseVel;
 
-  window.addEventListener('scroll', () => { lastScrollTime = performance.now(); }, { passive: true });
+  window.addEventListener('scroll', () => {
+    const nextScrollY = window.scrollY;
+    pendingScrollDelta += nextScrollY - lastObservedScrollY;
+    lastObservedScrollY = nextScrollY;
+    lastScrollTime = performance.now();
+  }, { passive: true });
 
   function syncRunwayLength() {
     if (!runway || !trainRig || !repoWagons) return;
@@ -1735,24 +1740,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     return clamp((window.scrollY - runwayDocumentTop) / runwayScrollable, 0, 1);
   }
 
-  function beginScrollCatchUp(targetProgress) {
-    scrollCatchUpOffset = currentProgress - targetProgress;
-    scrollCatchUpElapsed = 0;
-    const offsetPixels = Math.abs(scrollCatchUpOffset * trainTravelDistance);
-    // Smoothstep's peak derivative is 1.5. This duration caps the catch-up
-    // component at MAX_SCROLL_CATCHUP_SPEED CSS pixels per second.
-    scrollCatchUpDuration = Math.max(
-      MIN_SCROLL_CATCHUP_DURATION,
-      (1.5 * offsetPixels) / MAX_SCROLL_CATCHUP_SPEED
-    );
-  }
-
-  function updateKinematics(progress, isAutoCruising, cruiseDistanceDelta) {
+  function updateKinematics(progress, isAutoCruising, cruiseDistanceDelta, manualDistanceDelta) {
     const screenX = trainTravelDistance * progress;
-    if (prevScreenX === null) prevScreenX = screenX;
-    const deltaScreenX = screenX - prevScreenX;
-    prevScreenX = screenX;
-
     const transform = `translate3d(${screenX.toFixed(3)}px, 0, 0)`;
     if (transform !== lastTrainTransform) {
       trainRig.style.transform = transform;
@@ -1763,7 +1752,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // Automatic travel receives the exact integrated cruise displacement. Manual scrolling
     // derives distance from the train's screen displacement.
     if (isAutoCruising) worldTravelSvgX += cruiseDistanceDelta;
-    else worldTravelSvgX += deltaScreenX * svgScale;
+    else worldTravelSvgX += manualDistanceDelta;
 
     if (railwayTies) {
       const pitch = TRACK_TIE_PITCH * rigScale;
@@ -1810,10 +1799,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   syncRunwayLength();
   window.addEventListener('resize', () => {
     syncRunwayLength();
-    // Resizing changes the coordinate mapping, not the train's travelled
-    // distance. Preserve the current animation progress and wheel phase.
-    if (!wasAutoCruising) beginScrollCatchUp(getScrollProgress());
-    prevScreenX = trainTravelDistance * currentProgress;
+    // Ignore scroll offsets caused by layout changes during resize.
+    lastObservedScrollY = window.scrollY;
+    pendingScrollDelta = 0;
     lastTrainTransform = '';
   }, { passive: true });
 
@@ -1835,32 +1823,35 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     if (document.hidden || !runwayInView) return;
     const elapsedSeconds = Math.max(0, (now - prevTime) / 1000);
     prevTime = now;
-    // Do not convert a main-thread stall into a multi-frame positional jump.
-    // The same capped delta drives train progress, wheel distance and scroll catch-up.
+    // A long main-thread stall must not become one large train movement step.
+    // The same bounded delta drives cruise progress and all distance-based motion.
     const dt = Math.min(elapsedSeconds, MAX_FRAME_DELTA_SECONDS);
-    const targetProgress = getScrollProgress();
     const recentlyScrolled = (now - lastScrollTime) < 600;
-    const catchUpActive =
-      !wasAutoCruising && scrollCatchUpElapsed < scrollCatchUpDuration;
+    const scrollBacklog = Math.abs(pendingScrollDelta) > 0.5;
     let isAutoCruising;
     let cruiseDistanceDelta = 0;
+    let manualDistanceDelta = 0;
 
-    if (recentlyScrolled || catchUpActive) {
-      if (wasAutoCruising) beginScrollCatchUp(targetProgress);
-      scrollCatchUpElapsed = Math.min(scrollCatchUpDuration, scrollCatchUpElapsed + dt);
-      const catchUpT = clamp(scrollCatchUpElapsed / scrollCatchUpDuration, 0, 1);
-      const catchUpEase = catchUpT * catchUpT * (3 - 2 * catchUpT);
+    if (recentlyScrolled || scrollBacklog) {
+      // Consume scroll input at a bounded rate instead of snapping the train to
+      // the absolute page scroll position. This preserves the current auto-cruise
+      // position when manual scrolling begins, so forward scrolling cannot pull
+      // the train backwards merely because auto cruise had moved ahead.
+      const maxScrollStep = MAX_MANUAL_SCROLL_SPEED * dt;
+      const appliedScrollDelta = clamp(pendingScrollDelta, -maxScrollStep, maxScrollStep);
+      pendingScrollDelta -= appliedScrollDelta;
+      const previousProgress = currentProgress;
       currentProgress = clamp(
-        targetProgress + scrollCatchUpOffset * (1 - catchUpEase), 0, 1
+        currentProgress + appliedScrollDelta / Math.max(1, runwayScrollable),
+        0, 1
       );
+      const appliedProgressDelta = currentProgress - previousProgress;
+      manualDistanceDelta =
+        appliedProgressDelta * trainTravelDistance * svgScale;
       currentCruiseVel = 0;
-      wasAutoCruising = false;
       isAutoCruising = false;
     } else {
-      wasAutoCruising = true;
       isAutoCruising = true;
-      scrollCatchUpOffset = 0;
-      scrollCatchUpElapsed = 0;
       // Integrate the exponential cruise acceleration analytically. This gives the
       // same travelled distance at 60 Hz, 120 Hz and 144 Hz rather than using a
       // frame-step approximation that changes slightly with refresh rate.
@@ -1873,12 +1864,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       currentProgress += (cruiseDistanceDelta * rigScale) / Math.max(1, trainTravelDistance);
       if (currentProgress >= 1) currentProgress %= 1;
     }
-    updateKinematics(currentProgress, isAutoCruising, cruiseDistanceDelta);
+    updateKinematics(currentProgress, isAutoCruising, cruiseDistanceDelta, manualDistanceDelta);
     animationFrameId = requestAnimationFrame(loop);
   }
 
   currentProgress = getScrollProgress();
-  updateKinematics(currentProgress, false, 0);
+  lastObservedScrollY = window.scrollY;
+  updateKinematics(currentProgress, false, 0, 0);
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       runwayInView = entries.some(entry => entry.isIntersecting);
@@ -1890,7 +1882,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopAnimationLoop();
-    else startAnimationLoop();
+    else {
+      // Ignore hidden-tab scroll jumps; resume from the last rendered train state.
+      lastObservedScrollY = window.scrollY;
+      pendingScrollDelta = 0;
+      startAnimationLoop();
+    }
   });
 })();
 </script>
