@@ -1608,13 +1608,32 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     return spinEl;
   }
 
+  function createWheelRotationAnimation(el) {
+    const animation = el.animate(
+      [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+      { duration: 1000, iterations: Infinity, easing: 'linear' }
+    );
+    // Pause and scrub from travelled distance so compositor motion cannot drift
+    // independently during a main-thread stall.
+    animation.pause();
+    return animation;
+  }
+
+  function getWheelPhaseTime(distance, radius) {
+    const angle = ((distance / radius) * RAD_TO_DEG % 360 + 360) % 360;
+    return (angle / 360) * 1000;
+  }
+
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
     const cx = Number(outerEl.dataset.cx);
     const cy = Number(outerEl.dataset.cy);
     const r = Number(outerEl.dataset.r);
     const el = createWheelSpinLayer(outerEl, 'engine-wheel-spin');
     el.style.willChange = 'transform';
-    return { el, cx, cy, r, lastAngleText: null };
+    return {
+      el, animation: createWheelRotationAnimation(el),
+      cx, cy, r, lastPhaseTime: null
+    };
   });
 
   let cumulativeCoachWidth = 0;
@@ -1652,14 +1671,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         // after the wheel's 1.5 vertical scale: (14.5 + 0.45) * 1.5 = 22.425.
         let rotationGroup = passengerWheelRotationGroups.get(r);
         if (!rotationGroup) {
-          rotationGroup = { radius: r, angleText: '' };
+          rotationGroup = { radius: r, phaseTime: null };
           passengerWheelRotationGroups.set(r, rotationGroup);
         }
 
         const spinEl = createWheelSpinLayer(wheel, 'wheel-spin');
         return {
           el: spinEl, rotationGroup,
-          lastAngleText: null,
+          animation: null,
+          lastPhaseTime: null,
           isPromoted: false
         };
       })
@@ -1786,8 +1806,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     // Calculate one angular phase per effective wheel radius, not once per wheel.
     for (const rotationGroup of passengerWheelRotationGroups.values()) {
-      const angle = (((worldTravelSvgX / rotationGroup.radius) * RAD_TO_DEG) % 360 + 360) % 360;
-      rotationGroup.angleText = angle.toFixed(2);
+      rotationGroup.phaseTime = getWheelPhaseTime(worldTravelSvgX, rotationGroup.radius);
     }
 
     for (const unit of repoCarriageUnits) {
@@ -1796,8 +1815,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       if (right < -240 || left > viewportWidth + 240) {
         for (const wheel of unit.wheels) {
           if (wheel.isPromoted) {
+            wheel.animation?.cancel();
+            wheel.animation = null;
             wheel.el.style.willChange = 'auto';
             wheel.isPromoted = false;
+            wheel.lastPhaseTime = null;
           }
         }
         continue;
@@ -1806,22 +1828,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       for (const wheel of unit.wheels) {
         if (!wheel.isPromoted) {
           wheel.el.style.willChange = 'transform';
+          wheel.animation = createWheelRotationAnimation(wheel.el);
           wheel.isPromoted = true;
         }
-        const angleText = wheel.rotationGroup.angleText;
-        if (angleText !== wheel.lastAngleText) {
-          wheel.el.style.transform = `rotate(${angleText}deg)`;
-          wheel.lastAngleText = angleText;
+        const phaseTime = wheel.rotationGroup.phaseTime;
+        if (phaseTime !== wheel.lastPhaseTime) {
+          wheel.animation.currentTime = phaseTime;
+          wheel.lastPhaseTime = phaseTime;
         }
       }
     }
 
     for (const wheel of driveWheels) {
-      const angle = (((worldTravelSvgX / wheel.r) * RAD_TO_DEG) % 360 + 360) % 360;
-      const angleText = angle.toFixed(2);
-      if (angleText !== wheel.lastAngleText) {
-        wheel.el.style.transform = `rotate(${angleText}deg)`;
-        wheel.lastAngleText = angleText;
+      const phaseTime = getWheelPhaseTime(worldTravelSvgX, wheel.r);
+      if (phaseTime !== wheel.lastPhaseTime) {
+        wheel.animation.currentTime = phaseTime;
+        wheel.lastPhaseTime = phaseTime;
       }
     }
   }
