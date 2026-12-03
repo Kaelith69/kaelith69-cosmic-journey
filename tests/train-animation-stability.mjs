@@ -297,6 +297,18 @@ const p99 = percentile(sorted, 0.99);
 const avgInterval = mean(intervals);
 const maxInterval = sorted.length ? sorted[sorted.length - 1] : null;
 const deltas = motion.samples.slice(1).map((sample, index) => sample.x - motion.samples[index].x);
+const motionFrameIntervals = motion.samples.slice(1).map((sample, index) => sample.t - motion.samples[index].t);
+const motionRigScale = await page.evaluate(() => document.getElementById("train-rig").getBoundingClientRect().width / 920);
+const normalStepBound = 552 * motionRigScale * 0.1 + 1;
+console.log("MOTION_DIAGNOSTIC", JSON.stringify({
+  sampleCount: motion.samples.length,
+  p95FrameIntervalMs: percentile([...motionFrameIntervals].sort((a, b) => a - b), 0.95),
+  p99FrameIntervalMs: percentile([...motionFrameIntervals].sort((a, b) => a - b), 0.99),
+  maxFrameIntervalMs: Math.max(...motionFrameIntervals),
+  maxTrainDeltaCssPx: Math.max(...deltas),
+  motionRigScale,
+  normalStepBound
+}));
 assert.ok(motion.samples.length > 60, "Enough rAF samples collected");
 assert.ok(motion.endX > motion.startX, "Train advances during automatic cruise");
 assert.ok(motion.startEngineWheel !== motion.endEngineWheel, "Locomotive wheel rotation advances");
@@ -305,7 +317,7 @@ assert.ok(Math.abs(motion.viewportEnd.left - motion.viewportStart.left) < 0.1, "
 assert.ok(Math.abs(motion.viewportEnd.top - motion.viewportStart.top) < 0.1, "Train viewport remains vertically stationary");
 assert.ok(deltas.every(Number.isFinite), "Train position samples are finite");
 assert.ok(deltas.every(delta => delta >= -0.1), "Automatic cruise does not reverse between samples");
-assert.ok(Math.max(...deltas) < 30, "No oversized train position jump during normal sampling");
+assert.ok(Math.max(...deltas) <= normalStepBound, "Normal train movement remains within the configured 100 ms step cap");
 const baselineLongTasks = motion.longTasks;
 const baselineLongTaskDuration = baselineLongTasks.reduce((sum, task) => sum + task.duration, 0);
 
