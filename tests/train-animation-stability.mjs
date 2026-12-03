@@ -112,7 +112,13 @@ const server = createServer(async (request, response) => {
 });
 await new Promise(resolveListen => server.listen(0, "127.0.0.1", resolveListen));
 const address = server.address();
-const browser = await chromium.launch({ headless: true, args: ["--disable-dev-shm-usage"] });
+const browser = await chromium.launch({
+  headless: true,
+  args: ["--disable-dev-shm-usage"],
+  ...(process.env.PLAYWRIGHT_BROWSER_CHANNEL
+    ? { channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL }
+    : {})
+});
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(String(error)));
