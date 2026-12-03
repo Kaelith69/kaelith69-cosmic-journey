@@ -166,12 +166,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   right: 100%;
   bottom: 0;
   z-index: 1;
-  height: 100%;
-  width: auto;
-  max-width: none;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.train-rig #repo-wagons > .repo-coach-viewport{
+  position: absolute;
+  bottom: 0;
   overflow: visible;
   pointer-events: auto;
-  display: block;
+}
+.train-rig #repo-wagons > #repo-coach-defs,
+.train-rig #repo-wagons > #repo-coach-source{
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
 }
 /* Railway Track Bed scaled dynamically via --rail-scale to lock rail head at SVG Y=224 */
 .railway-track{
@@ -307,8 +319,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <div class="train-motion-viewport">
         <div class="train-motion-layer" id="train-motion-layer">
           <div class="train-rig" id="train-rig">
-        <svg id="repo-wagons" xmlns="http://www.w3.org/2000/svg" viewBox="-78896 -180 78896 430" role="group" aria-label="85 GitHub repositories shown as connected Indian Railways passenger coaches" preserveAspectRatio="xMinYMax meet">
-<defs>
+        <div id="repo-wagons" role="group" aria-label="85 GitHub repositories shown as connected Indian Railways passenger coaches">
+<svg id="repo-coach-defs" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="coach-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cbcc"/><stop offset=".32" stop-color="#b5b8ba"/><stop offset=".78" stop-color="#a4a8aa"/><stop offset="1" stop-color="#8d9295"/></linearGradient>
 <linearGradient id="coach-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#244783"/><stop offset=".5" stop-color="#1b3e7d"/><stop offset="1" stop-color="#193a78"/></linearGradient>
 <linearGradient id="coach-window-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8d8e8"/><stop offset=".5" stop-color="#9DCEE2"/><stop offset="1" stop-color="#8fc4d9"/></linearGradient>
@@ -398,7 +410,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  <text x="170" y="101" text-anchor="middle" font-size="6.25" textLength="48" lengthAdjust="spacingAndGlyphs" transform="translate(170 0) scale(.25 1) translate(-170 0)">FIRST A.C</text></g>
  <g transform="translate(114 156.7) scale(.25 1) translate(-114 -158)"><circle cx="114" cy="158" r="10.1" fill="#c92537" stroke="#f5d9dc" stroke-width="1.05"/><circle cx="114" cy="158" r="7.5" fill="none" stroke="#fff0ee" stroke-width=".7"/><circle cx="114" cy="158" r="5.2" fill="none" stroke="#fff0ee" stroke-width=".55"/><path d="M114 152.5V163.5M108.5 158H119.5M110.1 154.1L117.9 161.9M117.9 154.1L110.1 161.9" stroke="#fff5ee" stroke-width=".65"/><circle cx="114" cy="158" r="1.35" fill="#fff5ee"/></g>
  </symbol>
-</defs><a href="https://github.com/Kaelith69/A.R.T.E.M.I.S.S" target="_blank" rel="noopener noreferrer"><title>A.R.T.E.M.I.S.S GitHub repository</title><g class="repo-carriage-unit" data-coach-type="coach-ac3" transform="translate(-928 0) scale(4 1)">
+</defs></svg>
+<svg id="repo-coach-source" xmlns="http://www.w3.org/2000/svg" viewBox="-78896 -180 78896 430" width="0" height="0" aria-hidden="true" focusable="false" overflow="visible"><a href="https://github.com/Kaelith69/A.R.T.E.M.I.S.S" target="_blank" rel="noopener noreferrer"><title>A.R.T.E.M.I.S.S GitHub repository</title><g class="repo-carriage-unit" data-coach-type="coach-ac3" transform="translate(-928 0) scale(4 1)">
  <ellipse class="repo-carriage-shadow" cx="114" cy="222" rx="112" ry="2.2" fill="#03060a" opacity=".88"/>
  <use href="#coach-underframe-art" class="coach-underframe"/><use href="#coach-buffer-art"/>
  <use href="#coach-bogie-art" x="17" y="178" class="ir-coach-bogie-frame"/><use href="#coach-bogie-art" x="173" y="178" class="ir-coach-bogie-frame"/>
@@ -1163,6 +1176,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  <rect class="ir-coach-body-shell" x="0" y="79" width="228" height="99" fill="none" stroke="none" opacity="0" pointer-events="none"/>
  <g class="repo-carriage-coupler" transform="translate(228 0) scale(.5 1) translate(-228 0)" aria-hidden="true"><rect x="228" y="167" width="8" height="3.2" rx=".8" fill="#9ca4a5" stroke="#171d21" stroke-width=".7"/><rect x="230.5" y="165.9" width="3" height="5" rx=".8" fill="#30383c" stroke="#a0a7a6" stroke-width=".5"/><path d="M228 168.6H236" stroke="#d0d4d2" stroke-width=".45"/></g>
  </g></a></svg>
+</div>
 <svg id="locomotive-svg" class="locomotive-svg" viewBox="0 0 920 250" width="920" height="250" role="img" aria-label="Detailed red Indian Railways electric locomotive number 20203 with six driving wheels and twin pantographs" preserveAspectRatio="xMidYMid meet">
 <defs>
 <linearGradient id="engine-body-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b51e29"/><stop offset=".22" stop-color="#a91b26"/><stop offset=".72" stop-color="#a01620"/><stop offset="1" stop-color="#780d15"/></linearGradient>
@@ -1579,7 +1593,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const trainMotionLayer = document.getElementById('train-motion-layer');
   const trainRig = document.getElementById('train-rig');
   const repoWagons = document.getElementById('repo-wagons');
-  const coachWheelArt = repoWagons.querySelector('#coach-wheel-art');
+  const coachDefsSvg = repoWagons.querySelector('#repo-coach-defs');
+  const coachSourceSvg = repoWagons.querySelector('#repo-coach-source');
+  const coachWheelArt = coachDefsSvg.querySelector('#coach-wheel-art');
   const wheelOverlay = document.createElement('div');
   wheelOverlay.className = 'train-wheel-overlay';
   trainMotionLayer.appendChild(wheelOverlay);
@@ -1676,10 +1692,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     return { el, r, lastAngleText: null };
   });
 
-  // Split the 85 coach links into independent, coach sized SVG viewports.
-  // A single 78k unit wide SVG forces Chrome to repaint a huge surface as the
-  // train moves. Small local viewports let offscreen coaches be culled.
-  for (const link of [...repoWagons.children].filter(child => child.localName === 'a')) {
+  // Split all original coach links into independent SVG viewport siblings.
+  // Keeping links outside a parent SVG prevents a train wide paint bounds region.
+  // Shared artwork remains in a zero size SVG defs sprite.
+  const sourceCoachLinks = [...coachSourceSvg.children].filter(child => child.localName === 'a');
+  for (const link of sourceCoachLinks) {
     const coachViewport = document.createElementNS(SVG_NS, 'svg');
     coachViewport.setAttribute('class', 'repo-coach-viewport');
     coachViewport.setAttribute('viewBox', '0 -180 928 430');
@@ -1690,6 +1707,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     repoWagons.appendChild(coachViewport);
     coachViewport.appendChild(link);
   }
+  coachSourceSvg.remove();
 
   let cumulativeCoachWidth = 0;
   const repoCarriageUnits = [...repoWagons.querySelectorAll('.repo-carriage-unit')].map((el, index) => {
@@ -1816,17 +1834,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     runwayDocumentTop = runwayRect.top + window.scrollY;
     runwayScrollable = Math.max(1, runwayHeight - viewportHeight);
 
-    // Keep both the moving layer and its SVG root viewport sized to the screen.
-    // Individual coach SVGs overflow this window but are clipped by its fixed parent.
-    trainMotionLayer.style.width = `${viewportWidth}px`;
-    repoWagons.style.width = `${viewportWidth}px`;
-    repoWagons.setAttribute('viewBox', `0 -180 ${viewportWidth / rigScale} 430`);
+    // Keep the moving layer viewport sized. Coach SVGs are independent
+    // siblings positioned behind the locomotive inside the stationary corridor clip.
+    trainMotionLayer.style.width = viewportWidth + 'px';
     for (const unit of repoCarriageUnits) {
-      unit.coachViewport.setAttribute('x', String(viewportWidth / rigScale + unit.xOffset));
+      unit.coachViewport.style.left = (unit.xOffset * repoSvgScale) + 'px';
+      unit.coachViewport.style.width = (928 * repoSvgScale) + 'px';
+      unit.coachViewport.style.height = repoSvgHeight + 'px';
     }
-
-    // Apply dimensions only after geometry reads are complete.
-    repoWagons.style.height = `${repoSvgHeight}px`;
     runway.style.height = `${runwayHeight}px`;
     updateWheelOverlayGeometry();
     // Use the same full precision scale for the CSS sleeper pitch and JS wrap distance.
