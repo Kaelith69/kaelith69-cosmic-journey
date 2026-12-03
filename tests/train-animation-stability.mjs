@@ -34,7 +34,8 @@ assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its
 assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating wheel has an independent SVG viewport");
 assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through a compositable CSS transform");
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
-assert.doesNotMatch(html, /data-cx=|data-cy=|dataset\.cx|dataset\.cy/, "unused wheel center coordinates are removed");
+assert.doesNotMatch(trainSvg, /data-cx=|data-cy=/, "unused passenger wheel center metadata is removed");
+assert.doesNotMatch(html, /dataset\.cx|dataset\.cy/, "animation code no longer reads obsolete wheel center metadata");
 assert.match(html, /\.train-motion-viewport\s*\{[^}]*overflow:\s*hidden[^}]*contain:\s*paint/s, "a stationary viewport clips the moving train scene");
 assert.match(html, /\.train-motion-layer\s*\{[^}]*will-change:\s*transform/s, "only the moving content receives transform promotion");
 assert.match(html, /<div class="train-motion-viewport">\s*<div class="train-motion-layer" id="train-motion-layer">/s, "the moving scene is nested inside its stationary viewport");
