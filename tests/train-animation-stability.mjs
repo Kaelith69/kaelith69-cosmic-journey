@@ -442,6 +442,7 @@ try {
 } catch (error) {
   traceSummary = { available: false, reason: String(error) };
 }
+assert.ok(traceSummary.available, "Chromium compositor trace is available for regression checks");
 if (traceSummary.available) {
   console.log("TRACE_DIAGNOSTIC", JSON.stringify(traceSummary));
   assert.ok(
