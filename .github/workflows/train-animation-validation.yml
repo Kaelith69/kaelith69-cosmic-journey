@@ -33,8 +33,14 @@ jobs:
       - name: Install Playwright
         run: npm install --no-save playwright
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Select browser
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+            echo "PLAYWRIGHT_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
 
       - name: Run source and browser validation
         run: node tests/train-animation-stability.mjs
