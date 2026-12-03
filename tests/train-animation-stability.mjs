@@ -34,6 +34,7 @@ assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its
 assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating wheel has an independent SVG viewport");
 assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through a compositable CSS transform");
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
+assert.doesNotMatch(html, /data-cx=|data-cy=|dataset\.cx|dataset\.cy/, "unused wheel center coordinates are removed");
 assert.match(html, /\.train-motion-viewport\s*\{[^}]*overflow:\s*hidden[^}]*contain:\s*paint/s, "a stationary viewport clips the moving train scene");
 assert.match(html, /\.train-motion-layer\s*\{[^}]*will-change:\s*transform/s, "only the moving content receives transform promotion");
 assert.match(html, /<div class="train-motion-viewport">\s*<div class="train-motion-layer" id="train-motion-layer">/s, "the moving scene is nested inside its stationary viewport");
@@ -225,8 +226,10 @@ assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have in
 
 const motion = await page.evaluate(async () => {
   const rig = document.getElementById("train-motion-layer");
+  const viewport = document.querySelector(".train-motion-viewport");
   const firstWheel = document.querySelector("#locomotive .engine-wheel-spin");
   const wagons = document.getElementById("repo-wagons");
+  const viewportStart = viewport.getBoundingClientRect().toJSON();
   // Sample a passenger wheel whose overlay is currently visible.
   const passengerWheel = [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
     .find(el => el.parentElement.style.display !== "none");
@@ -262,6 +265,8 @@ const motion = await page.evaluate(async () => {
     endEngineWheel: firstWheel && getComputedStyle(firstWheel).transform,
     startPassengerWheel,
     endPassengerWheel: passengerWheel && getComputedStyle(passengerWheel).transform,
+    viewportStart,
+    viewportEnd: viewport.getBoundingClientRect().toJSON(),
     samples,
     longTasks,
     longTasksOutsideSampleCount: allLongTasks.length - longTasks.length
@@ -281,6 +286,8 @@ assert.ok(motion.samples.length > 60, "Enough rAF samples collected");
 assert.ok(motion.endX > motion.startX, "Train advances during automatic cruise");
 assert.ok(motion.startEngineWheel !== motion.endEngineWheel, "Locomotive wheel rotation advances");
 assert.ok(motion.startPassengerWheel !== motion.endPassengerWheel, "Visible passenger wheel rotation advances");
+assert.ok(Math.abs(motion.viewportEnd.left - motion.viewportStart.left) < 0.1, "Train viewport remains horizontally stationary");
+assert.ok(Math.abs(motion.viewportEnd.top - motion.viewportStart.top) < 0.1, "Train viewport remains vertically stationary");
 assert.ok(deltas.every(Number.isFinite), "Train position samples are finite");
 assert.ok(deltas.every(delta => delta >= -0.1), "Automatic cruise does not reverse between samples");
 assert.ok(Math.max(...deltas) < 30, "No oversized train position jump during normal sampling");
