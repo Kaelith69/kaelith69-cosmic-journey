@@ -208,8 +208,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 .railway-ties {
   position: absolute;
-  left: -32px;
-  right: -32px;
+  left: calc(-32px * var(--rail-scale));
+  right: calc(-32px * var(--rail-scale));
   bottom: calc(9px * var(--rail-scale));
   height: calc(9px * var(--rail-scale));
   will-change: transform;
@@ -299,7 +299,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .locomotive-showcase{background:#080D19}
 .locomotive-showcase .railway-track{background:linear-gradient(180deg,#20282B 0%,#111719 100%);border-top:2px solid #303A3C;box-shadow:0 -3px 0 #8D9695}
 .locomotive-showcase .railway-ballast{background:repeating-linear-gradient(135deg,rgba(143,151,150,.12) 0 2px,transparent 2px 7px),linear-gradient(180deg,#252D30 0%,#111719 100%);border-top:2px solid #3A4446}
-.locomotive-showcase .railway-ties{background-image:repeating-linear-gradient(to right,#624D3D 0 14px,transparent 14px 32px);box-shadow:0 2px 0 rgba(0,0,0,.65)}
+.locomotive-showcase .railway-ties{background-image:repeating-linear-gradient(to right,#624D3D 0 calc(14px * var(--rail-scale)),transparent calc(14px * var(--rail-scale)) calc(32px * var(--rail-scale)));box-shadow:0 2px 0 rgba(0,0,0,.65)}
 .locomotive-showcase .railway-rail{background:linear-gradient(180deg,#D7DDDB 0%,#AAB2B1 28%,#596365 34%,#384144 78%,#171D20 100%);border-top:1px solid #E2E6E4;box-shadow:0 2px 0 #171D20,0 4px 0 rgba(0,0,0,.6)}
 .locomotive-showcase .train-rig #repo-wagons .repo-carriage-unit{stroke-linejoin:round;stroke-linecap:round}
 .locomotive-showcase .train-rig #repo-wagons .repo-carriage-shadow{fill:#03060a;opacity:.88}
@@ -1696,9 +1696,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let currentProgress = 0, prevScreenX = null, lastTrainTransform = '';
   let lastRailwayTiesTransform = '';
   let worldTravelSvgX = 0, lastWorldSvgX = 0, prevVel = 0, smoothedVel = 0, smoothedAccel = 0;
+  const MIN_SCROLL_CATCHUP_DURATION = 0.22;
+  const MAX_SCROLL_CATCHUP_SPEED = 750;
+  const autoCruiseVel = 155;
   let lastScrollTime = -Infinity, wasAutoCruising = true;
-  let scrollCatchUpOffset = 0, scrollCatchUpElapsed = 0, scrollCatchUpRate = 12;
-  const SCROLL_CATCHUP_RATE = 12, MAX_SCROLL_CATCHUP_SPEED = 750, autoCruiseVel = 155;
+  let scrollCatchUpOffset = 0;
+  let scrollCatchUpElapsed = 0;
+  let scrollCatchUpDuration = MIN_SCROLL_CATCHUP_DURATION;
   let currentCruiseVel = autoCruiseVel;
 
   window.addEventListener('scroll', () => { lastScrollTime = performance.now(); }, { passive: true });
@@ -1731,6 +1735,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   function getScrollProgress() {
     return clamp((window.scrollY - runwayDocumentTop) / runwayScrollable, 0, 1);
+  }
+
+  function beginScrollCatchUp(targetProgress) {
+    scrollCatchUpOffset = currentProgress - targetProgress;
+    scrollCatchUpElapsed = 0;
+    const offsetPixels = Math.abs(scrollCatchUpOffset * trainTravelDistance);
+    // Smoothstep's peak derivative is 1.5. This duration caps the catch-up
+    // component at MAX_SCROLL_CATCHUP_SPEED CSS pixels per second.
+    scrollCatchUpDuration = Math.max(
+      MIN_SCROLL_CATCHUP_DURATION,
+      (1.5 * offsetPixels) / MAX_SCROLL_CATCHUP_SPEED
+    );
   }
 
   function updateKinematics(progress, dt, isAutoCruising, cruiseVelocity) {
@@ -1827,9 +1843,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   syncRunwayLength();
   window.addEventListener('resize', () => {
     syncRunwayLength();
-    prevScreenX = null;
+    // Resizing changes the coordinate mapping, not the train's travelled
+    // distance. Preserve the current animation progress and wheel phase.
+    if (!wasAutoCruising) beginScrollCatchUp(getScrollProgress());
+    prevScreenX = trainTravelDistance * currentProgress;
     lastTrainTransform = '';
-    currentProgress = getScrollProgress();
   }, { passive: true });
 
   let prevTime = performance.now(), animationFrameId = null;
@@ -1852,29 +1870,31 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     prevTime = now;
     const targetProgress = getScrollProgress();
     const recentlyScrolled = (now - lastScrollTime) < 600;
+    const catchUpActive =
+      !wasAutoCruising && scrollCatchUpElapsed < scrollCatchUpDuration;
+    let isAutoCruising;
 
-    if (recentlyScrolled) {
-      if (wasAutoCruising) {
-        scrollCatchUpOffset = currentProgress - targetProgress;
-        scrollCatchUpElapsed = 0;
-        const offsetPixels = Math.abs(scrollCatchUpOffset * trainTravelDistance);
-        scrollCatchUpRate = Math.min(SCROLL_CATCHUP_RATE,
-          MAX_SCROLL_CATCHUP_SPEED / Math.max(offsetPixels, 1));
-      }
-      scrollCatchUpElapsed += dt;
-      currentProgress = clamp(targetProgress +
-        scrollCatchUpOffset * Math.exp(-scrollCatchUpRate * scrollCatchUpElapsed), 0, 1);
+    if (recentlyScrolled || catchUpActive) {
+      if (wasAutoCruising) beginScrollCatchUp(targetProgress);
+      scrollCatchUpElapsed = Math.min(scrollCatchUpDuration, scrollCatchUpElapsed + dt);
+      const catchUpT = clamp(scrollCatchUpElapsed / scrollCatchUpDuration, 0, 1);
+      const catchUpEase = catchUpT * catchUpT * (3 - 2 * catchUpT);
+      currentProgress = clamp(
+        targetProgress + scrollCatchUpOffset * (1 - catchUpEase), 0, 1
+      );
       currentCruiseVel = 0;
       wasAutoCruising = false;
+      isAutoCruising = false;
     } else {
       wasAutoCruising = true;
+      isAutoCruising = true;
       scrollCatchUpOffset = 0;
       scrollCatchUpElapsed = 0;
       currentCruiseVel += (autoCruiseVel - currentCruiseVel) * (1 - Math.exp(-3.2 * dt));
       currentProgress += (currentCruiseVel * rigScale * dt) / Math.max(1, trainTravelDistance);
       if (currentProgress >= 1) currentProgress %= 1;
     }
-    updateKinematics(currentProgress, dt, !recentlyScrolled, currentCruiseVel);
+    updateKinematics(currentProgress, dt, isAutoCruising, currentCruiseVel);
     animationFrameId = requestAnimationFrame(loop);
   }
 
