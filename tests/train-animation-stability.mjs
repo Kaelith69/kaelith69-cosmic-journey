@@ -1,3 +1,4 @@
+// Diagnostic branch: wheel playback rate is held constant to isolate layout events.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile, stat, mkdir, writeFile } from "node:fs/promises";
