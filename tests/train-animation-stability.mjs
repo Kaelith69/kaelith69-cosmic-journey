@@ -31,7 +31,8 @@ assert.doesNotMatch(html, /scrollCatchUp|beginScrollCatchUp|prevScreenX/, "obsol
 assert.match(html, /getRunwayScrollPosition/, "manual input is measured relative to the runway, not the whole document");
 assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cruise displacement uses analytic integration");
 assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its rotation layer");
-assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through CSS transforms");
+assert.match(html, /animation\.currentTime = phaseTime/, "wheel animation phase is scrubbed from travelled distance");
+assert.match(html, /animation\.pause\(\)/, "wheel animation cannot drift during main thread stalls");
 assert.match(html, /style\.willChange = 'transform'/, "wheel rotation layers are promoted for compositing");
 assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "profile guided train compositor promotion is enabled");
 assert.doesNotMatch(html, /PASSENGER_SUSPENSION|Math\.sin\(worldTravelSvgX|locoSprung\.setAttribute|shadowLoco\.setAttribute/, "body oscillators removed");
@@ -186,7 +187,7 @@ const structure = await page.evaluate(() => {
     wheelSpinLayers: wagons.querySelectorAll(".wheel-spin").length,
     engineWheelSpinLayers: locomotive.querySelectorAll(".engine-wheel-spin").length,
     firstCoachWheelSpinTransforms: units.length
-      ? [...units[0].querySelectorAll(".wheel-spin")].map(el => el.style.transform)
+      ? [...units[0].querySelectorAll(".wheel-spin")].map(el => getComputedStyle(el).transform)
       : []
   };
 });
@@ -212,8 +213,8 @@ const motion = await page.evaluate(async () => {
     return matrix.m41;
   }
   const startX = getTranslateX();
-  const startEngineWheel = firstWheel && firstWheel.style.transform;
-  const startPassengerWheel = passengerWheel && passengerWheel.style.transform;
+  const startEngineWheel = firstWheel && getComputedStyle(firstWheel).transform;
+  const startPassengerWheel = passengerWheel && getComputedStyle(passengerWheel).transform;
   const samples = [];
   const start = performance.now();
   await new Promise(resolveSamples => {
@@ -230,9 +231,9 @@ const motion = await page.evaluate(async () => {
     startX,
     endX: samples.length ? samples[samples.length - 1].x : startX,
     startEngineWheel,
-    endEngineWheel: firstWheel && firstWheel.style.transform,
+    endEngineWheel: firstWheel && getComputedStyle(firstWheel).transform,
     startPassengerWheel,
-    endPassengerWheel: passengerWheel && passengerWheel.style.transform,
+    endPassengerWheel: passengerWheel && getComputedStyle(passengerWheel).transform,
     samples,
     longTasks
   };
