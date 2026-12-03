@@ -159,11 +159,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .train-rig {
   position: relative;
   isolation: isolate;
-  width: min(1340px, 90vw);
   aspect-ratio: 920 / 250;
   flex: 0 0 auto;
   z-index: 2;
-  transform: translate3d(0, 0, 0);
 }
 .train-rig > .locomotive-svg {
   display: block;
@@ -174,8 +172,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   height: 100%;
   max-width: none;
   overflow: visible;
-  visibility: visible;
-  opacity: 1;
 }
 .train-rig #repo-wagons {
   position: absolute;
@@ -187,15 +183,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   max-width: none;
   overflow: visible;
   pointer-events: auto;
+  display: block;
 }
 .train-rig #repo-wagons a { cursor: pointer; }
-.train-rig svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
 /* Railway Track Bed scaled dynamically via --rail-scale to lock rail head at SVG Y=224 */
 .railway-track {
   --rail-scale: 1;
@@ -214,24 +204,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   right: 0;
   bottom: 0;
   height: calc(15px * var(--rail-scale));
-  background: linear-gradient(180deg, var(--ballast), rgba(20, 16, 12, 0.72));
 }
 
 .railway-ties {
-  --tie-pitch: 32px;
   position: absolute;
   left: -32px;
   right: -32px;
   bottom: calc(9px * var(--rail-scale));
   height: calc(9px * var(--rail-scale));
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--tie-wood) 0,
-    var(--tie-wood) calc(14px * var(--rail-scale)),
-    transparent calc(14px * var(--rail-scale)),
-    transparent var(--tie-pitch)
-  );
-  background-position: 0 0;
   will-change: transform;
 }
 
@@ -241,15 +221,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   right: 0;
   bottom: calc(18px * var(--rail-scale));
   height: calc(8px * var(--rail-scale));
-  background: linear-gradient(
-    180deg,
-    var(--rail-top) 0%,
-    var(--rail-top) 32%,
-    var(--rail-web) 34%,
-    var(--rail-web) 78%,
-    #141722 100%
-  );
-  box-shadow: 0 calc(2px * var(--rail-scale)) calc(5px * var(--rail-scale)) rgba(0, 0, 0, 0.35);
 }
 
 /* Midnight blue visual system: deep navy foundations, saturated cobalt accents,
@@ -326,11 +297,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* Unified Indian Railways train styling. Active electric locomotive and repository coaches. */
 .locomotive-showcase {
-  --rail-top: #C9D0CF;
-  --rail-web: #525B5D;
-  --tie-wood: #5A4637;
-  --ballast: #171D20;
-  --ground-shadow: #05080C;
   background: #080D19;
 }
 .locomotive-showcase .railway-track {
@@ -455,7 +421,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   </defs><a href="https://github.com/Kaelith69/A.R.T.E.M.I.S.S" target="_blank" rel="noopener noreferrer">
     <title>A.R.T.E.M.I.S.S GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-2136" transform="translate(-2136 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-1">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -540,7 +506,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/adhd" target="_blank" rel="noopener noreferrer">
     <title>adhd GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-2136" transform="translate(-2136 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-2">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -632,7 +598,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Ana" target="_blank" rel="noopener noreferrer">
     <title>Ana GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-4272" transform="translate(-4272 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-3">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -717,7 +683,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/AnatroC" target="_blank" rel="noopener noreferrer">
     <title>AnatroC GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-4272" transform="translate(-4272 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-4">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -809,7 +775,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/ancient-tech" target="_blank" rel="noopener noreferrer">
     <title>ancient-tech GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-6408" transform="translate(-6408 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-5">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -894,7 +860,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/blindly" target="_blank" rel="noopener noreferrer">
     <title>blindly GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-6408" transform="translate(-6408 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-6">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -986,7 +952,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/BMI-Calculator" target="_blank" rel="noopener noreferrer">
     <title>BMI-Calculator GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-8544" transform="translate(-8544 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-7">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -1071,7 +1037,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/brain" target="_blank" rel="noopener noreferrer">
     <title>brain GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-8544" transform="translate(-8544 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-8">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -1163,7 +1129,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/chaty" target="_blank" rel="noopener noreferrer">
     <title>chaty GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-10680" transform="translate(-10680 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-9">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -1248,7 +1214,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Cheat_Sheet" target="_blank" rel="noopener noreferrer">
     <title>Cheat_Sheet GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-10680" transform="translate(-10680 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-10">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -1340,7 +1306,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/CineCommon" target="_blank" rel="noopener noreferrer">
     <title>CineCommon GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-12816" transform="translate(-12816 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-11">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -1425,7 +1391,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/coco" target="_blank" rel="noopener noreferrer">
     <title>coco GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-12816" transform="translate(-12816 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-12">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -1517,7 +1483,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/coco-scheduler" target="_blank" rel="noopener noreferrer">
     <title>coco-scheduler GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-14952" transform="translate(-14952 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-13">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -1602,7 +1568,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/college_website" target="_blank" rel="noopener noreferrer">
     <title>college_website GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-14952" transform="translate(-14952 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-14">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -1694,7 +1660,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Companion" target="_blank" rel="noopener noreferrer">
     <title>Companion GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-17088" transform="translate(-17088 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-15">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -1779,7 +1745,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/ConverToe" target="_blank" rel="noopener noreferrer">
     <title>ConverToe GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-17088" transform="translate(-17088 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-16">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -1871,7 +1837,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Crater" target="_blank" rel="noopener noreferrer">
     <title>Crater GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-19224" transform="translate(-19224 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-17">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -1956,7 +1922,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/crimzon" target="_blank" rel="noopener noreferrer">
     <title>crimzon GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-19224" transform="translate(-19224 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-18">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -2048,7 +2014,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Cupid" target="_blank" rel="noopener noreferrer">
     <title>Cupid GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-21360" transform="translate(-21360 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-19">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -2133,7 +2099,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Dad-Jokes-Dad-Smokes" target="_blank" rel="noopener noreferrer">
     <title>Dad-Jokes-Dad-Smokes GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-21360" transform="translate(-21360 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-20">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -2225,7 +2191,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/dize" target="_blank" rel="noopener noreferrer">
     <title>dize GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-23496" transform="translate(-23496 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-21">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -2310,7 +2276,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/DucTie" target="_blank" rel="noopener noreferrer">
     <title>DucTie GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-23496" transform="translate(-23496 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-22">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -2402,7 +2368,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Emo" target="_blank" rel="noopener noreferrer">
     <title>Emo GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-25632" transform="translate(-25632 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-23">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -2487,7 +2453,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/fauna-Animalia" target="_blank" rel="noopener noreferrer">
     <title>fauna-Animalia GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-25632" transform="translate(-25632 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-24">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -2579,7 +2545,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/fayrie" target="_blank" rel="noopener noreferrer">
     <title>fayrie GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-27768" transform="translate(-27768 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-25">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -2664,7 +2630,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/flirty" target="_blank" rel="noopener noreferrer">
     <title>flirty GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-27768" transform="translate(-27768 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-26">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -2756,7 +2722,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/GHFolio" target="_blank" rel="noopener noreferrer">
     <title>GHFolio GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-29904" transform="translate(-29904 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-27">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -2841,7 +2807,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/gif-guardian" target="_blank" rel="noopener noreferrer">
     <title>gif-guardian GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-29904" transform="translate(-29904 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-28">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -2933,7 +2899,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/glow-and-gleam" target="_blank" rel="noopener noreferrer">
     <title>glow-and-gleam GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-32040" transform="translate(-32040 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-29">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -3018,7 +2984,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/GodView" target="_blank" rel="noopener noreferrer">
     <title>GodView GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-32040" transform="translate(-32040 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-30">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -3110,7 +3076,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/hermes" target="_blank" rel="noopener noreferrer">
     <title>hermes GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-34176" transform="translate(-34176 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-31">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -3195,7 +3161,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Hive" target="_blank" rel="noopener noreferrer">
     <title>Hive GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-34176" transform="translate(-34176 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-32">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -3287,7 +3253,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/invictus" target="_blank" rel="noopener noreferrer">
     <title>invictus GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-36312" transform="translate(-36312 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-33">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -3372,7 +3338,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Jiggle" target="_blank" rel="noopener noreferrer">
     <title>Jiggle GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-36312" transform="translate(-36312 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-34">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -3464,7 +3430,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Kaelith69" target="_blank" rel="noopener noreferrer">
     <title>Kaelith69 GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-38448" transform="translate(-38448 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-35">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -3549,7 +3515,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/kaelith69-cosmic-journey" target="_blank" rel="noopener noreferrer">
     <title>kaelith69-cosmic-journey GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-38448" transform="translate(-38448 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-36">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -3641,7 +3607,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/medic" target="_blank" rel="noopener noreferrer">
     <title>medic GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-40584" transform="translate(-40584 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-37">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -3726,7 +3692,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Melodia" target="_blank" rel="noopener noreferrer">
     <title>Melodia GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-40584" transform="translate(-40584 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-38">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -3818,7 +3784,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/modglow" target="_blank" rel="noopener noreferrer">
     <title>modglow GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-42720" transform="translate(-42720 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-39">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -3903,7 +3869,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/ModLedger" target="_blank" rel="noopener noreferrer">
     <title>ModLedger GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-42720" transform="translate(-42720 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-40">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -3995,7 +3961,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/mowgy" target="_blank" rel="noopener noreferrer">
     <title>mowgy GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-44856" transform="translate(-44856 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-41">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -4080,7 +4046,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/nsfw_audio" target="_blank" rel="noopener noreferrer">
     <title>nsfw_audio GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-44856" transform="translate(-44856 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-42">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -4172,7 +4138,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/NSFW-Image-Detection" target="_blank" rel="noopener noreferrer">
     <title>NSFW-Image-Detection GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-46992" transform="translate(-46992 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-43">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -4257,7 +4223,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/nutrion" target="_blank" rel="noopener noreferrer">
     <title>nutrion GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-46992" transform="translate(-46992 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-44">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -4349,7 +4315,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/NutriVision" target="_blank" rel="noopener noreferrer">
     <title>NutriVision GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-49128" transform="translate(-49128 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-45">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -4434,7 +4400,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/ORION" target="_blank" rel="noopener noreferrer">
     <title>ORION GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-49128" transform="translate(-49128 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-46">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -4526,7 +4492,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Phone-No-Details-" target="_blank" rel="noopener noreferrer">
     <title>Phone-No-Details- GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-51264" transform="translate(-51264 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-47">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -4611,7 +4577,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/pickme" target="_blank" rel="noopener noreferrer">
     <title>pickme GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-51264" transform="translate(-51264 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-48">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -4703,7 +4669,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/piper" target="_blank" rel="noopener noreferrer">
     <title>piper GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-53400" transform="translate(-53400 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-49">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -4788,7 +4754,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Prism" target="_blank" rel="noopener noreferrer">
     <title>Prism GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-53400" transform="translate(-53400 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-50">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -4880,7 +4846,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/project-procedural" target="_blank" rel="noopener noreferrer">
     <title>project-procedural GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-55536" transform="translate(-55536 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-51">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -4965,7 +4931,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/pyLoan" target="_blank" rel="noopener noreferrer">
     <title>pyLoan GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-55536" transform="translate(-55536 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-52">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -5057,7 +5023,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/qpid" target="_blank" rel="noopener noreferrer">
     <title>qpid GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-57672" transform="translate(-57672 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-53">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -5142,7 +5108,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/QRE" target="_blank" rel="noopener noreferrer">
     <title>QRE GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-57672" transform="translate(-57672 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-54">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -5234,7 +5200,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/raw-sorter" target="_blank" rel="noopener noreferrer">
     <title>raw-sorter GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-59808" transform="translate(-59808 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-55">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -5319,7 +5285,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/RedditDNA" target="_blank" rel="noopener noreferrer">
     <title>RedditDNA GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-59808" transform="translate(-59808 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-56">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -5411,7 +5377,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Resume" target="_blank" rel="noopener noreferrer">
     <title>Resume GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-61944" transform="translate(-61944 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-57">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -5496,7 +5462,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/resume-updated-google-placed" target="_blank" rel="noopener noreferrer">
     <title>resume-updated-google-placed GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-61944" transform="translate(-61944 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-58">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -5588,7 +5554,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/retro-portfolio" target="_blank" rel="noopener noreferrer">
     <title>retro-portfolio GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-64080" transform="translate(-64080 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-59">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -5673,7 +5639,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/rogue-markdown-studio-x" target="_blank" rel="noopener noreferrer">
     <title>rogue-markdown-studio-x GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-64080" transform="translate(-64080 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-60">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -5765,7 +5731,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/scrappy-Aio" target="_blank" rel="noopener noreferrer">
     <title>scrappy-Aio GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-66216" transform="translate(-66216 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-61">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -5850,7 +5816,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/shopping-website" target="_blank" rel="noopener noreferrer">
     <title>shopping-website GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-66216" transform="translate(-66216 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-62">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -5942,7 +5908,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/SideQuest" target="_blank" rel="noopener noreferrer">
     <title>SideQuest GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-68352" transform="translate(-68352 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-63">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -6027,7 +5993,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/simple-obstacle-avoidance-robot" target="_blank" rel="noopener noreferrer">
     <title>simple-obstacle-avoidance-robot GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-68352" transform="translate(-68352 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-64">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -6119,7 +6085,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/skin-cancer-detection" target="_blank" rel="noopener noreferrer">
     <title>skin-cancer-detection GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-70488" transform="translate(-70488 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-65">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -6204,7 +6170,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Slice" target="_blank" rel="noopener noreferrer">
     <title>Slice GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-70488" transform="translate(-70488 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-66">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -6296,7 +6262,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Sonnet" target="_blank" rel="noopener noreferrer">
     <title>Sonnet GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-72624" transform="translate(-72624 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-67">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -6381,7 +6347,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/stardewvalley-theme-portfolio" target="_blank" rel="noopener noreferrer">
     <title>stardewvalley-theme-portfolio GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-72624" transform="translate(-72624 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-68">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -6473,7 +6439,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/studio" target="_blank" rel="noopener noreferrer">
     <title>studio GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-74760" transform="translate(-74760 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-69">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -6558,7 +6524,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Swarm2.0" target="_blank" rel="noopener noreferrer">
     <title>Swarm2.0 GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-74760" transform="translate(-74760 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-70">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -6650,7 +6616,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/System-software-lab-s5-ktu" target="_blank" rel="noopener noreferrer">
     <title>System-software-lab-s5-ktu GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-76896" transform="translate(-76896 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-71">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -6735,7 +6701,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Telegram_skin_cancer_detector" target="_blank" rel="noopener noreferrer">
     <title>Telegram_skin_cancer_detector GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-76896" transform="translate(-76896 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-72">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -6827,7 +6793,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/test" target="_blank" rel="noopener noreferrer">
     <title>test GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-79032" transform="translate(-79032 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-73">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -6912,7 +6878,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/ticker-Crypto-details-" target="_blank" rel="noopener noreferrer">
     <title>ticker-Crypto-details- GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-79032" transform="translate(-79032 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-74">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -7004,7 +6970,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/UnSub" target="_blank" rel="noopener noreferrer">
     <title>UnSub GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-81168" transform="translate(-81168 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-75">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -7089,7 +7055,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Valley-MailBox" target="_blank" rel="noopener noreferrer">
     <title>Valley-MailBox GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-81168" transform="translate(-81168 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-76">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -7181,7 +7147,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/video-nsfw" target="_blank" rel="noopener noreferrer">
     <title>video-nsfw GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-83304" transform="translate(-83304 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-77">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -7266,7 +7232,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/WEb-ResUme" target="_blank" rel="noopener noreferrer">
     <title>WEb-ResUme GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-83304" transform="translate(-83304 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-78">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -7358,7 +7324,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/widget-templates" target="_blank" rel="noopener noreferrer">
     <title>widget-templates GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-85440" transform="translate(-85440 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-79">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -7443,7 +7409,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/WRDHOUND" target="_blank" rel="noopener noreferrer">
     <title>WRDHOUND GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-85440" transform="translate(-85440 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-80">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -7535,7 +7501,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/wrdlink" target="_blank" rel="noopener noreferrer">
     <title>wrdlink GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-87576" transform="translate(-87576 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-81">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -7620,7 +7586,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/WRDLiNK-Web" target="_blank" rel="noopener noreferrer">
     <title>WRDLiNK-Web GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-87576" transform="translate(-87576 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-82">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -7712,7 +7678,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/Xylophone" target="_blank" rel="noopener noreferrer">
     <title>Xylophone GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-89712" transform="translate(-89712 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-83">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -7797,7 +7763,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/ZEN" target="_blank" rel="noopener noreferrer">
     <title>ZEN GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-89712" transform="translate(-89712 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="14" y="218" width="254" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-84">
               <rect x="10" y="166" width="8" height="10" rx="2" fill="url(#repo-cast-iron)"/>
@@ -7889,7 +7855,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="https://github.com/Kaelith69/zene" target="_blank" rel="noopener noreferrer">
     <title>zene GitHub repository</title>
     <g class="repo-carriage-unit" data-base-x="-91848" transform="translate(-91848 0) translate(0 224) scale(4 1.1) translate(0 -224)">
-      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="var(--ground-shadow)" opacity="0.92" aria-hidden="true"/>
+      <rect class="repo-carriage-shadow" x="280" y="218" width="258" height="8" rx="4" fill="#05080C" opacity="0.92" aria-hidden="true"/>
       <g>
             <g id="repo-carriage-sprung-85">
               <path class="ir-coach-roof" d="M280 66 Q410 36.2 540 66 L540 72 L280 72 Z" fill="url(#repo-roof-slate)"/><g class="ir-roof-vents" fill="#777D80" stroke="#E0E2E0" stroke-width=".55"><rect x="294" y="55" width="18" height="5" rx=".8"/><rect x="508" y="55" width="18" height="5" rx=".8"/><g stroke="#444C4E" stroke-width=".65"><path d="M296 56V59"/><path d="M298 56V59"/><path d="M300 56V59"/><path d="M302 56V59"/><path d="M304 56V59"/><path d="M306 56V59"/><path d="M308 56V59"/><path d="M310 56V59"/><path d="M510 56V59"/><path d="M512 56V59"/><path d="M514 56V59"/><path d="M516 56V59"/><path d="M518 56V59"/><path d="M520 56V59"/><path d="M522 56V59"/><path d="M524 56V59"/></g></g><rect class="ir-coach-identification-plate" x="388" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="403" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/><rect class="ir-coach-identification-plate" x="418" y="80" width="12" height="3.5" rx=".8" fill="#F3C65B" stroke="#A77720" stroke-width=".5"/>
@@ -8417,7 +8383,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   let repoWagonsWidth = 0, repoSvgScale = 0;
   let viewportWidth = window.innerWidth, rigWidth = 920, rigScale = 1, svgScale = 1;
-  let trainStartX = 0, trainTravelDistance = 1, runwayDocumentTop = 0, runwayScrollable = 1;
+  let trainTravelDistance = 1, runwayDocumentTop = 0, runwayScrollable = 1;
   let currentProgress = 0, prevScreenX = null, lastTrainTransform = '';
   let worldTravelSvgX = 0, lastWorldSvgX = 0, prevVel = 0, smoothedVel = 0, smoothedAccel = 0;
   let lastScrollTime = -Infinity, wasAutoCruising = true;
@@ -8461,11 +8427,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       }
     }
 
-    trainStartX = 0;
     trainTravelDistance = viewportWidth + repoWagonsWidth;
     runway.style.height = `${Math.ceil(window.innerHeight + trainTravelDistance / 1.5)}px`;
     if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', rigScale.toFixed(4));
-    if (railwayTies) railwayTies.style.setProperty('--tie-pitch', `${(32 * rigScale).toFixed(2)}px`);
 
     const rect = runway.getBoundingClientRect();
     runwayDocumentTop = rect.top + window.scrollY;
@@ -8477,7 +8441,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
 
   function updateKinematics(progress, dt, isAutoCruising, cruiseVelocity) {
-    const screenX = trainStartX + trainTravelDistance * progress;
+    const screenX = trainTravelDistance * progress;
     if (prevScreenX === null) prevScreenX = screenX;
     const deltaScreenX = screenX - prevScreenX;
     prevScreenX = screenX;
