@@ -225,9 +225,9 @@ assert.deepEqual(
   { coaches: 85, wheels: 340, bogies: 170, couplings: 85, links: 85, locomotive: true },
   "Browser DOM inventory matches expected train"
 );
-assert.equal(structure.wheelSpinLayers, 340, "Every passenger wheel has an independent rotation layer");
+assert.equal(structure.wheelSpinLayers, 340, "Every passenger wheel has a dedicated HTML rotator");
 assert.equal(structure.promotedPassengerWheels, 0,
-  "Passenger wheels share the persistent overlay layer without per wheel promotion");
+  "Passenger wheels do not use explicit per wheel will-change promotion");
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
 
 const motion = await page.evaluate(async () => {
