@@ -72,7 +72,7 @@ sourceChecks.push("Timing: variable frame delta with 100 ms safety cap, rate lim
 sourceChecks.push("Rendering architecture: static SVG artwork moves through separate lightweight HTML compositor wrappers");
 sourceChecks.push("Page optimization: deferred scripts, batched wheel geometry, coalesced resize work and deduplicated repository requests");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
-sourceChecks.push("Wheels: passenger artwork shares one persistent overlay layer; visible wheel art is shown without per wheel layer promotion");
+sourceChecks.push("Wheels: source SVG stays static; visible wheel rotation runs on small HTML rotators through compositor animations");
 
 // Confirm that the locomotive SVG artwork is byte-for-byte unchanged from main.
 const baseHtml = execFileSync("git", ["show", "origin/main:work.html"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
@@ -212,7 +212,7 @@ const structure = await page.evaluate(() => {
     links: wagons.querySelectorAll("a[href^='https://github.com/']").length,
     locomotive: !!locomotive,
     firstCoach: units.length ? units[0].getAttribute("transform") : null,
-    wheelSpinLayers: document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator").length,
+    passengerWheelRotators: document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator").length,
     promotedPassengerWheels: [...document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator")]
       .filter(el => el.style.willChange === "transform").length,
     engineWheelSpinLayers: locomotive.querySelectorAll(".engine-wheel-spin").length,
@@ -225,8 +225,8 @@ assert.deepEqual(
   { coaches: 85, wheels: 340, bogies: 170, couplings: 85, links: 85, locomotive: true },
   "Browser DOM inventory matches expected train"
 );
-assert.equal(structure.wheelSpinLayers, 340, "Every passenger wheel has a dedicated HTML rotator");
-assert.equal(structure.promotedPassengerWheels, 0,
+assert.equal(structure.passengerWheelRotators, 340, "Every passenger wheel has a dedicated HTML rotator");
+assert.equal(structure.explicitlyPromotedPassengerWheels, 0,
   "Passenger wheels do not use explicit per wheel will-change promotion");
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
 
