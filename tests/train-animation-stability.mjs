@@ -38,7 +38,9 @@ assert.doesNotMatch(html, /data-cx=|data-cy=|dataset\.cx|dataset\.cy/, "unused w
 assert.match(html, /\.train-motion-viewport\s*\{[^}]*overflow:\s*hidden[^}]*contain:\s*paint/s, "a stationary viewport clips the moving train scene");
 assert.match(html, /\.train-motion-layer\s*\{[^}]*will-change:\s*transform/s, "only the moving content receives transform promotion");
 assert.match(html, /<div class="train-motion-viewport">\s*<div class="train-motion-layer" id="train-motion-layer">/s, "the moving scene is nested inside its stationary viewport");
-assert.match(html, /trainMotionLayer\.style\.width[\s\S]*trainTravelDistance \+ rigWidth/, "moving scene width covers the full train travel distance");
+assert.match(html, /trainMotionLayer\.style\.width = `\$\{viewportWidth\}px`/, "moving layer stays viewport sized");
+assert.match(html, /repoWagons\.setAttribute\('viewBox', `0 -180 \$\{viewportWidth \/ rigScale\} 430`\)/, "passenger root SVG uses a viewport sized coordinate system");
+assert.match(html, /coachViewport\.setAttribute\('class', 'repo-coach-viewport'\)/, "each passenger coach receives an independent local SVG viewport");
 assert.doesNotMatch(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "the oversized train rig is not promoted as an unbounded layer");
 assert.match(html, /trainMotionLayer\.style\.transform = transform/, "locomotive and coaches share one moving transform");
 assert.doesNotMatch(html, /wheelOverlay\.style\.transform/, "wheel overlay inherits the shared train transform");
@@ -60,7 +62,7 @@ for (let i = 0; i < inlineScripts.length; i++) {
   new Function(inlineScripts[i]);
 }
 sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " scripts parsed");
-sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
+sourceChecks.push("Train structure: 85 independent coach SVG viewports, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
 sourceChecks.push("Timing: variable frame delta with 100 ms safety cap, rate limited manual scroll and analytic cruise integration");
 sourceChecks.push("Compositing: fixed viewport clip, separate full train motion layer, one shared locomotive and wheel transform");
@@ -198,8 +200,15 @@ const structure = await page.evaluate(() => {
   const wagons = document.getElementById("repo-wagons");
   const units = [...wagons.querySelectorAll(".repo-carriage-unit")];
   const locomotive = document.getElementById("locomotive-svg");
+  const coachViewports = [...wagons.querySelectorAll(":scope > .repo-coach-viewport")];
   return {
     coaches: units.length,
+    coachViewports: coachViewports.length,
+    coachViewportsAreLocal: coachViewports.every(viewport =>
+      viewport.viewBox.baseVal.width === 928 && viewport.viewBox.baseVal.height === 430
+    ),
+    passengerRootWidth: wagons.getBoundingClientRect().width,
+    motionLayerWidth: document.getElementById("train-motion-layer").getBoundingClientRect().width,
     wheels: wagons.querySelectorAll(".wheel-rot").length,
     bogies: wagons.querySelectorAll('[href="#coach-bogie-art"]').length,
     couplings: wagons.querySelectorAll(".repo-carriage-coupler").length,
@@ -223,6 +232,10 @@ assert.equal(structure.wheelSpinLayers, 340, "Every passenger wheel has an indep
 assert.equal(structure.promotedPassengerWheels, 0,
   "Passenger wheels share the persistent overlay layer without per wheel promotion");
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
+assert.equal(structure.coachViewports, 85, "Every passenger coach has its own compact SVG viewport");
+assert.equal(structure.coachViewportsAreLocal, true, "Every coach viewport is limited to its local 928 by 430 unit canvas");
+assert.ok(structure.passengerRootWidth <= 1440 + 1, "Passenger SVG root is viewport sized rather than train length sized");
+assert.ok(structure.motionLayerWidth <= 1440 + 1, "Moving transform layer is viewport sized");
 
 const motion = await page.evaluate(async () => {
   const rig = document.getElementById("train-motion-layer");
@@ -387,13 +400,18 @@ try {
       paintTargets[target] = (paintTargets[target] || 0) + 1;
     }
     const sampledFrames = eventSummary.BeginFrame.count;
-    const passengerSvgPaintCount = paintTargets["svg id='repo-wagons'"] || 0;
+    const passengerSvgPaintCount = Object.entries(paintTargets)
+      .filter(([target]) => target.includes("repo-wagons") || target.includes("repo-coach-viewport"))
+      .reduce((sum, [, count]) => sum + count, 0);
     const layoutCount = eventSummary.Layout.count;
     traceSummary = {
       available: true,
       eventCount: traceEvents.length,
       sampledFrames,
       passengerSvgPaintCount,
+      coachViewportPaintCount: Object.entries(paintTargets)
+        .filter(([target]) => target.includes("repo-coach-viewport"))
+        .reduce((sum, [, count]) => sum + count, 0),
       passengerSvgPaintsPerFrame: sampledFrames ? passengerSvgPaintCount / sampledFrames : null,
       layoutCount,
       layoutEventsPerFrame: sampledFrames ? layoutCount / sampledFrames : null,
@@ -482,6 +500,8 @@ const longSession = await page.evaluate(async () => {
     longTaskDurationMs: tasks.reduce((sum, task) => sum + task.duration, 0)
   };
 });
+await writeFile(resolve(artifacts, "train-animation-performance.json"), JSON.stringify({ longSession, traceSummary }, null, 2));
+console.log("SOAK_DIAGNOSTIC", JSON.stringify(longSession));
 assert.ok(longSession.sampleCount > 3000, "60 second soak collected continuous frame samples");
 assert.ok(longSession.endX > longSession.startX, "Train continues moving throughout the soak");
 assert.ok(longSession.averageFps >= 58, "60 second soak maintains the FPS target");
