@@ -1591,6 +1591,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const COACH_HORIZONTAL_SCALE = 4;
   const COACH_GAP = 16;
   const COACH_EDGE_BLEED = 16;
+  const PASSENGER_SUSPENSION_HZ = 1.1;
+  const PASSENGER_SUSPENSION_AMPLITUDE = 0.24;
+  const RAD_TO_DEG = 180 / Math.PI;
+  let passengerSuspensionPhase = 0;
+  const passengerWheelRotationGroups = new Map();
 
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(el => ({
     el, cx: Number(el.dataset.cx), cy: Number(el.dataset.cy), r: Number(el.dataset.r)
@@ -1607,7 +1612,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const scaledBodyWidth = bodyWidth * scaleX;
     const coachOffset = cumulativeCoachWidth + index * COACH_GAP;
     const targetBodyLeft = -(COACH_EDGE_BLEED + coachOffset + scaledBodyWidth);
-    const trackOffset = COACH_EDGE_BLEED + coachOffset + scaledBodyWidth / 2;
     cumulativeCoachWidth += scaledBodyWidth;
     const xOffset = targetBodyLeft - bodyX * scaleX;
     let boundsLeft = targetBodyLeft - COACH_EDGE_BLEED;
@@ -1620,16 +1624,41 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       }
     } catch (_) {}
     return {
-      el, index, bodyX, bodyWidth, scaleX, xOffset, boundsLeft, boundsRight, trackOffset,
+      el, bodyX, bodyWidth, scaleX, xOffset, boundsLeft, boundsRight,
       spring: el.querySelector('[id^="repo-carriage-sprung-"]'),
       shadow: el.querySelector('.repo-carriage-shadow'),
       label: el.querySelector('.repo-coach-label'),
-      wheels: [...el.querySelectorAll('.wheel-rot')].map(wheel => ({
-        el: wheel, cx: Number(wheel.dataset.cx), cy: Number(wheel.dataset.cy), r: Number(wheel.dataset.r)
-      })),
-      lastTransformX: null
+      wheels: [...el.querySelectorAll('.wheel-rot')].map(wheel => {
+        const cx = Number(wheel.dataset.cx);
+        const cy = Number(wheel.dataset.cy);
+        const r = Number(wheel.dataset.r);
+        if (!(r > 0)) throw new Error(`Invalid passenger wheel rolling radius for carriage ${index + 1}`);
+
+        // data-r stores the effective rolling radius after the wheel's 1.5 vertical scale.
+        let rotationGroup = passengerWheelRotationGroups.get(r);
+        if (!rotationGroup) {
+          rotationGroup = { radius: r, angleText: '', wheels: [] };
+          passengerWheelRotationGroups.set(r, rotationGroup);
+        }
+
+        const wheelData = {
+          el: wheel, cx, cy, r, rotationGroup,
+          transformPrefix: `translate(${cx}, ${cy}) scale(${(1.62 / scaleX).toFixed(6)}, 1.5) rotate(`,
+          lastAngleText: null
+        };
+        rotationGroup.wheels.push(wheelData);
+        return wheelData;
+      }),
+      lastSpringTransform: null,
+      lastShadowTransform: null
     };
   });
+  // Fix coach spacing once. No per-frame horizontal slack is applied, so all
+  // 85 coach bodies retain their exact 16-unit coupling pitch.
+  for (const unit of repoCarriageUnits) {
+    unit.el.setAttribute('transform', `translate(${unit.xOffset}, 0) scale(${unit.scaleX}, 1)`);
+  }
+
   const REPO_VIEWBOX_WIDTH = cumulativeCoachWidth + Math.max(0, repoCarriageUnits.length - 1) * COACH_GAP + COACH_EDGE_BLEED * 2;
   const REPO_VIEWBOX_MIN_X = -REPO_VIEWBOX_WIDTH;
   repoWagons.setAttribute('viewBox', `${REPO_VIEWBOX_MIN_X} -180 ${REPO_VIEWBOX_WIDTH} 430`);
@@ -1721,6 +1750,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     smoothedAccel += (rawAcceleration - smoothedAccel) * (1 - Math.exp(-10 * dt));
 
     const speedFactor = clamp(Math.abs(smoothedVel) / 550, 0, 1);
+    passengerSuspensionPhase = (passengerSuspensionPhase +
+      Math.min(dt, 0.05) * 2 * Math.PI * PASSENGER_SUSPENSION_HZ) % (2 * Math.PI);
     const pitchDeg = clamp(-smoothedAccel * 0.00028, -0.55, 0.55);
     const bounceY = Math.sin(worldTravelSvgX * 0.38) * 0.42 * speedFactor;
     locoSprung.setAttribute('transform',
@@ -1732,27 +1763,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         `translate(${sunShiftX.toFixed(2)}, 0) scale(1, ${(1 - bounceY * 0.14).toFixed(3)})`);
     }
 
-    const slack = clamp(-smoothedAccel * 0.0012, -2.6, 2.6);
     const repoSvgLeft = screenX - repoWagonsWidth;
+    const passengerBounceY = Math.sin(passengerSuspensionPhase) *
+      PASSENGER_SUSPENSION_AMPLITUDE * speedFactor;
+    const passengerSpringTransform = `translate(0, ${passengerBounceY.toFixed(3)})`;
+    const passengerShadowTransform =
+      `translate(${sunShiftX.toFixed(2)}, ${(passengerBounceY * 0.35).toFixed(3)})`;
+
+    // Calculate one angular phase per effective wheel radius, not once per wheel.
+    for (const rotationGroup of passengerWheelRotationGroups.values()) {
+      const angle = (((worldTravelSvgX / rotationGroup.radius) * RAD_TO_DEG) % 360 + 360) % 360;
+      rotationGroup.angleText = angle.toFixed(2);
+    }
+
     for (const unit of repoCarriageUnits) {
       const left = repoSvgLeft + (unit.boundsLeft - REPO_VIEWBOX_MIN_X) * repoSvgScale;
       const right = repoSvgLeft + (unit.boundsRight - REPO_VIEWBOX_MIN_X) * repoSvgScale;
       if (right < -240 || left > viewportWidth + 240) continue;
 
-      const bounce = Math.sin((worldTravelSvgX - unit.trackOffset) * 0.38) * 0.38 * speedFactor;
-      if (unit.spring) unit.spring.setAttribute('transform', `translate(0, ${bounce.toFixed(2)})`);
-      if (unit.shadow) unit.shadow.setAttribute('transform',
-        `translate(${sunShiftX.toFixed(2)}, ${(bounce * 0.35).toFixed(2)})`);
-
-      const tx = (unit.xOffset + slack * 2 * (1.9 + Math.min(unit.index, 12) * 0.025)).toFixed(2);
-      if (unit.lastTransformX !== tx) {
-        unit.el.setAttribute('transform', `translate(${tx}, 0) scale(${unit.scaleX}, 1)`);
-        unit.lastTransformX = tx;
+      if (unit.spring && unit.lastSpringTransform !== passengerSpringTransform) {
+        unit.spring.setAttribute('transform', passengerSpringTransform);
+        unit.lastSpringTransform = passengerSpringTransform;
       }
+      if (unit.shadow && unit.lastShadowTransform !== passengerShadowTransform) {
+        unit.shadow.setAttribute('transform', passengerShadowTransform);
+        unit.lastShadowTransform = passengerShadowTransform;
+      }
+
       for (const wheel of unit.wheels) {
-        const angle = (((worldTravelSvgX / wheel.r) * 180 / Math.PI) % 360 + 360) % 360;
-        wheel.el.setAttribute('transform',
-          `translate(${wheel.cx}, ${wheel.cy}) scale(${(1.62 / unit.scaleX).toFixed(6)}, 1.5) rotate(${angle.toFixed(2)})`);
+        const angleText = wheel.rotationGroup.angleText;
+        if (angleText !== wheel.lastAngleText) {
+          wheel.el.setAttribute('transform', `${wheel.transformPrefix}${angleText})`);
+          wheel.lastAngleText = angleText;
+        }
       }
     }
 
