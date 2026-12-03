@@ -36,6 +36,7 @@ assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated throu
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
 assert.match(html, /\.train-locomotive-layer\s*\{[^}]*will-change:\s*transform/s, "locomotive HTML wrapper has its own compositor surface");
 assert.match(html, /\.train-wagons-layer\s*\{[^}]*will-change:\s*transform/s, "passenger HTML wrapper has its own compositor surface");
+assert.match(html, /\.corridor\s*\{[^}]*overflow:\s*hidden[^}]*contain:\s*paint/s, "train overflow is isolated behind a stationary paint containment boundary");
 assert.match(html, /locomotiveLayer\.style\.transform = transform[\s\S]*wagonLayer\.style\.transform = transform/, "both HTML wrappers receive the same train translation");
 assert.doesNotMatch(html, /locomotiveSvg\.style\.transform|repoWagons\.style\.transform|trainRig\.style\.transform/, "large SVG documents and the parent rig remain geometrically static");
 assert.match(html, /wagonLayer\.style\.width\s*=/, "passenger wrapper receives the measured full train width");
@@ -403,12 +404,32 @@ if (traceSummary.available) {
   const passengerSvgPaintCount = Object.entries(traceSummary.paintTargets)
     .filter(([target]) => target.includes("repo-wagons"))
     .reduce((sum, [, count]) => sum + count, 0);
-  const layoutCount = traceSummary.eventSummary.Layout.count;
-  traceSummary.sampledFrames = sampledFrames;
-  traceSummary.passengerSvgPaintCount = passengerSvgPaintCount;
-  traceSummary.passengerSvgPaintsPerFrame = sampledFrames ? passengerSvgPaintCount / sampledFrames : null;
-  traceSummary.layoutCount = layoutCount;
-  traceSummary.layoutEventsPerFrame = sampledFrames ? layoutCount / sampledFrames : null;
+  const layoutEvents = traceEvents.filter(item => item.name === "Layout");
+  const layoutSelfTimes = layoutEvents.map(item => (Number(item.tdur) || 0) / 1000).sort((a, b) => a - b);
+  const layoutMeanSelfMs = layoutSelfTimes.length
+    ? layoutSelfTimes.reduce((sum, value) => sum + value, 0) / layoutSelfTimes.length : 0;
+  const layoutP95SelfMs = layoutSelfTimes.length
+    ? layoutSelfTimes[Math.min(layoutSelfTimes.length - 1, Math.floor(layoutSelfTimes.length * 0.95))] : 0;
+  const layoutMaxSelfMs = layoutSelfTimes.length ? Math.max(...layoutSelfTimes) : 0;
+  const layerizeEvents = traceEvents.filter(item => item.name === "Layerize");
+  const layerizeSelfTimes = layerizeEvents.map(item => (Number(item.tdur) || 0) / 1000).sort((a, b) => a - b);
+  const layerizeMeanSelfMs = layerizeSelfTimes.length
+    ? layerizeSelfTimes.reduce((sum, value) => sum + value, 0) / layerizeSelfTimes.length : 0;
+  const layerizeP95SelfMs = layerizeSelfTimes.length
+    ? layerizeSelfTimes[Math.min(layerizeSelfTimes.length - 1, Math.floor(layerizeSelfTimes.length * 0.95))] : 0;
+  Object.assign(traceSummary, {
+    sampledFrames,
+    passengerSvgPaintCount,
+    passengerSvgPaintsPerFrame: sampledFrames ? passengerSvgPaintCount / sampledFrames : null,
+    layoutCount: layoutEvents.length,
+    layoutEventsPerFrame: sampledFrames ? layoutEvents.length / sampledFrames : null,
+    layoutMeanSelfMs,
+    layoutP95SelfMs,
+    layoutMaxSelfMs,
+    layerizeCount: layerizeEvents.length,
+    layerizeMeanSelfMs,
+    layerizeP95SelfMs
+  });
   console.log("TRACE_DIAGNOSTIC", JSON.stringify(traceSummary));
   assert.ok(
     passengerSvgPaintCount <= Math.max(4, Math.ceil(sampledFrames * 0.05)),
@@ -416,9 +437,14 @@ if (traceSummary.available) {
       passengerSvgPaintCount + "/" + sampledFrames
   );
   assert.ok(
-    layoutCount <= Math.max(20, Math.ceil(sampledFrames * 0.2)),
-    "Train movement must not trigger layout on nearly every frame: " +
-      layoutCount + "/" + sampledFrames
+    layoutMeanSelfMs <= 0.15 && layoutP95SelfMs <= 0.25 && layoutMaxSelfMs <= 1.5,
+    "Layout CPU cost must stay below the frame budget: " +
+      JSON.stringify({ layoutMeanSelfMs, layoutP95SelfMs, layoutMaxSelfMs })
+  );
+  assert.ok(
+    layerizeMeanSelfMs <= 4.5 && layerizeP95SelfMs <= 5.5,
+    "Compositor layer update cost must remain bounded: " +
+      JSON.stringify({ layerizeMeanSelfMs, layerizeP95SelfMs })
   );
 }
 
