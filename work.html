@@ -1699,7 +1699,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   for (const link of sourceCoachLinks) {
     const coachViewport = document.createElementNS(SVG_NS, 'svg');
     coachViewport.setAttribute('class', 'repo-coach-viewport');
-    coachViewport.setAttribute('viewBox', '0 -180 928 430');
+    coachViewport.setAttribute('viewBox', '0 -180 944 430');
     coachViewport.setAttribute('width', '928');
     coachViewport.setAttribute('height', '430');
     coachViewport.setAttribute('preserveAspectRatio', 'none');
@@ -1839,7 +1839,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     trainMotionLayer.style.width = viewportWidth + 'px';
     for (const unit of repoCarriageUnits) {
       unit.coachViewport.style.left = (unit.xOffset * repoSvgScale) + 'px';
-      unit.coachViewport.style.width = (928 * repoSvgScale) + 'px';
+      unit.coachViewport.style.width = (944 * repoSvgScale) + 'px';
       unit.coachViewport.style.height = repoSvgHeight + 'px';
     }
     runway.style.height = `${runwayHeight}px`;
