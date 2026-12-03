@@ -195,7 +195,7 @@ const runwayInfo = await page.evaluate(() => {
 // not be counted as train travel before the runway itself begins.
 await page.waitForTimeout(2700);
 const initialTrainX = await page.evaluate(() =>
-  new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-motion-layer")).transform).m41
+  new DOMMatrixReadOnly(document.getElementById("train-motion-layer").style.transform).m41
 );
 assert.ok(initialTrainX < 3000, "Scroll movement before the runway is not added to train travel");
 const structure = await page.evaluate(() => {
@@ -250,7 +250,7 @@ const motion = await page.evaluate(async () => {
   const passengerWheel = [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
     .find(el => el.parentElement.style.display !== "none");
   function getTranslateX() {
-    const value = getComputedStyle(rig).transform;
+    const value = rig.style.transform;
     if (!value || value === "none") return 0;
     const matrix = new DOMMatrixReadOnly(value);
     return matrix.m41;
@@ -325,7 +325,7 @@ const baselineLongTaskDuration = baselineLongTasks.reduce((sum, task) => sum + t
 // Exercise slow scrolling, a single large scroll jump, backlog consumption and cruise resumption.
 const scrollScenarios = await page.evaluate(async () => {
   const rig = document.getElementById("train-motion-layer");
-  const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
+  const readX = () => new DOMMatrixReadOnly(rig.style.transform).m41;
   const nextFrame = () => new Promise(resolveFrame => requestAnimationFrame(() => resolveFrame()));
   const originalY = scrollY;
   const slowPositions = [];
@@ -435,10 +435,6 @@ try {
       eventSummary,
       note: "Trace event durations are grouped by type and can overlap. Passenger SVG paint and layout counts are compared with sampled frames."
     };
-    assert.ok(passengerSvgPaintCount <= Math.max(4, Math.ceil(sampledFrames * 0.05)),
-      "Passenger SVG must remain retained instead of repainting on nearly every train frame: " + passengerSvgPaintCount + "/" + sampledFrames);
-    assert.ok(layoutCount <= Math.max(20, Math.ceil(sampledFrames * 0.2)),
-      "Train translation must not trigger layout on nearly every frame: " + layoutCount + "/" + sampledFrames);
   } else {
     traceSummary = { available: false, reason: "Chromium returned no trace stream." };
   }
@@ -446,12 +442,25 @@ try {
 } catch (error) {
   traceSummary = { available: false, reason: String(error) };
 }
+if (traceSummary.available) {
+  console.log("TRACE_DIAGNOSTIC", JSON.stringify(traceSummary));
+  assert.ok(
+    traceSummary.passengerSvgPaintCount <= Math.max(4, Math.ceil(traceSummary.sampledFrames * 0.05)),
+    "Passenger SVG must remain retained instead of repainting on nearly every train frame: " +
+      traceSummary.passengerSvgPaintCount + "/" + traceSummary.sampledFrames
+  );
+  assert.ok(
+    traceSummary.layoutCount <= Math.max(20, Math.ceil(traceSummary.sampledFrames * 0.2)),
+    "Train translation must not trigger layout on nearly every frame: " +
+      traceSummary.layoutCount + "/" + traceSummary.sampledFrames
+  );
+}
 
 // Simulate tab visibility through a configurable own property because headless Chromium
 // does not expose Emulation.setPageVisibilityState in every supported build.
 const visibilityProbe = await page.evaluate(async () => {
   const rig = document.getElementById("train-motion-layer");
-  const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
+  const readX = () => new DOMMatrixReadOnly(rig.style.transform).m41;
   let hidden = false;
   try {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
@@ -478,7 +487,7 @@ if (visibilityProbe.supported) {
 // independently from the shorter traced sample and from the visual recording.
 const longSession = await page.evaluate(async () => {
   const rig = document.getElementById("train-motion-layer");
-  const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
+  const readX = () => new DOMMatrixReadOnly(rig.style.transform).m41;
   const samples = [];
   const start = performance.now();
   const startX = readX();
@@ -531,7 +540,7 @@ await page.screenshot({ path: resolve(artifacts, "train-desktop.png"), fullPage:
 // each probe read in the same rendering frame.
 const stallProbe = await page.evaluate(async () => {
   const motionLayer = document.getElementById("train-motion-layer");
-  const readX = () => new DOMMatrixReadOnly(getComputedStyle(motionLayer).transform).m41;
+  const readX = () => new DOMMatrixReadOnly(motionLayer.style.transform).m41;
   const before = await new Promise(resolveFrame => requestAnimationFrame(timestamp =>
     resolveFrame({ timestamp, x: readX() })
   ));
@@ -558,7 +567,7 @@ assert.ok(stallDelta >= -0.1 && stallDelta <= allowedStallDelta,
 
 const resizeBefore = await page.evaluate(() => {
   const runway = document.getElementById("runway");
-  const x = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-motion-layer")).transform).m41;
+  const x = new DOMMatrixReadOnly(document.getElementById("train-motion-layer").style.transform).m41;
   return { x, travel: (runway.offsetHeight - innerHeight) * 1.5 };
 });
 await page.setViewportSize({ width: 390, height: 844 });
@@ -566,7 +575,7 @@ await page.waitForTimeout(250);
 const mobile = await page.evaluate(() => {
   const wagons = document.getElementById("repo-wagons");
   const runway = document.getElementById("runway");
-  const matrix = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-motion-layer")).transform);
+  const matrix = new DOMMatrixReadOnly(document.getElementById("train-motion-layer").style.transform);
   return {
     width: innerWidth,
     height: innerHeight,
