@@ -1676,6 +1676,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     return { el, r, lastAngleText: null };
   });
 
+  // Split the 85 coach links into independent, coach sized SVG viewports.
+  // A single 78k unit wide SVG forces Chrome to repaint a huge surface as the
+  // train moves. Small local viewports let offscreen coaches be culled.
+  for (const link of [...repoWagons.children].filter(child => child.localName === 'a')) {
+    const coachViewport = document.createElementNS(SVG_NS, 'svg');
+    coachViewport.setAttribute('class', 'repo-coach-viewport');
+    coachViewport.setAttribute('viewBox', '0 -180 928 430');
+    coachViewport.setAttribute('width', '928');
+    coachViewport.setAttribute('height', '430');
+    coachViewport.setAttribute('preserveAspectRatio', 'none');
+    coachViewport.setAttribute('overflow', 'visible');
+    repoWagons.appendChild(coachViewport);
+    coachViewport.appendChild(link);
+  }
+
   let cumulativeCoachWidth = 0;
   const repoCarriageUnits = [...repoWagons.querySelectorAll('.repo-carriage-unit')].map((el, index) => {
     const shell = el.querySelector('.ir-coach-body-shell');
@@ -1688,18 +1703,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const coachOffset = cumulativeCoachWidth + index * COACH_GAP;
     const targetBodyLeft = -(COACH_EDGE_BLEED + coachOffset + scaledBodyWidth);
     cumulativeCoachWidth += scaledBodyWidth;
-    const xOffset = targetBodyLeft - bodyX * scaleX;
-    let boundsLeft = targetBodyLeft - COACH_EDGE_BLEED;
-    let boundsRight = targetBodyLeft + scaledBodyWidth + COACH_EDGE_BLEED;
+    const link = el.closest('a');
+    const coachViewport = link && link.parentElement;
+    if (!coachViewport || !coachViewport.classList.contains('repo-coach-viewport')) {
+      throw new Error(`Missing local SVG viewport for carriage ${index + 1}`);
+    }
+    el.setAttribute('transform', `scale(${scaleX}, 1)`);
+    let boundsLeft = -COACH_EDGE_BLEED;
+    let boundsRight = scaledBodyWidth + COACH_EDGE_BLEED;
     try {
       const box = el.getBBox();
       if (box.width > 0) {
-        boundsLeft = box.x * scaleX + xOffset;
-        boundsRight = (box.x + box.width) * scaleX + xOffset;
+        boundsLeft = box.x * scaleX;
+        boundsRight = (box.x + box.width) * scaleX;
       }
     } catch (_) {}
     return {
-      el, bodyX, bodyWidth, scaleX, xOffset, boundsLeft, boundsRight,
+      el, coachViewport, bodyX, bodyWidth, scaleX, targetBodyLeft, boundsLeft, boundsRight,
       label: el.querySelector('.repo-coach-label'),
       wheels: [...el.querySelectorAll('.wheel-rot')].map(wheel => {
         const r = Number(wheel.dataset.r);
@@ -1726,15 +1746,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       })
     };
   });
-  // Fix coach spacing once. No per-frame horizontal slack is applied, so all
-  // 85 coach bodies retain their exact 16-unit coupling pitch.
-  for (const unit of repoCarriageUnits) {
-    unit.el.setAttribute('transform', `translate(${unit.xOffset}, 0) scale(${unit.scaleX}, 1)`);
-  }
-
+  // Coach coordinates now live in their own compact SVG viewports.
+  // Their spacing is fixed by the viewport x positions set during resize.
   const REPO_VIEWBOX_WIDTH = cumulativeCoachWidth + Math.max(0, repoCarriageUnits.length - 1) * COACH_GAP + COACH_EDGE_BLEED * 2;
-  const REPO_VIEWBOX_MIN_X = -REPO_VIEWBOX_WIDTH;
-  repoWagons.setAttribute('viewBox', `${REPO_VIEWBOX_MIN_X} -180 ${REPO_VIEWBOX_WIDTH} 430`);
 
   // Label metrics and inverse horizontal scaling are invariant across viewport resizes.
   // Batch all SVG text reads before applying writes to avoid repeated layout flushes.
@@ -1802,9 +1816,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     runwayDocumentTop = runwayRect.top + window.scrollY;
     runwayScrollable = Math.max(1, runwayHeight - viewportHeight);
 
-    // Give the moving scene enough width for the complete train to clear the
-    // stationary viewport at both ends. The viewport itself never translates.
-    trainMotionLayer.style.width = `${trainTravelDistance + rigWidth}px`;
+    // Keep both the moving layer and its SVG root viewport sized to the screen.
+    // Individual coach SVGs overflow this window but are clipped by its fixed parent.
+    trainMotionLayer.style.width = `${viewportWidth}px`;
+    repoWagons.style.width = `${viewportWidth}px`;
+    repoWagons.setAttribute('viewBox', `0 -180 ${viewportWidth / rigScale} 430`);
+    for (const unit of repoCarriageUnits) {
+      unit.coachViewport.setAttribute('x', String(viewportWidth / rigScale + unit.targetBodyLeft));
+    }
 
     // Apply dimensions only after geometry reads are complete.
     repoWagons.style.height = `${repoSvgHeight}px`;
@@ -1835,8 +1854,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     if (isAutoCruising) worldTravelSvgX += cruiseDistanceDelta;
     else worldTravelSvgX += manualDistanceDelta;
 
-    const repoSvgLeft = screenX - repoWagonsWidth;
-
     // Calculate one angular phase per effective wheel radius, not once per wheel.
     for (const rotationGroup of passengerWheelRotationGroups.values()) {
       const angle = (((worldTravelSvgX / rotationGroup.radius) * RAD_TO_DEG) % 360 + 360) % 360;
@@ -1846,8 +1863,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // Keep the wheel overlay as one persistent compositor layer. Per-wheel
     // layer promotion on viewport entry repeatedly triggers layer allocation.
     for (const unit of repoCarriageUnits) {
-      const left = repoSvgLeft + (unit.boundsLeft - REPO_VIEWBOX_MIN_X) * repoSvgScale;
-      const right = repoSvgLeft + (unit.boundsRight - REPO_VIEWBOX_MIN_X) * repoSvgScale;
+      const coachScreenLeft = screenX + unit.targetBodyLeft * repoSvgScale;
+      const left = coachScreenLeft + unit.boundsLeft * repoSvgScale;
+      const right = coachScreenLeft + unit.boundsRight * repoSvgScale;
       const visible = right >= -240 && left <= viewportWidth + 240;
 
       for (const wheel of unit.wheels) {
