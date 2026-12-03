@@ -1747,7 +1747,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     );
   }
 
-  function updateKinematics(progress, dt, isAutoCruising, cruiseVelocity) {
+  function updateKinematics(progress, isAutoCruising, cruiseDistanceDelta) {
     const screenX = trainTravelDistance * progress;
     if (prevScreenX === null) prevScreenX = screenX;
     const deltaScreenX = screenX - prevScreenX;
@@ -1760,9 +1760,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     }
 
     // One world-distance accumulator drives coach wheels, locomotive wheels and track ties.
-    // Manual scrolling derives distance from the train's screen displacement; automatic
-    // cruising derives it from the same timestamp-based velocity used for train position.
-    if (isAutoCruising) worldTravelSvgX += cruiseVelocity * dt;
+    // Automatic travel receives the exact integrated cruise displacement. Manual scrolling
+    // derives distance from the train's screen displacement.
+    if (isAutoCruising) worldTravelSvgX += cruiseDistanceDelta;
     else worldTravelSvgX += deltaScreenX * svgScale;
 
     if (railwayTies) {
@@ -1843,6 +1843,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const catchUpActive =
       !wasAutoCruising && scrollCatchUpElapsed < scrollCatchUpDuration;
     let isAutoCruising;
+    let cruiseDistanceDelta = 0;
 
     if (recentlyScrolled || catchUpActive) {
       if (wasAutoCruising) beginScrollCatchUp(targetProgress);
@@ -1860,16 +1861,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       isAutoCruising = true;
       scrollCatchUpOffset = 0;
       scrollCatchUpElapsed = 0;
-      currentCruiseVel += (autoCruiseVel - currentCruiseVel) * (1 - Math.exp(-3.2 * dt));
-      currentProgress += (currentCruiseVel * rigScale * dt) / Math.max(1, trainTravelDistance);
+      // Integrate the exponential cruise acceleration analytically. This gives the
+      // same travelled distance at 60 Hz, 120 Hz and 144 Hz rather than using a
+      // frame-step approximation that changes slightly with refresh rate.
+      const cruiseDecay = Math.exp(-3.2 * dt);
+      cruiseDistanceDelta =
+        autoCruiseVel * dt +
+        (currentCruiseVel - autoCruiseVel) * (1 - cruiseDecay) / 3.2;
+      currentCruiseVel =
+        autoCruiseVel + (currentCruiseVel - autoCruiseVel) * cruiseDecay;
+      currentProgress += (cruiseDistanceDelta * rigScale) / Math.max(1, trainTravelDistance);
       if (currentProgress >= 1) currentProgress %= 1;
     }
-    updateKinematics(currentProgress, dt, isAutoCruising, currentCruiseVel);
+    updateKinematics(currentProgress, isAutoCruising, cruiseDistanceDelta);
     animationFrameId = requestAnimationFrame(loop);
   }
 
   currentProgress = getScrollProgress();
-  updateKinematics(currentProgress, 1 / 60, false, currentCruiseVel);
+  updateKinematics(currentProgress, false, 0);
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       runwayInView = entries.some(entry => entry.isIntersecting);
