@@ -33,7 +33,9 @@ assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cru
 assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its rotation layer");
 assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating wheel has an independent SVG viewport");
 assert.match(html, /createWheelRotationAnimation/, "wheel rotation uses compositor Web Animations");
-assert.match(html, /animation\.currentTime =/, "wheel phase is synchronized without per-frame style writes");
+assert.match(html, /animation\.currentTime = wheelPhaseTime/, "wheel phase is synchronized only when a wheel enters view");
+assert.match(html, /animation\.updatePlaybackRate\(playbackRate\)/, "wheel speed follows train velocity on the compositor timeline");
+assert.match(html, /function pauseWheelAnimations[\s\S]*function resumeWheelAnimations/, "wheel animations pause and resume with train visibility");
 assert.doesNotMatch(html, /wheel\.el\.style\.transform/, "per-frame passenger wheel transform writes are removed");
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
 assert.match(html, /\.train-locomotive-layer\s*\{[^}]*will-change:\s*transform/s, "locomotive HTML wrapper has its own compositor surface");
