@@ -34,7 +34,10 @@ assert.match(html, /createWheelSpinLayer/, "wheel geometry is separated from its
 assert.match(html, /document\.createElementNS\(SVG_NS, 'svg'\)/, "each rotating wheel has an independent SVG viewport");
 assert.match(html, /style\.transform = `rotate\(/, "wheel angle is updated through a compositable CSS transform");
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
-assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "profile guided train compositor promotion is enabled");
+assert.match(html, /\.train-motion-layer\s*\{[^}]*contain:\s*paint[^}]*will-change:\s*transform/s, "train motion is clipped to a viewport sized compositor surface");
+assert.doesNotMatch(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "the oversized train rig is not promoted as an unbounded layer");
+assert.match(html, /trainMotionLayer\.style\.transform = transform/, "locomotive and coaches share one moving transform");
+assert.doesNotMatch(html, /wheelOverlay\.style\.transform/, "wheel overlay inherits the shared train transform");
 assert.match(html, /const measurements = \[\]/, "wheel overlay geometry reads are collected before style writes");
 assert.match(html, /for \(const item of measurements\)/, "wheel overlay geometry writes run in a separate batch");
 assert.match(html, /resizeFrameId = requestAnimationFrame/, "resize geometry work is coalesced to one animation frame");
@@ -56,7 +59,7 @@ sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " script
 sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
 sourceChecks.push("Timing: variable frame delta with 100 ms safety cap, rate limited manual scroll and analytic cruise integration");
-sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
+sourceChecks.push("Compositing: viewport bounded paint containment, one shared train and wheel transform, no oversized train layer");
 sourceChecks.push("Page optimization: deferred scripts, batched wheel geometry, coalesced resize work and deduplicated repository requests");
 sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
 sourceChecks.push("Wheels: passenger artwork shares one persistent overlay layer; visible wheel art is shown without per wheel layer promotion");
@@ -161,7 +164,7 @@ await page.addInitScript(() => {
 const url = "http://127.0.0.1:" + address.port + "/work.html";
 await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
 await page.waitForFunction(() => {
-  const rig = document.getElementById("train-rig");
+  const rig = document.getElementById("train-motion-layer");
   const wagons = document.getElementById("repo-wagons");
   return rig && wagons && wagons.querySelectorAll(".repo-carriage-unit").length === 85;
 }, null, { timeout: 30000 });
@@ -184,7 +187,7 @@ const runwayInfo = await page.evaluate(() => {
 // not be counted as train travel before the runway itself begins.
 await page.waitForTimeout(2700);
 const initialTrainX = await page.evaluate(() =>
-  new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform).m41
+  new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-motion-layer")).transform).m41
 );
 assert.ok(initialTrainX < 3000, "Scroll movement before the runway is not added to train travel");
 const structure = await page.evaluate(() => {
@@ -218,10 +221,10 @@ assert.equal(structure.promotedPassengerWheels, 0,
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
 
 const motion = await page.evaluate(async () => {
-  const rig = document.getElementById("train-rig");
+  const rig = document.getElementById("train-motion-layer");
   const firstWheel = document.querySelector("#locomotive .engine-wheel-spin");
   const wagons = document.getElementById("repo-wagons");
-  // Sample a passenger wheel that is currently promoted because its coach is visible.
+  // Sample a passenger wheel whose overlay is currently visible.
   const passengerWheel = [...document.querySelectorAll(".train-wheel-overlay .wheel-spin")]
     .find(el => el.parentElement.style.display !== "none");
   function getTranslateX() {
@@ -283,7 +286,7 @@ const baselineLongTaskDuration = baselineLongTasks.reduce((sum, task) => sum + t
 
 // Exercise slow scrolling, a single large scroll jump, backlog consumption and cruise resumption.
 const scrollScenarios = await page.evaluate(async () => {
-  const rig = document.getElementById("train-rig");
+  const rig = document.getElementById("train-motion-layer");
   const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
   const nextFrame = () => new Promise(resolveFrame => requestAnimationFrame(() => resolveFrame()));
   const originalY = scrollY;
@@ -373,14 +376,26 @@ try {
       const target = event.args?.data?.nodeName || "unknown";
       paintTargets[target] = (paintTargets[target] || 0) + 1;
     }
+    const sampledFrames = eventSummary.BeginFrame.count;
+    const passengerSvgPaintCount = paintTargets["svg id='repo-wagons'"] || 0;
+    const layoutCount = eventSummary.Layout.count;
     traceSummary = {
       available: true,
       eventCount: traceEvents.length,
+      sampledFrames,
+      passengerSvgPaintCount,
+      passengerSvgPaintsPerFrame: sampledFrames ? passengerSvgPaintCount / sampledFrames : null,
+      layoutCount,
+      layoutEventsPerFrame: sampledFrames ? layoutCount / sampledFrames : null,
       droppedFrameCount: traceEvents.filter(item => item.name === "DroppedFrame").length,
       paintTargets,
       eventSummary,
-      note: "Trace events can be nested. Durations are reported per event type and are not additive CPU totals."
+      note: "Trace event durations are grouped by type and can overlap. Passenger SVG paint and layout counts are compared with sampled frames."
     };
+    assert.ok(passengerSvgPaintCount <= Math.max(4, Math.ceil(sampledFrames * 0.05)),
+      "Passenger SVG must remain retained instead of repainting on nearly every train frame: " + passengerSvgPaintCount + "/" + sampledFrames);
+    assert.ok(layoutCount <= Math.max(20, Math.ceil(sampledFrames * 0.2)),
+      "Train translation must not trigger layout on nearly every frame: " + layoutCount + "/" + sampledFrames);
   } else {
     traceSummary = { available: false, reason: "Chromium returned no trace stream." };
   }
@@ -392,7 +407,7 @@ try {
 // Simulate tab visibility through a configurable own property because headless Chromium
 // does not expose Emulation.setPageVisibilityState in every supported build.
 const visibilityProbe = await page.evaluate(async () => {
-  const rig = document.getElementById("train-rig");
+  const rig = document.getElementById("train-motion-layer");
   const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
   let hidden = false;
   try {
@@ -419,7 +434,7 @@ if (visibilityProbe.supported) {
 // Long steady-state soak: 60 seconds of continuous auto cruising, measured
 // independently from the shorter traced sample and from the visual recording.
 const longSession = await page.evaluate(async () => {
-  const rig = document.getElementById("train-rig");
+  const rig = document.getElementById("train-motion-layer");
   const readX = () => new DOMMatrixReadOnly(getComputedStyle(rig).transform).m41;
   const samples = [];
   const start = performance.now();
@@ -466,30 +481,39 @@ assert.equal(longSession.intervalsOver20ms, 0, "No frame intervals exceed 20 ms 
 assert.equal(longSession.longTaskCount, 0, "No long tasks overlap the 60 second soak");
 
 await page.screenshot({ path: resolve(artifacts, "train-desktop.png"), fullPage: false });
-const preStallX = await page.evaluate(() => {
-  const matrix = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform);
-  return matrix.m41;
-});
-await page.evaluate(() => {
+// Measure the exact pair of adjacent animation frames surrounding the injected stall.
+// The train loop is registered before this probe, so its transform is committed before
+// each probe read in the same rendering frame.
+const stallProbe = await page.evaluate(async () => {
+  const motionLayer = document.getElementById("train-motion-layer");
+  const readX = () => new DOMMatrixReadOnly(getComputedStyle(motionLayer).transform).m41;
+  const before = await new Promise(resolveFrame => requestAnimationFrame(timestamp =>
+    resolveFrame({ timestamp, x: readX() })
+  ));
   const started = performance.now();
   while (performance.now() - started < 120) {}
+  const after = await new Promise(resolveFrame => requestAnimationFrame(timestamp =>
+    resolveFrame({ timestamp, x: readX() })
+  ));
+  return {
+    beforeX: before.x,
+    afterX: after.x,
+    frameGapMs: after.timestamp - before.timestamp,
+    delta: after.x - before.x
+  };
 });
-await page.evaluate(() => new Promise(resolveFrame => requestAnimationFrame(() => resolveFrame())));
-const postStallX = await page.evaluate(() => {
-  const matrix = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform);
-  return matrix.m41;
-});
-const stallDelta = postStallX - preStallX;
+const stallDelta = stallProbe.delta;
 const rigScale = await page.evaluate(() => document.getElementById("train-rig").getBoundingClientRect().width / 920);
-// Automatic cruise is 552 SVG units/s and the simulation delta has a 100 ms safety cap.
-const allowedStallDelta = 552 * rigScale * 0.1 + 2;
-console.log("STALL_DIAGNOSTIC", JSON.stringify({ preStallX, postStallX, stallDelta, rigScale, allowedStallDelta }));
-assert.ok(stallDelta >= -0.1 && stallDelta < allowedStallDelta,
-  "Injected 120 ms main-thread stall remains within the configured one-step movement cap");
+// Automatic cruise is 552 SVG units/s and one simulation step is capped at 100 ms.
+const allowedStallDelta = 552 * rigScale * 0.1 + 0.5;
+console.log("STALL_DIAGNOSTIC", JSON.stringify({ ...stallProbe, rigScale, allowedStallDelta }));
+assert.ok(stallProbe.frameGapMs >= 110, "The injected main thread stall spans at least 110 ms");
+assert.ok(stallDelta >= -0.1 && stallDelta <= allowedStallDelta,
+  "One exact post stall animation frame respects the configured 100 ms movement cap");
 
 const resizeBefore = await page.evaluate(() => {
   const runway = document.getElementById("runway");
-  const x = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform).m41;
+  const x = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-motion-layer")).transform).m41;
   return { x, travel: (runway.offsetHeight - innerHeight) * 1.5 };
 });
 await page.setViewportSize({ width: 390, height: 844 });
@@ -497,7 +521,7 @@ await page.waitForTimeout(250);
 const mobile = await page.evaluate(() => {
   const wagons = document.getElementById("repo-wagons");
   const runway = document.getElementById("runway");
-  const matrix = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform);
+  const matrix = new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-motion-layer")).transform);
   return {
     width: innerWidth,
     height: innerHeight,
