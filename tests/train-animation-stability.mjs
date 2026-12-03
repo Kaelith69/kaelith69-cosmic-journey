@@ -208,7 +208,7 @@ const structure = await page.evaluate(() => {
     coaches: units.length,
     coachViewports: coachViewports.length,
     coachViewportsAreLocal: coachViewports.every(viewport =>
-      viewport.viewBox.baseVal.width === 928 && viewport.viewBox.baseVal.height === 430
+      viewport.viewBox.baseVal.width === 944 && viewport.viewBox.baseVal.height === 430
     ),
     passengerContainerWidth: wagons.getBoundingClientRect().width,
     defsSpritePresent: !!wagons.querySelector("#repo-coach-defs"),
@@ -241,7 +241,7 @@ assert.equal(structure.promotedPassengerWheels, 0,
   "Passenger wheels share the persistent overlay layer without per wheel promotion");
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
 assert.equal(structure.coachViewports, 85, "Every passenger coach has its own compact SVG viewport");
-assert.equal(structure.coachViewportsAreLocal, true, "Every coach viewport is limited to its local 928 by 430 unit canvas");
+assert.equal(structure.coachViewportsAreLocal, true, "Every coach viewport is limited to its local 944 by 430 unit canvas");
 assert.equal(structure.passengerContainerWidth, 0, "Passenger wrapper has no oversized SVG paint surface");
 assert.equal(structure.defsSpritePresent, true, "Shared coach symbols remain available in the defs sprite");
 assert.equal(structure.sourceSvgRemoved, true, "Temporary monolithic source SVG is removed after setup");
