@@ -40,6 +40,10 @@ assert.match(html, /trainLocomotiveLayer\.style\.transform = transform[\s\S]*wag
 assert.doesNotMatch(html, /locomotiveSvg\.style\.transform|repoWagons\.style\.transform|trainRig\.style\.transform/, "large SVG documents and the parent rig remain geometrically static");
 assert.match(html, /wagonLayer\.style\.width\s*=/, "passenger wrapper receives the measured full train width");
 assert.match(html, /wagonLayer\.offsetLeft/, "wheel overlay geometry accounts for the stationary wagon wrapper origin");
+assert.match(html, /\.train-wheel-overlay\s*\{[^}]*will-change:\s*transform/s, "passenger wheel overlay has its own compositor surface");
+assert.match(html, /wheelOverlay\.style\.transform = transform/, "wheel overlay follows both train wrappers");
+assert.doesNotMatch(trainSvg, /data-cx=|data-cy=/, "unused passenger wheel center metadata is removed");
+assert.doesNotMatch(html, /dataset\.cx|dataset\.cy/, "no dead wheel center metadata reads remain");
 assert.match(html, /const measurements = \[\]/, "wheel overlay geometry reads are collected before style writes");
 assert.match(html, /for \(const item of measurements\)/, "wheel overlay geometry writes run in a separate batch");
 assert.match(html, /resizeFrameId = requestAnimationFrame/, "resize geometry work is coalesced to one animation frame");
