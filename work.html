@@ -153,6 +153,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   display: flex;
   align-items: flex-end;
   overflow: hidden;
+  contain: paint;
   z-index: 1;
 }
 
@@ -1696,6 +1697,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let worldTravelSvgX = 0;
   const MAX_FRAME_DELTA_SECONDS = 1 / 30;
   const MAX_MANUAL_SCROLL_SPEED = 1200;
+  const SCROLL_IDLE_TIMEOUT_MS = 80;
   const autoCruiseVel = 155;
   let lastScrollTime = -Infinity;
   let pendingScrollDelta = 0;
@@ -1831,7 +1833,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // A long main-thread stall must not become one large train movement step.
     // The same bounded delta drives cruise progress and all distance-based motion.
     const dt = Math.min(elapsedSeconds, MAX_FRAME_DELTA_SECONDS);
-    const recentlyScrolled = (now - lastScrollTime) < 600;
+    const recentlyScrolled = (now - lastScrollTime) < SCROLL_IDLE_TIMEOUT_MS;
     const scrollBacklog = Math.abs(pendingScrollDelta) > 0.5;
     let isAutoCruising;
     let cruiseDistanceDelta = 0;
@@ -1853,7 +1855,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const appliedProgressDelta = currentProgress - previousProgress;
       manualDistanceDelta =
         appliedProgressDelta * trainTravelDistance * svgScale;
-      currentCruiseVel = 0;
+      if (dt > 0 && manualDistanceDelta !== 0) {
+        // Carry the last measured manual velocity into automatic cruise.
+        // The analytic cruise integrator then transitions continuously to cruise speed.
+        currentCruiseVel = manualDistanceDelta / dt;
+      }
       isAutoCruising = false;
     } else {
       isAutoCruising = true;
