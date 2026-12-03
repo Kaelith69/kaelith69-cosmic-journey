@@ -213,10 +213,10 @@ const structure = await page.evaluate(() => {
     locomotive: !!locomotive,
     firstCoach: units.length ? units[0].getAttribute("transform") : null,
     passengerWheelRotators: document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator").length,
-    promotedPassengerWheels: [...document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator")]
+    explicitlyPromotedPassengerWheels: [...document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator")]
       .filter(el => el.style.willChange === "transform").length,
     engineWheelSpinLayers: locomotive.querySelectorAll(".engine-wheel-spin").length,
-    firstCoachWheelSpinTransforms: [...document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator")]
+    firstCoachWheelRotatorTransforms: [...document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator")]
       .slice(0, 4).map(el => getComputedStyle(el).transform)
   };
 });
