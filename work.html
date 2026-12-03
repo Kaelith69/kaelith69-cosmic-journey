@@ -1700,7 +1700,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const coachViewport = document.createElementNS(SVG_NS, 'svg');
     coachViewport.setAttribute('class', 'repo-coach-viewport');
     coachViewport.setAttribute('viewBox', '0 -180 944 430');
-    coachViewport.setAttribute('width', '928');
+    coachViewport.setAttribute('width', '944');
     coachViewport.setAttribute('height', '430');
     coachViewport.setAttribute('preserveAspectRatio', 'none');
     coachViewport.setAttribute('overflow', 'visible');
@@ -1767,7 +1767,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   });
   // Coach coordinates now live in their own compact SVG viewports.
   // Their spacing is fixed by the viewport x positions set during resize.
-  const REPO_VIEWBOX_WIDTH = cumulativeCoachWidth + Math.max(0, repoCarriageUnits.length - 1) * COACH_GAP + COACH_EDGE_BLEED * 2;
+  const TOTAL_COACH_TRAIN_WIDTH = cumulativeCoachWidth + Math.max(0, repoCarriageUnits.length - 1) * COACH_GAP + COACH_EDGE_BLEED * 2;
 
   // Label metrics and inverse horizontal scaling are invariant across viewport resizes.
   // Batch all SVG text reads before applying writes to avoid repeated layout flushes.
@@ -1823,9 +1823,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     svgScale = SVG_W / rigWidth;
 
     const repoSvgHeight = rigWidth * 430 / SVG_W;
-    // The root SVG and each local coach viewport use the same uniform rig scale.
+    // Each local coach viewport uses the same uniform scale as the locomotive.
     repoSvgScale = rigScale;
-    repoWagonsWidth = REPO_VIEWBOX_WIDTH * repoSvgScale;
+    repoWagonsWidth = TOTAL_COACH_TRAIN_WIDTH * repoSvgScale;
     trainTravelDistance = viewportWidth + repoWagonsWidth;
 
     const viewportHeight = window.innerHeight;
