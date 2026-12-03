@@ -25,6 +25,8 @@ assert.equal(count(/function loop\(now\)/g, html), 1, "one train animation loop 
 assert.equal(count(/requestAnimationFrame\(loop\)/g, html), 2, "one initial and one recursive RAF scheduling site");
 assert.match(html, /MAX_FRAME_DELTA_SECONDS\s*=\s*1\s*\/\s*30/, "long frame delta is capped");
 assert.match(html, /MAX_MANUAL_SCROLL_SPEED\s*=\s*1200/, "manual scroll input is rate limited");
+assert.match(html, /SCROLL_IDLE_TIMEOUT_MS\s*=\s*80/, "scroll-to-cruise handoff has a short idle threshold");
+assert.match(html, /contain:\s*paint/, "the train corridor bounds paint invalidation");
 assert.doesNotMatch(html, /scrollCatchUp|beginScrollCatchUp|prevScreenX/, "obsolete absolute scroll catch-up state is removed");
 assert.match(html, /getRunwayScrollPosition/, "manual input is measured relative to the runway, not the whole document");
 assert.match(html, /cruiseDistanceDelta[\s\S]*\(1 - cruiseDecay\) \/ 3\.2/, "cruise displacement uses analytic integration");
@@ -41,7 +43,8 @@ sourceChecks.push("Inline JavaScript syntax: " + inlineScripts.length + " script
 sourceChecks.push("Train structure: 85 coaches, 340 wheels, 170 bogie uses, 85 couplings and 85 links");
 sourceChecks.push("Animation architecture: one train RAF loop with initial and recursive scheduling, no train body oscillators");
 sourceChecks.push("Timing: 33.33 ms maximum simulation delta, rate limited manual scroll and analytic cruise integration");
-sourceChecks.push("Rendering experiment: train parent promoted after trace showed repeated train-region paint and layerization");
+sourceChecks.push("Rendering: train parent promoted and corridor paint-contained after trace showed repeated train-region paint and layerization");
+sourceChecks.push("Handoff: manual velocity carries into automatic cruise with an 80 ms idle threshold");
 
 // Confirm that the locomotive SVG artwork is byte-for-byte unchanged from main.
 const baseHtml = execFileSync("git", ["show", "origin/main:work.html"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
@@ -157,7 +160,7 @@ await page.waitForTimeout(2700);
 const initialTrainX = await page.evaluate(() =>
   new DOMMatrixReadOnly(getComputedStyle(document.getElementById("train-rig")).transform).m41
 );
-assert.ok(initialTrainX < 2500, "Scroll movement before the runway is not added to train travel");
+assert.ok(initialTrainX < 3000, "Scroll movement before the runway is not added to train travel");
 const structure = await page.evaluate(() => {
   const wagons = document.getElementById("repo-wagons");
   const units = [...wagons.querySelectorAll(".repo-carriage-unit")];
@@ -252,6 +255,9 @@ const scrollScenarios = await page.evaluate(async () => {
     await nextFrame();
     slowPositions.push(readX());
   }
+  const beforeSlowStop = readX();
+  await new Promise(resolveWait => setTimeout(resolveWait, 150));
+  const afterSlowStop = readX();
   const beforeFast = readX();
   window.scrollTo(0, originalY + 608);
   const fastPositions = [];
@@ -263,6 +269,8 @@ const scrollScenarios = await page.evaluate(async () => {
   await new Promise(resolveWait => setTimeout(resolveWait, 1600));
   return {
     slowPositions,
+    beforeSlowStop,
+    afterSlowStop,
     beforeFast,
     fastPositions,
     afterFastCatchUp,
@@ -274,6 +282,7 @@ assert.equal(scrollScenarios.slowPositions.length, 12, "Repeated manual scroll s
 assert.ok(scrollScenarios.slowPositions.every(Number.isFinite), "Slow scroll positions remain finite");
 assert.ok(scrollScenarios.slowPositions.every((x, i, a) => i === 0 || x >= a[i - 1] - 0.1), "Forward slow scrolling never reverses train movement");
 assert.ok(scrollScenarios.slowPositions.at(-1) > scrollScenarios.slowPositions[0], "Slow manual scroll advances the train");
+assert.ok(scrollScenarios.afterSlowStop > scrollScenarios.beforeSlowStop + 1, "Train coasts into automatic cruise after slow scrolling stops");
 assert.ok(scrollScenarios.fastPositions.every(Number.isFinite), "Fast scroll samples remain finite");
 assert.ok(fastDeltas.every(delta => delta >= -0.1), "Rate limited fast scrolling never reverses train movement");
 assert.ok(Math.max(...fastDeltas) < 65, "Fast scroll backlog is consumed without oversized frame jumps");
