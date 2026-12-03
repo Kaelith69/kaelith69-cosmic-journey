@@ -91,6 +91,11 @@ const mime = {
 const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
+    // Chromium requests a favicon automatically; this fixture intentionally has none.
+    if (pathname === "/favicon.ico") {
+      response.writeHead(204).end();
+      return;
+    }
     const relative = pathname === "/" ? "work.html" : pathname.replace(/^\/+/, "");
     const file = resolve(root, relative);
     if (file !== root && !file.startsWith(root + sep)) {
