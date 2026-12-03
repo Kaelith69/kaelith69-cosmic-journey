@@ -2265,8 +2265,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const naturalWidth = typeof label.getComputedTextLength === 'function'
         ? label.getComputedTextLength()
         : label.textContent.length * 6.6;
-      if (naturalWidth > 90) {
-        label.setAttribute('textLength', '90');
+      if (naturalWidth > 60) {
+        label.setAttribute('textLength', '60');
         label.setAttribute('lengthAdjust', 'spacingAndGlyphs');
       } else {
         label.removeAttribute('textLength');
