@@ -41,7 +41,12 @@ assert.equal((html.match(/train: '/g) || []).length, 36, "All 36 uploaded coach 
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
 assert.match(html, /window\.addEventListener\('scroll',startWhenVisible/, "Viewport based startup listener is registered");
 assert.match(html, /window\.addEventListener\('pageshow',startWhenVisible/, "Restored page positions are checked");
-assert.doesNotMatch(html, /prefers-reduced-motion|reducedMotion|motionPreference/, "Train animation has no motion preference branches or preference detection");
+const trainSectionStart = html.indexOf('<section class="melody train-showcase"');
+const trainSectionEnd = html.indexOf('<script src="assets/js/repo-gallery.js', trainSectionStart);
+assert.ok(trainSectionStart >= 0 && trainSectionEnd > trainSectionStart, "Train showcase section boundaries are present");
+const trainSection = html.slice(trainSectionStart, trainSectionEnd);
+assert.doesNotMatch(trainSection, /prefers-reduced-motion|reducedMotion|motionPreference/,
+  "Train animation has no motion preference branches or preference detection");
 assert.match(html, /mastLayer\.setAttribute\('transform'/, "Overhead mast array moves through one parent transform");
 assert.doesNotMatch(html, /filter="url\(#mb\)"|id="mbv"/, "The oversized track layer has no per frame Gaussian blur filter");
 assert.doesNotMatch(html, /trainTwinkle|class="st"|animation-delay:/, "The 650 starfield points are static rather than independent CSS animations");
