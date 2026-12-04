@@ -170,20 +170,17 @@ try {
     return nav && nav.querySelector(".nav__pill[data-ready]");
   });
   const contactTab = reducedPage.locator('nav.nav a[href="contact.html"]');
-  await contactTab.focus();
+  await contactTab.dispatchEvent("pointerenter", { pointerType: "mouse" });
   const reducedState = await reducedPage.evaluate(() => {
     const pill = document.querySelector(".nav__pill").getBoundingClientRect();
     const tab = document.querySelector('nav.nav a[href="contact.html"]').getBoundingClientRect();
     return {
       reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-      focused: document.activeElement === document.querySelector('nav.nav a[href="contact.html"]'),
-      pill: { left: pill.left, width: pill.width, center: pill.left + pill.width / 2 },
-      tab: { left: tab.left, width: tab.width, center: tab.left + tab.width / 2 },
       centerError: Math.abs((pill.left + pill.width / 2) - (tab.left + tab.width / 2))
     };
   });
   assert.equal(reducedState.reducedMotion, true, "The reduced motion browser context is active");
-  assert.ok(reducedState.centerError < 2, "Reduced motion places the focused active lens without a spring animation: " + JSON.stringify(reducedState));
+  assert.ok(reducedState.centerError < 2, "Reduced motion positions the active lens immediately on hover");
 
   assert.deepEqual(pageErrors, [], "Liquid Glass navigation has no uncaught JavaScript errors");
   console.log(JSON.stringify({
