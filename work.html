@@ -116,7 +116,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .train-showcase{color-scheme:dark;--bg:#071329;--ink:#e8eefc;--line:#2a3d66;--acc:#f0b81c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .train-showcase{margin:0;background:var(--bg);color:var(--ink);font:600 14px 'Noto Sans Devanagari',Arial,sans-serif}
 .train-showcase .train{border-block:1px solid var(--line);background:#050d20}
-.train-showcase .scroll{overflow-x:auto;scrollbar-width:thin}
+.train-showcase .scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#7185aa #0a1730;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.train-showcase .scroll:focus-visible{outline:2px solid #d7ff36;outline-offset:-2px}
+.train-showcase .scroll::-webkit-scrollbar{height:7px}
+.train-showcase .scroll::-webkit-scrollbar-track{background:#0a1730}
+.train-showcase .scroll::-webkit-scrollbar-thumb{background:#7185aa;border-radius:999px}
 .train-showcase svg{display:block;width:100%;min-width:1100px;height:auto}
 .train-showcase svg text{font-family:'Noto Sans Devanagari',Arial,sans-serif;font-weight:500}
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
@@ -142,7 +146,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </section>
 <section class="melody train-showcase" id="work" aria-label="Indian Railways electric locomotive showcase">
 <section class="train" aria-label="Indian Railways electric locomotive 20203 hauling a 3 tier AC, 2 tier AC and first AC coach">
-<div class="scroll"><svg id="s" viewBox="-190 -230 2220 264" role="img" aria-label="Animated side view of locomotive 20203 and three blue AC coaches">
+<div class="scroll" role="region" tabindex="0" aria-label="Horizontally scrollable train scene"><svg id="s" viewBox="-100 -230 2000 264" role="img" aria-label="Animated side view of locomotive 20203 and three blue AC coaches">
 <defs>
 <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3212a"/><stop offset=".5" stop-color="#aa2025"/><stop offset="1" stop-color="#99171d"/></linearGradient>
 <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d908f"/><stop offset="1" stop-color="#9c9f9e"/></linearGradient>
@@ -204,14 +208,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </section>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),S=$('s'),K=15,PITCH=195,MAST=870,BRAND='INDIAN RAILWAYS',
-RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),S=$('s'),K=15,PITCH=195,MAST=870,BRAND='INDIAN RAILWAYS';
+const motionPreference=window.matchMedia('(prefers-reduced-motion:reduce)');
+let reducedMotion=motionPreference.matches;
 
 /* overhead line equipment */
 let lat='M-2.2,0';for(let y=-14,s=1;y>-205;y-=14,s=-s)lat+=`L${1.8*s},${y}`;
 let ohe=`<path d="M-3,0L-1.6,-205H1.6L3,0Z" fill="#59616d"/><path d="${lat}" stroke="#8b94a1" stroke-width=".5" fill="none"/><path d="M-6,-196H6" stroke="#8b94a1" stroke-width="1.5"/><path d="M0,-186Q435,-150 ${MAST},-186" stroke="#9aa4b2" stroke-width=".9" fill="none"/>`;
 for(let k=1;k<15;k++){const x=k*58,t=x/MAST,y=(1-t)**2*-186+2*t*(1-t)*-150+t*t*-186;ohe+=`<path d="M${x},${y.toFixed(1)}V-140" stroke="#9aa4b2" stroke-width=".5"/>`}
 const mg=[0,1,2,3].map(()=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=ohe;$('masts').appendChild(g);return g});
+const initialMastBase=((80%MAST)+MAST)%MAST-190;
+mg.forEach((g,i)=>g.setAttribute('transform',`translate(${(initialMastBase+(i-1)*MAST).toFixed(1)} 0)`));
 
 /* ---------- LOCOMOTIVE: drawn in reference pixel space (2x image), scaled to 440 wide ---------- */
 const LS='scale(.4007) translate(-52 -307)';
@@ -280,25 +287,33 @@ function pan(g,e,j){const hx=Hl[0]+(Hr[0]-Hl[0])*e,hy=Hl[1]+(Hr[1]-Hl[1])*e+j,dx
  q('.br').setAttribute('d',`M${f(hx-36)},${f(hy)}H${f(hx+10)}`);q('.br').style.opacity=e}
 const P1=$('p1'),P2=$('p2');pan(P1,0,0);pan(P2,0,0);
 
-/* Scroll-triggered acceleration. The train is motionless until the visitor scrolls down into this section. */
-const reducedMotion=RM;
+/* Start as the train scene enters the usable viewport, including hash navigation and restored scroll positions. */
 const pats=[['hills',.03],['lts',.06],['tr',.35],['bl',1],['sl',1],['jt',1]].map(([i,f])=>[$(i),f]);
 const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250;
-let G=0,v=0,acc=0,lastFrame=0,sparks=[],started=false,startTime=0,lastScrollY=window.scrollY;
-function startOnScroll(){
- const y=window.scrollY,scrollingDown=y>lastScrollY;
- lastScrollY=y;
- if(started||reducedMotion||!scrollingDown)return;
- const rect=S.getBoundingClientRect();
- if(rect.top<window.innerHeight*.9&&rect.bottom>window.innerHeight*.1){
-  started=true;
-  startTime=performance.now();
-  requestAnimationFrame(frame);
-  window.removeEventListener('scroll',startOnScroll);
- }
+let G=0,v=0,acc=0,lastFrame=0,sparks=[],started=false,startTime=0,hiddenAt=0;
+function startWhenVisible(){
+ if(started)return;
+ const rect=$('work').getBoundingClientRect();
+ const topLimit=window.innerHeight*.84,bottomLimit=window.innerHeight*.16;
+ if(rect.top>=topLimit||rect.bottom<=bottomLimit)return;
+ started=true;
+ startTime=performance.now();
+ lastFrame=0;
+ requestAnimationFrame(frame);
+ window.removeEventListener('scroll',startWhenVisible);
+ window.removeEventListener('pageshow',startWhenVisible);
 }
+window.addEventListener('scroll',startWhenVisible,{passive:true});
+window.addEventListener('pageshow',startWhenVisible);
+requestAnimationFrame(startWhenVisible);
+document.addEventListener('visibilitychange',()=>{
+ if(!started)return;
+ if(document.hidden){hiddenAt=performance.now();return;}
+ if(hiddenAt){startTime+=performance.now()-hiddenAt;hiddenAt=0;lastFrame=0;}
+});
+motionPreference.addEventListener?.('change',event=>{reducedMotion=event.matches;});
 function frame(ts){
- const elapsed=Math.max(0,(ts-startTime)/1000),dt=Math.min((ts-(lastFrame||ts))/1000,.05)||.016;
+ const elapsed=Math.max(0,(ts-startTime)/1000),dt=lastFrame?Math.min(Math.max((ts-lastFrame)/1000,0),.05):0;
  lastFrame=ts;
  const progress=Math.min(1,elapsed/ACCELERATION_SECONDS);
  const speedKmh=TOP_SPEED_KMH*progress;
@@ -313,21 +328,21 @@ function frame(ts){
  pats.forEach(([pattern,f])=>pattern.setAttribute('patternTransform',`translate(${(G*f).toFixed(2)})`));
  const base=((80+G)%MAST+MAST)%MAST-190;
  mg.forEach((g,i)=>g.setAttribute('transform',`translate(${(base+(i-1)*MAST).toFixed(1)} 0)`));
- $('mbv').setAttribute('stdDeviation',v>40?`${(v*.007).toFixed(2)} 0`:'0 0');
+ $('mbv').setAttribute('stdDeviation',!reducedMotion&&v>40?`${(v*.007).toFixed(2)} 0`:'0 0');
  const ang=-G*180/Math.PI,om=v/12,sp=Math.min(1,Math.max(0,1-(om-26)/20));
  S.style.setProperty('--sp',sp.toFixed(2));
  S.style.setProperty('--bl',(.9*(1-sp)).toFixed(2));
  ws.forEach(w=>w.g.setAttribute('transform',`translate(${w.x} ${w.y}) rotate(${((ang/w.r)%360).toFixed(2)})`));
  const a=Math.min(v/380,1),lean=Math.max(-.7,Math.min(.7,acc*.004));
- vs.forEach(o=>{const ph=(G-o.x)/PITCH*6.2832;o.b.setAttribute('transform',`translate(0 ${(a*.45*Math.sin(ph)).toFixed(2)}) rotate(${(a*.16*Math.sin(ph*.5+o.i)+lean).toFixed(3)} 220 -25)`)});
- const panProgress=Math.min(1,Math.max(0,(elapsed-.6)/1.6)),e=1-(1-panProgress)**3;
- const pantographJitter=panProgress>=1?.5*Math.sin(G*.11)*Math.min(1,v/300):0;
+ vs.forEach(o=>{const ph=(G-o.x)/PITCH*6.2832;o.b.setAttribute('transform',reducedMotion?'translate(0 0) rotate(0 220 -25)':`translate(0 ${(a*.45*Math.sin(ph)).toFixed(2)}) rotate(${(a*.16*Math.sin(ph*.5+o.i)+lean).toFixed(3)} 220 -25)`)});
+ const panProgress=reducedMotion?0:Math.min(1,Math.max(0,(elapsed-.6)/1.6)),e=1-(1-panProgress)**3;
+ const pantographJitter=!reducedMotion&&panProgress>=1?.5*Math.sin(G*.11)*Math.min(1,v/300):0;
  pan(P1,e,pantographJitter);pan(P2,e,pantographJitter);
- if(panProgress>=1&&v>60&&Math.random()<dt*v/60&&sparks.length<12){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',(.5+Math.random()*.8).toFixed(2));$('sk').appendChild(c);sparks.push({c,x:344.6+Math.random()*8-4,y:-139.5,vx:Math.random()*70,vy:-20-Math.random()*40,l:.22})}
+ if(!reducedMotion&&panProgress>=1&&v>60&&Math.random()<dt*v/60&&sparks.length<12){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',(.5+Math.random()*.8).toFixed(2));$('sk').appendChild(c);sparks.push({c,x:344.6+Math.random()*8-4,y:-139.5,vx:Math.random()*70,vy:-20-Math.random()*40,l:.22})}
  sparks=sparks.filter(s=>{s.l-=dt;if(s.l<=0){s.c.remove();return false}s.vy+=260*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.c.setAttribute('cx',s.x.toFixed(1));s.c.setAttribute('cy',s.y.toFixed(1));s.c.style.opacity=Math.min(1,s.l*6);return true});
  requestAnimationFrame(frame);
 }
-if(!reducedMotion)window.addEventListener('scroll',startOnScroll,{passive:true});
+
 })();
 </script>
 </section>
