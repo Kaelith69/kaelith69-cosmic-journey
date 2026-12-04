@@ -560,6 +560,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     <circle cx="${cx}" cy="155" r="5.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4"/>
     <circle cx="${cx + 100}" cy="155" r="5.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4"/>`;
 
+  const roundedRectPath = (x, y, width, height, radius) => {
+    const right = x + width, bottom = y + height, r = radius;
+    return `M${x + r},${y}H${right - r}A${r},${r} 0 0 1 ${right},${y + r}V${bottom - r}A${r},${r} 0 0 1 ${right - r},${bottom}H${x + r}A${r},${r} 0 0 1 ${x},${bottom - r}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}Z`;
+  };
   const doorSVG = (bg = 'url(#gl)', frame = '#a9ad82', accent = '') => `
     <rect x="104" y="68" width="30" height="36" rx="2" fill="${bg}"/>
     <rect x="109" y="72" width="20" height="14" rx="1.5" fill="#1b2230"/>
@@ -758,19 +762,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     // 5. Windows
     const winFill = cfg.vistadome ? 'url(#vistaGl)' : (cfg.ac ? 'url(#acGl)' : 'url(#bars)');
     const winList = WIN[cfg.win] || WIN.ac3;
-    winList.forEach((w, idx) => {
-      const ww = w[1] - w[0];
+    let standardWindows = '', doubleDeckerWindows = '', vistaWindows = '', vistaEndWindow = '';
+    for (let idx = 0; idx < winList.length; idx++) {
+      const windowBounds = winList[idx], windowWidth = windowBounds[1] - windowBounds[0];
       if (cfg.type === 'DD' && idx > 0 && idx < winList.length - 1) {
-        t.push(`<rect x="${w[0]}" y="49" width="${ww}" height="18" rx="3" fill="${winFill}" stroke="#334155" stroke-width="1"/>`);
-        t.push(`<rect x="${w[0]}" y="84" width="${ww}" height="20" rx="3" fill="${winFill}" stroke="#334155" stroke-width="1"/>`);
+        doubleDeckerWindows += roundedRectPath(windowBounds[0], 49, windowWidth, 18, 3);
+        doubleDeckerWindows += roundedRectPath(windowBounds[0], 84, windowWidth, 20, 3);
       } else if (cfg.vistadome && idx > 0 && idx < winList.length - 1) {
-        t.push(`<rect x="${w[0]}" y="62" width="${ww}" height="34" rx="4" fill="${winFill}" stroke="#e0f2fe" stroke-width="1.2"/>`);
+        vistaWindows += roundedRectPath(windowBounds[0], 62, windowWidth, 34, 4);
       } else if (cfg.vistadome && idx === winList.length - 1) {
-        t.push(`<rect x="${w[0]}" y="60" width="${ww + 4}" height="38" rx="5" fill="${winFill}" stroke="#facc15" stroke-width="1.5"/>`);
+        vistaEndWindow += roundedRectPath(windowBounds[0], 60, windowWidth + 4, 38, 5);
       } else {
-        t.push(`<rect x="${w[0]}" y="72" width="${ww}" height="20" rx="3.5" fill="${winFill}" stroke="${cfg.aeroRibbon ? '#334155' : 'none'}" stroke-width=".9"/>`);
+        standardWindows += roundedRectPath(windowBounds[0], 72, windowWidth, 20, 3.5);
       }
-    });
+    }
+    if (standardWindows) t.push(`<path d="${standardWindows}" fill="${winFill}" stroke="${cfg.aeroRibbon ? '#334155' : 'none'}" stroke-width=".9"/>`);
+    if (doubleDeckerWindows) t.push(`<path d="${doubleDeckerWindows}" fill="${winFill}" stroke="#334155" stroke-width="1"/>`);
+    if (vistaWindows) t.push(`<path d="${vistaWindows}" fill="${winFill}" stroke="#e0f2fe" stroke-width="1.2"/>`);
+    if (vistaEndWindow) t.push(`<path d="${vistaEndWindow}" fill="${winFill}" stroke="#facc15" stroke-width="1.5"/>`);
 
     // 6. Doors
     const dFrame = cfg.lhb ? '#cbd5e1' : '#a9ad82';
