@@ -1,276 +1,46 @@
-/* Comic folder gallery. No glass filters, canvas maps or pointer tracking. */
-.repo-showcase {
-  --folder-paper: #f5edda;
-  --folder-ink: #171717;
-  --folder-blue: #244bff;
-  --folder-orange: #ff4d00;
-  --folder-lime: #d9f04a;
-  --folder-pink: #e83f78;
-  position: relative;
-  overflow: hidden;
-  padding: clamp(76px, 9vw, 124px) var(--gutter);
-  color: var(--folder-ink);
-  background: var(--folder-paper);
-  isolation: isolate;
-}
-.repo-showcase::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 390px;
-  aspect-ratio: 1;
-  right: -170px;
-  top: 12%;
-  border: 3px solid rgba(23,23,23,.12);
-  border-radius: 50%;
-  box-shadow: 0 0 0 22px rgba(23,23,23,.035), 0 0 0 48px rgba(23,23,23,.025);
-}
-.repo-inner { width: min(100%, 1360px); margin-inline: auto; }
-.repo-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 30px;
-  margin-bottom: 34px;
-}
-.repo-eyebrow {
-  margin: 0 0 12px;
-  color: var(--folder-blue);
-  font: 900 13px/1 Arial, sans-serif;
-  letter-spacing: .13em;
-}
-.repo-heading h2 {
-  margin: 0;
-  color: var(--folder-ink);
-  font: 400 clamp(62px, 9vw, 112px)/.86 "Bangers", Impact, sans-serif;
-  letter-spacing: .015em;
-  text-shadow: 3px 3px 0 var(--folder-lime), 6px 6px 0 var(--folder-ink);
-}
-.repo-heading h2 span { color: var(--folder-orange); }
-.repo-intro-copy {
-  max-width: 310px;
-  margin: 0 0 5px;
-  font: 700 15px/1.5 "Comic Neue", "Trebuchet MS", sans-serif;
-}
-.repo-toolbar {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) auto auto;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 34px;
-}
-.repo-search, .repo-sort {
-  min-height: 46px;
-  border: 2px solid var(--folder-ink);
-  border-radius: 9px;
-  background: #fffdf6;
-  color: var(--folder-ink);
-  box-shadow: 3px 3px 0 var(--folder-ink);
-  font: 700 14px "Comic Neue", "Trebuchet MS", sans-serif;
-}
-.repo-search { width: 100%; padding: 0 14px; }
-.repo-search::placeholder { color: #777064; opacity: 1; }
-.repo-sort { min-width: 175px; padding: 0 12px; }
-.repo-count {
-  min-width: 110px;
-  font: 900 12px "Comic Neue", "Trebuchet MS", sans-serif;
-  text-align: right;
-}
-.repo-search:focus-visible, .repo-sort:focus-visible {
-  outline: 3px solid var(--folder-orange);
-  outline-offset: 4px;
-}
-.repo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: 42px 26px;
-  padding: 12px 4px 18px;
-}
-.repo-folder {
-  --folder-color: var(--folder-blue);
-  --folder-shadow: #172d91;
-  position: relative;
-  min-width: 0;
-  min-height: 238px;
-  isolation: isolate;
-  perspective: 900px;
-}
-.repo-folder:nth-child(4n + 2) { --folder-color: var(--folder-orange); --folder-shadow: #a72d00; }
-.repo-folder:nth-child(4n + 3) { --folder-color: var(--folder-lime); --folder-shadow: #83951d; }
-.repo-folder:nth-child(4n + 4) { --folder-color: var(--folder-pink); --folder-shadow: #9b1747; }
-.repo-folder__back {
-  position: absolute;
-  inset: 25px 0 0;
-  z-index: -1;
-  border: 3px solid var(--folder-ink);
-  border-radius: 7px 12px 12px 12px;
-  background: var(--folder-color);
-  box-shadow: 6px 7px 0 var(--folder-ink);
-}
-.repo-folder__tab {
-  position: absolute;
-  top: 9px;
-  left: 0;
-  width: 42%;
-  height: 31px;
-  border: 3px solid var(--folder-ink);
-  border-bottom: 0;
-  border-radius: 9px 10px 0 0;
-  background: var(--folder-color);
-}
-.repo-folder__label {
-  position: absolute;
-  z-index: 0;
-  right: 13px;
-  bottom: 10px;
-  color: var(--folder-ink);
-  font: 900 10px "Comic Neue", "Trebuchet MS", sans-serif;
-  letter-spacing: .04em;
-  pointer-events: none;
-}
-.repo-file {
-  position: absolute;
-  z-index: 2;
-  inset: 0 9px 23px 9px;
-  display: flex;
-  min-height: 220px;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 17px 17px 15px;
-  border: 3px solid var(--folder-ink);
-  border-radius: 8px;
-  background: #fffdf6;
-  color: var(--folder-ink);
-  box-shadow: 5px 5px 0 var(--folder-ink);
-  transform: translateY(43px) rotate(0deg);
-  transform-origin: 50% 100%;
-  transition: transform 300ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms ease;
-  will-change: transform;
-}
-.repo-folder:hover .repo-file,
-.repo-folder:focus-within .repo-file {
-  transform: translateY(-9px) rotate(-1.2deg);
-  box-shadow: 7px 9px 0 var(--folder-ink);
-}
-.repo-file__top {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 11px;
-  color: #5c594f;
-  font: 900 10px "Comic Neue", "Trebuchet MS", sans-serif;
-  letter-spacing: .08em;
-}
-.repo-file__type {
-  padding: 3px 6px;
-  border: 1.5px solid var(--folder-ink);
-  border-radius: 4px;
-  background: var(--folder-lime);
-  color: var(--folder-ink);
-}
-.repo-file__name {
-  margin: 0;
-  overflow-wrap: anywhere;
-  color: var(--folder-ink);
-  font: 400 clamp(25px, 2.2vw, 32px)/.98 "Bangers", Impact, sans-serif;
-  letter-spacing: .025em;
-  text-shadow: 1.5px 1.5px 0 var(--folder-color);
-}
-.repo-file__description {
-  display: -webkit-box;
-  min-height: 42px;
-  margin: 9px 0 11px;
-  overflow: hidden;
-  color: #35332e;
-  font: 700 13px/1.4 "Comic Neue", "Trebuchet MS", sans-serif;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-.repo-file__details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin-top: auto;
-  padding: 9px 0;
-  border-top: 1.5px dashed #b9b2a3;
-  border-bottom: 1.5px dashed #b9b2a3;
-}
-.repo-detail {
-  color: #4d493f;
-  font: 800 12px "Comic Neue", "Trebuchet MS", sans-serif;
-  white-space: nowrap;
-}
-.repo-detail b { color: var(--folder-ink); }
-.repo-file__bottom {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 9px;
-  color: #5c594f;
-  font: 800 10px "Comic Neue", "Trebuchet MS", sans-serif;
-}
-.repo-file__language {
-  overflow: hidden;
-  color: var(--folder-blue);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.repo-file__topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 8px;
-}
-.repo-topic {
-  padding: 3px 6px;
-  border: 1.5px solid var(--folder-ink);
-  border-radius: 4px;
-  background: #e9e2d2;
-  color: var(--folder-ink);
-  font: 800 9px "Comic Neue", "Trebuchet MS", sans-serif;
-}
-.repo-file__updated {
-  margin-top: 8px;
-  color: #777064;
-  font: 900 9px "Comic Neue", "Trebuchet MS", sans-serif;
-  letter-spacing: .045em;
-}
-.repo-state {
-  grid-column: 1 / -1;
-  padding: 32px 20px;
-  border: 3px solid var(--folder-ink);
-  border-radius: 10px;
-  background: #fffdf6;
-  box-shadow: 5px 5px 0 var(--folder-ink);
-  font: 400 25px "Bangers", Impact, sans-serif;
-  text-align: center;
-}
-.repo-state a { color: var(--folder-blue); text-decoration: underline; }
-@media (min-width: 1500px) {
-  .repo-grid { gap: 48px 30px; }
-}
-@media (max-width: 1050px) {
-  .repo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .repo-file__name { font-size: clamp(26px, 3vw, 34px); }
-}
-@media (max-width: 680px) {
-  .repo-showcase { padding-block: 70px; }
-  .repo-heading { align-items: start; flex-direction: column; gap: 14px; }
-  .repo-intro-copy { max-width: 430px; }
-  .repo-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
-  .repo-search { grid-column: 1 / -1; }
-  .repo-count { min-width: 0; text-align: left; }
-  .repo-grid { grid-template-columns: 1fr; gap: 36px; }
-  .repo-folder { min-height: 240px; }
-  .repo-file { inset-inline: 10px; }
-  .repo-file__name { font-size: 31px; }
-}
-@media (hover: none) {
-  .repo-file { transform: translateY(-5px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .repo-file { transition: none; transform: translateY(-5px); }
-  .repo-folder:hover .repo-file, .repo-folder:focus-within .repo-file { transform: translateY(-5px); }
-}
+/* Original midnight blue repository section styling. Comic styling is limited to repository cards. */
+.repo-showcase{--rg-ink:#f3f5ff;--rg-muted:#bdc9e5;position:relative;isolation:isolate;padding:clamp(76px,9vw,132px) var(--gutter);overflow:hidden;background:radial-gradient(ellipse at 12% 8%,rgba(36,91,255,.25),transparent 42%),radial-gradient(ellipse at 92% 75%,rgba(255,61,134,.16),transparent 38%),linear-gradient(145deg,#08152f 0%,#0a1b39 52%,#071329 100%);color:var(--rg-ink)}
+.repo-showcase::before,.repo-showcase::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+.repo-showcase::before{width:390px;height:390px;left:-190px;top:16%;background:radial-gradient(circle,rgba(65,128,255,.2),transparent 70%)}
+.repo-showcase::after{width:440px;height:440px;right:-230px;bottom:0;background:radial-gradient(circle,rgba(255,82,153,.16),transparent 70%)}
+.repo-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 30px}
+.repo-kicker{margin:0 0 12px;color:#a9c5ff;font:700 14px/1 "Comic Neue",cursive;letter-spacing:.12em;text-transform:uppercase;text-shadow:2px 2px 0 #142b68}
+.repo-title{margin:0;font:400 clamp(54px,9vw,112px)/.84 "Bangers","Impact",sans-serif;letter-spacing:.025em;color:#fff;text-transform:uppercase;-webkit-text-stroke:1.2px #071329;paint-order:stroke fill;text-shadow:4px 4px 0 #245bff,7px 7px 0 #020817}
+.repo-title span{color:#ff693d}
+.repo-summary{max-width:360px;margin:0;color:var(--rg-muted);font:700 16px/1.5 "Comic Neue",cursive;text-shadow:2px 2px 0 #020817}
+.repo-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 22px}
+.repo-search{flex:1 1 230px;min-width:0;min-height:48px;padding:12px 17px;border:1px solid rgba(190,215,255,.35);border-radius:16px;background:rgba(180,210,255,.09);color:#fff;font:700 15px "Comic Neue",cursive;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 22px rgba(0,0,0,.2);backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%)}
+.repo-search::placeholder{color:#b7c7e8}
+.repo-sort{min-height:48px;padding:10px 14px;border:1px solid rgba(190,215,255,.35);border-radius:16px;background:rgba(180,210,255,.09);color:#fff;font:700 14px "Comic Neue",cursive;backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%)}
+.repo-sort option{background:#0a1730;color:#fff}
+.repo-count{margin-left:auto;color:#cbd8f3;font:700 14px "Comic Neue",cursive;text-shadow:2px 2px 0 #020817}
+.repo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));align-items:stretch;gap:34px 24px}
+.repo-folder{--folder-color:#245bff;--folder-shadow:#142b68;position:relative;isolation:isolate;min-width:0;min-height:320px;height:100%;perspective:900px}
+.repo-folder:nth-child(4n + 2){--folder-color:#ff5a24;--folder-shadow:#9b321b}
+.repo-folder:nth-child(4n + 3){--folder-color:#d7ff36;--folder-shadow:#71851b}
+.repo-folder:nth-child(4n + 4){--folder-color:#ff3d86;--folder-shadow:#8c1f50}
+.repo-folder__back{position:absolute;inset:35px 0 0;z-index:-1;border:3px solid #071329;border-radius:8px 13px 13px 13px;background:var(--folder-color);box-shadow:6px 7px 0 #020817}
+.repo-folder__tab{position:absolute;top:18px;left:0;width:43%;height:30px;border:3px solid #071329;border-bottom:0;border-radius:9px 10px 0 0;background:var(--folder-color)}
+.repo-folder__label{position:absolute;z-index:0;right:14px;bottom:10px;color:#071329;font:900 10px "Comic Neue",cursive;letter-spacing:.04em;pointer-events:none}
+.repo-file{position:absolute;z-index:2;inset:0 10px 22px;display:flex;min-width:0;min-height:280px;flex-direction:column;overflow:hidden;padding:16px 16px 13px;border:3px solid #071329;border-radius:9px;background:#fffdf6;color:#171717;box-shadow:5px 5px 0 #020817;transform:translate3d(0,44px,0);transform-origin:50% 100%;transition:transform 320ms cubic-bezier(.2,.8,.2,1),box-shadow 320ms ease;backface-visibility:hidden}
+.repo-folder:hover .repo-file,.repo-folder:focus-within .repo-file{transform:translate3d(0,-8px,0) rotate(-.7deg);box-shadow:7px 9px 0 #020817}
+.repo-file:focus-visible{outline:3px solid #d7ff36;outline-offset:4px}
+.repo-file__top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#5c594f;font:900 10px "Comic Neue",cursive;letter-spacing:.08em}
+.repo-file__type{flex:none;padding:3px 6px;border:1.5px solid #171717;border-radius:4px;background:#d7ff36;color:#171717}
+.repo-file__name{display:-webkit-box;margin:0;overflow:hidden;overflow-wrap:anywhere;color:#171717;font:400 clamp(24px,2.2vw,31px)/.98 "Bangers",Impact,sans-serif;letter-spacing:.025em;text-shadow:1.5px 1.5px 0 var(--folder-color);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.repo-file__description{display:-webkit-box;min-height:36px;margin:8px 0 9px;overflow:hidden;color:#35332e;font:700 12px/1.4 "Comic Neue",cursive;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.repo-file__details{display:flex;flex-wrap:wrap;gap:5px 11px;margin-top:auto;padding:8px 0;border-top:1.5px dashed #b9b2a3;border-bottom:1.5px dashed #b9b2a3}
+.repo-detail{color:#4d493f;font:800 11px "Comic Neue",cursive;white-space:nowrap}
+.repo-detail b{color:#171717}
+.repo-file__bottom{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#5c594f;font:800 10px "Comic Neue",cursive}
+.repo-file__language{overflow:hidden;color:#244bff;text-overflow:ellipsis;white-space:nowrap}
+.repo-file__bottom>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.repo-file__topics{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.repo-topic{max-width:100%;padding:3px 6px;border:1.5px solid #171717;border-radius:4px;background:#e9e2d2;color:#171717;font:800 9px "Comic Neue",cursive;overflow-wrap:anywhere}
+.repo-file__updated{margin-top:7px;color:#777064;font:900 9px "Comic Neue",cursive;letter-spacing:.045em}
+.repo-state{grid-column:1/-1;padding:30px;border:1px solid rgba(200,220,255,.2);border-radius:22px;background:rgba(255,255,255,.07);color:#dce8ff;text-align:center;font:700 16px/1.5 "Comic Neue",cursive;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.repo-state a{color:#a9c5ff;text-decoration:underline}
+@media(max-width:700px){.repo-head{align-items:flex-start;flex-direction:column;gap:15px}.repo-summary{max-width:540px}.repo-count{width:100%;margin:0}.repo-grid{grid-template-columns:1fr;gap:28px}.repo-folder{min-height:310px}.repo-file{inset-inline:9px;padding:15px}.repo-file__name{font-size:29px}}
+@media(hover:none){.repo-file{transform:translate3d(0,8px,0)}.repo-folder:hover .repo-file{transform:translate3d(0,8px,0)}}
+@media(prefers-reduced-motion:reduce){.repo-file{transition:none;transform:translate3d(0,8px,0)}.repo-folder:hover .repo-file,.repo-folder:focus-within .repo-file{transform:translate3d(0,8px,0) rotate(0)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.repo-search,.repo-sort{background:rgba(18,38,75,.96)}}
