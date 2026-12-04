@@ -142,9 +142,50 @@ try {
   await page.waitForFunction(() => window.__cjTransitionEvents?.some(event => event.active), null, { timeout: 10000 });
   const pushTransition = await page.evaluate(() => window.__cjTransitionEvents.find(event => event.active));
   assert.ok(pushTransition, "Internal same origin link navigation starts a cross document transition");
+  const introInitial = await page.evaluate(() => {
+    const intro = document.querySelector("#work-intro");
+    const repo = document.querySelector("#repositories");
+    return {
+      state: intro?.dataset.workIntroState,
+      height: intro?.getBoundingClientRect().height || 0,
+      repoTop: repo?.getBoundingClientRect().top || 0,
+      headingOpacity: Number(getComputedStyle(intro.querySelector("h1")).opacity)
+    };
+  });
+  assert.equal(introInitial.state, "expanded", "Work heading is visible before its entrance collapse");
+  assert.ok(introInitial.height > 500, "Work intro begins at its full layout height");
+  assert.ok(Math.abs(introInitial.repoTop - introInitial.height) < 1, "Repository section begins directly after the expanded intro");
+
+  await page.waitForFunction(() =>
+    document.querySelector("#work-intro")?.dataset.workIntroState === "collapsing",
+  null, { timeout: 5000 });
+  await page.waitForTimeout(260);
+  const introMidpoint = await page.evaluate(() => {
+    const intro = document.querySelector("#work-intro");
+    const repo = document.querySelector("#repositories");
+    return {
+      height: intro.getBoundingClientRect().height,
+      repoTop: repo.getBoundingClientRect().top,
+      headingOpacity: Number(getComputedStyle(intro.querySelector("h1")).opacity)
+    };
+  });
+  assert.ok(introMidpoint.height > 0 && introMidpoint.height < introInitial.height,
+    "Intro height is physically shrinking during the animation");
+  assert.ok(Math.abs(introMidpoint.repoTop - introMidpoint.height) < 1,
+    "Repository section follows the intro's live layout height without a positional jump");
+  assert.ok(introMidpoint.headingOpacity < 1, "Heading fades while the intro contracts");
+
   await page.waitForFunction(() =>
     document.querySelector("#work-intro")?.dataset.workIntroState === "collapsed",
-  null, { timeout: 4000 });
+  null, { timeout: 5000 });
+  const introFinal = await page.evaluate(() => ({
+    height: document.querySelector("#work-intro").getBoundingClientRect().height,
+    repoTop: document.querySelector("#repositories").getBoundingClientRect().top,
+    headingOpacity: Number(getComputedStyle(document.querySelector("#work-intro h1")).opacity)
+  }));
+  assert.ok(introFinal.height < 1, "Intro finishes at zero layout height");
+  assert.ok(introFinal.repoTop < 1, "Repository section reaches the top of the intro's former position");
+  assert.ok(introFinal.headingOpacity < 0.01, "Heading is fully hidden at the end");
 
   await page.locator('nav.nav a[href="about.html"]').click();
   await page.waitForURL("**/about.html");
