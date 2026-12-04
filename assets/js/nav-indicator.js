@@ -218,8 +218,8 @@
     applyPill();
   };
 
-  const measure = (instant = false) => {
-    const item = activeTab();
+  const measure = (instant = false, focusedTab = null) => {
+    const item = focusedTab || activeTab();
     if (!item) return;
 
     const navRect = nav.getBoundingClientRect();
@@ -252,13 +252,8 @@
 
     tab.addEventListener("focus", () => {
       hoverTab = tab;
-      measure();
+      measure(false, tab);
     });
-  });
-
-  nav.addEventListener("focusin", event => {
-    if (!tabs.includes(event.target)) return;
-    measure();
   });
 
   nav.addEventListener("pointerleave", () => {
