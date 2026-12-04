@@ -1576,7 +1576,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 (() => {
   'use strict';
   const runway = document.getElementById('runway');
-  const corridor = document.querySelector('.corridor');
   const trainRig = document.getElementById('train-rig');
   const wagonLayer = document.getElementById('train-wagons-layer');
   const repoWagons = document.getElementById('repo-wagons');
@@ -1907,8 +1906,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     updateWheelPlaybackRate();
 
-    // Keep the wheel overlay as one persistent compositor layer. Per-wheel
-    // layer promotion on viewport entry repeatedly triggers layer allocation.
+    // Only activate wheel animations for coaches entering the visible corridor.
+    // Their overlays travel inside trainRig, so no extra motion layer is needed.
     for (const unit of repoCarriageUnits) {
       const left = repoSvgLeft + (unit.boundsLeft - REPO_VIEWBOX_MIN_X) * repoSvgScale;
       const right = repoSvgLeft + (unit.boundsRight - REPO_VIEWBOX_MIN_X) * repoSvgScale;
