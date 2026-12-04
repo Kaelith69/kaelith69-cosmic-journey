@@ -86,6 +86,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .train-showcase #train-motion{will-change:transform}
 @media(max-width:420px){.wordmark{font-size:23px}}
 
+
+/* Work page navigation uses the same flat comic print language as the folders. */
+.nav{
+  display:inline-flex;align-items:center;gap:4px;padding:5px;
+  border:3px solid #03050f;border-radius:8px;
+  background:#f5edda;color:#071329;
+  box-shadow:4px 4px 0 #03050f;
+}
+.nav a{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:38px;padding:0 15px;border:2px solid transparent;border-radius:5px;
+  color:#071329;font:400 19px/1 "Bangers","Impact",sans-serif;
+  letter-spacing:.025em;text-decoration:none;text-shadow:none;
+  transition:transform 140ms ease,background-color 140ms ease,color 140ms ease;
+}
+.nav a:hover{background:#d9f04a;color:#071329;transform:translateY(-2px)}
+.nav a[aria-current="page"]{background:#ff4d00;color:#fff;border-color:#03050f;text-shadow:1px 1px 0 #03050f}
+.nav .nav-contact{margin-left:0}
+.nav-contact-icon{width:14px;height:14px}
+@media(max-width:760px){.nav{gap:2px;padding:4px}.nav a{min-height:35px;padding-inline:11px;font-size:17px}}
+@media(max-width:420px){.nav{gap:0;padding:3px}.nav a{min-height:32px;padding-inline:8px;font-size:15px}.nav-contact-icon{width:11px;height:11px}}
+@media(prefers-reduced-motion:reduce){.nav a{transition:none}}
+
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
@@ -93,14 +116,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap">
 <link rel="expect" href="#work-intro" blocking="render">
-<link rel="stylesheet" href="assets/css/liquid-glass-nav.css?v=20261204-liquid-glass">
-<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261204-comic-folders">
+<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261204-comic-folders-v2">
 </head>
 <body>
 <header class="site-header">
 <a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
 <nav class="nav" aria-label="Main navigation">
-<span class="nav__glass" aria-hidden="true"></span><span class="nav__tint" aria-hidden="true"></span><span class="nav__spec" aria-hidden="true"></span><span class="nav__rim" aria-hidden="true"></span><span class="nav__pill" aria-hidden="true"></span>
 <a href="work.html" data-nav-tab aria-current="page">Work</a><a href="about.html" data-nav-tab>About</a><a class="nav-contact" href="contact.html" data-nav-tab>Contact <svg class="nav-contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </nav>
 </header>
@@ -1126,7 +1147,6 @@ function frame(ts){
 
 
 
-<script src="assets/js/repo-gallery.js?v=20261204-comic-folders"></script>
-<script src="assets/js/nav-indicator.js?v=20261204-liquid-glass"></script>
+<script src="assets/js/repo-gallery.js?v=20261204-comic-folders-v2"></script>
 </body>
 </html>
