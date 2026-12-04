@@ -83,6 +83,8 @@ const page = await browser.newPage({viewport:{width:1440,height:900}});
 const pageErrors=[];
 const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
 page.on("pageerror",e=>pageErrors.push(String(e)));
+// Keep the Work hero expanded while this test isolates train scrolling and motion.
+await page.emulateMedia({reducedMotion:"reduce"});
 await page.addInitScript(()=>{
   let enabled=false,last=null,writes=0,wheelWrites=0,coachWrites=0,otherWrites=0;
   const intervals=[],longTasks=[];
