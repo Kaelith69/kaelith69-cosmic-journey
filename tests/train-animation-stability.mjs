@@ -15,7 +15,7 @@ assert.match(html, /const cd=\[\[/, "Three reference passenger coaches are confi
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
 assert.match(html, /window\.addEventListener\('scroll',startWhenVisible/, "Viewport based startup listener is registered");
 assert.match(html, /window\.addEventListener\('pageshow',startWhenVisible/, "Restored page positions are checked");
-assert.match(html, /motionPreference\.addEventListener/, "Motion preference changes are handled without disabling primary travel");
+assert.doesNotMatch(html, /prefers-reduced-motion|reducedMotion|motionPreference/, "Train animation has no motion preference branches or preference detection");
 assert.match(html, /const initialMastBase=/, "Overhead masts are positioned before the first animation frame");
 assert.doesNotMatch(html, /id="repo-wagons"|id="locomotive-svg"/, "Obsolete 85 repository coach implementation is not mixed into the reference train");
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
@@ -36,7 +36,7 @@ const server = createServer(async (req,res) => {
 });
 await new Promise(resolveListen=>server.listen(0,"127.0.0.1",resolveListen));
 const browser = await chromium.launch({headless:true,args:["--disable-dev-shm-usage"],...(process.env.PLAYWRIGHT_BROWSER_CHANNEL?{channel:process.env.PLAYWRIGHT_BROWSER_CHANNEL}:{})});
-const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+const page = await browser.newPage({viewport:{width:1440,height:900}});
 const pageErrors=[];
 const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
 page.on("pageerror",e=>pageErrors.push(String(e)));
@@ -109,7 +109,7 @@ try {
   assert.ok(mobile.scrollWidth>mobile.clientWidth,"Mobile users can horizontally inspect the full train");
   assert.equal(mobile.vehicles,4,"All train vehicles remain present on mobile");
   await page.screenshot({path:resolve(artifacts,"train-visible-mobile.png"),fullPage:false});
-  const deepLinkPage=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+  const deepLinkPage=await browser.newPage({viewport:{width:1440,height:900}});
 const deepLinkErrors=[];
 deepLinkPage.on("pageerror",e=>deepLinkErrors.push(String(e)));
 await deepLinkPage.goto(baseUrl+"#work",{waitUntil:"domcontentloaded",timeout:45000});
@@ -129,34 +129,47 @@ assert.ok(deepLink.wheel&&Math.abs(Number(deepLink.wheel.match(/rotate\(([-\d.]+
 assert.deepEqual(deepLinkErrors,[],"Deep-link load has no uncaught browser errors");
 await deepLinkPage.close();
 
-const reducedPage=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
-const reducedErrors=[];
-reducedPage.on("pageerror",e=>reducedErrors.push(String(e)));
-await reducedPage.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
-await reducedPage.evaluate(()=>{
-  document.documentElement.style.scrollBehavior="auto";
-  const section=document.getElementById("work");
-  window.scrollTo(0,Math.round(section.offsetTop+12));
-});
-await reducedPage.waitForTimeout(2200);
-const reduced=await reducedPage.evaluate(()=>({
-  preference:matchMedia("(prefers-reduced-motion: reduce)").matches,
-  wheel:document.querySelector("#train .w")?.getAttribute("transform"),
-  scenery:document.getElementById("hills")?.getAttribute("patternTransform"),
+const effectState=await page.evaluate(()=>({
   blur:document.getElementById("mbv")?.getAttribute("stdDeviation"),
-  sparks:document.getElementById("sk")?.childElementCount,
-  bodyTransforms:[...document.querySelectorAll("#train > .v > .bd")].map(g=>g.getAttribute("transform"))
+  bodyTransforms:[...document.querySelectorAll("#train > .v > .bd")].map(g=>g.getAttribute("transform")),
+  pantograph:document.querySelector("#p1 .up")?.getAttribute("d"),
+  sparks:document.getElementById("sk")?.childElementCount
 }));
-assert.equal(reduced.preference,true,"Reduced motion browser context is active");
-assert.ok(reduced.wheel&&reduced.wheel.includes("rotate("),"Primary train travel remains active with reduced motion enabled");
-assert.ok(reduced.scenery&&reduced.scenery!=="translate(0)","Scenery continues moving in reduced motion mode");
-assert.equal(reduced.blur,"0 0","Motion blur is disabled in reduced motion mode");
-assert.equal(reduced.sparks,0,"Sparks are disabled in reduced motion mode");
-assert.ok(reduced.bodyTransforms.every(value=>value==="translate(0 0) rotate(0 220 -25)"),"Secondary coach vibration is disabled in reduced motion mode");
-assert.deepEqual(reducedErrors,[],"Reduced motion load has no uncaught browser errors");
-await reducedPage.close();
-
-console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,mobile,deepLink,reduced,pageErrors},null,2));
+assert.ok(effectState.blur&&effectState.blur!=="0 0","Motion blur responds to train speed");
+assert.ok(effectState.bodyTransforms.some(value=>value!=="translate(0 0) rotate(0 220 -25)"),"Coach suspension movement remains active");
+assert.ok(effectState.pantograph&&effectState.pantograph!=="","Pantograph animation remains active");
+assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
+await page.screenshot({path:resolve(artifacts,"train-visible-desktop.png"),fullPage:false});
+await page.setViewportSize({width:390,height:844});
+await page.waitForTimeout(300);
+const mobile=await page.evaluate(()=>{
+  const r=document.getElementById("s").getBoundingClientRect(),b=document.getElementById("train").getBBox(),scroll=document.querySelector(".train-showcase .scroll");
+  return {svgWidth:r.width,svgHeight:r.height,vehicles:document.querySelectorAll("#train > .v").length,trainWidth:b.width,trainHeight:b.height,scrollWidth:scroll.scrollWidth,clientWidth:scroll.clientWidth};
+});
+assert.ok(mobile.svgWidth>=1100&&mobile.svgHeight>0,"Mobile SVG retains a readable horizontal canvas");
+assert.ok(mobile.scrollWidth>mobile.clientWidth,"Mobile users can horizontally inspect the full train");
+assert.equal(mobile.vehicles,4,"All train vehicles remain present on mobile");
+await page.screenshot({path:resolve(artifacts,"train-visible-mobile.png"),fullPage:false});
+const deepLinkPage=await browser.newPage({viewport:{width:1440,height:900}});
+const deepLinkErrors=[];
+deepLinkPage.on("pageerror",e=>deepLinkErrors.push(String(e)));
+await deepLinkPage.goto(baseUrl+"#work",{waitUntil:"domcontentloaded",timeout:45000});
+await deepLinkPage.waitForFunction(()=>{
+  const value=document.querySelector("#train .w")?.getAttribute("transform")||"";
+  const match=value.match(/rotate\(([-\d.]+)/);
+  return match&&Math.abs(Number(match[1]))>.1;
+},{timeout:15000});
+await deepLinkPage.waitForTimeout(300);
+const deepLink=await deepLinkPage.evaluate(()=>({
+  scrollY:window.scrollY,
+  wheel:document.querySelector("#train .w")?.getAttribute("transform"),
+  scenery:document.getElementById("hills")?.getAttribute("patternTransform")
+}));
+assert.ok(deepLink.scrollY>0,"Direct #work navigation restores the train section in view");
+assert.ok(deepLink.wheel&&Math.abs(Number(deepLink.wheel.match(/rotate\(([-\d.]+)/)?.[1]||0))>.1,"Train wheels rotate after direct #work navigation");
+assert.deepEqual(deepLinkErrors,[],"Deep-link load has no uncaught browser errors");
+await deepLinkPage.close();
+console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,effectState,mobile,deepLink,pageErrors},null,2));
 } finally {
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
