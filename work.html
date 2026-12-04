@@ -115,7 +115,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .train-showcase .train{border-block:1px solid var(--line);background:#050d20}
 .train-showcase .scroll{overflow-x:auto;scrollbar-width:thin}
 .train-showcase svg{display:block;width:100%;min-width:2200px;height:auto}
-.train-showcase svg.z{min-width:4400px}
 .train-showcase svg text{font-family:'Noto Sans Devanagari',Arial,sans-serif;font-weight:500}
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
 </style>
@@ -142,7 +141,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <section class="train" aria-label="Indian Railways electric locomotive 20203 hauling a 3 tier AC, 2 tier AC and first AC coach">
 <div class="scroll"><svg id="s" viewBox="-190 -230 2220 264" role="img" aria-label="Animated side view of locomotive 20203 and three blue AC coaches">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071329"/><stop offset="1" stop-color="#071329"/></linearGradient>
 <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3212a"/><stop offset=".5" stop-color="#aa2025"/><stop offset="1" stop-color="#99171d"/></linearGradient>
 <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d908f"/><stop offset="1" stop-color="#9c9f9e"/></linearGradient>
 <linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4b3b1"/><stop offset=".8" stop-color="#aaaaae"/><stop offset="1" stop-color="#9696a8"/></linearGradient>
@@ -185,7 +183,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </g>
 </defs>
 
-<rect x="-190" y="-230" width="2220" height="264" fill="url(#sky)"/>
+<rect x="-190" y="-230" width="2220" height="264" fill="#071329"/>
 
 <rect x="-190" y="-90" width="2220" height="90" fill="url(#hills)"/>
 <rect x="-190" y="-60" width="2220" height="60" fill="url(#lts)"/>
@@ -248,7 +246,7 @@ const W=[[[52,72],[192,236],[256,304],[324,372],[392,440],[460,508],[528,576],[5
 [[52,76],[192,240],[260,304],[328,372],[396,440],[464,508],[532,576],[600,644],[664,712],[828,852]]];
 const door=`<rect x="104" y="68" width="30" height="25" fill="url(#gl)"/><path d="M100,67V103M134,67V103" stroke="#a9ad82" stroke-width="2.2"/>`;
 const frames=cx=>`<rect x="${cx-24}" y="146" width="148" height="22" rx="4" fill="#0e0e12"/><g fill="#c9cacf"><rect x="${cx+30}" y="150" width="16" height="5"/><rect x="${cx+52}" y="158" width="12" height="6"/><rect x="${cx+72}" y="149" width="8" height="10"/></g>`;
-const COACH=(i,a,b,last)=>{
+const COACH=(i,a,b)=>{
  const t=['<path d="M32,46V27H150L170,12H736L756,27H873V46Z" fill="url(#cr)"/><path d="M32,27H150L170,12H736L756,27H873" fill="none" stroke="#c6c5c4" stroke-width="1.5"/><path d="M32,40H873" stroke="#8d8d9c" stroke-width="2"/>','<path d="M32,44H873V128Q873,134 867,134H38Q32,134 32,128Z" fill="url(#cb)"/>','<rect x="32" y="44" width="841" height="24" fill="#1f3d8f"/><rect x="32" y="68" width="841" height="27" fill="#a6d1e6"/>'];
  W[i].forEach(w=>t.push(`<rect x="${w[0]}" y="72" width="${w[1]-w[0]}" height="20" rx="4" fill="#1b1a20"/>`));
  t.push(door,`<g transform="translate(905 0) scale(-1 1)">${door}</g>`);
@@ -262,8 +260,8 @@ const COACH=(i,a,b,last)=>{
  return t.join('')};
 const cd=[['वातानुकूलित 3 टियर','AC 3 TIER'],['वातानुकूलित 2 टियर','AC TWO TIER'],['प्रथम वातानुकूलित','FIRST A.C']];
 const cw=[[50.8,9.85],[102.6,9.85],[341.1,9.85],[392.9,9.85]].map(a=>`<g class="w" data-x="${a[0]}" data-y="-9.85" data-r="9.85"><use href="#wh" transform="scale(.82)"/></g>`).join('');
-cd.forEach((c,i)=>{const x=462+i*454,last=i==2;
- h+=`<g class="v" data-x="${x}" transform="translate(${x} 0)"><g class="bd"><g transform="${CS}">${COACH(i,c[0],c[1],last)}</g>${last?'<circle cx="446" cy="-40" r="9" fill="url(#tl)"/><circle cx="446" cy="-40" r="2" fill="#ff3b30"/>':'<rect x="444" y="-62" width="12" height="46" fill="#0c1019"/><path d="M446,-62V-16M449,-62V-16M452,-62V-16" stroke="#222836" stroke-width=".8"/><path d="M440,-20H460" stroke="#222" stroke-width="3"/>'}</g><g transform="${CS}">${frames(120)}${frames(680)}</g>${cw}</g>`});
+cd.forEach((c,i)=>{const x=462+i*454;
+ h+=`<g class="v" data-x="${x}" transform="translate(${x} 0)"><g class="bd"><g transform="${CS}">${COACH(i,c[0],c[1])}</g>${last?'<circle cx="446" cy="-40" r="9" fill="url(#tl)"/><circle cx="446" cy="-40" r="2" fill="#ff3b30"/>':'<rect x="444" y="-62" width="12" height="46" fill="#0c1019"/><path d="M446,-62V-16M449,-62V-16M452,-62V-16" stroke="#222836" stroke-width=".8"/><path d="M440,-20H460" stroke="#222" stroke-width="3"/>'}</g><g transform="${CS}">${frames(120)}${frames(680)}</g>${cw}</g>`});
 $('train').innerHTML=h;
 
 const ws=[...S.querySelectorAll('.w')].map(g=>({g,x:+g.dataset.x,y:+g.dataset.y,r:+g.dataset.r}));
@@ -320,7 +318,8 @@ function frame(ts){
  const a=Math.min(v/380,1),lean=Math.max(-.7,Math.min(.7,acc*.004));
  vs.forEach(o=>{const ph=(G-o.x)/PITCH*6.2832;o.b.setAttribute('transform',`translate(0 ${(a*.45*Math.sin(ph)).toFixed(2)}) rotate(${(a*.16*Math.sin(ph*.5+o.i)+lean).toFixed(3)} 220 -25)`)});
  const panProgress=Math.min(1,Math.max(0,(elapsed-.6)/1.6)),e=1-(1-panProgress)**3;
- pan(P2,e,panProgress>=1?.5*Math.sin(G*.11)*Math.min(1,v/300):0);
+ const pantographJitter=panProgress>=1?.5*Math.sin(G*.11)*Math.min(1,v/300):0;
+ pan(P1,e,pantographJitter);pan(P2,e,pantographJitter);
  if(panProgress>=1&&v>60&&Math.random()<dt*v/60&&sparks.length<12){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',(.5+Math.random()*.8).toFixed(2));$('sk').appendChild(c);sparks.push({c,x:344.6+Math.random()*8-4,y:-139.5,vx:Math.random()*70,vy:-20-Math.random()*40,l:.22})}
  sparks=sparks.filter(s=>{s.l-=dt;if(s.l<=0){s.c.remove();return false}s.vy+=260*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.c.setAttribute('cx',s.x.toFixed(1));s.c.setAttribute('cy',s.y.toFixed(1));s.c.style.opacity=Math.min(1,s.l*6);return true});
  requestAnimationFrame(frame);
