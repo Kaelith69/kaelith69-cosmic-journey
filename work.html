@@ -947,8 +947,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* Start as the train scene enters the usable viewport, including hash navigation and restored scroll positions. */
 const pats=[['hills',.03],['lts',.06],['tr',.35],['bl',1],['sl',1],['jt',1]].map(([i,f])=>[$(i),f]).filter(([el])=>el!==null);
-const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250,SPARK_LIFETIME=.22;
-let v=0,acc=0,lastFrame=0,sparks=[],started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false;
+const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250,SPARK_LIFETIME=.22,MAX_SPARKS=12;
+const sparkPool=Array.from({length:MAX_SPARKS},()=>{
+ const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ circle.setAttribute('r',(.5+Math.random()*.8).toFixed(2));
+ circle.setAttribute('opacity','0');
+ $('sk').appendChild(circle);
+ return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
+});
+let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false;
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
@@ -1015,33 +1022,53 @@ function frame(ts){
     modulo cycle then respawns it beyond the right edge, never in view. */
  updateTrainPosition();
 
- pats.forEach(([pattern,f])=>pattern.setAttribute('patternTransform',`translate(${(G*f).toFixed(2)})`));
+ for(let i=0;i<pats.length;i++){
+  const pattern=pats[i][0],factor=pats[i][1];
+  pattern.setAttribute('patternTransform',`translate(${(G*factor).toFixed(2)})`);
+ }
  const base=positiveModulo(MAST_PHASE+G,MAST)-160;
  mastLayer.setAttribute('transform',`translate(${base.toFixed(1)} 0)`);
  const ang=-G*180/Math.PI;
- ws.forEach(w=>w.g.setAttribute('transform',`translate(${w.x} ${w.y}) rotate(${((ang/w.r)%360).toFixed(2)})`));
- const a=Math.min(v/380,1),lean=Math.max(-.7,Math.min(.7,acc*.004));
- vs.forEach(o=>{const ph=(G-o.x)/PITCH*6.2832;o.b.setAttribute('transform',`translate(0 ${(a*.45*Math.sin(ph)).toFixed(2)}) rotate(${(a*.16*Math.sin(ph*.5+o.i)+lean).toFixed(3)} 220 -25)`)});
+ for(let i=0;i<ws.length;i++){
+  const w=ws[i];
+  w.g.setAttribute('transform',`translate(${w.x} ${w.y}) rotate(${((ang/w.r)%360).toFixed(2)})`);
+ }
+ const suspension=Math.min(v/380,1),lean=Math.max(-.7,Math.min(.7,acc*.004));
+ for(let i=0;i<vs.length;i++){
+  const coach=vs[i],phase=(G-coach.x)/PITCH*6.2832;
+  coach.b.setAttribute('transform',`translate(0 ${(suspension*.45*Math.sin(phase)).toFixed(2)}) rotate(${(suspension*.16*Math.sin(phase*.5+coach.i)+lean).toFixed(3)} 220 -25)`);
+ }
  const panProgress=Math.min(1,Math.max(0,(elapsed-.6)/1.6)),e=1-(1-panProgress)**3;
  if(!pantographsDeployed){
   pan(P1,e,0);pan(P2,e,0);
   if(panProgress>=1)pantographsDeployed=true;
  }
- if(panProgress>=1&&v>60&&Math.random()<1-Math.exp(-dt*v/60)&&sparks.length<12){
-  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  c.setAttribute('r',(.5+Math.random()*.8).toFixed(2));
-  $('sk').appendChild(c);
-  sparks.push({c,x:344.6+Math.random()*8-4,y:-139.5,vx:Math.random()*70,vy:-20-Math.random()*40,bornAt:ts});
+ if(panProgress>=1&&v>60&&Math.random()<1-Math.exp(-dt*v/60)){
+  for(let i=0;i<sparkPool.length;i++){
+   const spark=sparkPool[i];
+   if(spark.active)continue;
+   spark.active=true;
+   spark.x=344.6+Math.random()*8-4;
+   spark.y=-139.5;
+   spark.vx=Math.random()*70;
+   spark.vy=-20-Math.random()*40;
+   spark.bornAt=ts;
+   break;
+  }
  }
- sparks=sparks.filter(s=>{
-  const age=Math.max(0,(ts-s.bornAt)/1000);
-  if(age>=SPARK_LIFETIME){s.c.remove();return false;}
-  const x=s.x+s.vx*age,y=s.y+s.vy*age+130*age*age;
-  s.c.setAttribute('cx',x.toFixed(1));
-  s.c.setAttribute('cy',y.toFixed(1));
-  s.c.style.opacity=Math.min(1,(SPARK_LIFETIME-age)*6);
-  return true;
- });
+ for(let i=0;i<sparkPool.length;i++){
+  const spark=sparkPool[i];
+  if(!spark.active)continue;
+  const age=Math.max(0,(ts-spark.bornAt)/1000);
+  if(age>=SPARK_LIFETIME){
+   spark.active=false;
+   spark.circle.setAttribute('opacity','0');
+   continue;
+  }
+  spark.circle.setAttribute('cx',(spark.x+spark.vx*age).toFixed(1));
+  spark.circle.setAttribute('cy',(spark.y+spark.vy*age+130*age*age).toFixed(1));
+  spark.circle.setAttribute('opacity',Math.min(1,(SPARK_LIFETIME-age)*6).toFixed(2));
+ }
  frameId=requestAnimationFrame(frame);
 }
 
