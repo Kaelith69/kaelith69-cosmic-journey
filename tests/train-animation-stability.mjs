@@ -15,7 +15,7 @@ assert.match(html, /const cd=\[\[/, "Three reference passenger coaches are confi
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
 assert.match(html, /window\.addEventListener\('scroll',startOnScroll/, "Downward scroll trigger is registered");
 assert.doesNotMatch(html, /id="repo-wagons"|id="locomotive-svg"/, "Obsolete 85 repository coach implementation is not mixed into the reference train");
-const inlineScripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
+const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 for (const script of inlineScripts) new Function(script);
 
 const mime = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".svg":"image/svg+xml" };
