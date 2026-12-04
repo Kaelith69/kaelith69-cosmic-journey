@@ -118,12 +118,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .train-showcase svg.z{min-width:4400px}
 .train-showcase svg text{font-family:'Noto Sans Devanagari',Arial,sans-serif;font-weight:500}
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
-.train-showcase .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px}
-.train-showcase button{font:inherit;color:var(--ink);background:#0d2147;border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer}
-.train-showcase button[aria-pressed=true]{background:var(--acc);color:#1b1300;border-color:var(--acc)}
-.train-showcase button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.train-showcase .sep{width:1px;height:22px;background:var(--line);margin:0 6px}
-.train-showcase output{margin-left:auto;font-variant-numeric:tabular-nums}
 .train-showcase .st{animation:tw 3.4s ease-in-out infinite}
 @keyframes tw{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.train-showcase .st{animation:none}}
@@ -209,10 +203,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <g id="train"></g>
 <g id="sk" fill="#ffd27a"></g>
 </svg></div>
-<div class="ctl" role="group" aria-label="Train controls">
-<button data-v="0" aria-pressed="true">Halt</button><button data-v="30" aria-pressed="false">30 km/h</button><button data-v="80" aria-pressed="false">80 km/h</button><button data-v="130" aria-pressed="false">130 km/h</button>
-<span class="sep"></span><button id="zm" aria-pressed="false">Zoom 2×</button>
-<output id="kmh" aria-live="off">0 km/h</output></div>
 </section>
 <script>
 (()=>{
@@ -297,34 +287,53 @@ function pan(g,e,j){const hx=Hl[0]+(Hr[0]-Hl[0])*e,hy=Hl[1]+(Hr[1]-Hl[1])*e+j,dx
  q('.br').setAttribute('d',`M${f(hx-36)},${f(hy)}H${f(hx+10)}`);q('.br').style.opacity=e}
 const P1=$('p1'),P2=$('p2');pan(P1,0,0);pan(P2,0,0);
 
-/* controls */
-const btns=[...document.querySelectorAll('button[data-v]')],out=$('kmh');let tg=0,auto=!RM;
-const setV=kmh=>{tg=kmh/3.6*K;btns.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===kmh))};
-btns.forEach(b=>b.onclick=()=>{auto=false;setV(+b.dataset.v)});
-$('zm').onclick=e=>{const z=S.classList.toggle('z');e.target.setAttribute('aria-pressed',z)};
-
-/* one ground distance G drives every moving part */
+/* Scroll-triggered acceleration. The train is motionless until the visitor scrolls down into this section. */
+const reducedMotion=RM;
 const pats=[['hills',.03],['lts',.06],['tr',.35],['bl',1],['sl',1],['jt',1]].map(([i,f])=>[$(i),f]);
-let G=0,v=0,acc=0,t=0,last=0,sparks=[],lastK='';
+const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250;
+let G=0,v=0,acc=0,lastFrame=0,sparks=[],started=false,startTime=0,lastScrollY=window.scrollY;
+function startOnScroll(){
+ const y=window.scrollY,scrollingDown=y>lastScrollY;
+ lastScrollY=y;
+ if(started||reducedMotion||!scrollingDown)return;
+ const rect=S.getBoundingClientRect();
+ if(rect.top<window.innerHeight*.9&&rect.bottom>window.innerHeight*.1){
+  started=true;
+  startTime=performance.now();
+  requestAnimationFrame(frame);
+  window.removeEventListener('scroll',startOnScroll);
+ }
+}
 function frame(ts){
- const dt=Math.min((ts-(last||ts))/1000,.05)||.016;last=ts;t+=dt;
- if(auto&&t>2.4){auto=false;setV(80)}
- const nv=v+(tg-v)*(1-Math.exp(-dt/1.7));acc=(nv-v)/dt;v=Math.abs(nv-tg)<.4?tg:nv;G+=v*dt;
- pats.forEach(([p,f])=>p.setAttribute('patternTransform',`translate(${(G*f).toFixed(2)})`));
- const base=((80+G)%MAST+MAST)%MAST-190;mg.forEach((g,i)=>g.setAttribute('transform',`translate(${(base+(i-1)*MAST).toFixed(1)} 0)`));
+ const elapsed=Math.max(0,(ts-startTime)/1000),dt=Math.min((ts-(lastFrame||ts))/1000,.05)||.016;
+ lastFrame=ts;
+ const progress=Math.min(1,elapsed/ACCELERATION_SECONDS);
+ const speedKmh=TOP_SPEED_KMH*progress*progress*progress;
+ const distanceKmhSeconds=elapsed<ACCELERATION_SECONDS
+  ? TOP_SPEED_KMH*ACCELERATION_SECONDS*progress**4/4
+  : TOP_SPEED_KMH*ACCELERATION_SECONDS/4+TOP_SPEED_KMH*(elapsed-ACCELERATION_SECONDS);
+ v=speedKmh/3.6*K;
+ acc=elapsed<ACCELERATION_SECONDS
+  ? (3*TOP_SPEED_KMH*progress*progress/ACCELERATION_SECONDS)/3.6*K
+  : 0;
+ G=distanceKmhSeconds/3.6*K;
+ pats.forEach(([pattern,f])=>pattern.setAttribute('patternTransform',`translate(${(G*f).toFixed(2)})`));
+ const base=((80+G)%MAST+MAST)%MAST-190;
+ mg.forEach((g,i)=>g.setAttribute('transform',`translate(${(base+(i-1)*MAST).toFixed(1)} 0)`));
  $('mbv').setAttribute('stdDeviation',v>40?`${(v*.007).toFixed(2)} 0`:'0 0');
  const ang=-G*180/Math.PI,om=v/12,sp=Math.min(1,Math.max(0,1-(om-26)/20));
- S.style.setProperty('--sp',sp.toFixed(2));S.style.setProperty('--bl',(.9*(1-sp)).toFixed(2));
+ S.style.setProperty('--sp',sp.toFixed(2));
+ S.style.setProperty('--bl',(.9*(1-sp)).toFixed(2));
  ws.forEach(w=>w.g.setAttribute('transform',`translate(${w.x} ${w.y}) rotate(${((ang/w.r)%360).toFixed(2)})`));
  const a=Math.min(v/380,1),lean=Math.max(-.7,Math.min(.7,acc*.004));
  vs.forEach(o=>{const ph=(G-o.x)/PITCH*6.2832;o.b.setAttribute('transform',`translate(0 ${(a*.45*Math.sin(ph)).toFixed(2)}) rotate(${(a*.16*Math.sin(ph*.5+o.i)+lean).toFixed(3)} 220 -25)`)});
- const p=Math.min(1,Math.max(0,(t-.6)/1.6)),e=1-(1-p)**3;
- pan(P2,e,p>=1?.5*Math.sin(G*.11)*Math.min(1,v/300):0);
- if(p>=1&&v>60&&Math.random()<dt*v/60&&sparks.length<12){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',(.5+Math.random()*.8).toFixed(2));$('sk').appendChild(c);sparks.push({c,x:344.6+Math.random()*8-4,y:-139.5,vx:Math.random()*70,vy:-20-Math.random()*40,l:.22})}
+ const panProgress=Math.min(1,Math.max(0,(elapsed-.6)/1.6)),e=1-(1-panProgress)**3;
+ pan(P2,e,panProgress>=1?.5*Math.sin(G*.11)*Math.min(1,v/300):0);
+ if(panProgress>=1&&v>60&&Math.random()<dt*v/60&&sparks.length<12){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',(.5+Math.random()*.8).toFixed(2));$('sk').appendChild(c);sparks.push({c,x:344.6+Math.random()*8-4,y:-139.5,vx:Math.random()*70,vy:-20-Math.random()*40,l:.22})}
  sparks=sparks.filter(s=>{s.l-=dt;if(s.l<=0){s.c.remove();return false}s.vy+=260*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.c.setAttribute('cx',s.x.toFixed(1));s.c.setAttribute('cy',s.y.toFixed(1));s.c.style.opacity=Math.min(1,s.l*6);return true});
- const k=Math.round(v/K*3.6)+' km/h';if(k!==lastK){out.textContent=k;lastK=k}
- requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
+ requestAnimationFrame(frame);
+}
+if(!reducedMotion)window.addEventListener('scroll',startOnScroll,{passive:true});
 })();
 </script>
 </section>
