@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#F1EBDD">
+<meta name="theme-color" content="#061329">
 <meta name="description" content="Connect with KAELITH69">
 <title>Contact | KAELITH69</title>
 <style>
@@ -1047,6 +1047,116 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 }
 @media(prefers-reduced-motion:reduce){
   .nav a,.nav-contact-icon,.nav__pill{transition:none}
+}
+
+
+
+/* Midnight blue contact page theme. Saturated accents are intentional. */
+:root{
+  color-scheme:dark;
+  --cobalt:#061329;
+  --blue:#315CFF;
+  --navy:#030A18;
+  --cyan:#00D9FF;
+  --lime:#D7FF32;
+  --magenta:#FF368A;
+  --white:#F4F7FF;
+  --pale:#A9BCE0;
+}
+html,body{background:#061329;color:#F4F7FF}
+body{
+  background:
+    radial-gradient(ellipse at 82% 16%,rgba(49,92,255,.18),transparent 34%),
+    radial-gradient(ellipse at 12% 82%,rgba(0,217,255,.08),transparent 32%),
+    #061329;
+  color:#F4F7FF;
+}
+.site-header{color:#F4F7FF}
+.wordmark{color:#F4F7FF}
+.contact{
+  min-height:100svh;
+  display:flex;
+  align-items:center;
+  background:
+    radial-gradient(circle at 18% 78%,rgba(0,217,255,.09) 0 1px,transparent 2px),
+    radial-gradient(circle at 73% 22%,rgba(215,255,50,.12) 0 1px,transparent 2px),
+    radial-gradient(circle at 88% 72%,rgba(255,54,138,.14) 0 1.5px,transparent 2.5px),
+    linear-gradient(135deg,#061329 0%,#081A36 54%,#061329 100%);
+  color:#F4F7FF;
+}
+.contact::before{
+  background:#244BFF;
+  opacity:1;
+  box-shadow:0 0 90px rgba(49,92,255,.28);
+}
+.contact::after{
+  border-color:#FF368A;
+  opacity:1;
+}
+.contact h2{color:#F4F7FF}
+.contact h2 span{color:#00D9FF}
+.contact-links{
+  border-top-color:rgba(0,217,255,.8);
+}
+.contact-links a{
+  color:#F4F7FF;
+  transition:color .2s ease,border-color .2s ease,transform .2s ease;
+}
+.contact-links a:hover{
+  color:#00D9FF;
+  border-color:#00D9FF;
+  transform:translateY(-2px);
+}
+.contact-links a:focus-visible{
+  outline:2px solid #D7FF32;
+  outline-offset:5px;
+}
+.footer{
+  background:#030A18;
+  color:#A9BCE0;
+  border-top:1px solid rgba(49,92,255,.55);
+}
+.footer a{color:#F4F7FF}
+.footer a:hover{color:#D7FF32}
+.nav{
+  color:#F4F7FF;
+  box-shadow:0 0 0 1px rgba(49,92,255,.65),0 12px 30px rgba(0,0,0,.42);
+}
+.nav__glass{
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  backdrop-filter:blur(18px) saturate(1.5);
+}
+.nav__tint{
+  background:linear-gradient(180deg,rgba(16,39,80,.97),rgba(6,19,41,.97));
+  box-shadow:inset 0 1px 0 rgba(0,217,255,.28),inset 0 -1px 0 rgba(49,92,255,.38);
+}
+.nav__spec{
+  opacity:.34;
+  background:radial-gradient(135px 58px at var(--mx) var(--my),rgba(0,217,255,.5),transparent 70%);
+  mix-blend-mode:screen;
+}
+.nav__rim{
+  background:linear-gradient(var(--ang),rgba(0,217,255,.9),rgba(49,92,255,.16) 48%,rgba(255,54,138,.72));
+}
+.nav__pill{
+  background:linear-gradient(180deg,#17396C,#102750);
+  box-shadow:inset 0 1px 0 rgba(0,217,255,.42),inset 0 -1px 0 rgba(49,92,255,.52),0 5px 16px rgba(0,0,0,.35);
+}
+.nav__pill::before{
+  background:radial-gradient(82% 68% at 50% 10%,rgba(0,217,255,.24),transparent 72%);
+}
+.nav a{color:#DCE8FF}
+.nav a:hover,.nav a[aria-current="page"]{color:#FFFFFF}
+.nav .nav-contact{
+  color:#FFFFFF;
+  background:linear-gradient(145deg,#426BFF 0%,#244BFF 58%,#1735D9 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -3px 8px rgba(0,10,90,.42),0 6px 18px rgba(49,92,255,.38);
+}
+.nav .nav-contact:hover,.nav .nav-contact[aria-current="page"]{color:#FFFFFF}
+.nav a:focus-visible{outline-color:#00D9FF}
+@media(prefers-reduced-transparency:reduce){
+  .nav__tint{background:#102750}
+  .nav__pill{background:#17396C}
 }
 
 </style>
