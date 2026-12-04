@@ -37,6 +37,12 @@ assert.match(html, /trainScroller\.addEventListener\('scroll'/, "Horizontal view
 assert.match(html, /new IntersectionObserver/, "The train animation is paused when its section leaves the viewport");
 assert.doesNotMatch(html, /pantographJitter|S\.style\.setProperty\('--sp'|S\.style\.setProperty\('--bl'/, "Unnecessary high frequency shake and inherited style invalidations are removed");
 assert.doesNotMatch(html, /id="repo-wagons"|id="locomotive-svg"/, "Obsolete 85 repository coach implementation is not mixed into the reference train");
+assert.match(html, /const pantographParts = group => \(\{/, "Pantograph SVG nodes are cached once during initialization");
+assert.match(html, /const P1 = pantographParts\(\$\('p1'\)\), P2 = pantographParts\(\$\('p2'\)\);/, "Both pantographs reuse their cached part references");
+const panBody = html.match(/function pan\(parts, e, j\) \{([\s\S]*?)\n  \}/)?.[1] ?? "";
+assert.ok(panBody && !/querySelector/.test(panBody), "Pantograph frame updates perform no repeated DOM selector lookups");
+assert.match(html, /period=Number\(element\.getAttribute\('width'\)\)/, "Parallax pattern periods are measured once from their SVG definitions");
+assert.match(html, /positiveModulo\(G\*pattern\.factor,pattern\.period\)/, "Parallax translations are wrapped to each pattern's repeating tile width");
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 for (const script of inlineScripts) new Function(script);
 
@@ -309,6 +315,16 @@ const lastCoachMotion=await loopPage.evaluate(async start=>{
 assert.ok(lastCoachMotion.bodyTransform,"The final coach receives suspension updates when it reaches the viewport");
 assert.equal(lastCoachMotion.wheelTransforms.length,4,"Final coach retains all four wheel groups");
 assert.ok(lastCoachMotion.wheelTransforms.every(Boolean),"Final coach wheel transforms are populated when it passes the viewport");
+const longRunPatternOffsets=await loopPage.evaluate(()=>{
+  window.__advanceTrainClock(7*24*60*60*1000);
+  return ["hills","lts","tr","bl","sl","jt"].map(id=>{
+    const pattern=document.getElementById(id);
+    const match=pattern?.getAttribute("patternTransform")?.match(/translate\(([-\\d.]+)/);
+    return {id,period:Number(pattern?.getAttribute("width")),offset:Number(match?.[1])};
+  });
+});
+assert.equal(longRunPatternOffsets.length,6,"All six parallax layers remain active after extended runtime");
+assert.ok(longRunPatternOffsets.every(({period,offset})=>Number.isFinite(period)&&period>0&&Number.isFinite(offset)&&offset>=0&&offset<period),"Parallax transform values remain finite and bounded after one simulated week: "+JSON.stringify(longRunPatternOffsets));
 assert.deepEqual(loopErrors,[],"Loop cycle has no uncaught browser JavaScript errors");
 await loopPage.close();
 
