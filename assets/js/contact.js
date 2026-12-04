@@ -11,9 +11,13 @@
   let pointerX = 0;
   let pointerY = 0;
   let activeLink = null;
+  let pointerClientX = 0;
+  let pointerClientY = 0;
 
   const reveal = () => {
     section.classList.add("is-visible");
+    const footer = document.querySelector(".footer");
+    if (footer) requestAnimationFrame(() => footer.classList.add("is-visible"));
     window.removeEventListener("kaelith:page-revealed", reveal);
   };
 
@@ -41,8 +45,8 @@
     const rect = activeLink.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
-    const x = (window.__contactPointerClientX - centerX) / Math.max(rect.width, 1);
-    const y = (window.__contactPointerClientY - centerY) / Math.max(rect.height, 1);
+    const x = (pointerClientX - centerX) / Math.max(rect.width, 1);
+    const y = (pointerClientY - centerY) / Math.max(rect.height, 1);
     activeLink.style.setProperty("--magnet-x", (Math.max(-1, Math.min(1, x)) * 4).toFixed(2) + "px");
     activeLink.style.setProperty("--magnet-y", (Math.max(-1, Math.min(1, y)) * 4).toFixed(2) + "px");
   };
@@ -52,8 +56,8 @@
     const rect = section.getBoundingClientRect();
     pointerX = Math.max(-10, Math.min(10, (event.clientX - rect.left - rect.width / 2) * .012));
     pointerY = Math.max(-10, Math.min(10, (event.clientY - rect.top - rect.height / 2) * .012));
-    window.__contactPointerClientX = event.clientX;
-    window.__contactPointerClientY = event.clientY;
+    pointerClientX = event.clientX;
+    pointerClientY = event.clientY;
     if (!frame) frame = requestAnimationFrame(update);
   };
 
