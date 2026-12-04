@@ -120,7 +120,7 @@ try {
       assert.equal(filterState.filterPresent, true, route + " installs the SVG refraction filter");
       assert.equal(filterState.scale, "18", route + " applies edge focused displacement");
       assert.equal(filterState.mapData, true, route + " bakes the capsule displacement map");
-      assert.match(state.backdropFilter, /url\\(/, route + " applies the SVG filter to the live backdrop");
+      assert.match(state.backdropFilter, /url\(/, route + " applies the SVG filter to the live backdrop");
     }
 
     routeAudit.push({ route, ...state });
