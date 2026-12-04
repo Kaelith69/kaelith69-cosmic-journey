@@ -93,11 +93,15 @@ try {
     "the title fades in step with the section height");
 
   await page.evaluate(y => window.scrollTo(0, y), collapseDistance);
-  await page.waitForTimeout(160);
+  await page.waitForFunction(() => {
+    const heading = document.querySelector("#work-intro h1");
+    return Number(getComputedStyle(heading).opacity) < 0.01;
+  }, { timeout: 1500 });
   const collapsedIntro = await introState();
   const scrollDebug = await page.evaluate(() => window.__workScrollDebug);
-  console.log("Work intro final state", JSON.stringify({ expected: { collapseDistance, endHeight }, actual: collapsedIntro, scrollDebug }));
   assert.ok(collapsedIntro.opacity < 0.01, "the Selected Work title has faded out");
+  assert.ok(Math.abs(scrollDebug.lastY - collapsedIntro.scrollY) < 1,
+    "scroll events and viewport position remain synchronized during collapse");
   assert.ok(collapsedIntro.repoTitleTop > collapsedIntro.headerBottom + 4,
     "the repository heading clears the fixed navigation");
   assert.ok(collapsedIntro.repoTitleTop < page.viewportSize().height * 0.5,
