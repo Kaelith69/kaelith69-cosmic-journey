@@ -153,7 +153,6 @@
   nav.dataset.liquidGlass = refractionAvailable ? "refraction" : "frosted";
 
   let hoverTab = null;
-  let focusTab = null;
   let target = null;
   let x = 0;
   let width = 0;
@@ -164,7 +163,7 @@
   let initialized = false;
 
   const activeTab = () =>
-    focusTab ||
+    tabs.find(tab => tab === document.activeElement) ||
     hoverTab ||
     tabs.find(tab => tab.hasAttribute("aria-current")) ||
     tabs[0];
@@ -253,13 +252,6 @@
 
   });
 
-  nav.addEventListener("focusin", event => {
-    const focusedTab = tabs.find(tab => tab === event.target);
-    if (!focusedTab) return;
-    focusTab = focusedTab;
-    measure();
-  });
-
   nav.addEventListener("pointerleave", () => {
     hoverTab = null;
     measure();
@@ -271,7 +263,7 @@
 
   nav.addEventListener("focusout", event => {
     if (!nav.contains(event.relatedTarget)) {
-      focusTab = null;
+      hoverTab = null;
       measure();
     }
   });
