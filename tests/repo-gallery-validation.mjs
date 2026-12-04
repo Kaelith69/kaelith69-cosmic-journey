@@ -82,27 +82,14 @@ try {
     "the title fades in step with the section height");
 
   await page.evaluate(y => window.scrollTo(0, y), collapseDistance);
-  await page.waitForTimeout(120);
-  const collapsedIntro = await introState();
-  const collapseDebug = await page.evaluate(() => {
+  await page.waitForFunction(target => Math.abs(window.scrollY - target) < 1, collapseDistance);
+  await page.waitForFunction(expected => {
     const intro = document.querySelector("#work-intro");
-    const heading = intro.querySelector("h1");
-    return {
-      scrollY: window.scrollY,
-      inlineHeight: intro.style.getPropertyValue("--work-intro-height"),
-      inlineOpacity: intro.style.getPropertyValue("--work-intro-opacity"),
-      computedOpacity: getComputedStyle(heading).opacity,
-      introHeight: intro.getBoundingClientRect().height,
-      htmlAnchor: getComputedStyle(document.documentElement).overflowAnchor,
-      bodyAnchor: getComputedStyle(document.body).overflowAnchor,
-      scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
-    };
-  });
-  console.log("Work intro collapse diagnostics", JSON.stringify({
-    expected: { collapseDistance, endHeight },
-    collapsedIntro,
-    collapseDebug
-  }));
+    const height = parseFloat(getComputedStyle(intro).getPropertyValue("--work-intro-height"));
+    const opacity = Number(getComputedStyle(intro.querySelector("h1")).opacity);
+    return Math.abs(height - expected) < 1 && opacity < 0.01;
+  }, endHeight);
+  const collapsedIntro = await introState();
   assert.ok(collapsedIntro.opacity < 0.01, "the Selected Work title has faded out");
   assert.ok(collapsedIntro.repoTitleTop > collapsedIntro.headerBottom + 4,
     "the repository heading clears the fixed navigation");
@@ -183,10 +170,13 @@ try {
     return Math.abs(value - expected) < 1;
   }, mobileEndHeight);
   const mobilePosition = await mobile.evaluate(() => ({
+    scrollY: window.scrollY,
     repoTitleTop: document.querySelector("#repo-title").getBoundingClientRect().top,
     headerBottom: document.querySelector(".site-header").getBoundingClientRect().bottom,
     opacity: Number(getComputedStyle(document.querySelector("#work-intro h1")).opacity)
   }));
+  assert.ok(Math.abs(mobilePosition.scrollY - mobileDistance) < 1,
+    "mobile scroll position remains stable while the intro collapses");
   assert.ok(mobilePosition.opacity < 0.01, "mobile title fades out at the end of the collapse");
   assert.ok(mobilePosition.repoTitleTop > mobilePosition.headerBottom + 4,
     "mobile repository heading clears the navigation");
