@@ -107,6 +107,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .nav__pill{ background: linear-gradient(180deg,#477aff,#183c91); }
 }
 
+/* Keep a real, short scroll range so the train entrance trigger can fire on tall viewports. */
+.intro{min-height:max(90svh,620px)}
+
 
 
 /* Replacement train artwork and animation, scoped to the train showcase. */
@@ -114,7 +117,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .train-showcase{margin:0;background:var(--bg);color:var(--ink);font:600 14px 'Noto Sans Devanagari',Arial,sans-serif}
 .train-showcase .train{border-block:1px solid var(--line);background:#050d20}
 .train-showcase .scroll{overflow-x:auto;scrollbar-width:thin}
-.train-showcase svg{display:block;width:100%;min-width:2200px;height:auto}
+.train-showcase svg{display:block;width:100%;min-width:1100px;height:auto}
 .train-showcase svg text{font-family:'Noto Sans Devanagari',Arial,sans-serif;font-weight:500}
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
 </style>
@@ -298,13 +301,13 @@ function frame(ts){
  const elapsed=Math.max(0,(ts-startTime)/1000),dt=Math.min((ts-(lastFrame||ts))/1000,.05)||.016;
  lastFrame=ts;
  const progress=Math.min(1,elapsed/ACCELERATION_SECONDS);
- const speedKmh=TOP_SPEED_KMH*progress*progress*progress;
+ const speedKmh=TOP_SPEED_KMH*progress;
  const distanceKmhSeconds=elapsed<ACCELERATION_SECONDS
-  ? TOP_SPEED_KMH*ACCELERATION_SECONDS*progress**4/4
-  : TOP_SPEED_KMH*ACCELERATION_SECONDS/4+TOP_SPEED_KMH*(elapsed-ACCELERATION_SECONDS);
+  ? TOP_SPEED_KMH*ACCELERATION_SECONDS*progress*progress/2
+  : TOP_SPEED_KMH*ACCELERATION_SECONDS/2+TOP_SPEED_KMH*(elapsed-ACCELERATION_SECONDS);
  v=speedKmh/3.6*K;
  acc=elapsed<ACCELERATION_SECONDS
-  ? (3*TOP_SPEED_KMH*progress*progress/ACCELERATION_SECONDS)/3.6*K
+  ? TOP_SPEED_KMH/ACCELERATION_SECONDS/3.6*K
   : 0;
  G=distanceKmhSeconds/3.6*K;
  pats.forEach(([pattern,f])=>pattern.setAttribute('patternTransform',`translate(${(G*f).toFixed(2)})`));
