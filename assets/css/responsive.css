@@ -4,6 +4,7 @@
 
 @media (max-width: 1199.98px) {
   html {
+    min-inline-size: 0;
     scroll-padding-top: calc(84px + env(safe-area-inset-top, 0px));
   }
 
@@ -647,7 +648,7 @@
 @media (max-width: 300px) {
   .site-header {
     height: auto;
-    min-height: 102px;
+    min-height: 148px;
     flex-wrap: wrap;
     align-content: center;
     row-gap: 8px;
@@ -660,19 +661,23 @@
   }
 
   .site-header .nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
     width: 100%;
     max-width: 100%;
-    justify-content: space-between;
+    justify-content: stretch;
   }
 
   .site-header .nav a {
+    min-width: 0;
     flex: 1 1 auto;
     justify-content: center;
     padding-inline: 4px;
   }
 
   .hero {
-    padding-block-start: 132px;
+    padding-block-start: 164px;
   }
 }
 
