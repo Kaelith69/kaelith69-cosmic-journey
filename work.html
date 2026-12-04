@@ -1134,8 +1134,8 @@ function frame(ts){
 <script src="assets/js/nav-indicator.js?v=20261204-liquid-glass"></script>
 
 <script>
-/* Show the full Work intro briefly, then animate its actual layout height.
-   The repo section moves with it because both sections stay in normal flow. */
+/* Start only after the shared page transition has revealed the page.
+   Collapse the intro's real layout box so the repository section follows it. */
 (() => {
   const intro = document.getElementById('work-intro');
   const heading = intro && intro.querySelector('h1');
@@ -1143,8 +1143,10 @@ function frame(ts){
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let started = false;
+  let delayTimer = 0;
 
   const setCollapsedState = () => {
+    intro.classList.add('work-intro-collapsing');
     intro.style.height = '0px';
     intro.style.minHeight = '0px';
     intro.style.paddingTop = '0px';
@@ -1163,7 +1165,12 @@ function frame(ts){
       return;
     }
 
-    window.setTimeout(() => {
+    delayTimer = window.setTimeout(() => {
+      if (window.scrollY > 0) {
+        setCollapsedState();
+        return;
+      }
+
       const initialHeight = intro.getBoundingClientRect().height;
       const initialStyle = getComputedStyle(intro);
       const initialPaddingTop = initialStyle.paddingTop;
@@ -1177,18 +1184,10 @@ function frame(ts){
       intro.dataset.workIntroState = 'collapsing';
 
       const layoutAnimation = intro.animate([
-        {
-          height: initialHeight + 'px',
-          paddingTop: initialPaddingTop,
-          paddingBottom: initialPaddingBottom
-        },
-        {
-          height: '0px',
-          paddingTop: '0px',
-          paddingBottom: '0px'
-        }
+        { height: initialHeight + 'px', paddingTop: initialPaddingTop, paddingBottom: initialPaddingBottom },
+        { height: '0px', paddingTop: '0px', paddingBottom: '0px' }
       ], {
-        duration: 1100,
+        duration: 1200,
         easing: 'cubic-bezier(.22,.72,.18,1)',
         fill: 'forwards'
       });
@@ -1197,7 +1196,7 @@ function frame(ts){
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
         { opacity: 0, transform: 'translate3d(0, -34px, 0)' }
       ], {
-        duration: 760,
+        duration: 850,
         easing: 'cubic-bezier(.22,.72,.18,1)',
         fill: 'forwards'
       });
@@ -1206,22 +1205,12 @@ function frame(ts){
         setCollapsedState();
         layoutAnimation.cancel();
         headingAnimation.cancel();
-        intro.dataset.workIntroState = 'collapsed';
       };
-    }, 700);
+    }, 850);
   };
 
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) {
-      started = true;
-      return;
-    }
-    start();
-  }, { once: true });
-
-  if (document.readyState === 'complete') {
-    requestAnimationFrame(start);
-  }
+  window.addEventListener('kaelith:page-revealed', start, { once: true });
+  window.addEventListener('pagehide', () => window.clearTimeout(delayTimer), { once: true });
 })();
 </script>
 
