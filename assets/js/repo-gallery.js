@@ -1,13 +1,11 @@
-/* Public GitHub repositories displayed as comic folder and sliding file cards. */
+/* Public GitHub repositories displayed as clean comic folder cards. */
 (() => {
   'use strict';
 
-  const section = document.getElementById('repositories');
   const grid = document.getElementById('repo-grid');
   const search = document.getElementById('repo-search');
   const sort = document.getElementById('repo-sort');
-  const count = document.getElementById('repo-count');
-  if (!section || !grid || !search || !sort || !count) return;
+  if (!grid || !search || !sort) return;
 
   const API = 'https://api.github.com/users/Kaelith69/repos';
   const PAGE_SIZE = 100;
@@ -19,59 +17,38 @@
   let repositories = [];
 
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
   const number = value => numberFormat.format(Number(value) || 0);
-
   const timestamp = value => {
     const parsed = Date.parse(value);
     return Number.isFinite(parsed) ? parsed : 0;
-  };
-
-  const dateLabel = value => {
-    const time = timestamp(value);
-    if (!time) return 'Date unavailable';
-    return new Intl.DateTimeFormat(undefined, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
-    }).format(time);
   };
 
   const repositoryURL = value => {
     try {
       const url = new URL(value);
       return url.protocol === 'https:' && url.hostname === 'github.com'
-        ? url.href
-        : 'https://github.com/Kaelith69';
+        ? url.href : 'https://github.com/Kaelith69';
     } catch {
       return 'https://github.com/Kaelith69';
     }
   };
 
-  function detail(label, value) {
-    return '<span class="repo-detail"><b>' + label + '</b> ' + escapeHTML(value) + '</span>';
-  }
-
-  function folder(repo, index) {
-    const topics = Array.isArray(repo.topics) ? repo.topics.slice(0, 4) : [];
+  function folder(repo) {
+    const topics = Array.isArray(repo.topics) ? repo.topics.slice(0, 3) : [];
     const topicMarkup = topics.map(topic =>
       '<span class="repo-topic">' + escapeHTML(topic) + '</span>'
     ).join('');
     const description = repo.description
-      ? escapeHTML(repo.description)
-      : 'No description added yet';
-    const language = repo.language || 'Unspecified';
-    const license = repo.license?.spdx_id || 'No license';
+      ? '<p class="repo-file__description">' + escapeHTML(repo.description) + '</p>'
+      : '';
+    const language = repo.language
+      ? '<span class="repo-file__language">' + escapeHTML(repo.language) + '</span>'
+      : '';
     const stars = Number(repo.stargazers_count) || 0;
     const forks = Number(repo.forks_count) || 0;
-    const watchers = Number(repo.subscribers_count) || 0;
-    const issues = Number(repo.open_issues_count) || 0;
     const name = escapeHTML(repo.name);
 
     return '<article class="repo-folder" data-repo-card>' +
@@ -80,24 +57,18 @@
       '<a class="repo-file" href="' + escapeHTML(repositoryURL(repo.html_url)) +
         '" target="_blank" rel="noopener noreferrer" aria-label="Open ' +
         name + ' repository on GitHub">' +
-        '<div class="repo-file__top"><span>FILE ' + String(index + 1).padStart(2, '0') +
-          '</span><span class="repo-file__type">GITHUB</span></div>' +
         '<h3 class="repo-file__name">' + name + '</h3>' +
-        '<p class="repo-file__description">' + description + '</p>' +
-        '<div class="repo-file__details">' +
-          detail('★', number(stars)) +
-          detail('⑂', number(forks)) +
-          detail('◉', number(watchers)) +
-          detail('!', number(issues)) +
-        '</div>' +
+        description +
         '<div class="repo-file__bottom">' +
-          '<span class="repo-file__language">' + escapeHTML(language) + '</span>' +
-          '<span>' + escapeHTML(license) + '</span>' +
+          language +
+          '<span class="repo-file__stats" aria-label="' + number(stars) +
+            ' stars and ' + number(forks) + ' forks">' +
+            '<span title="Stars">★ ' + number(stars) + '</span>' +
+            '<span title="Forks">⑂ ' + number(forks) + '</span>' +
+          '</span>' +
         '</div>' +
         (topicMarkup ? '<div class="repo-file__topics">' + topicMarkup + '</div>' : '') +
-        '<span class="repo-file__updated">UPDATED ' + dateLabel(repo.updated_at) + '</span>' +
       '</a>' +
-      '<span class="repo-folder__label" aria-hidden="true">OPEN FOLDER ↗</span>' +
     '</article>';
   }
 
@@ -106,10 +77,7 @@
     const mode = sort.value;
     const visible = repositories.filter(repo => {
       const searchable = [
-        repo.name,
-        repo.description,
-        repo.language,
-        repo.license?.spdx_id,
+        repo.name, repo.description, repo.language,
         ...(Array.isArray(repo.topics) ? repo.topics : [])
       ].join(' ').toLocaleLowerCase();
       return searchable.includes(term);
@@ -129,9 +97,8 @@
         || a.name.localeCompare(b.name);
     });
 
-    count.textContent = visible.length + ' / ' + repositories.length + ' FILES';
     if (!visible.length) {
-      grid.innerHTML = '<div class="repo-state">NOTHING IN THIS FOLDER. TRY ANOTHER SEARCH!</div>';
+      grid.innerHTML = '<div class="repo-state">No matching projects</div>';
       return;
     }
     grid.innerHTML = visible.map(folder).join('');
@@ -142,24 +109,16 @@
     for (let page = 1; page <= MAX_PAGES; page += 1) {
       const url = new URL(API);
       url.search = new URLSearchParams({
-        type: 'owner',
-        sort: 'updated',
-        per_page: String(PAGE_SIZE),
-        page: String(page)
+        type: 'owner', sort: 'updated',
+        per_page: String(PAGE_SIZE), page: String(page)
       }).toString();
 
       const response = await fetch(url, {
         headers: { Accept: 'application/vnd.github+json' }
       });
-      if (!response.ok) {
-        throw new Error('GitHub API returned HTTP ' + response.status);
-      }
-
+      if (!response.ok) throw new Error('GitHub API returned HTTP ' + response.status);
       const batch = await response.json();
-      if (!Array.isArray(batch)) {
-        throw new Error('Unexpected GitHub API response');
-      }
-
+      if (!Array.isArray(batch)) throw new Error('Unexpected GitHub API response');
       all.push(...batch);
       if (batch.length < PAGE_SIZE) break;
     }
@@ -180,15 +139,13 @@
     try {
       repositories = await fetchRepositories();
       if (!repositories.length) {
-        count.textContent = '0 FILES';
-        grid.innerHTML = '<div class="repo-state">NO PUBLIC PROJECT FOLDERS FOUND</div>';
+        grid.innerHTML = '<div class="repo-state">No public projects found</div>';
         return;
       }
       render();
     } catch (error) {
       console.error('Repository gallery could not load:', error);
-      count.textContent = 'GITHUB OFFLINE';
-      grid.innerHTML = '<div class="repo-state">COULD NOT OPEN THE GITHUB DRAWER. <a href="https://github.com/Kaelith69?tab=repositories" target="_blank" rel="noopener noreferrer">BROWSE REPOSITORIES ON GITHUB</a></div>';
+      grid.innerHTML = '<div class="repo-state">Could not load projects. <a href="https://github.com/Kaelith69?tab=repositories" target="_blank" rel="noopener noreferrer">View GitHub repositories</a></div>';
     } finally {
       grid.setAttribute('aria-busy', 'false');
     }
