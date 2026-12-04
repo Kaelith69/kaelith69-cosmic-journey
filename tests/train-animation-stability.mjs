@@ -11,10 +11,10 @@ const html = await readFile(resolve(root, "work.html"), "utf8");
 
 assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
 assert.match(html, /<g id="train"><\/g>/, "Train drawing target exists");
-assert.match(html, /<g id="train-motion">[\\s\\S]*?<path id="headlight-beam"/, "Headlight, train and effects share a moving parent");
+assert.match(html, /<g id="train-motion">[\s\S]*?<path id="headlight-beam"/, "Headlight, train and effects share a moving parent");
 assert.match(html, /const trainBounds = \$\('train'\)\.getBBox\(\)/, "Full train bounds are measured for offscreen loop boundaries");
 assert.match(html, /const trainPhase=\(\(trainLoop\.startOffset\+G\)%trainLoop\.cycleDistance/, "Train loop phase is driven by accumulated travel distance");
-assert.match(html, /trainPhase<=trainLoop\.travelDistance[\\s\\S]*?trainLoop\.exitOffset/, "Train remains offscreen after the rear clears before it respawns");
+assert.match(html, /trainPhase<=trainLoop\.travelDistance[\s\S]*?trainLoop\.exitOffset/, "Train remains offscreen after the rear clears before it respawns");
 assert.match(html, /const UNIFIED_CONSIST = \[\s*\{/, "Uploaded multi livery coach configuration is installed");
 assert.equal((html.match(/train: '/g) || []).length, 36, "All 36 uploaded coach configurations are retained");
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
@@ -104,7 +104,7 @@ try {
   assert.ok(after.trainRect.width>8000&&after.trainRect.height>100,"Train SVG remains geometrically present after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.trainRect.top<900&&after.trainRect.bottom>0,"Train remains vertically visible after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.wheelTransform&&after.wheelTransform!==initial.initialWheelTransform,"Train wheel animation starts after downward scroll: "+JSON.stringify(after));
-  const trainOffset=Number(after.trainMotionTransform?.match(/translate\\(([-\\d.]+)/)?.[1]);
+  const trainOffset=Number(after.trainMotionTransform?.match(/translate\(([-\d.]+)/)?.[1]);
   assert.ok(Number.isFinite(trainOffset)&&trainOffset < -1,"The entire train translates forward, not just its wheels and scenery: "+JSON.stringify(after));
   assert.ok(after.hillsTransform&&after.hillsTransform!==initial.initialPatternTransform,"Railway scenery begins moving after downward scroll: "+JSON.stringify(after));
   const wheelDegrees=Number(after.wheelTransform.split("rotate(")[1].replace(")",""));
