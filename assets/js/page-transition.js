@@ -13,7 +13,7 @@
   };
 
   const isHomePage = () => {
-    const path = window.location.pathname.replace(/\\/+$/, "") || "/";
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
     return path === "/" || path.endsWith("/index.html");
   };
 
