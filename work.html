@@ -1147,7 +1147,6 @@ function frame(ts){
 <script src="assets/js/nav-indicator.js?v=20261204-liquid-glass"></script>
 
 <script>
-<script>
 /* Collapse the Work intro as the visitor begins scrolling.
    One progress value controls title fade, intro height and vertical padding. */
 (() => {
@@ -1175,8 +1174,8 @@ function frame(ts){
 
     if (wasEnabled) intro.classList.add('work-intro-scroll');
 
-    endHeight = Math.min(startHeight, Math.max(280, Math.min(window.innerHeight * 0.38, 390)));
-    collapseDistance = Math.max(180, window.innerHeight * 0.32);
+    endHeight = Math.min(startHeight, Math.max(148, Math.min(window.innerHeight * 0.20, 190)));
+    collapseDistance = Math.max(126, Math.min(window.innerHeight * 0.18, 170));
 
     intro.style.setProperty('--work-intro-height', startHeight.toFixed(2) + 'px');
     intro.style.setProperty('--work-intro-padding-top', startPaddingTop.toFixed(2) + 'px');
@@ -1188,8 +1187,8 @@ function frame(ts){
     frame = 0;
     const progress = smoothstep(clamp01(window.scrollY / collapseDistance));
     const height = startHeight - (startHeight - endHeight) * progress;
-    const paddingTop = startPaddingTop + (34 - startPaddingTop) * progress;
-    const paddingBottom = startPaddingBottom + (24 - startPaddingBottom) * progress;
+    const paddingTop = startPaddingTop * (1 - progress);
+    const paddingBottom = startPaddingBottom * (1 - progress);
 
     intro.style.setProperty('--work-intro-height', height.toFixed(2) + 'px');
     intro.style.setProperty('--work-intro-padding-top', paddingTop.toFixed(2) + 'px');
