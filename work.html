@@ -85,6 +85,51 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
 .train-showcase #train-motion{will-change:transform}
 @media(max-width:420px){.wordmark{font-size:23px}}
+
+/* Public GitHub repository gallery */
+.repo-showcase{--rg-ink:#f3f5ff;--rg-muted:#bdc9e5;position:relative;isolation:isolate;padding:clamp(76px,9vw,132px) var(--gutter);overflow:hidden;background:radial-gradient(ellipse at 12% 8%,rgba(36,91,255,.25),transparent 42%),radial-gradient(ellipse at 92% 75%,rgba(255,61,134,.16),transparent 38%),linear-gradient(145deg,#08152f 0%,#0a1b39 52%,#071329 100%);color:var(--rg-ink)}
+.repo-showcase::before,.repo-showcase::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+.repo-showcase::before{width:390px;height:390px;left:-190px;top:16%;background:radial-gradient(circle,rgba(65,128,255,.2),transparent 70%)}
+.repo-showcase::after{width:440px;height:440px;right:-230px;bottom:0;background:radial-gradient(circle,rgba(255,82,153,.16),transparent 70%)}
+.repo-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 30px}
+.repo-kicker{margin:0 0 12px;color:#a9c5ff;font:700 14px/1 "Comic Neue",cursive;letter-spacing:.12em;text-transform:uppercase;text-shadow:2px 2px 0 #142b68}
+.repo-title{margin:0;font:400 clamp(54px,9vw,112px)/.84 "Bangers","Impact",sans-serif;letter-spacing:.025em;color:#fff;text-transform:uppercase;-webkit-text-stroke:1.2px #071329;paint-order:stroke fill;text-shadow:4px 4px 0 #245bff,7px 7px 0 #020817}
+.repo-title span{color:#ff693d}
+.repo-summary{max-width:360px;margin:0;color:var(--rg-muted);font:700 16px/1.5 "Comic Neue",cursive;text-shadow:2px 2px 0 #020817}
+.repo-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 22px}
+.repo-search{flex:1 1 230px;min-width:0;min-height:48px;padding:12px 17px;border:1px solid rgba(190,215,255,.35);border-radius:16px;background:rgba(180,210,255,.09);color:#fff;font:700 15px "Comic Neue",cursive;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 22px rgba(0,0,0,.2);backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%)}
+.repo-search::placeholder{color:#b7c7e8}
+.repo-sort{min-height:48px;padding:10px 14px;border:1px solid rgba(190,215,255,.35);border-radius:16px;background:rgba(180,210,255,.09);color:#fff;font:700 14px "Comic Neue",cursive;backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%)}
+.repo-sort option{background:#0a1730;color:#fff}
+.repo-count{margin-left:auto;color:#cbd8f3;font:700 14px "Comic Neue",cursive;text-shadow:2px 2px 0 #020817}
+.repo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:20px}
+.repo-card{--card-accent:#7fa9ff;position:relative;display:flex;min-width:0;min-height:255px;flex-direction:column;padding:23px;border:1px solid rgba(210,229,255,.3);border-radius:25px;overflow:hidden;isolation:isolate;background:linear-gradient(138deg,rgba(255,255,255,.19),rgba(255,255,255,.055) 42%,rgba(125,165,255,.075)),rgba(20,42,80,.42);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.42),inset 1px 0 0 rgba(255,255,255,.13),0 16px 35px rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.18);backdrop-filter:blur(24px) saturate(175%);-webkit-backdrop-filter:blur(24px) saturate(175%);transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s}
+.repo-card::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(145deg,rgba(255,255,255,.62),var(--card-accent) 28%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.28));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.repo-card::after{content:"";position:absolute;z-index:-1;inset:-45% -20% auto;height:70%;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.16) 43%,rgba(255,255,255,.035) 55%,transparent 72%);transform:rotate(-9deg);pointer-events:none}
+.repo-card:hover{transform:translateY(-7px) rotate(-.35deg);border-color:rgba(255,255,255,.58);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 23px 48px rgba(0,0,0,.38),0 0 0 1px color-mix(in srgb,var(--card-accent) 35%,transparent)}
+.repo-card:focus-within{outline:3px solid var(--card-accent);outline-offset:4px}
+.repo-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.repo-mark{display:grid;width:38px;height:38px;place-items:center;border:1px solid rgba(255,255,255,.25);border-radius:13px;background:rgba(255,255,255,.12);color:var(--card-accent);font:900 20px/1 "Comic Neue",cursive;text-shadow:2px 2px 0 #071329;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 5px 12px rgba(0,0,0,.2)}
+.repo-visibility{padding:6px 10px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.08);color:#dce8ff;font:700 11px "Comic Neue",cursive;letter-spacing:.07em;text-transform:uppercase}
+.repo-name{display:inline-block;max-width:100%;overflow-wrap:anywhere;color:#fff;font:400 clamp(25px,3vw,32px)/1.05 "Bangers","Impact",sans-serif;letter-spacing:.025em;-webkit-text-stroke:.45px #071329;paint-order:stroke fill;text-shadow:2.5px 2.5px 0 #245bff,4px 4px 0 #020817}
+.repo-name:hover{color:#ffe06a}
+.repo-description{flex:1;margin:11px 0 20px;color:#d0dcf4;font:700 15px/1.48 "Comic Neue",cursive;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);overflow-wrap:anywhere}
+.repo-description.is-empty{color:#9eafd0;font-style:italic}
+.repo-topics{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 17px}
+.repo-topic{padding:4px 8px;border:1px solid rgba(177,205,255,.2);border-radius:999px;background:rgba(82,130,220,.13);color:#c9dcff;font:700 11px "Comic Neue",cursive}
+.repo-meta{display:flex;flex-wrap:wrap;gap:8px 15px;padding-top:13px;border-top:1px solid rgba(220,235,255,.16);color:#e5edff;font:700 12px "Comic Neue",cursive;text-shadow:1px 1px 0 #020817}
+.repo-meta span{display:inline-flex;align-items:center;gap:5px}
+.repo-meta b{color:#fff;font-weight:900}
+.repo-language-dot{width:9px;height:9px;border-radius:50%;background:var(--card-accent);box-shadow:0 0 9px var(--card-accent)}
+.repo-updated{margin:10px 0 0;color:#aebfdf;font:700 11px "Comic Neue",cursive}
+.repo-card-link{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.repo-card a:not(.repo-card-link){position:relative;z-index:2}
+.repo-state{grid-column:1/-1;padding:30px;border:1px solid rgba(200,220,255,.2);border-radius:22px;background:rgba(255,255,255,.07);color:#dce8ff;text-align:center;font:700 16px/1.5 "Comic Neue",cursive;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.repo-state[hidden]{display:none}
+@media(max-width:700px){.repo-head{align-items:flex-start;flex-direction:column;gap:15px}.repo-summary{max-width:540px}.repo-count{width:100%;margin:0}.repo-grid{grid-template-columns:1fr;gap:15px}.repo-card{min-height:230px;padding:20px}}
+@media(prefers-reduced-motion:reduce){.repo-card{transition:none}.repo-card:hover{transform:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.repo-card,.repo-search,.repo-sort{background:rgba(18,38,75,.96)}}
+
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
@@ -107,6 +152,30 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   <h1>SELECTED<span>WORK.</span></h1>
 
 </section>
+
+<section class="repo-showcase" id="repositories" aria-labelledby="repo-title">
+  <div class="repo-head">
+    <div>
+      <p class="repo-kicker">THE OPEN SOURCE CONSTELLATION</p>
+      <h2 class="repo-title" id="repo-title">MY <span>REPOS</span></h2>
+    </div>
+    <p class="repo-summary">A live constellation of things I build, break, learn and ship. Every tile leads straight to its GitHub home.</p>
+  </div>
+  <div class="repo-toolbar">
+    <input class="repo-search" id="repo-search" type="search" placeholder="Search projects, languages or topics..." aria-label="Search repositories">
+    <select class="repo-sort" id="repo-sort" aria-label="Sort repositories">
+      <option value="updated">Recently updated</option>
+      <option value="stars">Most stars</option>
+      <option value="name">Name A to Z</option>
+      <option value="created">Newest created</option>
+    </select>
+    <span class="repo-count" id="repo-count" aria-live="polite">Loading repositories...</span>
+  </div>
+  <div class="repo-grid" id="repo-grid" aria-live="polite">
+    <div class="repo-state" id="repo-state">Fetching the latest public repositories from GitHub...</div>
+  </div>
+</section>
+
 <section class="melody train-showcase" id="work" aria-label="Indian Railways electric locomotive showcase">
 <section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
   <div class="scroll">
@@ -1094,6 +1163,103 @@ function frame(ts){
 
 
 
+
+
+<script>
+(() => {
+  'use strict';
+  const grid = document.getElementById('repo-grid');
+  const state = document.getElementById('repo-state');
+  const search = document.getElementById('repo-search');
+  const sort = document.getElementById('repo-sort');
+  const count = document.getElementById('repo-count');
+  if (!grid || !search || !sort || !count) return;
+
+  const API = 'https://api.github.com/users/Kaelith69/repos?type=owner&sort=updated&per_page=100';
+  const palette = ['#7fa9ff','#ff8a5b','#ff75b7','#c3ec62','#a995ff','#5fe0d0'];
+  let repositories = [];
+
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
+  const dateLabel = value => {
+    if (!value) return 'Update date unavailable';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? 'Update date unavailable' :
+      'Updated ' + new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(date);
+  };
+  const compact = value => new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(value || 0);
+  const icon = (symbol,label) => '<span aria-label="' + label + '">' + symbol + ' <b>' + label + '</b></span>';
+
+  function card(repo,index) {
+    const accent = palette[index % palette.length];
+    const topics = (repo.topics || []).slice(0,3).map(topic =>
+      '<span class="repo-topic">' + escapeHTML(topic) + '</span>'
+    ).join('');
+    const description = repo.description
+      ? escapeHTML(repo.description)
+      : 'No description added yet. Open the repository to explore the project.';
+    const language = repo.language
+      ? '<span><i class="repo-language-dot" aria-hidden="true"></i>' + escapeHTML(repo.language) + '</span>'
+      : '';
+    const visibility = repo.private ? 'Private' : 'Public';
+    return '<article class="repo-card" style="--card-accent:' + accent + '">' +
+      '<a class="repo-card-link" href="' + escapeHTML(repo.html_url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + escapeHTML(repo.name) + ' on GitHub"></a>' +
+      '<div class="repo-card-top"><span class="repo-mark" aria-hidden="true">' + escapeHTML((repo.name || 'R').slice(0,1).toUpperCase()) + '</span><span class="repo-visibility">' + visibility + '</span></div>' +
+      '<a class="repo-name" href="' + escapeHTML(repo.html_url) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(repo.name) + '</a>' +
+      '<p class="repo-description' + (repo.description ? '' : ' is-empty') + '">' + description + '</p>' +
+      (topics ? '<div class="repo-topics">' + topics + '</div>' : '') +
+      '<div class="repo-meta">' + language + icon('★',compact(repo.stargazers_count)) + icon('⑂',compact(repo.forks_count)) +
+      (repo.license && repo.license.spdx_id ? '<span>' + escapeHTML(repo.license.spdx_id) + '</span>' : '') +
+      '</div><p class="repo-updated">' + dateLabel(repo.updated_at) + '</p></article>';
+  }
+
+  function render() {
+    const term = search.value.trim().toLowerCase();
+    const mode = sort.value;
+    const visible = repositories.filter(repo => {
+      const haystack = [repo.name,repo.description,repo.language,...(repo.topics || [])].join(' ').toLowerCase();
+      return haystack.includes(term);
+    });
+    visible.sort((a,b) => {
+      if (mode === 'stars') return (b.stargazers_count || 0) - (a.stargazers_count || 0);
+      if (mode === 'name') return a.name.localeCompare(b.name);
+      if (mode === 'created') return new Date(b.created_at) - new Date(a.created_at);
+      return new Date(b.updated_at) - new Date(a.updated_at);
+    });
+    count.textContent = visible.length + ' / ' + repositories.length + ' repositories';
+    if (!visible.length) {
+      grid.innerHTML = '<div class="repo-state">No repositories match that search. Try another name, language or topic.</div>';
+      return;
+    }
+    grid.innerHTML = visible.map(card).join('');
+  }
+
+  async function load() {
+    try {
+      const response = await fetch(API, {headers:{'Accept':'application/vnd.github+json'},cache:'no-store'});
+      if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status);
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error('Unexpected GitHub response');
+      repositories = data.filter(repo => repo && !repo.fork && !repo.private && repo.owner && repo.owner.login.toLowerCase() === 'kaelith69');
+      if (!repositories.length) {
+        grid.innerHTML = '<div class="repo-state">No public non-fork repositories were found.</div>';
+        count.textContent = '0 repositories';
+        return;
+      }
+      render();
+    } catch (error) {
+      console.error('Repository gallery failed to load:', error);
+      count.textContent = 'GitHub data unavailable';
+      grid.innerHTML = '<div class="repo-state">Could not load repositories right now. Please check your connection or visit <a href="https://github.com/Kaelith69?tab=repositories" target="_blank" rel="noopener noreferrer">GitHub repositories</a>.</div>';
+    }
+  }
+
+  search.addEventListener('input',render);
+  sort.addEventListener('change',render);
+  load();
+})();
+</script>
 
 <script src="assets/js/nav-indicator.js?v=20261204-liquid-glass"></script>
 </body>
