@@ -277,12 +277,13 @@ const scrollIndependence = await page.evaluate(async () => {
     const x1 = readX();
     return (x1 - x0) / ((t1 - t0) / 1000);
   };
+  const activeShowcaseScrollY = window.scrollY;
   const before = await measure();
   window.scrollTo(0, 180);
   await new Promise(resolveFrame => requestAnimationFrame(() => resolveFrame()));
   const during = await measure();
-  window.scrollTo(0, 0);
-  return { before, during, relativeDifference: Math.abs(during - before) / Math.max(1, Math.abs(before)) };
+  window.scrollTo(0, activeShowcaseScrollY);
+  return { before, during, activeShowcaseScrollY, relativeDifference: Math.abs(during - before) / Math.max(1, Math.abs(before)) };
 });
 assert.ok(scrollIndependence.before > 0 && scrollIndependence.during > 0,
   "Train continues moving before and during page scrolling");
