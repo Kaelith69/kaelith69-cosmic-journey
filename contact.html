@@ -30,10 +30,6 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 ::selection{background:var(--blue);color:var(--white)}
 .site-header{position:fixed;top:0;left:0;right:0;height:72px;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;z-index:1000}
 .wordmark{font:400 29px/.9 "Bangers","Impact","Arial Black",sans-serif;letter-spacing:.015em;color:#cfe0ff;-webkit-text-stroke:1.15px #03050f;paint-order:stroke fill;text-shadow:3px 3px 0 #3a63ff;transform:rotate(-1.5deg);transform-origin:left center;white-space:nowrap}
-.nav{display:flex;align-items:center;gap:clamp(20px,4vw,58px);font-size:12px;font-weight:700}
-.nav a{transition:color .2s}
-.nav a:hover{color:var(--cyan)}
-.nav .nav-contact{background:var(--navy);color:var(--white);padding:12px 16px;display:inline-flex;align-items:center;gap:9px}
 .hero{min-height:850px;height:100svh;max-height:1100px;position:relative;display:flex;align-items:center;padding:120px var(--gutter) 80px;overflow:hidden;isolation:isolate;background:var(--cobalt)}
 .hero::before{content:"";position:absolute;z-index:-2;width:min(69vw,920px);aspect-ratio:1;border-radius:50%;background:var(--blue);right:-17%;top:8%;clip-path:circle(50%); }
 .hero::after{content:"";position:absolute;z-index:-1;width:min(51vw,680px);aspect-ratio:1;border:2px solid var(--white);border-radius:50%;right:-7%;top:18%;box-shadow:0 0 0 22px transparent,0 0 0 24px rgba(23,23,23,.18);animation:orbit 70s linear infinite;pointer-events:none}
@@ -87,7 +83,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 .footer a:hover{color:var(--lime)}
 @keyframes orbit{to{transform:translateX(48%) rotate(360deg)}}
 @media(max-width:760px){
- .site-header{height:64px}.nav{gap:16px;font-size:11px}
+ .site-header{height:64px}
  .hero{min-height:760px;padding-top:110px}.hero::before{width:100vw;right:-45%;top:18%}.hero::after{width:70vw;right:-23%;top:23%}
  .hero h1{font-size:clamp(82px,20vw,150px)}.hero h1 span{margin-left:7vw}
  .hero-disc{width:34vw;right:8%;top:42%}.hero-bottom{align-items:flex-start;flex-direction:column;margin-top:60px}
@@ -100,7 +96,6 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 }
 @media(max-width:420px){
  .wordmark{font-size:23px}
- .nav{gap:12px}.nav a{font-size:10px}.nav .nav-contact{padding:10px}
  .hero{min-height:700px}.hero h1{font-size:20vw}.hero-bottom{margin-top:48px}
  .project h3{font-size:48px}.contact h2{font-size:19vw}
  .footer{align-items:flex-start;flex-direction:column}
@@ -112,8 +107,6 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 
 /* Layout, interaction and responsive refinements */
 .site-header{gap:24px}
-.nav a{min-height:44px;display:inline-flex;align-items:center}
-.nav .nav-contact{min-height:44px}
 .hero{min-height:780px}
 .hero-content{max-width:1440px;margin-inline:auto}
 .hero-bottom{width:min(100%,900px)}
@@ -137,17 +130,12 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 }
 @media(max-width:760px){
   .site-header{gap:12px}
-  .nav{gap:clamp(8px,2.5vw,16px)}
-  .nav .nav-contact{padding:10px 12px}
   .hero{min-height:760px}
   .hero-bottom{gap:20px}
   .project-arrow{width:44px;height:44px}
   .contact-links{gap:20px}
 }
 @media(max-width:420px){
-  .nav{gap:8px}
-  .nav .nav-contact{gap:6px;padding:9px}
-  .nav .nav-contact .icon{width:16px;height:16px}
   .hero{min-height:700px}
   .hero-bottom{margin-top:42px}
   .contact h2{margin-bottom:48px}
@@ -914,140 +902,13 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 
 
 /* iOS Liquid Glass navigation pill, adapted to the Cosmic Journey palette */
-.nav{
-  --ang:135deg;
-  --mx:28%;
-  --my:22%;
-  --spec:.55;
-  position:relative;
-  isolation:isolate;
-  display:inline-flex;
-  align-items:center;
-  gap:2px;
-  padding:6px;
-  border:0;
-  border-radius:999px;
-  color:var(--navy);
-  background:transparent;
-  box-shadow:
-    0 0 0 .5px rgba(255,255,255,.52),
-    0 1px 3px rgba(15,22,110,.10),
-    0 12px 26px -8px rgba(18,26,118,.28),
-    0 30px 54px -22px rgba(18,26,118,.26);
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
-  font-size:12px;
-  font-weight:700;
-  pointer-events:auto;
-  overflow:visible;
-}
-.nav__glass,
-.nav__tint,
-.nav__spec,
-.nav__rim{
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  pointer-events:none;
-}
-.nav__glass{
-  z-index:0;
-  -webkit-backdrop-filter:blur(18px) saturate(1.85) brightness(1.05);
-  backdrop-filter:blur(18px) saturate(1.85) brightness(1.05);
-}
-.nav__tint{
-  z-index:1;
-  background:linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(232,236,255,.52) 54%,rgba(208,214,248,.58) 100%);
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.92),inset 0 -1.5px 1.5px rgba(255,255,255,.34),inset 0 0 22px rgba(255,255,255,.28),inset -10px -12px 22px -14px rgba(48,58,185,.25);
-}
-.nav__spec{
-  z-index:2;
-  opacity:var(--spec);
-  background:radial-gradient(135px 58px at var(--mx) var(--my),rgba(255,255,255,.86),rgba(255,255,255,0) 70%);
-  mix-blend-mode:soft-light;
-}
-.nav__rim{
-  z-index:3;
-  padding:1.25px;
-  background:linear-gradient(var(--ang),rgba(255,255,255,.98) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.12) 64%,rgba(255,255,255,.78) 100%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-}
-.nav__pill{
-  position:absolute;
-  left:0;
-  top:6px;
-  width:40px;
-  height:42px;
-  border-radius:999px;
-  pointer-events:none;
-  z-index:4;
-  opacity:0;
-  transform:translate3d(0,0,0);
-  will-change:transform,width;
-  background:linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.50) 50%,rgba(236,240,255,.72) 100%);
-  box-shadow:inset 0 2px 1.5px rgba(255,255,255,.98),inset 0 -1.5px 2px rgba(255,255,255,.62),inset 0 0 16px rgba(255,255,255,.55),inset -6px -8px 14px -9px rgba(48,58,185,.22),0 1px 3px rgba(18,28,130,.16),0 7px 18px -5px rgba(20,32,140,.22);
-  transition:opacity .25s ease;
-}
-.nav__pill::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  background:radial-gradient(82% 68% at 50% 10%,rgba(255,255,255,.98),rgba(255,255,255,0) 72%);
-  pointer-events:none;
-}
-.nav__pill[data-ready]{opacity:1}
-.nav a{
-  position:relative;
-  z-index:5;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  height:42px;
-  padding:0 17px;
-  border-radius:999px;
-  color:rgba(10,11,20,.68);
-  background:transparent;
-  text-decoration:none;
-  white-space:nowrap;
-  transition:color .25s ease,transform .35s cubic-bezier(.22,1,.36,1);
-}
-.nav a:hover,.nav a[aria-current="page"]{color:#0a0b14}
-.nav a[aria-current="page"]{transform:scale(1.02)}
-.nav a:active{transform:scale(.985)}
-.nav a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.nav .nav-contact{
-  margin-left:2px;
-  color:#fff;
-  background:radial-gradient(120% 90% at 50% -30%,rgba(255,255,255,.42),rgba(255,255,255,0) 60%),linear-gradient(180deg,#4d66ff,#243dff 45%,#162ad9);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.54),inset 0 -3px 8px rgba(0,10,130,.4),inset 0 0 0 .5px rgba(255,255,255,.2),0 6px 14px -5px rgba(30,50,255,.55);
-}
-.nav .nav-contact:hover,.nav .nav-contact[aria-current="page"]{color:#fff}
-.nav-contact-icon{display:block;width:15px;height:15px;flex:none;transition:transform .35s cubic-bezier(.34,1.45,.5,1)}
-.nav .nav-contact:hover .nav-contact-icon{transform:translate(2px,-2px)}
 @media(max-width:760px){
-  .nav{gap:1px;padding:4px;font-size:11px}
-  .nav a{height:38px;padding:0 12px}
-  .nav__pill{top:4px;height:38px}
-  .nav .nav-contact{padding:0 13px}
 }
 @media(max-width:420px){
-  .nav{gap:0;padding:3px;font-size:10px}
-  .nav a{height:35px;padding:0 9px}
-  .nav__pill{top:3px;height:35px}
-  .nav .nav-contact{padding:0 10px;gap:5px}
-  .nav-contact-icon{width:12px;height:12px}
 }
 @media(prefers-reduced-transparency:reduce){
-  .nav__glass{backdrop-filter:none;-webkit-backdrop-filter:none}
-  .nav__tint{background:rgba(245,246,255,.96)}
-  .nav__pill{background:#fff}
 }
 @media(prefers-reduced-motion:reduce){
-  .nav a,.nav-contact-icon,.nav__pill{transition:none}
 }
 
 
@@ -1118,45 +979,7 @@ body{
 }
 .footer a{color:#F4F7FF}
 .footer a:hover{color:#D7FF32}
-.nav{
-  color:#F4F7FF;
-  box-shadow:0 0 0 1px rgba(49,92,255,.65),0 12px 30px rgba(0,0,0,.42);
-}
-.nav__glass{
-  -webkit-backdrop-filter:blur(18px) saturate(1.5);
-  backdrop-filter:blur(18px) saturate(1.5);
-}
-.nav__tint{
-  background:linear-gradient(180deg,rgba(16,39,80,.97),rgba(6,19,41,.97));
-  box-shadow:inset 0 1px 0 rgba(0,217,255,.28),inset 0 -1px 0 rgba(49,92,255,.38);
-}
-.nav__spec{
-  opacity:.34;
-  background:radial-gradient(135px 58px at var(--mx) var(--my),rgba(0,217,255,.5),transparent 70%);
-  mix-blend-mode:screen;
-}
-.nav__rim{
-  background:linear-gradient(var(--ang),rgba(0,217,255,.9),rgba(49,92,255,.16) 48%,rgba(255,54,138,.72));
-}
-.nav__pill{
-  background:linear-gradient(180deg,#17396C,#102750);
-  box-shadow:inset 0 1px 0 rgba(0,217,255,.42),inset 0 -1px 0 rgba(49,92,255,.52),0 5px 16px rgba(0,0,0,.35);
-}
-.nav__pill::before{
-  background:radial-gradient(82% 68% at 50% 10%,rgba(0,217,255,.24),transparent 72%);
-}
-.nav a{color:#DCE8FF}
-.nav a:hover,.nav a[aria-current="page"]{color:#FFFFFF}
-.nav .nav-contact{
-  color:#FFFFFF;
-  background:linear-gradient(145deg,#426BFF 0%,#244BFF 58%,#1735D9 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -3px 8px rgba(0,10,90,.42),0 6px 18px rgba(49,92,255,.38);
-}
-.nav .nav-contact:hover,.nav .nav-contact[aria-current="page"]{color:#FFFFFF}
-.nav a:focus-visible{outline-color:#00D9FF}
 @media(prefers-reduced-transparency:reduce){
-  .nav__tint{background:#102750}
-  .nav__pill{background:#17396C}
 }
 
 </style>
@@ -1164,6 +987,7 @@ body{
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 <link rel="expect" href="#contact" blocking="render">
+<link rel="stylesheet" href="assets/css/liquid-glass-nav.css?v=20261204-liquid-glass">
 </head><body>
 <header class="site-header">
 <a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
@@ -1194,6 +1018,6 @@ body{
 
 
 
-<script src="assets/js/nav-indicator.js?v=20261204-shared-nav"></script>
+<script src="assets/js/nav-indicator.js?v=20261204-liquid-glass"></script>
 
 </body></html>
