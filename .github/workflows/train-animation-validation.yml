@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - fix/train-animation-stability-20261203
   pull_request:
     branches:
       - main
@@ -42,8 +41,6 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-      - name: Install video encoder
-        run: npx playwright install ffmpeg
 
       - name: Run source and browser validation
         run: node tests/train-animation-stability.mjs
