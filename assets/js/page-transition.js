@@ -12,6 +12,10 @@
   let running = false;
   let progressFace = null;
 
+  const announcePageRevealed = () => {
+    window.dispatchEvent(new Event("kaelith:page-revealed"));
+  };
+
   const loader = document.createElement("div");
   loader.className = "cj-progress-loader";
   loader.setAttribute("aria-live", "polite");
@@ -64,6 +68,7 @@
       if (loader.isConnected) loader.remove();
       progressFace = null;
       mode = null;
+      announcePageRevealed();
     }, FADE_DURATION);
   };
 
@@ -78,7 +83,10 @@
 
   const start = (nextMode, nextDestination = null) => {
     mount();
-    if (!progressFace) return;
+    if (!progressFace) {
+      announcePageRevealed();
+      return;
+    }
 
     clearTimers();
     mode = nextMode;
@@ -141,7 +149,13 @@
   const skipEntryLoader = consumeNavigationSkip();
 
   window.addEventListener("pageshow", event => {
-    if (!event.persisted) return;
+    if (!event.persisted) {
+      // Internal navigation deliberately skips the entry loader. Reveal the
+      // page on its first frame so page animations can still synchronize.
+      if (skipEntryLoader) requestAnimationFrame(announcePageRevealed);
+      return;
+    }
+
     running = false;
     clearTimers();
     if (progressFace) progressFace.destroy();
@@ -151,6 +165,7 @@
     if (loader.isConnected) loader.remove();
     mode = null;
     destination = null;
+    requestAnimationFrame(announcePageRevealed);
   });
 
   if (!skipEntryLoader) {
