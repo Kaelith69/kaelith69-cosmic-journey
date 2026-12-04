@@ -72,10 +72,15 @@ try {
       wheelTransform:wheel?.getAttribute("transform"),
       hillsTransform:document.getElementById("hills")?.getAttribute("patternTransform"),
       ltsTransform:document.getElementById("lts")?.getAttribute("patternTransform"),
-      animationFramePending:!!window.__trainFrameObserved
+      trainRect:(()=>{const r=train.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}})(),
+      pageHeight:document.documentElement.scrollHeight,
+      maxScroll:document.documentElement.scrollHeight-innerHeight
     };
   });
   assert.ok(after.scrollY>0,"Test scrolled downward into the train section");
+  assert.ok(after.maxScroll>0,"Work page provides a real scroll range without an artificial long runway");
+  assert.ok(after.trainRect.width>1000&&after.trainRect.height>80,"Train artwork remains geometrically present after scrolling");
+  assert.ok(after.trainRect.top<900&&after.trainRect.bottom>0&&after.trainRect.left<1440&&after.trainRect.right>0,"Train artwork intersects the desktop viewport after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.wheelTransform&&after.wheelTransform!==initial.initialWheelTransform,"Train wheel animation starts after downward scroll: "+JSON.stringify(after));
   assert.ok(after.hillsTransform&&after.hillsTransform!==initial.initialPatternTransform,"Railway scenery begins moving after downward scroll: "+JSON.stringify(after));
   assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
