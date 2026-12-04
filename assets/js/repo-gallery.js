@@ -173,12 +173,15 @@
     const width = 512;
     const height = clamp(Math.round(width / ratio), 160, 512);
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    const specularCanvas = document.createElement('canvas');
+    canvas.width = specularCanvas.width = width;
+    canvas.height = specularCanvas.height = height;
     const context = canvas.getContext('2d', { alpha: false });
-    if (!context) return null;
+    const specularContext = specularCanvas.getContext('2d');
+    if (!context || !specularContext) return null;
 
     const image = context.createImageData(width, height);
+    const specularImage = specularContext.createImageData(width, height);
     const halfWidth = width / 2;
     const halfHeight = height / 2;
     const radius = 28;
@@ -205,23 +208,33 @@
         image.data[offset + 1] = Math.round(clamp(128 - dy * inverseDistance * bend, 0, 255));
         image.data[offset + 2] = 128;
         image.data[offset + 3] = 255;
+
+        /* A separate alpha height map feeds SVG specular lighting. */
+        specularImage.data[offset] = 255;
+        specularImage.data[offset + 1] = 255;
+        specularImage.data[offset + 2] = 255;
+        specularImage.data[offset + 3] = Math.round(intensity * 255);
       }
     }
 
     context.putImageData(image, 0, 0);
-    const uri = canvas.toDataURL('image/png');
-    canvas.width = 0;
-    canvas.height = 0;
-    return uri;
+    specularContext.putImageData(specularImage, 0, 0);
+    const result = {
+      displacement: canvas.toDataURL('image/png'),
+      specular: specularCanvas.toDataURL('image/png')
+    };
+    canvas.width = canvas.height = 0;
+    specularCanvas.width = specularCanvas.height = 0;
+    return result;
   }
 
   function createFilterHost() {
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
-    svg.setAttribute('width', '0');
-    svg.setAttribute('height', '0');
-    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+    svg.setAttribute('width', '1');
+    svg.setAttribute('height', '1');
+    svg.style.cssText = 'position:fixed;left:-2px;top:-2px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
 
     const defs = document.createElementNS(SVG_NS, 'defs');
     svg.appendChild(defs);
@@ -262,16 +275,20 @@
     filter.setAttribute('height', '1.24');
     filter.setAttribute('color-interpolation-filters', 'sRGB');
 
-    const image = document.createElementNS(SVG_NS, 'feImage');
-    image.setAttribute('x', '0');
-    image.setAttribute('y', '0');
-    image.setAttribute('width', '1');
-    image.setAttribute('height', '1');
-    image.setAttribute('preserveAspectRatio', 'none');
-    image.setAttribute('href', map);
-    image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', map);
-    image.setAttribute('result', 'repo-displacement-map');
+    const makeImage = (uri, result) => {
+      const image = document.createElementNS(SVG_NS, 'feImage');
+      image.setAttribute('x', '0');
+      image.setAttribute('y', '0');
+      image.setAttribute('width', '1');
+      image.setAttribute('height', '1');
+      image.setAttribute('preserveAspectRatio', 'none');
+      image.setAttribute('href', uri);
+      image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', uri);
+      image.setAttribute('result', result);
+      return image;
+    };
 
+    const displacementImage = makeImage(map.displacement, 'repo-displacement-map');
     const displacement = document.createElementNS(SVG_NS, 'feDisplacementMap');
     displacement.setAttribute('in', 'SourceGraphic');
     displacement.setAttribute('in2', 'repo-displacement-map');
@@ -280,7 +297,32 @@
     displacement.setAttribute('yChannelSelector', 'G');
     displacement.setAttribute('result', 'repo-refracted-surface');
 
-    filter.append(image, displacement);
+    const specularImage = makeImage(map.specular, 'repo-specular-height');
+    const specular = document.createElementNS(SVG_NS, 'feSpecularLighting');
+    specular.setAttribute('in', 'repo-specular-height');
+    specular.setAttribute('surfaceScale', '0.028');
+    specular.setAttribute('specularConstant', '0.68');
+    specular.setAttribute('specularExponent', '24');
+    specular.setAttribute('lighting-color', '#e8f3ff');
+    specular.setAttribute('result', 'repo-specular-light');
+    const light = document.createElementNS(SVG_NS, 'feDistantLight');
+    light.setAttribute('azimuth', '225');
+    light.setAttribute('elevation', '54');
+    specular.appendChild(light);
+
+    const specularEdge = document.createElementNS(SVG_NS, 'feComposite');
+    specularEdge.setAttribute('in', 'repo-specular-light');
+    specularEdge.setAttribute('in2', 'repo-specular-height');
+    specularEdge.setAttribute('operator', 'in');
+    specularEdge.setAttribute('result', 'repo-specular-edge');
+
+    const finish = document.createElementNS(SVG_NS, 'feBlend');
+    finish.setAttribute('in', 'repo-refracted-surface');
+    finish.setAttribute('in2', 'repo-specular-edge');
+    finish.setAttribute('mode', 'screen');
+    finish.setAttribute('result', 'repo-glass-finish');
+
+    filter.append(displacementImage, displacement, specularImage, specular, specularEdge, finish);
     filterDefs.appendChild(filter);
     filterCache.set(bucket, id);
     return id;
@@ -365,6 +407,10 @@
   sort.addEventListener('change', render);
   grid.addEventListener('pointermove', trackPointer, { passive: true });
   grid.addEventListener('pointerleave', resetPointer, { passive: true });
+  grid.addEventListener('pointerout', event => {
+    const cardElement = event.target.closest('[data-repo-card]');
+    if (cardElement && !cardElement.contains(event.relatedTarget)) resetPointer(event);
+  }, { passive: true });
   grid.addEventListener('pointerdown', event => {
     const cardElement = event.target.closest('[data-repo-card]');
     if (cardElement) cardElement.dataset.pressed = 'true';
