@@ -48,7 +48,7 @@ assert.doesNotMatch(html, /wagonLayer\.offsetLeft|wagonLayerRect|corridorRect/, 
 assert.match(html, /const centerX = rect\.left \+ rect\.width \/ 2 - rigRect\.left/, "wheel overlays use train-rig local horizontal coordinates");
 assert.match(html, /const centerY = rect\.top \+ rect\.height \/ 2 - rigRect\.top/, "wheel overlays use train-rig local vertical coordinates");
 assert.match(html, /wagonLayer\.style\.width\s*=/, "passenger wrapper receives the measured full train width");
-assert.doesNotMatch(html, /const locomotiveSvg\s*=/, "unused locomotive SVG reference is removed");
+assert.doesNotMatch(html, /const locomotiveSvg\s*=|const corridor = document\.querySelector\('\.corridor'\)/, "unused locomotive SVG and corridor references are removed");
 assert.doesNotMatch(trainSvg, /data-cx=|data-cy=/, "unused passenger wheel center metadata is removed");
 assert.doesNotMatch(html, /dataset\.cx|dataset\.cy/, "no dead wheel center metadata reads remain");
 assert.match(html, /const measurements = \[\]/, "wheel overlay geometry reads are collected before style writes");
@@ -214,6 +214,12 @@ const structure = await page.evaluate(() => {
     couplings: wagons.querySelectorAll(".repo-carriage-coupler").length,
     links: wagons.querySelectorAll("a[href^='https://github.com/']").length,
     locomotive: !!locomotive,
+    sharedMotion: {
+      train: document.getElementById("train-rig").style.transform,
+      locomotive: document.getElementById("train-locomotive-layer").style.transform,
+      wagons: document.getElementById("train-wagons-layer").style.transform,
+      wheelOverlay: document.querySelector(".train-wheel-overlay").style.transform
+    },
     firstCoach: units.length ? units[0].getAttribute("transform") : null,
     passengerWheelRotators: document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator").length,
     explicitlyPromotedPassengerWheels: [...document.querySelectorAll(".train-wheel-overlay .train-wheel-rotator")]
@@ -232,6 +238,16 @@ assert.equal(structure.passengerWheelRotators, 340, "Every passenger wheel has a
 assert.equal(structure.explicitlyPromotedPassengerWheels, 0,
   "Passenger wheels do not use explicit per wheel will-change promotion");
 assert.ok(structure.engineWheelSpinLayers >= 4, "Locomotive drive wheels have independent rotation layers");
+assert.match(structure.sharedMotion.train, /^translate3d\(/, "The train parent owns the motion transform");
+assert.deepEqual(
+  {
+    locomotive: structure.sharedMotion.locomotive,
+    wagons: structure.sharedMotion.wagons,
+    wheelOverlay: structure.sharedMotion.wheelOverlay
+  },
+  { locomotive: "", wagons: "", wheelOverlay: "" },
+  "Child layers do not receive independent train translations"
+);
 
 const wheelAlignment = await page.evaluate(() => {
   const overlays = [...document.querySelectorAll(".train-wheel-overlay-item")];
