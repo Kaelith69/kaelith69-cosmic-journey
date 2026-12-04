@@ -257,7 +257,7 @@ const measuredMotion = await page.evaluate(async () => {
   };
   return measure(1100);
 });
-assert.ok(measuredMotion.endX > measuredMotion.startX, "Train moves without any user scrolling");
+assert.ok(measuredMotion.endX > measuredMotion.startX, "Train continues moving autonomously after the entrance trigger");
 assert.ok(
   Math.abs(measuredMotion.velocity - expectedDesktopSpeed) / expectedDesktopSpeed < 0.04,
   "Measured train speed is constant and matches the configured velocity: " +
