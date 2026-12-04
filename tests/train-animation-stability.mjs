@@ -31,10 +31,14 @@ assert.equal(inlineScripts.length, 2, "The page retains its repository preview a
 const trainScript = inlineScripts.at(-1);
 
 assert.match(html, /\.train-motion-layer\s*\{[^}]*will-change:\s*transform/s, "One shared parent owns the compositor layer");
+assert.match(html, /\.runway\s*\{[^}]*height:\s*100svh/s, "Train runway is limited to one viewport");
+assert.match(html, /\.stage\s*\{[^}]*position:\s*relative/s, "Train stage remains in normal document flow");
+assert.doesNotMatch(html, /position:\s*sticky/, "No sticky stage creates a long scroll sequence");
 assert.match(html, /\.train-rig\s*\{[^}]*position:\s*absolute/s, "The train artwork is nested in the moving parent");
 assert.match(trainScript, /motionLayer\.appendChild\(trainRig\)/, "The complete train is nested in the animated parent");
 assert.match(trainScript, /trainRig\.appendChild\(wheelOverlay\)/, "Passenger wheel overlays share the train parent");
 assert.match(trainScript, /motionLayer\.animate\(/, "Train position is driven by native Web Animations API");
+assert.doesNotMatch(trainScript, /runway\.style\.height|syncRunwayLength|trainTravelDistance\s*\/\s*1\.5/, "Train animation does not generate artificial page height");
 assert.match(trainScript, /AUTO_CRUISE_SPEED\s*=\s*552/, "Train speed is a single fixed value");
 assert.match(trainScript, /easing:\s*'linear'/, "Train movement uses constant linear velocity");
 assert.match(trainScript, /duration:\s*motionDurationMs/, "Motion duration derives from distance and fixed velocity");
@@ -56,6 +60,7 @@ sourceChecks.push("Motion: one linear WAAPI translation, constant speed and no s
 sourceChecks.push("Wheel synchronization: compositor animations share the train timeline and only visible passenger wheels run");
 sourceChecks.push("Cleanup: obsolete scroll states, catch up logic, frame loop, wheel bounds and child motion layers are absent");
 sourceChecks.push("Sizing: desktop and mobile half scale rules are preserved");
+sourceChecks.push("Layout: one viewport train section with no artificial long scroll runway");
 
 // Keep the working locomotive artwork untouched.
 const baseHtml = execFileSync("git", ["show", "origin/main:work.html"], {
@@ -173,6 +178,10 @@ const runtimeInventory = await page.evaluate(() => {
     duration: timing.duration,
     endTransform: keyframes.at(-1).transform,
     trainWidth: train.getBoundingClientRect().width,
+    runwayHeight: document.getElementById("runway").getBoundingClientRect().height,
+    stagePosition: getComputedStyle(document.querySelector(".stage")).position,
+    pageHeight: document.documentElement.scrollHeight,
+    viewportHeight: innerHeight,
     trainX: matrix.m41,
     childTransforms: {
       locomotive: document.getElementById("train-locomotive-layer").style.transform,
@@ -187,6 +196,9 @@ assert.equal(runtimeInventory.couplings, 85, "Browser renders all couplings");
 assert.equal(runtimeInventory.links, 85, "All repository links are preserved");
 assert.equal(runtimeInventory.driveWheels, 6, "All six locomotive wheels are present");
 assert.equal(runtimeInventory.motionAnimationCount, 1, "Exactly one train movement animation runs");
+assert.ok(Math.abs(runtimeInventory.runwayHeight - runtimeInventory.viewportHeight) < 1, "Train runway occupies exactly one viewport");
+assert.equal(runtimeInventory.stagePosition, "relative", "Train stage is not sticky");
+assert.ok(runtimeInventory.pageHeight < runtimeInventory.viewportHeight * 2.2, "No artificial long scroll area is added");
 assert.equal(runtimeInventory.playState, "running", "Train motion starts automatically");
 assert.ok(runtimeInventory.startTime !== null, "Train animation has an anchored compositor start time");
 assert.ok(Number.isFinite(runtimeInventory.currentTime), "Train animation has a finite elapsed time");
