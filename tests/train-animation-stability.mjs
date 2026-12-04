@@ -144,6 +144,57 @@ assert.ok(deepLink.wheel&&Math.abs(Number(deepLink.wheel.match(/rotate\(([-\d.]+
 assert.deepEqual(deepLinkErrors,[],"Deep-link load has no uncaught browser errors");
 await deepLinkPage.close();
 
+/* Deterministic clock test: the full consist must clear the viewport, remain
+   hidden during the gap, then reappear from the right instead of teleporting
+   through the visible area. */
+const loopPage=await browser.newPage({viewport:{width:1440,height:900}});
+const loopErrors=[];
+loopPage.on("pageerror",e=>loopErrors.push(String(e)));
+await loopPage.addInitScript(()=>{
+  let now=0;
+  let callbacks=[];
+  Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
+  window.requestAnimationFrame=callback=>{callbacks.push(callback);return callbacks.length;};
+  window.cancelAnimationFrame=()=>{};
+  window.__advanceTrainClock=next=>{
+    now=next;
+    const pending=callbacks.splice(0,callbacks.length);
+    pending.forEach(callback=>callback(now));
+  };
+});
+await loopPage.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
+await loopPage.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
+await loopPage.evaluate(()=>{
+  document.documentElement.style.scrollBehavior="auto";
+  const section=document.getElementById("work");
+  window.scrollTo(0,Math.round(window.scrollY+section.getBoundingClientRect().top+12));
+  window.dispatchEvent(new Event("scroll"));
+  window.__advanceTrainClock(1);
+});
+await loopPage.evaluate(()=>window.__advanceTrainClock(49000));
+const exitedLoop=await loopPage.evaluate(()=>{
+  const svg=document.getElementById("s"),train=document.getElementById("train"),scroll=document.querySelector(".train-showcase .scroll");
+  const box=train.getBBox(),scale=Math.abs(svg.getScreenCTM().a),viewBox=svg.viewBox.baseVal;
+  const visibleLeft=viewBox.x+scroll.scrollLeft/scale;
+  const offset=Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]);
+  return {offset,trainRight:offset+box.x+box.width,visibleLeft};
+});
+assert.ok(exitedLoop.trainRight<exitedLoop.visibleLeft,"The last coach fully clears the viewport before the loop restarts: "+JSON.stringify(exitedLoop));
+await loopPage.evaluate(()=>window.__advanceTrainClock(50000));
+const reenteredLoop=await loopPage.evaluate(()=>{
+  const svg=document.getElementById("s"),train=document.getElementById("train"),scroll=document.querySelector(".train-showcase .scroll");
+  const box=train.getBBox(),scale=Math.abs(svg.getScreenCTM().a),viewBox=svg.viewBox.baseVal;
+  const visibleLeft=viewBox.x+scroll.scrollLeft/scale,visibleRight=visibleLeft+scroll.clientWidth/scale;
+  const offset=Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]);
+  return {offset,trainLeft:offset+box.x,visibleLeft,visibleRight};
+});
+assert.ok(reenteredLoop.trainLeft>reenteredLoop.visibleLeft&&reenteredLoop.trainLeft<reenteredLoop.visibleRight,"The locomotive re-enters from the right after the consist has completely exited: "+JSON.stringify(reenteredLoop));
+await loopPage.evaluate(()=>window.__advanceTrainClock(60000));
+const loopContinues=await loopPage.evaluate(()=>Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]));
+assert.ok(loopContinues<reenteredLoop.offset,"The restarted train continues moving forward rather than staying frozen: "+JSON.stringify({reenteredLoop,loopContinues}));
+assert.deepEqual(loopErrors,[],"Loop cycle has no uncaught browser JavaScript errors");
+await loopPage.close();
+
 const effectState=await page.evaluate(()=>({
   blur:document.getElementById("mbv")?.getAttribute("stdDeviation"),
   bodyTransforms:[...document.querySelectorAll("#train > .v > .bd")].map(g=>g.getAttribute("transform")),
