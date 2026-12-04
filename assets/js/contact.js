@@ -18,6 +18,7 @@
     return;
   }
 
+  document.documentElement.classList.add("contact-motion-ready");
   window.addEventListener("kaelith:page-revealed", reveal, { once: true });
   window.addEventListener("pageshow", () => requestAnimationFrame(reveal), { once: true });
 
