@@ -83,14 +83,14 @@ try {
       wheelTransform:wheel?.getAttribute("transform"),
       hillsTransform:document.getElementById("hills")?.getAttribute("patternTransform"),
       ltsTransform:document.getElementById("lts")?.getAttribute("patternTransform"),
-      trainRect:(()=>{const r=train.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}})(),
+      trainRect:(()=>{const r=document.getElementById("s").getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}})(),
       pageHeight:document.documentElement.scrollHeight,
       maxScroll:document.documentElement.scrollHeight-innerHeight
     };
   });
   assert.ok(after.scrollY>0,"Test scrolled downward into the train section");
   assert.ok(after.maxScroll>0,"Work page provides a real scroll range without an artificial long runway");
-  assert.ok(after.trainRect.width>8000&&after.trainRect.height>80,"Train artwork remains geometrically present after scrolling");
+  assert.ok(after.trainRect.width>8000&&after.trainRect.height>100,"Train SVG remains geometrically present after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.trainRect.top<900&&after.trainRect.bottom>0,"Train remains vertically visible after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.wheelTransform&&after.wheelTransform!==initial.initialWheelTransform,"Train wheel animation starts after downward scroll: "+JSON.stringify(after));
   assert.ok(after.hillsTransform&&after.hillsTransform!==initial.initialPatternTransform,"Railway scenery begins moving after downward scroll: "+JSON.stringify(after));
