@@ -185,11 +185,11 @@ async function validateScenario({ name, viewport, userAgent, forceSampled }) {
 
     if (forceSampled) {
       assert.equal(initial.mode, "sampled", name + ": non-Chromium mode uses the cross-browser optical sample");
-      assert.match(initial.sampleFilter, /url\\(/, name + ": sampled backdrop receives SVG refraction");
+      assert.ok(initial.sampleFilter.includes("url("), name + ": sampled backdrop receives SVG refraction");
     } else {
       assert.ok(
-        (initial.mode === "native" && /url\\(/.test(initial.backdropFilter)) ||
-        (initial.mode === "sampled" && /url\\(/.test(initial.sampleFilter)),
+        (initial.mode === "native" && initial.backdropFilter.includes("url(")) ||
+        (initial.mode === "sampled" && initial.sampleFilter.includes("url(")),
         name + ": a real displacement filter is active on the native backdrop or sampled scene"
       );
     }
