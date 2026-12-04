@@ -47,6 +47,12 @@ try {
   assert.deepEqual(await page.locator(".repo-file__name").allTextContents(), ["beta","alpha"]);
   assert.equal(await page.locator(".repo-folder__tab").count(), 2, "each project has a folder tab");
   assert.equal(await page.locator(".repo-file").count(), 2, "each project has a separate sliding file");
+  assert.equal(await page.locator(".repo-head").count(), 1, "original repository heading is preserved");
+  assert.equal(await page.locator(".repo-title").innerText(), "MY REPOS", "original heading copy is preserved");
+  const sectionBackground = await page.locator(".repo-showcase").evaluate(el => getComputedStyle(el).backgroundImage);
+  assert.ok(sectionBackground.includes("radial-gradient") && sectionBackground.includes("linear-gradient"), "original midnight blue section background is preserved");
+  const desktopFile = page.locator(".repo-file").first();
+  assert.ok(await desktopFile.evaluate(el => el.scrollHeight <= el.clientHeight + 1), "repository file content fits without vertical clipping");
 
   const firstFile = page.locator(".repo-file").first();
   const before = await firstFile.evaluate(el => getComputedStyle(el).transform);
@@ -70,9 +76,31 @@ try {
   assert.deepEqual(await page.locator(".repo-file__name").allTextContents(), ["beta"]);
   assert.deepEqual(errors, [], "no uncaught browser errors");
 
+  const mobile = await browser.newPage({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
+  await mobile.route("https://api.github.com/users/Kaelith69/repos*", route => route.fulfill({
+    status:200,
+    contentType:"application/json",
+    headers:{"access-control-allow-origin":"*"},
+    body:JSON.stringify(repositories)
+  }));
+  const mobileErrors = [];
+  mobile.on("pageerror", error => mobileErrors.push(String(error)));
+  await mobile.goto("http://127.0.0.1:"+server.address().port+"/work.html", {waitUntil:"domcontentloaded"});
+  await mobile.locator("#repo-grid").scrollIntoViewIfNeeded();
+  await mobile.waitForFunction(() => document.querySelectorAll("#repo-grid [data-repo-card]").length === 2);
+  const mobileFiles = mobile.locator(".repo-file");
+  assert.equal(await mobileFiles.count(), 2, "touch layout renders every repository file");
+  for (let i = 0; i < await mobileFiles.count(); i += 1) {
+    const file = mobileFiles.nth(i);
+    assert.ok(await file.evaluate(el => el.scrollHeight <= el.clientHeight + 1), "touch card "+i+" has no clipped content");
+    assert.ok(await file.isVisible(), "touch card "+i+" remains visible without hover");
+  }
+  assert.deepEqual(mobileErrors, [], "no uncaught mobile browser errors");
+  await mobile.close();
+
   console.log(JSON.stringify({
     result:"passed",
-    checks:["folder shape","hover slide","comic file details","public non-fork filtering","search","sorting"],
+    checks:["original midnight blue section styling","folder shape","desktop hover slide","touch layout and content visibility","no clipped card content","comic file details","public non-fork filtering","search","sorting"],
     repositories:2
   }, null, 2));
 } finally {
