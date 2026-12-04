@@ -95,7 +95,9 @@ try {
   await page.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
   const initial=await page.evaluate(()=>{
     const svg=document.getElementById("s"),train=document.getElementById("train"),section=document.getElementById("work");
-    const rect=svg.getBoundingClientRect(),box=train.getBBox(),mastPositions=[...document.querySelectorAll("#masts > use")].map(mast=>Number(mast.getAttribute("x")));
+    const rect=svg.getBoundingClientRect(),box=train.getBBox(),mastElements=[...document.querySelectorAll("#masts > use")];
+    const mastPositions=mastElements.map(mast=>Number(mast.getAttribute("x")));
+    const starPath=document.querySelector("#stars path")?.getAttribute("d")||"";
     return {
       svg:{width:rect.width,height:rect.height,display:getComputedStyle(svg).display,visibility:getComputedStyle(svg).visibility,opacity:getComputedStyle(svg).opacity},
       train:{vehicles:train.querySelectorAll(":scope > .v").length,coachBodies:train.querySelectorAll(":scope > .v > .bd").length,wheels:train.querySelectorAll(".w").length,bbox:{x:box.x,y:box.y,width:box.width,height:box.height}},
@@ -106,6 +108,9 @@ try {
       sparksShareMotionParent:document.getElementById("sk")?.parentElement?.id==="train-motion",
       initialPatternTransform:document.getElementById("hills")?.getAttribute("patternTransform"),
       mastPositions,
+      mastInstancesUseSharedSymbol:mastElements.every(mast=>mast.getAttribute("href")==="#ohe-mast-symbol"),
+      sharedMastGeometryNodes:document.getElementById("ohe-mast-symbol")?.querySelectorAll("*").length,
+      starSubpaths:(starPath.match(/M/g)||[]).length,
       mastLayerTransform:document.getElementById("masts")?.getAttribute("transform"),
       sparkPoolSize:document.getElementById("sk")?.childElementCount,
       domNodes:document.getElementsByTagName("*").length,
@@ -126,8 +131,11 @@ try {
   assert.equal(initial.mastPositions.length,22,"All 22 overhead masts use shared symbol instances");
   assert.equal(new Set(initial.mastPositions).size,22,"Overhead mast instances have distinct positions");
   assert.ok(initial.mastPositions.every(Number.isFinite),"All overhead mast instance coordinates are valid");
+  assert.equal(initial.mastInstancesUseSharedSymbol,true,"All mast instances reference the same SVG definition");
+  assert.ok(initial.sharedMastGeometryNodes>0&&initial.sharedMastGeometryNodes<30,"OHE path geometry is defined once rather than repeated 22 times");
   assert.equal(initial.mastNodes,22,"Shared mast instances use only 22 live scene nodes");
   assert.equal(initial.starNodes,1,"The 650 stars share one compound SVG path");
+  assert.equal(initial.starSubpaths,650,"The compound path preserves all 650 star positions");
   assert.equal(initial.domNodes<4000,true,"The consolidated scene stays below 4,000 DOM nodes: "+initial.domNodes);
   assert.equal(initial.trainNodes<3100,true,"Compound coach artwork reduces train DOM nodes below 3,100: "+initial.trainNodes);
   assert.equal(initial.mastLayerTransform,"translate(-80.0 0)","All overhead masts share one initial parent offset");
@@ -288,6 +296,19 @@ assert.ok(reenteredLoop.trainLeft>reenteredLoop.visibleLeft&&reenteredLoop.train
 await loopPage.evaluate(time=>window.__advanceTrainClock(time),loopTiming.reentryMs+1000);
 const loopContinues=await loopPage.evaluate(()=>Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]));
 assert.ok(loopContinues<reenteredLoop.offset,"The restarted train continues moving forward rather than staying frozen: "+JSON.stringify({reenteredLoop,loopContinues}));
+/* Advance in small steps through the complete consist. Every offscreen coach
+   and wheel must receive its current transform when its position enters view. */
+const lastCoachMotion=await loopPage.evaluate(async start=>{
+  for(let time=start;time<=start+26000;time+=250)window.__advanceTrainClock(time);
+  const lastCoach=document.querySelector("#train > .v:last-child");
+  return {
+    bodyTransform:lastCoach.querySelector(".bd")?.getAttribute("transform"),
+    wheelTransforms:[...lastCoach.querySelectorAll(".w")].map(wheel=>wheel.getAttribute("transform"))
+  };
+},loopTiming.reentryMs+1000);
+assert.ok(lastCoachMotion.bodyTransform,"The final coach receives suspension updates when it reaches the viewport");
+assert.equal(lastCoachMotion.wheelTransforms.length,4,"Final coach retains all four wheel groups");
+assert.ok(lastCoachMotion.wheelTransforms.every(Boolean),"Final coach wheel transforms are populated when it passes the viewport");
 assert.deepEqual(loopErrors,[],"Loop cycle has no uncaught browser JavaScript errors");
 await loopPage.close();
 
