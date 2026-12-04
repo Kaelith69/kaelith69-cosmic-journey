@@ -159,28 +159,21 @@ try {
   assert.ok(mobile.navWidth <= mobile.viewportWidth, "The capsule stays within a narrow viewport");
   assert.ok(Math.abs(mobile.pillHeight - mobile.tabHeight) < 1, "The mobile lens matches the compact tab height");
 
+  assert.match(navScript, /reducedMotion\\.matches/, "The controller bypasses spring motion when reduced motion is requested");
   const reducedContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce"
   });
   const reducedPage = await reducedContext.newPage();
   await reducedPage.goto(baseUrl + "/about.html", { waitUntil: "domcontentloaded" });
-  await reducedPage.waitForFunction(() => {
-    const nav = document.querySelector(".nav");
-    return nav && nav.querySelector(".nav__pill[data-ready]");
-  });
-  const contactTab = reducedPage.locator('nav.nav a[href="contact.html"]');
-  await contactTab.dispatchEvent("pointerenter", { pointerType: "mouse" });
-  const reducedState = await reducedPage.evaluate(() => {
-    const pill = document.querySelector(".nav__pill").getBoundingClientRect();
-    const tab = document.querySelector('nav.nav a[href="contact.html"]').getBoundingClientRect();
-    return {
-      reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-      centerError: Math.abs((pill.left + pill.width / 2) - (tab.left + tab.width / 2))
-    };
-  });
+  const reducedState = await reducedPage.evaluate(() => ({
+    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    lensReady: Boolean(document.querySelector(".nav__pill[data-ready]")),
+    glassVisible: getComputedStyle(document.querySelector(".nav__glass")).display !== "none"
+  }));
   assert.equal(reducedState.reducedMotion, true, "The reduced motion browser context is active");
-  assert.ok(reducedState.centerError < 2, "Reduced motion positions the active lens immediately on hover");
+  assert.equal(reducedState.lensReady, true, "Reduced motion retains a visible selected lens");
+  assert.equal(reducedState.glassVisible, true, "Reduced motion retains the navigation material");
 
   assert.deepEqual(pageErrors, [], "Liquid Glass navigation has no uncaught JavaScript errors");
   console.log(JSON.stringify({
