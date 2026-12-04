@@ -56,12 +56,15 @@ const pageErrors=[];
 const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
 page.on("pageerror",e=>pageErrors.push(String(e)));
 await page.addInitScript(()=>{
-  let enabled=false,last=null,writes=0;
+  let enabled=false,last=null,writes=0,wheelWrites=0,coachWrites=0,otherWrites=0;
   const intervals=[],longTasks=[];
   const nativeSetAttribute=Element.prototype.setAttribute;
   Element.prototype.setAttribute=function(name,value){
     if(enabled){
       writes++;
+      if(name==="transform"&&this.classList?.contains("w"))wheelWrites++;
+      else if(name==="transform"&&this.classList?.contains("bd"))coachWrites++;
+      else otherWrites++;
       if(this.id==="train-motion"&&name==="transform"){
         const timestamp=performance.now();
         if(last!==null)intervals.push(timestamp-last);
@@ -75,11 +78,11 @@ await page.addInitScript(()=>{
       .observe({type:"longtask",buffered:true});
   }catch{}
   window.__frameDiagnostics={
-    begin(){enabled=true;last=null;writes=0;intervals.length=0;longTasks.length=0;},
+    begin(){enabled=true;last=null;writes=0;wheelWrites=0;coachWrites=0;otherWrites=0;intervals.length=0;longTasks.length=0;},
     read(){
       const sorted=[...intervals].sort((a,b)=>a-b);
       const percentile=p=>sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))]:0;
-      return {frames:intervals.length,meanMs:intervals.length?intervals.reduce((a,b)=>a+b,0)/intervals.length:0,p50Ms:percentile(.5),p95Ms:percentile(.95),maxMs:sorted.at(-1)||0,over16_7ms:intervals.filter(x=>x>16.7).length,over20ms:intervals.filter(x=>x>20).length,over33ms:intervals.filter(x=>x>33).length,attributeWrites:writes,writesPerFrame:intervals.length?writes/intervals.length:0,longTasksMs:longTasks};
+      return {frames:intervals.length,meanMs:intervals.length?intervals.reduce((a,b)=>a+b,0)/intervals.length:0,p50Ms:percentile(.5),p95Ms:percentile(.95),maxMs:sorted.at(-1)||0,over16_7ms:intervals.filter(x=>x>16.7).length,over20ms:intervals.filter(x=>x>20).length,over33ms:intervals.filter(x=>x>33).length,attributeWrites:writes,writesPerFrame:intervals.length?writes/intervals.length:0,wheelWrites,wheelWritesPerFrame:intervals.length?wheelWrites/intervals.length:0,coachWrites,coachWritesPerFrame:intervals.length?coachWrites/intervals.length:0,otherWrites,otherWritesPerFrame:intervals.length?otherWrites/intervals.length:0,longTasksMs:longTasks};
     }
   };
 });
@@ -100,7 +103,12 @@ try {
       initialPatternTransform:document.getElementById("hills")?.getAttribute("patternTransform"),
       mastTransforms,
       mastLayerTransform:document.getElementById("masts")?.getAttribute("transform"),
-      sparkPoolSize:document.getElementById("sk")?.childElementCount
+      sparkPoolSize:document.getElementById("sk")?.childElementCount,
+      domNodes:document.getElementsByTagName("*").length,
+      svgNodes:document.getElementById("s")?.querySelectorAll("*").length,
+      trainNodes:train.querySelectorAll("*").length,
+      mastNodes:document.getElementById("masts")?.querySelectorAll("*").length,
+      starNodes:document.getElementById("stars")?.childElementCount
     };
   });
   assert.ok(initial.svg.width>=8800&&initial.svg.height>0,"Train SVG keeps its wide horizontally scrollable canvas: "+JSON.stringify(initial));
