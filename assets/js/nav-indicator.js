@@ -467,6 +467,7 @@
     targetWidth = destination.width;
     accumulator = 0;
     lastFrameTime = 0;
+    refractionFrame = 0;
     renderFluid();
   };
 
