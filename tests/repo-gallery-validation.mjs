@@ -55,17 +55,19 @@ try {
   assert.ok(await desktopFile.evaluate(el => el.scrollHeight <= el.clientHeight + 1), "repository file content fits without vertical clipping");
 
   const firstFile = page.locator(".repo-file").first();
+  const details = await firstFile.locator(".repo-file__details").innerText();
+  for (const token of ["★","⑂","◉","!"]) assert.ok(details.includes(token), "file includes "+token+" statistic");
+  const alphaFile = page.locator(".repo-file").nth(1);
+  const alphaDescription = await alphaFile.locator(".repo-file__description").textContent();
+  const alphaTopics = await alphaFile.locator(".repo-file__topics").textContent();
+  assert.ok(alphaDescription.includes("JavaScript experiment"));
+  assert.ok(alphaTopics.includes("experiment"));
+
   const before = await firstFile.evaluate(el => getComputedStyle(el).transform);
   await firstFile.hover();
   await page.waitForTimeout(350);
   const after = await firstFile.evaluate(el => getComputedStyle(el).transform);
   assert.notEqual(after, before, "file slides out of folder on hover");
-
-  const details = await firstFile.locator(".repo-file__details").innerText();
-  for (const token of ["★","⑂","◉","!"]) assert.ok(details.includes(token), "file includes "+token+" statistic");
-  const alphaFile = page.locator(".repo-file").nth(1);
-  assert.ok(await alphaFile.locator(".repo-file__description").innerText().includes("JavaScript experiment"));
-  assert.ok(await alphaFile.locator(".repo-file__topics").innerText().includes("experiment"));
 
   await page.locator("#repo-sort").selectOption("name");
   assert.deepEqual(await page.locator(".repo-file__name").allTextContents(), ["alpha","beta"]);
