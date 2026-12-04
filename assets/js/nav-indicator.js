@@ -163,7 +163,10 @@
   let initialized = false;
 
   const activeTab = () =>
-    hoverTab || tabs.find(tab => tab.hasAttribute("aria-current")) || tabs[0];
+    hoverTab ||
+    tabs.find(tab => tab === document.activeElement) ||
+    tabs.find(tab => tab.hasAttribute("aria-current")) ||
+    tabs[0];
 
   const applyPill = () => {
     pill.style.width = Math.max(1, width).toFixed(2) + "px";
@@ -247,10 +250,13 @@
       measure();
     });
 
-    tab.addEventListener("focus", () => {
-      hoverTab = tab;
-      measure();
-    });
+  });
+
+  nav.addEventListener("focusin", event => {
+    const focusedTab = tabs.find(tab => tab === event.target);
+    if (!focusedTab) return;
+    hoverTab = focusedTab;
+    measure();
   });
 
   nav.addEventListener("pointerleave", () => {
