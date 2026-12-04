@@ -442,7 +442,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <path id="catenary" d="M-190,-140H17310" stroke="#d9b98a" stroke-width="1.1"/>
 
       <!-- Track & Ballast -->
-      <g id="track-textures">
+      <g>
         <rect id="trkBl" x="-190" y="2.8" width="17500" height="22" fill="url(#bl)"/>
         <rect id="trkSl" x="-190" y="3" width="17500" height="6.5" fill="url(#sl)"/>
         <rect id="trkJt" x="-190" y="0" width="17500" height="7" fill="url(#jt)"/>
@@ -908,7 +908,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       const phase = oldPhase > oldLoop.travelDistance
         ? travelDistance + gapProgress * gapDistance
         : Math.max(0, Math.min(travelDistance, startOffset - oldOffset));
-      trainDistanceOrigin = G - phase;
+      trainDistanceOrigin = phase - G;
     }
     return trainLoop;
   }
@@ -995,7 +995,8 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden)pauseAnimation();else resumeAnimation();
 });
 function frame(ts){
- if(!running||document.hidden)return;
+ if(document.hidden){pauseAnimation();return;}
+ if(!running)return;
  const elapsed=Math.max(0,(ts-startTime)/1000),dt=lastFrame?Math.max(0,(ts-lastFrame)/1000):0;
  lastFrame=ts;
  const progress=Math.min(1,elapsed/ACCELERATION_SECONDS);
