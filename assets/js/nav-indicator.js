@@ -187,7 +187,7 @@
   const bulkModulus = 2200;
   const equationOfStateGamma = 7;
   const dynamicViscosity = 34;
-  const surfaceTension = 850;
+  const surfaceTension = 50;
   const airDrag = .16;
   const fixedStep = 1 / 240;
   const maxSubsteps = 8;
@@ -268,7 +268,7 @@
     return q > 0 ? poly6Coefficient * q * q * q : 0;
   };
 
-  const calculateDensity = grid => {
+  const calculateDensity = (grid, calibrate = false) => {
     let maximumDensity = 0;
     for (let i = 0; i < particles.length; i++) {
       const pi = particles[i];
@@ -283,7 +283,7 @@
       pi.density = Math.max(density, 1e-6);
       maximumDensity = Math.max(maximumDensity, pi.density);
     }
-    if (!initialized) restDensity = Math.max(maximumDensity, 1e-6);
+    if (calibrate || !initialized) restDensity = Math.max(maximumDensity, 1e-6);
   };
 
   const calculateForces = (grid, actuatorX, actuatorY) => {
@@ -451,7 +451,7 @@
     }
 
     const grid = buildGrid();
-    calculateDensity(grid);
+    calculateDensity(grid, true);
     initialized = true;
     targetWidth = destination.width;
     accumulator = 0;
@@ -527,7 +527,6 @@
         const specular = Math.pow(diffuse, 18) * .62;
         const fresnel = Math.pow(1 - Math.min(1, Math.abs(ny)), 2) * .42;
         const vertical = y / renderHeight;
-        const mix = smoothstep(.05, .92, vertical);
         const top = [150, 197, 255];
         const bottom = [14, 43, 111];
         const mid = [53, 112, 207];
@@ -536,7 +535,7 @@
         const to = vertical < .52 ? mid : bottom;
         for (let channel = 0; channel < 3; channel++) {
           const base = from[channel] + (to[channel] - from[channel]) * blend;
-          const lit = base + specular * 255 + fresnel * 92 + (1 - mix) * 8;
+          const lit = base + specular * 255 + fresnel * 92;
           pixels[index + channel] = clamp(Math.round(lit), 0, 255);
         }
         pixels[index + 3] = Math.round(coverage * 246);
