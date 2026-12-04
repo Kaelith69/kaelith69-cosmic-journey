@@ -87,7 +87,7 @@ try {
   const sceneryOffset=Number(after.hillsTransform.slice(10,-1));
   assert.ok(Math.abs(wheelDegrees)>90,"Train gains visible wheel rotation immediately after scroll: "+JSON.stringify({wheelDegrees,after}));
   assert.ok(sceneryOffset>0.5,"Scenery displacement is visibly nonzero during initial acceleration: "+JSON.stringify({sceneryOffset,after}));
-  assert.match(html,/const speedKmh=TOP_SPEED_KMH\\*progress;/,"Train uses a constant linear acceleration ramp");
+  assert.match(html,/const speedKmh=TOP_SPEED_KMH\*progress;/,"Train uses a constant linear acceleration ramp");
   assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
   await page.screenshot({path:resolve(artifacts,"train-visible-desktop.png"),fullPage:false});
   await page.setViewportSize({width:390,height:844});
