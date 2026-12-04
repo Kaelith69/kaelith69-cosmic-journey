@@ -458,7 +458,7 @@
         startLoading();
       }
     }, { rootMargin: '0px', threshold: 0 });
-    galleryObserver.observe(section);
+    galleryObserver.observe(grid);
   } else {
     startLoading();
   }
