@@ -157,26 +157,19 @@
   let target = null;
   let x = 0;
   let width = 0;
-  let velocityX = 0;
-  let velocityWidth = 0;
+  let filteredVelocityX = 0;
   let animationFrame = 0;
   let lastFrameTime = 0;
   let initialized = false;
   let baseWidth = 1;
 
-  // A critically damped spring gives the pill a fluid arrival without a
-  // synthetic bounce. The closed-form solution is refresh-rate independent
-  // and carries velocity forward whenever the destination changes.
-  const springOmega = 15.5;
-  const springAxis = (value, velocity, destination, dt) => {
-    const displacement = value - destination;
-    const coupledVelocity = velocity + springOmega * displacement;
-    const decay = Math.exp(-springOmega * dt);
-    return {
-      value: destination + (displacement + coupledVelocity * dt) * decay,
-      velocity: (velocity - springOmega * coupledVelocity * dt) * decay
-    };
-  };
+  // Viscous fluid tracking. Exponential drag replaces spring force entirely.
+  // The surface stretches along its direction of travel and relaxes through
+  // surface tension as its momentum dissipates.
+  const fluidResponse = .082;
+  const velocitySmoothing = .16;
+  const maxStretch = 19;
+  const maxVerticalCompression = .045;
 
   const activeTab = () =>
     focusTab ||
@@ -185,62 +178,65 @@
     tabs[0];
 
   const applyPill = () => {
-    const scaleX = baseWidth > 0 ? Math.max(.01, width / baseWidth) : 1;
-    pill.style.transform =
-      "translate3d(" + x.toFixed(3) + "px,0,0) scaleX(" + scaleX.toFixed(5) + ")";
+    const direction = Math.sign(filteredVelocityX);
+    const stretch = clamp(Math.abs(filteredVelocityX) * .026, 0, maxStretch);
+    const verticalCompression = clamp(Math.abs(filteredVelocityX) * .000065, 0, maxVerticalCompression);
+    const visualX = x - (direction < 0 ? stretch : 0);
+    const visualWidth = Math.max(1, width + stretch);
+    const scaleX = baseWidth > 0 ? visualWidth / baseWidth : 1;
+    const scaleY = 1 - verticalCompression;
+
+    pill.style.transform = "translate3d(" + visualX.toFixed(3) + "px,0,0) scale(" + scaleX.toFixed(5) + "," + scaleY.toFixed(5) + ")";
+    pill.style.setProperty("--liquid-leading-radius", direction < 0 ? "32%" : "50%");
+    pill.style.setProperty("--liquid-trailing-radius", direction > 0 ? "32%" : "50%");
     pill.setAttribute("data-ready", "");
   };
 
-  const stopSpring = () => {
+  const stopFluid = () => {
     if (animationFrame) cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     lastFrameTime = 0;
   };
 
-  const springFrame = timestamp => {
+  const fluidFrame = timestamp => {
     animationFrame = 0;
     if (!target) return;
 
-    const elapsed = lastFrameTime
-      ? Math.max(0, (timestamp - lastFrameTime) / 1000)
-      : 1 / 60;
+    const elapsed = lastFrameTime ? Math.max(0, (timestamp - lastFrameTime) / 1000) : 1 / 60;
     lastFrameTime = timestamp;
 
-    // A long pause means the browser or tab was suspended. Avoid simulating
-    // the missing frames as one large jump.
     if (elapsed > .12) {
       x = target.x;
       width = target.width;
-      velocityX = 0;
-      velocityWidth = 0;
+      filteredVelocityX = 0;
       applyPill();
       lastFrameTime = 0;
       return;
     }
 
-    const dt = elapsed;
-    const nextX = springAxis(x, velocityX, target.x, dt);
-    const nextWidth = springAxis(width, velocityWidth, target.width, dt);
-    x = nextX.value;
-    velocityX = nextX.velocity;
-    width = nextWidth.value;
-    velocityWidth = nextWidth.velocity;
+    const alpha = 1 - Math.exp(-elapsed / fluidResponse);
+    const previousX = x;
+    const previousWidth = width;
+    x += (target.x - x) * alpha;
+    width += (target.width - width) * alpha;
+
+    const instantaneousVelocityX = elapsed > 0 ? (x - previousX) / elapsed : 0;
+    const velocityAlpha = 1 - Math.exp(-elapsed / velocitySmoothing);
+    filteredVelocityX += (instantaneousVelocityX - filteredVelocityX) * velocityAlpha;
     applyPill();
 
     if (
-      Math.abs(target.x - x) > .08 ||
-      Math.abs(target.width - width) > .08 ||
-      Math.abs(velocityX) > .35 ||
-      Math.abs(velocityWidth) > .35
+      Math.abs(target.x - x) > .035 ||
+      Math.abs(target.width - width) > .035 ||
+      Math.abs(filteredVelocityX) > .5
     ) {
-      animationFrame = requestAnimationFrame(springFrame);
+      animationFrame = requestAnimationFrame(fluidFrame);
       return;
     }
 
     x = target.x;
     width = target.width;
-    velocityX = 0;
-    velocityWidth = 0;
+    filteredVelocityX = 0;
     lastFrameTime = 0;
     applyPill();
   };
@@ -265,7 +261,7 @@
     }
 
     if (!initialized || instant || reducedMotion.matches) {
-      stopSpring();
+      stopFluid();
       x = target.x;
       width = target.width;
       velocityX = 0;
@@ -275,7 +271,7 @@
       return;
     }
 
-    if (!animationFrame) animationFrame = requestAnimationFrame(springFrame);
+    if (!animationFrame) animationFrame = requestAnimationFrame(fluidFrame);
   };
 
   tabs.forEach(tab => {
@@ -319,7 +315,7 @@
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      stopSpring();
+      stopFluid();
       return;
     }
     measure(true);
