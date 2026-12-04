@@ -155,21 +155,43 @@
   let hoverTab = null;
   let focusTab = null;
   let target = null;
-  let x = 0;
-  let width = 0;
-  let filteredVelocityX = 0;
   let animationFrame = 0;
   let lastFrameTime = 0;
+  let accumulator = 0;
   let initialized = false;
-  let baseWidth = 1;
+  let particles = [];
+  let restDensity = 1;
+  let targetWidth = 1;
+  let canvas = null;
+  let context = null;
+  let fieldCanvas = null;
+  let fieldContext = null;
+  let blurCanvas = null;
+  let blurContext = null;
+  let renderWidth = 0;
+  let renderHeight = 0;
+  let renderScale = 1;
 
-  // Viscous fluid tracking. Exponential drag replaces spring force entirely.
-  // The surface stretches along its direction of travel and relaxes through
-  // surface tension as its momentum dissipates.
-  const fluidResponse = .082;
-  const velocitySmoothing = .16;
-  const maxStretch = 19;
-  const maxVerticalCompression = .045;
+  // 2D weakly-compressible SPH solver.
+  // Particle forces follow the Navier-Stokes momentum equation:
+  // pressure, viscous stress and a free-surface surface-tension term.
+  // Fixed substeps keep the integration stable across display refresh rates.
+  const particleSpacing = 4.8;
+  const smoothingLength = 10.4;
+  const smoothingLength2 = smoothingLength * smoothingLength;
+  const particleMass = particleSpacing * particleSpacing;
+  const poly6Coefficient = 4 / (Math.PI * Math.pow(smoothingLength, 8));
+  const gradientCoefficient = -24 / (Math.PI * Math.pow(smoothingLength, 8));
+  const laplacianCoefficient = 48 / (Math.PI * Math.pow(smoothingLength, 8));
+  const viscosityCoefficient = 40 / (Math.PI * Math.pow(smoothingLength, 5));
+  const bulkModulus = 2200;
+  const equationOfStateGamma = 7;
+  const dynamicViscosity = 34;
+  const surfaceTension = 850;
+  const airDrag = .16;
+  const fixedStep = 1 / 240;
+  const maxSubsteps = 8;
+  const maxParticleSpeed = 1100;
 
   const activeTab = () =>
     focusTab ||
@@ -177,99 +199,422 @@
     tabs.find(tab => tab.hasAttribute("aria-current")) ||
     tabs[0];
 
-  const applyPill = () => {
-    const direction = Math.sign(filteredVelocityX);
-    const stretch = clamp(Math.abs(filteredVelocityX) * .026, 0, maxStretch);
-    const verticalCompression = clamp(Math.abs(filteredVelocityX) * .000065, 0, maxVerticalCompression);
-    const visualX = x - (direction < 0 ? stretch : 0);
-    const visualWidth = Math.max(1, width + stretch);
-    const scaleX = baseWidth > 0 ? visualWidth / baseWidth : 1;
-    const scaleY = 1 - verticalCompression;
-
-    pill.style.transform = "translate3d(" + visualX.toFixed(3) + "px,0,0) scale(" + scaleX.toFixed(5) + "," + scaleY.toFixed(5) + ")";
-    pill.style.setProperty("--liquid-leading-radius", direction < 0 ? "32%" : "50%");
-    pill.style.setProperty("--liquid-trailing-radius", direction > 0 ? "32%" : "50%");
-    pill.setAttribute("data-ready", "");
-  };
-
   const stopFluid = () => {
     if (animationFrame) cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     lastFrameTime = 0;
+    accumulator = 0;
+  };
+
+  const createCanvas = () => {
+    if (canvas) return;
+    canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none";
+    pill.appendChild(canvas);
+    context = canvas.getContext("2d", { alpha: true, desynchronized: true });
+    fieldCanvas = document.createElement("canvas");
+    fieldContext = fieldCanvas.getContext("2d", { alpha: true });
+    blurCanvas = document.createElement("canvas");
+    blurContext = blurCanvas.getContext("2d", { alpha: true, willReadFrequently: true });
+    pill.style.cssText += ";top:0;left:0;width:100%;height:100%;border:0;border-radius:0;background:none;box-shadow:none;opacity:1;transform:none;overflow:visible";
+    pill.setAttribute("data-ready", "");
+    resizeRenderer();
+  };
+
+  const resizeRenderer = () => {
+    if (!canvas || !context) return;
+    const rect = nav.getBoundingClientRect();
+    renderScale = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderWidth = Math.max(1, Math.round(rect.width * renderScale));
+    renderHeight = Math.max(1, Math.round(rect.height * renderScale));
+    canvas.width = renderWidth;
+    canvas.height = renderHeight;
+    fieldCanvas.width = renderWidth;
+    fieldCanvas.height = renderHeight;
+    blurCanvas.width = renderWidth;
+    blurCanvas.height = renderHeight;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+  };
+
+  const buildGrid = () => {
+    const grid = new Map();
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const gx = Math.floor(p.x / smoothingLength);
+      const gy = Math.floor(p.y / smoothingLength);
+      const key = gx + ":" + gy;
+      let bucket = grid.get(key);
+      if (!bucket) grid.set(key, bucket = []);
+      bucket.push(i);
+    }
+    return grid;
+  };
+
+  const visitNeighbours = (grid, particle, callback) => {
+    const gx = Math.floor(particle.x / smoothingLength);
+    const gy = Math.floor(particle.y / smoothingLength);
+    for (let oy = -1; oy <= 1; oy++) {
+      for (let ox = -1; ox <= 1; ox++) {
+        const bucket = grid.get((gx + ox) + ":" + (gy + oy));
+        if (!bucket) continue;
+        for (let k = 0; k < bucket.length; k++) callback(bucket[k]);
+      }
+    }
+  };
+
+  const kernel = r2 => {
+    const q = smoothingLength2 - r2;
+    return q > 0 ? poly6Coefficient * q * q * q : 0;
+  };
+
+  const calculateDensity = grid => {
+    let maximumDensity = 0;
+    for (let i = 0; i < particles.length; i++) {
+      const pi = particles[i];
+      let density = 0;
+      visitNeighbours(grid, pi, j => {
+        const pj = particles[j];
+        const dx = pi.x - pj.x;
+        const dy = pi.y - pj.y;
+        const r2 = dx * dx + dy * dy;
+        if (r2 < smoothingLength2) density += particleMass * kernel(r2);
+      });
+      pi.density = Math.max(density, 1e-6);
+      maximumDensity = Math.max(maximumDensity, pi.density);
+    }
+    if (!initialized) restDensity = Math.max(maximumDensity, 1e-6);
+  };
+
+  const calculateForces = (grid, actuatorX, actuatorY) => {
+    const count = particles.length;
+    let centerX = 0;
+    let centerY = 0;
+    let meanVx = 0;
+    let meanVy = 0;
+
+    for (let i = 0; i < count; i++) {
+      const p = particles[i];
+      centerX += p.x;
+      centerY += p.y;
+      meanVx += p.vx;
+      meanVy += p.vy;
+    }
+    centerX /= count;
+    centerY /= count;
+    meanVx /= count;
+    meanVy /= count;
+
+    // A damped external actuator moves the fluid's centre of mass.
+    // It does not prescribe the surface shape or individual particle paths.
+    let desiredVx = clamp((actuatorX - centerX) * 3.8, -720, 720);
+    let desiredVy = clamp((actuatorY - centerY) * 3.8, -420, 420);
+    let driveX = clamp((desiredVx - meanVx) * 13, -9000, 9000);
+    let driveY = clamp((desiredVy - meanVy) * 13, -6000, 6000);
+
+    for (let i = 0; i < count; i++) {
+      const pi = particles[i];
+      const rhoI = pi.density;
+      const ratio = Math.min(1.65, rhoI / restDensity);
+      pi.pressure = ratio > 1
+        ? bulkModulus * (Math.pow(ratio, equationOfStateGamma) - 1)
+        : 0;
+      let ax = driveX;
+      let ay = driveY;
+      let gradX = 0;
+      let gradY = 0;
+      let lapColor = 0;
+
+      visitNeighbours(grid, pi, j => {
+        if (j === i) return;
+        const pj = particles[j];
+        const dx = pi.x - pj.x;
+        const dy = pi.y - pj.y;
+        const r2 = dx * dx + dy * dy;
+        if (r2 >= smoothingLength2 || r2 < 1e-8) return;
+
+        const r = Math.sqrt(r2);
+        const q = smoothingLength2 - r2;
+        const gradScale = gradientCoefficient * q * q;
+        const gradXij = gradScale * dx;
+        const gradYij = gradScale * dy;
+        const rhoJ = Math.max(pj.density, 1e-6);
+        const pressureScale = -particleMass *
+          (pi.pressure + pj.pressure) /
+          (2 * rhoI * rhoJ);
+
+        ax += pressureScale * gradXij;
+        ay += pressureScale * gradYij;
+
+        const viscLap = viscosityCoefficient * (smoothingLength - r);
+        const viscScale = dynamicViscosity * particleMass * viscLap / rhoJ;
+        ax += viscScale * (pj.vx - pi.vx);
+        ay += viscScale * (pj.vy - pi.vy);
+
+        const colorMass = particleMass / rhoJ;
+        gradX += colorMass * gradXij;
+        gradY += colorMass * gradYij;
+        const lapKernel = laplacianCoefficient * q * (3 * r2 - smoothingLength2);
+        lapColor += colorMass * lapKernel;
+      });
+
+      const gradMagnitude = Math.hypot(gradX, gradY);
+      if (gradMagnitude > .0008) {
+        // Curvature of the smoothed particle colour field:
+        // kappa = -Laplacian(c) / |gradient(c)|.
+        const curvature = -lapColor / gradMagnitude;
+        const surfaceScale = surfaceTension * curvature / rhoI;
+        ax += surfaceScale * gradX;
+        ay += surfaceScale * gradY;
+      }
+
+      ax -= airDrag * pi.vx;
+      ay -= airDrag * pi.vy;
+      pi.ax = ax;
+      pi.ay = ay;
+    }
+  };
+
+  const integrateFluid = dt => {
+    const grid = buildGrid();
+    calculateDensity(grid);
+    const navWidth = nav.clientWidth;
+    const navHeight = nav.clientHeight;
+    const centerX = target ? target.x + target.width * .5 : navWidth * .5;
+    const centerY = navHeight * .5;
+    calculateForces(grid, centerX, centerY);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.vx += p.ax * dt;
+      p.vy += p.ay * dt;
+      const speed = Math.hypot(p.vx, p.vy);
+      if (speed > maxParticleSpeed) {
+        const scale = maxParticleSpeed / speed;
+        p.vx *= scale;
+        p.vy *= scale;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      // Solid nav boundaries with low restitution and tangential friction.
+      if (p.x < 2) { p.x = 2; p.vx = Math.abs(p.vx) * .22; p.vy *= .985; }
+      if (p.x > navWidth - 2) { p.x = navWidth - 2; p.vx = -Math.abs(p.vx) * .22; p.vy *= .985; }
+      if (p.y < 2) { p.y = 2; p.vy = Math.abs(p.vy) * .22; p.vx *= .985; }
+      if (p.y > navHeight - 2) { p.y = navHeight - 2; p.vy = -Math.abs(p.vy) * .22; p.vx *= .985; }
+    }
+  };
+
+  const seedFluid = destination => {
+    particles = [];
+    const height = nav.clientHeight;
+    const radius = Math.max(9, height * .5 - 3);
+    const halfWidth = Math.max(radius, destination.width * .5 - 2);
+    const halfStraight = Math.max(0, halfWidth - radius);
+    const centerX = destination.x + destination.width * .5;
+    const centerY = height * .5;
+    const spacing = particleSpacing;
+    const startX = -halfWidth;
+    const endX = halfWidth;
+    const startY = -radius;
+    const endY = radius;
+
+    for (let row = 0, y = startY; y <= endY; row++, y += spacing) {
+      const offset = row % 2 ? spacing * .5 : 0;
+      for (let x = startX + offset; x <= endX; x += spacing) {
+        const nearestX = clamp(x, -halfStraight, halfStraight);
+        const dx = x - nearestX;
+        if (dx * dx + y * y > radius * radius) continue;
+        particles.push({
+          x: centerX + x,
+          y: centerY + y,
+          vx: 0,
+          vy: 0,
+          ax: 0,
+          ay: 0,
+          density: 0,
+          pressure: 0
+        });
+      }
+    }
+
+    if (particles.length < 18) {
+      for (let row = -2; row <= 2; row++) {
+        for (let col = -4; col <= 4; col++) {
+          particles.push({
+            x: centerX + col * spacing,
+            y: centerY + row * spacing,
+            vx: 0, vy: 0, ax: 0, ay: 0, density: 0, pressure: 0
+          });
+        }
+      }
+    }
+
+    const grid = buildGrid();
+    calculateDensity(grid);
+    initialized = true;
+    targetWidth = destination.width;
+    accumulator = 0;
+    lastFrameTime = 0;
+    renderFluid();
+  };
+
+  const resizeFluidToTarget = destination => {
+    if (!particles.length || targetWidth <= 0) {
+      seedFluid(destination);
+      return;
+    }
+    const ratio = clamp(destination.width / targetWidth, .78, 1.28);
+    if (Math.abs(ratio - 1) > .015) {
+      let cx = 0;
+      let cy = 0;
+      for (const p of particles) { cx += p.x; cy += p.y; }
+      cx /= particles.length;
+      cy /= particles.length;
+      // A width change is an imposed boundary deformation. The inverse
+      // vertical strain preserves the 2D particle area before fluid relaxation.
+      for (const p of particles) {
+        p.x = cx + (p.x - cx) * ratio;
+        p.y = cy + (p.y - cy) / ratio;
+        p.vx *= ratio;
+        p.vy /= ratio;
+      }
+    }
+    targetWidth = destination.width;
+  };
+
+  const renderFluid = () => {
+    if (!context || !particles.length || !renderWidth || !renderHeight) return;
+    const scale = renderScale;
+    fieldContext.clearRect(0, 0, renderWidth, renderHeight);
+    fieldContext.globalCompositeOperation = "lighter";
+    fieldContext.fillStyle = "rgba(255,255,255,.16)";
+    const blobRadius = smoothingLength * .57 * scale;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      fieldContext.beginPath();
+      fieldContext.arc(p.x * scale, p.y * scale, blobRadius, 0, Math.PI * 2);
+      fieldContext.fill();
+    }
+
+    blurContext.clearRect(0, 0, renderWidth, renderHeight);
+    blurContext.filter = "blur(" + (2.4 * scale).toFixed(2) + "px)";
+    blurContext.drawImage(fieldCanvas, 0, 0);
+    blurContext.filter = "none";
+
+    const field = blurContext.getImageData(0, 0, renderWidth, renderHeight);
+    const source = field.data;
+    const output = context.createImageData(renderWidth, renderHeight);
+    const pixels = output.data;
+    const threshold = 62;
+    const lightX = -.42;
+    const lightY = -.91;
+
+    for (let y = 1; y < renderHeight - 1; y++) {
+      const row = y * renderWidth;
+      for (let x = 1; x < renderWidth - 1; x++) {
+        const index = (row + x) * 4;
+        const alpha = source[index + 3];
+        if (alpha <= threshold) continue;
+        const t = clamp((alpha - threshold) / 62, 0, 1);
+        const coverage = t * t * (3 - 2 * t);
+        const nxRaw = source[index + 3 + 4] - source[index + 3 - 4];
+        const nyRaw = source[index + renderWidth * 4 + 3] - source[index - renderWidth * 4 + 3];
+        const normalLength = Math.hypot(nxRaw, nyRaw) || 1;
+        const nx = -nxRaw / normalLength;
+        const ny = -nyRaw / normalLength;
+        const diffuse = Math.max(0, nx * lightX + ny * lightY);
+        const specular = Math.pow(diffuse, 18) * .62;
+        const fresnel = Math.pow(1 - Math.min(1, Math.abs(ny)), 2) * .42;
+        const vertical = y / renderHeight;
+        const mix = smoothstep(.05, .92, vertical);
+        const top = [150, 197, 255];
+        const bottom = [14, 43, 111];
+        const mid = [53, 112, 207];
+        const blend = vertical < .52 ? smoothstep(0, .52, vertical) : smoothstep(.52, 1, vertical);
+        const from = vertical < .52 ? top : mid;
+        const to = vertical < .52 ? mid : bottom;
+        for (let channel = 0; channel < 3; channel++) {
+          const base = from[channel] + (to[channel] - from[channel]) * blend;
+          const lit = base + specular * 255 + fresnel * 92 + (1 - mix) * 8;
+          pixels[index + channel] = clamp(Math.round(lit), 0, 255);
+        }
+        pixels[index + 3] = Math.round(coverage * 246);
+      }
+    }
+    context.clearRect(0, 0, renderWidth, renderHeight);
+    context.putImageData(output, 0, 0);
+
+    // Fine inner caustic and a restrained top-edge glint.
+    context.globalCompositeOperation = "source-atop";
+    const sheen = context.createLinearGradient(0, 0, 0, renderHeight);
+    sheen.addColorStop(0, "rgba(255,255,255,.28)");
+    sheen.addColorStop(.22, "rgba(220,238,255,.08)");
+    sheen.addColorStop(.62, "rgba(50,116,220,0)");
+    sheen.addColorStop(1, "rgba(1,14,53,.16)");
+    context.fillStyle = sheen;
+    context.fillRect(0, 0, renderWidth, renderHeight);
+    context.globalCompositeOperation = "source-over";
   };
 
   const fluidFrame = timestamp => {
     animationFrame = 0;
-    if (!target) return;
-
-    const elapsed = lastFrameTime ? Math.max(0, (timestamp - lastFrameTime) / 1000) : 1 / 60;
+    if (!target || reducedMotion.matches || document.hidden) return;
+    const elapsed = lastFrameTime
+      ? clamp((timestamp - lastFrameTime) / 1000, 0, .05)
+      : 1 / 60;
     lastFrameTime = timestamp;
-
-    if (elapsed > .12) {
-      x = target.x;
-      width = target.width;
-      filteredVelocityX = 0;
-      applyPill();
-      lastFrameTime = 0;
-      return;
+    accumulator += elapsed;
+    let steps = 0;
+    while (accumulator >= fixedStep && steps < maxSubsteps) {
+      integrateFluid(fixedStep);
+      accumulator -= fixedStep;
+      steps++;
     }
+    if (steps === maxSubsteps) accumulator = Math.min(accumulator, fixedStep);
+    renderFluid();
 
-    const alpha = 1 - Math.exp(-elapsed / fluidResponse);
-    const previousX = x;
-    const previousWidth = width;
-    x += (target.x - x) * alpha;
-    width += (target.width - width) * alpha;
+    let cx = 0;
+    let cy = 0;
+    let meanSpeed = 0;
+    for (const p of particles) {
+      cx += p.x;
+      cy += p.y;
+      meanSpeed += Math.hypot(p.vx, p.vy);
+    }
+    cx /= particles.length;
+    cy /= particles.length;
+    meanSpeed /= particles.length;
+    const destinationX = target.x + target.width * .5;
+    const destinationY = nav.clientHeight * .5;
 
-    const instantaneousVelocityX = elapsed > 0 ? (x - previousX) / elapsed : 0;
-    const velocityAlpha = 1 - Math.exp(-elapsed / velocitySmoothing);
-    filteredVelocityX += (instantaneousVelocityX - filteredVelocityX) * velocityAlpha;
-    applyPill();
-
-    if (
-      Math.abs(target.x - x) > .035 ||
-      Math.abs(target.width - width) > .035 ||
-      Math.abs(filteredVelocityX) > .5
-    ) {
+    if (Math.hypot(destinationX - cx, destinationY - cy) > .28 || meanSpeed > .8) {
       animationFrame = requestAnimationFrame(fluidFrame);
-      return;
+    } else {
+      lastFrameTime = 0;
+      accumulator = 0;
     }
-
-    x = target.x;
-    width = target.width;
-    filteredVelocityX = 0;
-    lastFrameTime = 0;
-    applyPill();
   };
 
   const measure = (instant = false, focusedTab = null) => {
     const item = focusedTab || activeTab();
     if (!item) return;
-
     const navRect = nav.getBoundingClientRect();
     const tabRect = item.getBoundingClientRect();
-    target = {
+    const nextTarget = {
       x: tabRect.left - navRect.left - nav.clientLeft,
       width: tabRect.width
     };
+    const changedWidth = target && Math.abs(target.width - nextTarget.width) > .5;
+    target = nextTarget;
 
-    // Width is changed only when the destination changes. The visible width
-    // itself is animated with scaleX, keeping every animation frame on the
-    // compositor friendly transform path.
-    if (Math.abs(baseWidth - target.width) > .01) {
-      baseWidth = target.width;
-      pill.style.width = baseWidth.toFixed(3) + "px";
-    }
-
-    if (!initialized || instant || reducedMotion.matches) {
+    createCanvas();
+    if (instant || !initialized || reducedMotion.matches) {
       stopFluid();
-      x = target.x;
-      width = target.width;
-      filteredVelocityX = 0;
-      initialized = true;
-      applyPill();
+      seedFluid(target);
       return;
     }
-
+    if (changedWidth) resizeFluidToTarget(target);
     if (!animationFrame) animationFrame = requestAnimationFrame(fluidFrame);
   };
 
@@ -347,17 +692,20 @@
   }, { passive: true });
 
   window.addEventListener("resize", () => {
+    resizeRenderer();
     measure(true);
     bakeRefractionMap();
   }, { passive: true });
 
   window.addEventListener("pageshow", () => {
+    resizeRenderer();
     measure(true);
     bakeRefractionMap();
   });
 
   if (window.ResizeObserver) {
     const observer = new ResizeObserver(() => {
+      resizeRenderer();
       measure(true);
       bakeRefractionMap();
     });
@@ -378,6 +726,7 @@
     reducedMotion.addListener(onMotionPreferenceChange);
   }
 
+  createCanvas();
   measure(true);
   bakeRefractionMap();
 })();
