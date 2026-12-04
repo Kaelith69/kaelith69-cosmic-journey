@@ -57,9 +57,12 @@ try {
 
   const details = await firstFile.locator(".repo-file__details").innerText();
   for (const token of ["★","⑂","◉","!"]) assert.ok(details.includes(token), "file includes "+token+" statistic");
-  assert.ok(await firstFile.locator(".repo-file__description").innerText().includes("JavaScript experiment"));
-  assert.ok(await firstFile.locator(".repo-file__topics").innerText().includes("experiment"));
+  const alphaFile = page.locator(".repo-file").filter({ hasText: "alpha" });
+  assert.ok(await alphaFile.locator(".repo-file__description").innerText().includes("JavaScript experiment"));
+  assert.ok(await alphaFile.locator(".repo-file__topics").innerText().includes("experiment"));
 
+  await page.locator("#repo-sort").selectOption("name");
+  assert.deepEqual(await page.locator(".repo-file__name").allTextContents(), ["alpha","beta"]);
   await page.locator("#repo-sort").selectOption("stars");
   assert.deepEqual(await page.locator(".repo-file__name").allTextContents(), ["beta","alpha"]);
   await page.locator("#repo-search").fill("TypeScript");
