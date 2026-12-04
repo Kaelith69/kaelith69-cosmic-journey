@@ -159,7 +159,7 @@ try {
   assert.ok(mobile.navWidth <= mobile.viewportWidth, "The capsule stays within a narrow viewport");
   assert.ok(Math.abs(mobile.pillHeight - mobile.tabHeight) < 1, "The mobile lens matches the compact tab height");
 
-  assert.match(navScript, /reducedMotion\\.matches/, "The controller bypasses spring motion when reduced motion is requested");
+  assert.ok(navScript.includes("reducedMotion.matches"), "The controller bypasses spring motion when reduced motion is requested");
   const reducedContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce"
