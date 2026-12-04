@@ -230,7 +230,20 @@ const afterResizeOffset=await loopPage.evaluate(()=>{
   return Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]);
 });
 assert.ok(Math.abs(afterResizeOffset-beforeResizeOffset)<.02,"Resizing preserves the train's current position without a jump: "+JSON.stringify({beforeResizeOffset,afterResizeOffset}));
-await loopPage.evaluate(()=>window.__advanceTrainClock(49000));
+const loopTiming=await loopPage.evaluate(()=>{
+  const svg=document.getElementById("s"),train=document.getElementById("train"),scroll=document.querySelector(".train-showcase .scroll");
+  const box=train.getBBox(),scale=Math.abs(svg.getScreenCTM().a),viewBox=svg.viewBox.baseVal;
+  const visibleLeft=viewBox.x+scroll.scrollLeft/scale,visibleRight=visibleLeft+scroll.clientWidth/scale;
+  const startOffset=visibleRight-box.x;
+  const exitOffset=visibleLeft-box.x-box.width-40;
+  const travelDistance=startOffset-exitOffset;
+  const gapDistance=Math.max(650,Math.min(1400,(scroll.clientWidth/scale)*.22));
+  const secondsForDistance=distance=>Math.sqrt(distance*2*72*3.6/(15*250));
+  const exitDistance=travelDistance+gapDistance*.5-startOffset;
+  const reentryDistance=exitDistance+gapDistance*.5+120;
+  return {exitMs:secondsForDistance(exitDistance)*1000,reentryMs:secondsForDistance(reentryDistance)*1000};
+});
+await loopPage.evaluate(time=>window.__advanceTrainClock(time),loopTiming.exitMs);
 const exitedLoop=await loopPage.evaluate(()=>{
   const svg=document.getElementById("s"),train=document.getElementById("train"),scroll=document.querySelector(".train-showcase .scroll");
   const box=train.getBBox(),scale=Math.abs(svg.getScreenCTM().a),viewBox=svg.viewBox.baseVal;
@@ -239,7 +252,7 @@ const exitedLoop=await loopPage.evaluate(()=>{
   return {offset,trainRight:offset+box.x+box.width,visibleLeft};
 });
 assert.ok(exitedLoop.trainRight<exitedLoop.visibleLeft,"The last coach fully clears the viewport before the loop restarts: "+JSON.stringify(exitedLoop));
-await loopPage.evaluate(()=>window.__advanceTrainClock(50000));
+await loopPage.evaluate(time=>window.__advanceTrainClock(time),loopTiming.reentryMs);
 const reenteredLoop=await loopPage.evaluate(()=>{
   const svg=document.getElementById("s"),train=document.getElementById("train"),scroll=document.querySelector(".train-showcase .scroll");
   const box=train.getBBox(),scale=Math.abs(svg.getScreenCTM().a),viewBox=svg.viewBox.baseVal;
@@ -248,7 +261,7 @@ const reenteredLoop=await loopPage.evaluate(()=>{
   return {offset,trainLeft:offset+box.x,visibleLeft,visibleRight};
 });
 assert.ok(reenteredLoop.trainLeft>reenteredLoop.visibleLeft&&reenteredLoop.trainLeft<reenteredLoop.visibleRight,"The locomotive re-enters from the right after the consist has completely exited: "+JSON.stringify(reenteredLoop));
-await loopPage.evaluate(()=>window.__advanceTrainClock(60000));
+await loopPage.evaluate(time=>window.__advanceTrainClock(time),loopTiming.reentryMs+1000);
 const loopContinues=await loopPage.evaluate(()=>Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]));
 assert.ok(loopContinues<reenteredLoop.offset,"The restarted train continues moving forward rather than staying frozen: "+JSON.stringify({reenteredLoop,loopContinues}));
 assert.deepEqual(loopErrors,[],"Loop cycle has no uncaught browser JavaScript errors");
