@@ -95,7 +95,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap">
 <link rel="expect" href="#work-intro" blocking="render">
 <link rel="stylesheet" href="assets/css/liquid-glass-nav.css?v=20261204-liquid-glass">
-<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261204-comic-folders-v2">
+<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261204-midnight-comic-cards-v3">
 </head>
 <body>
 <header class="site-header">
@@ -112,27 +112,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </section>
 
 <section class="repo-showcase" id="repositories" aria-labelledby="repo-title">
-  <div class="repo-inner">
-    <header class="repo-heading">
-      <div>
-        <p class="repo-eyebrow">GITHUB / PUBLIC PROJECTS</p>
-        <h2 id="repo-title">OPEN <span>SOURCE</span></h2>
-      </div>
-      <p class="repo-intro-copy">A live index of my public repositories and experiments. Forks are excluded.</p>
-    </header>
-    <div class="repo-toolbar">
-      <input class="repo-search" id="repo-search" type="search" placeholder="Search repositories" aria-label="Search repositories">
-      <select class="repo-sort" id="repo-sort" aria-label="Sort repositories">
-        <option value="updated">Recently updated</option>
-        <option value="stars">Most stars</option>
-        <option value="name">Name A to Z</option>
-        <option value="created">Newest first</option>
-      </select>
-      <span class="repo-count" id="repo-count" aria-live="polite">Loading repositories</span>
+  <div class="repo-head">
+    <div>
+      <p class="repo-kicker">THE OPEN SOURCE CONSTELLATION</p>
+      <h2 class="repo-title" id="repo-title">MY <span>REPOS</span></h2>
     </div>
-    <div class="repo-grid" id="repo-grid" aria-live="polite">
-      <div class="repo-state">Fetching public repositories from GitHub...</div>
-    </div>
+    <p class="repo-summary">A live constellation of things I build, break, learn and ship. Every tile leads straight to its GitHub home.</p>
+  </div>
+  <div class="repo-toolbar">
+    <input class="repo-search" id="repo-search" type="search" placeholder="Search projects, languages or topics..." aria-label="Search repositories">
+    <select class="repo-sort" id="repo-sort" aria-label="Sort repositories">
+      <option value="updated">Recently updated</option>
+      <option value="stars">Most stars</option>
+      <option value="name">Name A to Z</option>
+      <option value="created">Newest created</option>
+    </select>
+    <span class="repo-count" id="repo-count" aria-live="polite">Loading repositories...</span>
+  </div>
+  <div class="repo-grid" id="repo-grid" aria-live="polite">
+    <div class="repo-state" id="repo-state">Fetching the latest public repositories from GitHub...</div>
   </div>
 </section>
 
