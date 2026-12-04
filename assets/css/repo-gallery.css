@@ -1,46 +1,46 @@
-/* Original midnight blue repository section styling. Comic styling is limited to repository cards. */
-.repo-showcase{--rg-ink:#f3f5ff;--rg-muted:#bdc9e5;position:relative;isolation:isolate;padding:clamp(76px,9vw,132px) var(--gutter);overflow:hidden;background:radial-gradient(ellipse at 12% 8%,rgba(36,91,255,.25),transparent 42%),radial-gradient(ellipse at 92% 75%,rgba(255,61,134,.16),transparent 38%),linear-gradient(145deg,#08152f 0%,#0a1b39 52%,#071329 100%);color:var(--rg-ink)}
+/* Midnight blue repository gallery. Comic folder geometry and hard shadows remain, while every surface stays in the deep navy palette. */
+.repo-showcase{--rg-ink:#f4f8ff;--rg-muted:#b8c9e8;position:relative;isolation:isolate;padding:clamp(76px,9vw,132px) var(--gutter);overflow:hidden;background:radial-gradient(ellipse at 12% 8%,#102f68 0%,transparent 43%),radial-gradient(ellipse at 92% 75%,#101f4c 0%,transparent 40%),linear-gradient(145deg,#040b1c 0%,#07152f 52%,#030918 100%);color:var(--rg-ink)}
 .repo-showcase::before,.repo-showcase::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
-.repo-showcase::before{width:390px;height:390px;left:-190px;top:16%;background:radial-gradient(circle,rgba(65,128,255,.2),transparent 70%)}
-.repo-showcase::after{width:440px;height:440px;right:-230px;bottom:0;background:radial-gradient(circle,rgba(255,82,153,.16),transparent 70%)}
+.repo-showcase::before{width:390px;height:390px;left:-190px;top:16%;background:radial-gradient(circle,#123b83 0%,transparent 70%)}
+.repo-showcase::after{width:440px;height:440px;right:-230px;bottom:0;background:radial-gradient(circle,#10265b 0%,transparent 70%)}
 .repo-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 30px}
-.repo-kicker{margin:0 0 12px;color:#a9c5ff;font:700 14px/1 "Comic Neue",cursive;letter-spacing:.12em;text-transform:uppercase;text-shadow:2px 2px 0 #142b68}
-.repo-title{margin:0;font:400 clamp(54px,9vw,112px)/.84 "Bangers","Impact",sans-serif;letter-spacing:.025em;color:#fff;text-transform:uppercase;-webkit-text-stroke:1.2px #071329;paint-order:stroke fill;text-shadow:4px 4px 0 #245bff,7px 7px 0 #020817}
-.repo-title span{color:#ff693d}
-.repo-summary{max-width:360px;margin:0;color:var(--rg-muted);font:700 16px/1.5 "Comic Neue",cursive;text-shadow:2px 2px 0 #020817}
+.repo-kicker{margin:0 0 12px;color:#55aaff;font:700 14px/1 "Comic Neue",cursive;letter-spacing:.12em;text-transform:uppercase;text-shadow:2px 2px 0 #020817}
+.repo-title{margin:0;font:400 clamp(54px,9vw,112px)/.84 "Bangers","Impact",sans-serif;letter-spacing:.025em;color:#f4f8ff;text-transform:uppercase;-webkit-text-stroke:1.2px #020817;paint-order:stroke fill;text-shadow:4px 4px 0 #1458cf,7px 7px 0 #020817}
+.repo-title span{color:#00c8ff}
+.repo-summary{max-width:360px;margin:0;color:#b8c9e8;font:700 16px/1.5 "Comic Neue",cursive;text-shadow:2px 2px 0 #020817}
 .repo-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 22px}
-.repo-search{flex:1 1 230px;min-width:0;min-height:48px;padding:12px 17px;border:1px solid rgba(190,215,255,.35);border-radius:16px;background:rgba(180,210,255,.09);color:#fff;font:700 15px "Comic Neue",cursive;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 22px rgba(0,0,0,.2);backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%)}
-.repo-search::placeholder{color:#b7c7e8}
-.repo-sort{min-height:48px;padding:10px 14px;border:1px solid rgba(190,215,255,.35);border-radius:16px;background:rgba(180,210,255,.09);color:#fff;font:700 14px "Comic Neue",cursive;backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%)}
-.repo-sort option{background:#0a1730;color:#fff}
-.repo-count{margin-left:auto;color:#cbd8f3;font:700 14px "Comic Neue",cursive;text-shadow:2px 2px 0 #020817}
+.repo-search{flex:1 1 230px;min-width:0;min-height:48px;padding:12px 17px;border:2px solid #214b8c;border-radius:12px;background:#081a38;color:#f4f8ff;font:700 15px "Comic Neue",cursive;box-shadow:4px 4px 0 #020817}
+.repo-search::placeholder{color:#829dc8}
+.repo-search:focus-visible,.repo-sort:focus-visible{outline:3px solid #00c8ff;outline-offset:3px}
+.repo-sort{min-height:48px;padding:10px 14px;border:2px solid #214b8c;border-radius:12px;background:#081a38;color:#f4f8ff;font:700 14px "Comic Neue",cursive;box-shadow:4px 4px 0 #020817}
+.repo-sort option{background:#07152f;color:#f4f8ff}
+.repo-count{margin-left:auto;color:#9db9e8;font:700 14px "Comic Neue",cursive;text-shadow:2px 2px 0 #020817}
 .repo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));align-items:stretch;gap:34px 24px}
-.repo-folder{--folder-color:#245bff;--folder-shadow:#142b68;position:relative;isolation:isolate;min-width:0;min-height:320px;height:100%;perspective:900px}
-.repo-folder:nth-child(4n + 2){--folder-color:#ff5a24;--folder-shadow:#9b321b}
-.repo-folder:nth-child(4n + 3){--folder-color:#d7ff36;--folder-shadow:#71851b}
-.repo-folder:nth-child(4n + 4){--folder-color:#ff3d86;--folder-shadow:#8c1f50}
-.repo-folder__back{position:absolute;inset:35px 0 0;z-index:-1;border:3px solid #071329;border-radius:8px 13px 13px 13px;background:var(--folder-color);box-shadow:6px 7px 0 #020817}
-.repo-folder__tab{position:absolute;top:18px;left:0;width:43%;height:30px;border:3px solid #071329;border-bottom:0;border-radius:9px 10px 0 0;background:var(--folder-color)}
-.repo-folder__label{position:absolute;z-index:0;right:14px;bottom:10px;color:#071329;font:900 10px "Comic Neue",cursive;letter-spacing:.04em;pointer-events:none}
-.repo-file{position:absolute;z-index:2;inset:0 10px 22px;display:flex;min-width:0;min-height:280px;flex-direction:column;overflow:hidden;padding:16px 16px 13px;border:3px solid #071329;border-radius:9px;background:#fffdf6;color:#171717;box-shadow:5px 5px 0 #020817;transform:translate3d(0,44px,0);transform-origin:50% 100%;transition:transform 320ms cubic-bezier(.2,.8,.2,1),box-shadow 320ms ease;backface-visibility:hidden}
+.repo-folder{--folder-color:#0b2450;--folder-edge:#174b99;position:relative;isolation:isolate;min-width:0;min-height:320px;height:100%;perspective:900px}
+.repo-folder:nth-child(4n + 2){--folder-color:#0a2046;--folder-edge:#1761b8}
+.repo-folder:nth-child(4n + 3){--folder-color:#0b1e42;--folder-edge:#14518e}
+.repo-folder:nth-child(4n + 4){--folder-color:#101d49;--folder-edge:#3151a0}
+.repo-folder__back{position:absolute;inset:35px 0 0;z-index:-1;border:3px solid #020817;border-radius:8px 13px 13px 13px;background:var(--folder-color);box-shadow:6px 7px 0 #020817}
+.repo-folder__tab{position:absolute;top:18px;left:0;width:43%;height:30px;border:3px solid #020817;border-bottom:0;border-radius:9px 10px 0 0;background:var(--folder-color);box-shadow:inset 0 3px 0 var(--folder-edge)}
+.repo-folder__label{position:absolute;z-index:0;right:14px;bottom:10px;color:#6caeff;font:900 10px "Comic Neue",cursive;letter-spacing:.04em;pointer-events:none}
+.repo-file{position:absolute;z-index:2;inset:0 10px 22px;display:flex;min-width:0;min-height:280px;flex-direction:column;overflow:hidden;padding:16px 16px 13px;border:3px solid #020817;border-radius:9px;background:#07152f;color:#f4f8ff;box-shadow:5px 5px 0 #020817;transform:translate3d(0,44px,0);transform-origin:50% 100%;transition:transform 320ms cubic-bezier(.2,.8,.2,1),box-shadow 320ms ease;backface-visibility:hidden}
 .repo-folder:hover .repo-file,.repo-folder:focus-within .repo-file{transform:translate3d(0,-8px,0) rotate(-.7deg);box-shadow:7px 9px 0 #020817}
-.repo-file:focus-visible{outline:3px solid #d7ff36;outline-offset:4px}
-.repo-file__top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#5c594f;font:900 10px "Comic Neue",cursive;letter-spacing:.08em}
-.repo-file__type{flex:none;padding:3px 6px;border:1.5px solid #171717;border-radius:4px;background:#d7ff36;color:#171717}
-.repo-file__name{display:-webkit-box;margin:0;overflow:hidden;overflow-wrap:anywhere;color:#171717;font:400 clamp(24px,2.2vw,31px)/.98 "Bangers",Impact,sans-serif;letter-spacing:.025em;text-shadow:1.5px 1.5px 0 var(--folder-color);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
-.repo-file__description{display:-webkit-box;min-height:36px;margin:8px 0 9px;overflow:hidden;color:#35332e;font:700 12px/1.4 "Comic Neue",cursive;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
-.repo-file__details{display:flex;flex-wrap:wrap;gap:5px 11px;margin-top:auto;padding:8px 0;border-top:1.5px dashed #b9b2a3;border-bottom:1.5px dashed #b9b2a3}
-.repo-detail{color:#4d493f;font:800 11px "Comic Neue",cursive;white-space:nowrap}
-.repo-detail b{color:#171717}
-.repo-file__bottom{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#5c594f;font:800 10px "Comic Neue",cursive}
-.repo-file__language{overflow:hidden;color:#244bff;text-overflow:ellipsis;white-space:nowrap}
+.repo-file:focus-visible{outline:3px solid #00c8ff;outline-offset:4px}
+.repo-file__top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#8eaddd;font:900 10px "Comic Neue",cursive;letter-spacing:.08em}
+.repo-file__type{flex:none;padding:3px 6px;border:2px solid #2670d7;border-radius:4px;background:#0d2b5c;color:#6dcaff}
+.repo-file__name{display:-webkit-box;margin:0;overflow:hidden;overflow-wrap:anywhere;color:#f4f8ff;font:400 clamp(24px,2.2vw,31px)/.98 "Bangers",Impact,sans-serif;letter-spacing:.025em;text-shadow:2px 2px 0 #1458cf;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.repo-file__description{display:-webkit-box;min-height:36px;margin:8px 0 9px;overflow:hidden;color:#c1d2ef;font:700 12px/1.4 "Comic Neue",cursive;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.repo-file__details{display:flex;flex-wrap:wrap;gap:5px 11px;margin-top:auto;padding:8px 0;border-top:1.5px dashed #244b82;border-bottom:1.5px dashed #244b82}
+.repo-detail{color:#9db9e8;font:800 11px "Comic Neue",cursive;white-space:nowrap}
+.repo-detail b{color:#f4f8ff}
+.repo-file__bottom{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#9db9e8;font:800 10px "Comic Neue",cursive}
+.repo-file__language{overflow:hidden;color:#38baff;text-overflow:ellipsis;white-space:nowrap}
 .repo-file__bottom>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .repo-file__topics{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
-.repo-topic{max-width:100%;padding:3px 6px;border:1.5px solid #171717;border-radius:4px;background:#e9e2d2;color:#171717;font:800 9px "Comic Neue",cursive;overflow-wrap:anywhere}
-.repo-file__updated{margin-top:7px;color:#777064;font:900 9px "Comic Neue",cursive;letter-spacing:.045em}
-.repo-state{grid-column:1/-1;padding:30px;border:1px solid rgba(200,220,255,.2);border-radius:22px;background:rgba(255,255,255,.07);color:#dce8ff;text-align:center;font:700 16px/1.5 "Comic Neue",cursive;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.repo-state a{color:#a9c5ff;text-decoration:underline}
+.repo-topic{max-width:100%;padding:3px 6px;border:1.5px solid #24599c;border-radius:4px;background:#0b2450;color:#8edaff;font:800 9px "Comic Neue",cursive;overflow-wrap:anywhere}
+.repo-file__updated{margin-top:7px;color:#7898c8;font:900 9px "Comic Neue",cursive;letter-spacing:.045em}
+.repo-state{grid-column:1/-1;padding:30px;border:2px solid #173b70;border-radius:14px;background:#07152f;color:#dceaff;text-align:center;font:700 16px/1.5 "Comic Neue",cursive;box-shadow:5px 5px 0 #020817}
+.repo-state a{color:#48c5ff;text-decoration:underline}
 @media(max-width:700px){.repo-head{align-items:flex-start;flex-direction:column;gap:15px}.repo-summary{max-width:540px}.repo-count{width:100%;margin:0}.repo-grid{grid-template-columns:1fr;gap:28px}.repo-folder{min-height:310px}.repo-file{inset-inline:9px;padding:15px}.repo-file__name{font-size:29px}}
 @media(hover:none){.repo-file{transform:translate3d(0,8px,0)}.repo-folder:hover .repo-file{transform:translate3d(0,8px,0)}}
 @media(prefers-reduced-motion:reduce){.repo-file{transition:none;transform:translate3d(0,8px,0)}.repo-folder:hover .repo-file,.repo-folder:focus-within .repo-file{transform:translate3d(0,8px,0) rotate(0)}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.repo-search,.repo-sort{background:rgba(18,38,75,.96)}}
