@@ -114,7 +114,10 @@
   display: block;
   border-radius: 999px;
   pointer-events: none;
-  will-change: transform, width, height;
+  width: 100px;
+  height: 100px;
+  transform-origin: top left;
+  will-change: transform;
   background:
     radial-gradient(ellipse at 28% 12%, rgba(255,255,255,.48) 0%, rgba(224,239,255,.22) 24%, transparent 55%),
     linear-gradient(180deg, rgba(107,165,255,.96) 0%, rgba(43,105,213,.98) 48%, rgba(13,48,126,.98) 100%);
