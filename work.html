@@ -88,9 +88,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 
-/* Scroll linked Work title: fade the heading as the intro scrolls away.
-   Keep the section's natural height so the repository grid follows normal flow. */
+/* Scroll controlled Work intro. Height and padding collapse together so
+   the repository section physically moves upward as the title fades. */
 @media (prefers-reduced-motion: no-preference) {
+  .intro.work-intro-scroll {
+    min-height: 0 !important;
+    height: var(--work-intro-height);
+    padding-top: var(--work-intro-padding-top);
+    padding-bottom: var(--work-intro-padding-bottom);
+  }
+
   .intro.work-intro-scroll h1 {
     opacity: var(--work-intro-opacity, 1);
     transform: translate3d(0, var(--work-intro-shift, 0px), 0);
@@ -1136,35 +1143,63 @@ function frame(ts){
 
 <script>
 <script>
-/* Fade the Work title during the intro's natural scroll out. The intro keeps
-   its measured layout height, allowing the repositories to move up normally. */
+/* Collapse the Work intro as the visitor begins scrolling.
+   One progress value controls title fade, intro height and vertical padding. */
 (() => {
   const intro = document.querySelector('#work-intro');
-  if (!intro || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!intro || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
   let frame = 0;
-  let fadeDistance = 0;
+  let startHeight = 0;
+  let startPaddingTop = 0;
+  let startPaddingBottom = 0;
+  let endHeight = 0;
+  let collapseDistance = 0;
 
-  const update = () => {
-    frame = 0;
-    const progress = Math.min(1, Math.max(0, window.scrollY / fadeDistance));
-    const eased = progress * progress * (3 - 2 * progress);
-    intro.style.setProperty('--work-intro-opacity', (1 - eased).toFixed(3));
-    intro.style.setProperty('--work-intro-shift', (-28 * eased).toFixed(2) + 'px');
-  };
+  const clamp01 = value => Math.min(1, Math.max(0, value));
+  const smoothstep = value => value * value * (3 - 2 * value);
 
   const measure = () => {
-    fadeDistance = Math.max(240, Math.min(intro.offsetHeight * 0.72, window.innerHeight * 0.82));
+    const wasEnabled = intro.classList.contains('work-intro-scroll');
+    if (wasEnabled) intro.classList.remove('work-intro-scroll');
+
+    const style = getComputedStyle(intro);
+    startHeight = intro.getBoundingClientRect().height;
+    startPaddingTop = parseFloat(style.paddingTop) || 0;
+    startPaddingBottom = parseFloat(style.paddingBottom) || 0;
+
+    if (wasEnabled) intro.classList.add('work-intro-scroll');
+
+    endHeight = Math.min(startHeight, Math.max(280, Math.min(window.innerHeight * 0.38, 390)));
+    collapseDistance = Math.max(180, window.innerHeight * 0.32);
+
+    intro.style.setProperty('--work-intro-height', startHeight.toFixed(2) + 'px');
+    intro.style.setProperty('--work-intro-padding-top', startPaddingTop.toFixed(2) + 'px');
+    intro.style.setProperty('--work-intro-padding-bottom', startPaddingBottom.toFixed(2) + 'px');
     update();
   };
 
-  const schedule = () => {
+  const update = () => {
+    frame = 0;
+    const progress = smoothstep(clamp01(window.scrollY / collapseDistance));
+    const height = startHeight - (startHeight - endHeight) * progress;
+    const paddingTop = startPaddingTop + (34 - startPaddingTop) * progress;
+    const paddingBottom = startPaddingBottom + (24 - startPaddingBottom) * progress;
+
+    intro.style.setProperty('--work-intro-height', height.toFixed(2) + 'px');
+    intro.style.setProperty('--work-intro-padding-top', paddingTop.toFixed(2) + 'px');
+    intro.style.setProperty('--work-intro-padding-bottom', paddingBottom.toFixed(2) + 'px');
+    intro.style.setProperty('--work-intro-opacity', (1 - progress).toFixed(3));
+    intro.style.setProperty('--work-intro-shift', (-36 * progress).toFixed(2) + 'px');
+  };
+
+  const scheduleUpdate = () => {
     if (!frame) frame = requestAnimationFrame(update);
   };
 
   intro.classList.add('work-intro-scroll');
   measure();
-  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
   window.addEventListener('resize', measure, { passive: true });
   window.addEventListener('pageshow', measure);
 })();
