@@ -1615,6 +1615,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   let motionAnimation = null;
   let trainTravelDistance = 1;
   let trainStartOffset = 0;
+  let trainEndOffset = 0;
   let rigScale = 1;
   let resizeFrameId = null;
   let trainHasStarted = false;
@@ -1813,10 +1814,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const repoWagonsWidth = repoViewBoxWidth * rigScale;
     const corridorWidth = corridor.clientWidth || window.innerWidth;
 
-    // The locomotive is the train's rightmost element. Moving its right
-    // edge just beyond the left boundary keeps every coach offscreen too.
-    trainStartOffset = -rigWidth;
-    trainTravelDistance = corridorWidth - trainStartOffset;
+    // The coaches extend left from the locomotive. Keep the complete train
+    // beyond the left edge initially and beyond the right edge at cycle end.
+    trainStartOffset = -rigWidth - 2;
+    trainEndOffset = corridorWidth + repoWagonsWidth + 2;
+    trainTravelDistance = trainEndOffset - trainStartOffset;
 
     wagonLayer.style.width = repoWagonsWidth + 'px';
     wagonLayer.style.height = repoSvgHeight + 'px';
@@ -1842,7 +1844,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     motionAnimation = motionLayer.animate(
       [
         { transform: 'translate3d(' + trainStartOffset + 'px, 0, 0)' },
-        { transform: 'translate3d(' + (corridor.clientWidth || window.innerWidth) + 'px, 0, 0)' }
+        { transform: 'translate3d(' + trainEndOffset + 'px, 0, 0)' }
       ],
       {
         duration: motionDurationMs,
@@ -1877,28 +1879,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   syncTrainGeometry();
 
-  // Scroll only triggers the entrance. Train speed remains independent of scroll.
-  if ('IntersectionObserver' in window) {
-    const trainEntranceObserver = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        startTrainMotion();
-        trainEntranceObserver.disconnect();
-      }
-    }, { threshold: 0 });
-    trainEntranceObserver.observe(corridor);
-  } else {
-    const checkTrainEntrance = () => {
-      const rect = corridor.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
-        startTrainMotion();
-        window.removeEventListener('scroll', checkTrainEntrance);
-        window.removeEventListener('resize', checkTrainEntrance);
-      }
-    };
-    window.addEventListener('scroll', checkTrainEntrance, { passive: true });
-    window.addEventListener('resize', checkTrainEntrance, { passive: true });
-    checkTrainEntrance();
+  // Start only after the showcase has been scrolled into its active position.
+  // At this point the corridor is fully visible and the train is still offscreen.
+  const showcase = corridor.closest('.locomotive-showcase');
+  function checkTrainEntrance() {
+    if (trainHasStarted || !showcase) return;
+    const sectionRect = showcase.getBoundingClientRect();
+    if (sectionRect.top <= 0 && sectionRect.bottom > 0) {
+      startTrainMotion();
+      window.removeEventListener('scroll', checkTrainEntrance);
+      window.removeEventListener('resize', checkTrainEntrance);
+    }
   }
+
+  window.addEventListener('scroll', checkTrainEntrance, { passive: true });
+  window.addEventListener('resize', checkTrainEntrance, { passive: true });
+  checkTrainEntrance();
 
   if ('IntersectionObserver' in window) {
     const passengerWheelObserver = new IntersectionObserver(entries => {
