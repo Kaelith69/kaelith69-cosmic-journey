@@ -734,8 +734,8 @@
 
   window.addEventListener("resize", () => {
     resizeRenderer();
-    measure(true);
     bakeRefractionMap();
+    measure(true);
   }, { passive: true });
 
   window.addEventListener("pageshow", () => {
@@ -747,16 +747,16 @@
   if (window.ResizeObserver) {
     const observer = new ResizeObserver(() => {
       resizeRenderer();
-      measure(true);
       bakeRefractionMap();
+      measure(true);
     });
     observer.observe(nav);
   }
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
-      measure(true);
       bakeRefractionMap();
+      measure(true);
     });
   }
 
@@ -768,6 +768,6 @@
   }
 
   createCanvas();
-  measure(true);
   bakeRefractionMap();
+  measure(true);
 })();
