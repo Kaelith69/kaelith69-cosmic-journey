@@ -502,6 +502,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     $('masts').appendChild(g);
     return g;
   });
+  const initialMastBase = ((80 % MAST) + MAST) % MAST - 160;
+  mg.forEach((g, i) => g.setAttribute('transform', `translate(${(initialMastBase + (i - 1) * MAST).toFixed(1)} 0)`));
 
   /* ---------- 3. WAP-4 ELECTRIC LOCOMOTIVE (20203) ---------- */
   const LS = 'scale(.4007) translate(-52 -307)';
