@@ -113,8 +113,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 /* Replacement train artwork and animation, scoped to the train showcase. */
-.train-showcase{color-scheme:dark;--bg:#071329;--ink:#e8eefc;--line:#2a3d66;--acc:#f0b81c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.train-showcase{margin:0;background:var(--bg);color:var(--ink);font:600 14px 'Noto Sans Devanagari',Arial,sans-serif}
+.train-showcase{color-scheme:dark;--bg:#071329;--ink:#e8eefc;--line:#2a3d66;box-sizing:border-box;margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font:600 14px 'Noto Sans Devanagari',Arial,sans-serif}
 .train-showcase .train{border-block:1px solid var(--line);background:#050d20}
 .train-showcase .scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#2a3d66 #050d20;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .train-showcase .scroll:focus-visible{outline:2px solid #d7ff36;outline-offset:-2px}
@@ -384,6 +383,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           <rect x="-.3" y="0" width=".7" height="2.8" fill="#000"/>
         </pattern>
 
+        <!-- Shared overhead line equipment geometry, instanced by <use>. -->
+        <g id="ohe-mast-symbol"></g>
+
         <!-- Reusable Spoked / Solid Wheel -->
         <g id="wh">
           <circle r="12" fill="#030303"/>
@@ -466,12 +468,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const K = 15, PITCH = 195, MAST = 870, MAST_PHASE = 80, BRAND = 'INDIAN RAILWAYS';
 
   /* ---------- 1. NIGHT SKY STARS ---------- */
-  let st = '';
+  let starPath = '';
   for (let i = 0; i < 650; i++) {
-    const r = Math.sin(i * 91.7) * 43758.5, u = r - Math.floor(r);
-    st += `<circle cx="${(-190 + (i * 137.5) % 17500).toFixed(1)}" cy="${(-228 + u * 130).toFixed(1)}" r="${(.4 + u * .9).toFixed(2)}" fill="#fff"/>`;
+    const hash = Math.sin(i * 91.7) * 43758.5, random = hash - Math.floor(hash);
+    const x = -190 + (i * 137.5) % 17500, y = -228 + random * 130;
+    const radius = .4 + random * .9, diameter = radius * 2;
+    starPath += `M${(x - radius).toFixed(2)} ${y.toFixed(2)}a${radius.toFixed(2)} ${radius.toFixed(2)} 0 1 0 ${diameter.toFixed(2)} 0a${radius.toFixed(2)} ${radius.toFixed(2)} 0 1 0 -${diameter.toFixed(2)} 0`;
   }
-  $('stars').innerHTML = st;
+  $('stars').innerHTML = `<path d="${starPath}" fill="#fff"/>`;
 
   /* ---------- 2. OVERHEAD LINE EQUIPMENT (OHE CATENARY) ---------- */
   let lat = 'M-2.2,0';
@@ -481,13 +485,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const x = k * 58, t = x / MAST, y = (1 - t) ** 2 * -186 + 2 * t * (1 - t) * -150 + t * t * -186;
     ohe += `<path d="M${x},${y.toFixed(1)}V-140" stroke="#9aa4b2" stroke-width=".5"/>`;
   }
+  $('ohe-mast-symbol').innerHTML = ohe;
   const mastLayer = $('masts');
-  Array.from({ length: 22 }, (_, i) => {
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.innerHTML = ohe;
-    g.setAttribute('transform', `translate(${((i - 1) * MAST).toFixed(1)} 0)`);
-    mastLayer.appendChild(g);
-  });
+  for (let i = 0; i < 22; i++) {
+    const mast = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    mast.setAttribute('href', '#ohe-mast-symbol');
+    mast.setAttribute('x', ((i - 1) * MAST).toFixed(1));
+    mastLayer.appendChild(mast);
+  }
   mastLayer.setAttribute('transform', `translate(${(MAST_PHASE - 160).toFixed(1)} 0)`);
 
   /* ---------- 3. WAP-4 ELECTRIC LOCOMOTIVE (20203) ---------- */
@@ -839,8 +844,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const cw = [[50.8, 9.85], [102.6, 9.85], [341.1, 9.85], [392.9, 9.85]]
     .map(a => `<g class="w" data-x="${a[0]}" data-y="-9.85" data-r="9.85"><use href="#wh" transform="scale(.82)"/></g>`).join('');
 
-  let trainHTML = LOCO_HTML;
-  UNIFIED_CONSIST.forEach((cfg, i) => {
+  const trainMarkup = [LOCO_HTML];
+  for (let i = 0; i < UNIFIED_CONSIST.length; i++) {
+    const cfg = UNIFIED_CONSIST[i];
     const x = 462 + i * 454;
     const isLast = i === UNIFIED_CONSIST.length - 1;
     const bogieBackFn = cfg.lhb ? lhbBogieBack : icfBogieBack;
@@ -849,7 +855,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       ? `<circle cx="446" cy="-40" r="10" fill="url(#tl)"/><circle cx="446" cy="-40" r="2.2" fill="#ff3b30"/>`
       : `<rect x="444" y="-62" width="12" height="46" fill="#0c1019"/><path d="M446,-62V-16M449,-62V-16M452,-62V-16" stroke="#222836" stroke-width=".8"/><path d="M440,-20H460" stroke="#222" stroke-width="3"/>`;
 
-    trainHTML += `<g class="v" data-x="${x}" transform="translate(${x} 0)">
+    trainMarkup.push(`<g class="v" data-x="${x}" transform="translate(${x} 0)">
       <g class="bd">
         <g transform="${CS}">${buildCoachSVG(cfg, isLast)}</g>
         ${coupler}
@@ -857,12 +863,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <g transform="${CS}">${bogieBackFn(120)}${bogieBackFn(680)}</g>
       ${cw}
       <g transform="${CS}">${bogieFrontFn(120)}${bogieFrontFn(680)}</g>
-    </g>`;
-  });
-  $('train').innerHTML = trainHTML;
+    </g>`);
+  }
+  $('train').innerHTML = trainMarkup.join('');
 
-  const ws = [...S.querySelectorAll('.w')].map(g => ({ g, x: +g.dataset.x, y: +g.dataset.y, r: +g.dataset.r }));
-  const vs = [...S.querySelectorAll('.v')].map((g, i) => ({ b: g.querySelector('.bd'), x: +g.dataset.x, i }));
+  const ws = [...S.querySelectorAll('.w')].map(g => {
+    const vehicle = g.closest('.v');
+    return { g, x: +g.dataset.x, y: +g.dataset.y, r: +g.dataset.r, trainX: +(vehicle?.dataset.x || 0) + +g.dataset.x };
+  }).sort((a, b) => a.trainX - b.trainX);
+  const vs = [...S.querySelectorAll('.v')]
+    .map((g, i) => ({ b: g.querySelector('.bd'), x: +g.dataset.x, i }))
+    .sort((a, b) => a.x - b.x);
 
   /*
    * The train is authored at x=0. Move the entire consist in SVG user units,
@@ -875,6 +886,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const trainScroller = S.closest('.scroll');
   const trainBounds = $('train').getBBox();
   const TRAIN_EXIT_MARGIN = 40;
+  const WHEEL_CULL_MARGIN = 24;
+  const VEHICLE_VISUAL_WIDTH = 490;
   let trainLoop = null;
   let G = 0;
   let currentTrainOffset = null;
@@ -902,7 +915,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const travelDistance = Math.max(1, startOffset - exitOffset);
     const gapDistance = Math.max(650, Math.min(1400, viewportWidth * 0.22));
 
-    trainLoop = { startOffset, exitOffset, travelDistance, cycleDistance: travelDistance + gapDistance };
+    trainLoop = { startOffset, exitOffset, travelDistance, cycleDistance: travelDistance + gapDistance, visibleLeft, visibleRight };
 
     if (preservePosition && oldLoop && oldOffset !== null) {
       const phase = oldPhase > oldLoop.travelDistance
@@ -919,6 +932,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       ? trainLoop.startOffset - phase
       : trainLoop.exitOffset;
     trainMotion.setAttribute('transform', `translate(${currentTrainOffset.toFixed(2)} 0)`);
+  }
+
+  function lowerBound(items, target, key) {
+    let low = 0, high = items.length;
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      if (items[middle][key] < target) low = middle + 1;
+      else high = middle;
+    }
+    return low;
   }
 
   trainLoop = measureTrainLoop();
@@ -1029,12 +1052,16 @@ function frame(ts){
  const base=positiveModulo(MAST_PHASE+G,MAST)-160;
  mastLayer.setAttribute('transform',`translate(${base.toFixed(1)} 0)`);
  const ang=-G*180/Math.PI;
- for(let i=0;i<ws.length;i++){
-  const w=ws[i];
-  w.g.setAttribute('transform',`translate(${w.x} ${w.y}) rotate(${((ang/w.r)%360).toFixed(2)})`);
+ const localVisibleLeft=trainLoop.visibleLeft-currentTrainOffset;
+ const localVisibleRight=trainLoop.visibleRight-currentTrainOffset;
+ const firstVisibleWheel=lowerBound(ws,localVisibleLeft-WHEEL_CULL_MARGIN,'trainX');
+ for(let i=firstVisibleWheel;i<ws.length&&ws[i].trainX<=localVisibleRight+WHEEL_CULL_MARGIN;i++){
+  const wheel=ws[i];
+  wheel.g.setAttribute('transform',`translate(${wheel.x} ${wheel.y}) rotate(${((ang/wheel.r)%360).toFixed(2)})`);
  }
  const suspension=Math.min(v/380,1),lean=Math.max(-.7,Math.min(.7,acc*.004));
- for(let i=0;i<vs.length;i++){
+ const firstVisibleVehicle=lowerBound(vs,localVisibleLeft-VEHICLE_VISUAL_WIDTH,'x');
+ for(let i=firstVisibleVehicle;i<vs.length&&vs[i].x<=localVisibleRight;i++){
   const coach=vs[i],phase=(G-coach.x)/PITCH*6.2832;
   coach.b.setAttribute('transform',`translate(0 ${(suspension*.45*Math.sin(phase)).toFixed(2)}) rotate(${(suspension*.16*Math.sin(phase*.5+coach.i)+lean).toFixed(3)} 220 -25)`);
  }
