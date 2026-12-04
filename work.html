@@ -482,12 +482,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     ohe += `<path d="M${x},${y.toFixed(1)}V-140" stroke="#9aa4b2" stroke-width=".5"/>`;
   }
   const mastLayer = $('masts');
-  const mg = Array.from({ length: 22 }, (_, i) => {
+  Array.from({ length: 22 }, (_, i) => {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.innerHTML = ohe;
     g.setAttribute('transform', `translate(${((i - 1) * MAST).toFixed(1)} 0)`);
     mastLayer.appendChild(g);
-    return g;
   });
   mastLayer.setAttribute('transform', `translate(${(MAST_PHASE - 160).toFixed(1)} 0)`);
 
