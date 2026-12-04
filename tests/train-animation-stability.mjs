@@ -175,9 +175,14 @@ try {
   await page.evaluate(()=>{
     document.documentElement.style.scrollBehavior="auto";
     const section=document.getElementById("work");
-    window.scrollTo(0,Math.round(window.scrollY+section.getBoundingClientRect().top+12));
+    const target=window.scrollY+section.getBoundingClientRect().top-window.innerHeight*.4;
+    window.scrollTo(0,Math.max(0,Math.round(target)));
   });
-  await page.waitForTimeout(100);
+  await page.waitForFunction(()=>{
+    const rect=document.getElementById("work").getBoundingClientRect();
+    return rect.top<window.innerHeight*.88&&rect.bottom>window.innerHeight*.16;
+  },{timeout:2000});
+  await page.waitForTimeout(150);
   await page.evaluate(()=>window.__frameDiagnostics.begin());
   await page.waitForTimeout(2100);
   const frameDiagnostics=await page.evaluate(()=>window.__frameDiagnostics.read());
