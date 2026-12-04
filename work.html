@@ -1614,8 +1614,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   let motionAnimation = null;
   let trainTravelDistance = 1;
+  let trainStartOffset = 0;
+  let trainEndOffset = 0;
   let rigScale = 1;
   let resizeFrameId = null;
+  let trainHasStarted = false;
 
   function createWheelSpinLayer(outerEl, className, localRadius) {
     const spinEl = document.createElementNS(SVG_NS, 'svg');
@@ -1809,12 +1812,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     const repoSvgHeight = rigWidth * 430 / SVG_W;
     const repoWagonsWidth = repoViewBoxWidth * rigScale;
-    trainTravelDistance = window.innerWidth + repoWagonsWidth;
+    const corridorWidth = corridor.clientWidth || window.innerWidth;
+
+    // The coaches extend left from the locomotive. Keep the complete train
+    // beyond the left edge initially and beyond the right edge at cycle end.
+    trainStartOffset = -rigWidth - 2;
+    trainEndOffset = corridorWidth + repoWagonsWidth + 2;
+    trainTravelDistance = trainEndOffset - trainStartOffset;
 
     wagonLayer.style.width = repoWagonsWidth + 'px';
     wagonLayer.style.height = repoSvgHeight + 'px';
     repoWagons.style.width = '100%';
     repoWagons.style.height = '100%';
+
+    if (!trainHasStarted) {
+      motionLayer.style.transform = 'translate3d(' + trainStartOffset + 'px, 0, 0)';
+    }
 
     if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', String(rigScale));
     updateWheelOverlayGeometry();
@@ -1830,8 +1843,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     motionAnimation = motionLayer.animate(
       [
-        { transform: 'translate3d(0px, 0, 0)' },
-        { transform: 'translate3d(' + trainTravelDistance + 'px, 0, 0)' }
+        { transform: 'translate3d(' + trainStartOffset + 'px, 0, 0)' },
+        { transform: 'translate3d(' + trainEndOffset + 'px, 0, 0)' }
       ],
       {
         duration: motionDurationMs,
@@ -1847,10 +1860,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     if (timelineTime !== null) motionAnimation.startTime = timelineTime - elapsed;
 
     for (const wheel of driveWheels) {
-      if (wheel.animation) {
-        wheel.animation.cancel();
-        wheel.animation = createWheelRotationAnimation(wheel.element, wheel.radius);
-      }
+      if (wheel.animation) wheel.animation.cancel();
+      wheel.animation = createWheelRotationAnimation(wheel.element, wheel.radius);
     }
     for (const wheel of wheelByWrapper.values()) {
       if (wheel.animation) {
@@ -1860,12 +1871,30 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     }
   }
 
-  syncTrainGeometry();
-  configureMotionAnimation(0);
-
-  for (const wheel of driveWheels) {
-    wheel.animation = createWheelRotationAnimation(wheel.element, wheel.radius);
+  function startTrainMotion() {
+    if (trainHasStarted) return;
+    trainHasStarted = true;
+    configureMotionAnimation(0);
   }
+
+  syncTrainGeometry();
+
+  // Start only after the showcase has been scrolled into its active position.
+  // At this point the corridor is fully visible and the train is still offscreen.
+  const showcase = corridor.closest('.locomotive-showcase');
+  function checkTrainEntrance() {
+    if (trainHasStarted || !showcase) return;
+    const sectionRect = showcase.getBoundingClientRect();
+    if (sectionRect.top <= 0 && sectionRect.bottom > 0) {
+      startTrainMotion();
+      window.removeEventListener('scroll', checkTrainEntrance);
+      window.removeEventListener('resize', checkTrainEntrance);
+    }
+  }
+
+  window.addEventListener('scroll', checkTrainEntrance, { passive: true });
+  window.addEventListener('resize', checkTrainEntrance, { passive: true });
+  checkTrainEntrance();
 
   if ('IntersectionObserver' in window) {
     const passengerWheelObserver = new IntersectionObserver(entries => {
@@ -1887,7 +1916,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       resizeFrameId = null;
       const elapsedMotionTimeMs = motionAnimation ? Number(motionAnimation.currentTime) || 0 : 0;
       syncTrainGeometry();
-      configureMotionAnimation(elapsedMotionTimeMs);
+      if (trainHasStarted) configureMotionAnimation(elapsedMotionTimeMs);
     });
   }, { passive: true });
 })();
