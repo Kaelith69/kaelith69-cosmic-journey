@@ -142,74 +142,154 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
   gap: 14px;
   padding: 0 4px 8px 0;
 }
+.contact-glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 .contact-link {
+  --glass-tint: 74, 145, 255;
+  --glass-light: 165, 215, 255;
+  --glass-x: 50%;
+  --glass-y: 12%;
   position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
-  width: clamp(68px, 6.5vw, 88px);
+  flex: 0 0 clamp(72px, 6.8vw, 90px);
+  width: clamp(72px, 6.8vw, 90px);
   aspect-ratio: 1;
-  border: 1px solid rgba(220,233,255,.55);
-  border-radius: 3px;
-  background: rgba(5,16,39,.62);
-  color: #f4f7ff;
-  box-shadow: 5px 5px 0 #030a18;
+  overflow: hidden;
+  border: 1px solid rgba(225,239,255,.48);
+  border-radius: 25px;
+  color: #f7fbff;
+  background:
+    radial-gradient(120% 90% at var(--glass-x) var(--glass-y),
+      rgba(var(--glass-light),.30) 0%,
+      rgba(var(--glass-tint),.16) 34%,
+      transparent 72%),
+    linear-gradient(145deg,
+      rgba(var(--glass-tint),.19),
+      rgba(7,20,48,.28) 58%,
+      rgba(var(--glass-light),.10));
+  -webkit-backdrop-filter: blur(15px) saturate(1.85) contrast(1.12) brightness(1.12);
+  backdrop-filter: blur(15px) saturate(1.85) contrast(1.12) brightness(1.12);
+  box-shadow:
+    inset 0 1.2px 1px rgba(255,255,255,.62),
+    inset 1px 0 1px rgba(255,255,255,.20),
+    inset 0 -1px 1.5px rgba(2,8,28,.48),
+    0 12px 30px -17px rgba(0,0,0,.78),
+    0 3px 10px rgba(var(--glass-tint),.16);
   -webkit-tap-highlight-color: transparent;
+  transform: translateZ(0);
   transition:
-    transform 240ms cubic-bezier(.2,.75,.25,1),
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 240ms ease;
+    transform 420ms cubic-bezier(.2,.8,.2,1),
+    border-color 300ms ease,
+    box-shadow 420ms cubic-bezier(.2,.8,.2,1),
+    background 300ms ease;
 }
-.contact-link > svg:first-of-type {
-  width: 29px;
-  height: 29px;
-  transition: transform 240ms cubic-bezier(.2,.75,.25,1), color 200ms ease;
+.contact-link::before,
+.contact-link::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.contact-link::before {
+  opacity: .95;
+  background:
+    radial-gradient(72% 44% at var(--glass-x) var(--glass-y),
+      rgba(255,255,255,.52) 0%,
+      rgba(var(--glass-light),.22) 28%,
+      transparent 76%),
+    radial-gradient(80% 55% at 100% 100%,
+      rgba(var(--glass-tint),.30),
+      transparent 72%),
+    linear-gradient(128deg,
+      rgba(255,255,255,.19) 0%,
+      transparent 28%,
+      transparent 68%,
+      rgba(var(--glass-light),.14) 100%);
+  mix-blend-mode: screen;
+}
+.contact-link::after {
+  inset: 1px;
+  border-radius: 24px;
+  background:
+    linear-gradient(155deg,
+      rgba(255,255,255,.48),
+      transparent 23%,
+      transparent 70%,
+      rgba(var(--glass-light),.24));
+  opacity: .68;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  padding: 1px;
+}
+.contact-link-github {
+  --glass-tint: 67, 132, 255;
+  --glass-light: 177, 222, 255;
+}
+.contact-link-instagram {
+  --glass-tint: 213, 72, 180;
+  --glass-light: 255, 173, 218;
 }
 .contact-link-email {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: auto;
-  min-width: 0;
-  min-height: clamp(68px, 6.5vw, 88px);
-  aspect-ratio: auto;
-  padding: 0 18px;
+  --glass-tint: 28, 190, 218;
+  --glass-light: 166, 255, 247;
 }
-.contact-link-email > svg:first-of-type {
-  flex: none;
-  width: 25px;
-  height: 25px;
-}
-.contact-email-address {
-  color: inherit;
-  font-size: clamp(12px, 1vw, 14px);
-  font-weight: 700;
-  letter-spacing: -.02em;
-  white-space: nowrap;
+.contact-link > svg:first-of-type {
+  position: relative;
+  z-index: 1;
+  width: 29px;
+  height: 29px;
+  filter: drop-shadow(0 1px 5px rgba(0,0,0,.26));
+  transition: transform 420ms cubic-bezier(.2,.8,.2,1), filter 300ms ease;
 }
 .contact-link-arrow {
   position: absolute;
-  top: 9px;
-  right: 9px;
-  width: 15px;
-  height: 15px;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  width: 14px;
+  height: 14px;
   opacity: 0;
-  color: var(--cyan);
+  color: #fff;
+  filter: drop-shadow(0 0 5px rgba(var(--glass-light),.8));
   transform: translate(-3px, 3px);
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition: opacity 220ms ease, transform 300ms cubic-bezier(.2,.8,.2,1);
 }
 .contact-link:hover,
 .contact-link:focus-visible {
-  transform: translate(-3px, -3px);
-  border-color: var(--cyan);
-  background: #102b60;
-  box-shadow: 8px 8px 0 #030a18, 0 0 28px rgba(0,217,255,.13);
+  transform: translateY(-5px) scale(1.035);
+  border-color: rgba(245,251,255,.88);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.78),
+    inset 1px 0 1px rgba(255,255,255,.32),
+    inset 0 -1px 2px rgba(2,8,28,.38),
+    0 18px 38px -16px rgba(0,0,0,.82),
+    0 0 26px rgba(var(--glass-tint),.30);
+}
+.contact-link:hover::before,
+.contact-link:focus-visible::before {
+  opacity: 1;
+  background:
+    radial-gradient(82% 52% at var(--glass-x) var(--glass-y),
+      rgba(255,255,255,.68) 0%,
+      rgba(var(--glass-light),.30) 32%,
+      transparent 76%),
+    radial-gradient(90% 65% at 100% 100%,
+      rgba(var(--glass-tint),.40),
+      transparent 72%);
 }
 .contact-link:hover > svg:first-of-type,
 .contact-link:focus-visible > svg:first-of-type {
-  color: var(--cyan);
-  transform: scale(1.08);
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 9px rgba(var(--glass-light),.55));
 }
 .contact-link:hover .contact-link-arrow,
 .contact-link:focus-visible .contact-link-arrow {
@@ -217,9 +297,18 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
   transform: translate(0, 0);
 }
 .contact-link:active {
-  transform: translate(0, 0) scale(.97);
-  box-shadow: 2px 2px 0 #030a18;
+  transform: translateY(-1px) scale(.965);
+  box-shadow:
+    inset 0 2px 5px rgba(0,0,0,.20),
+    inset 0 1px 1px rgba(255,255,255,.42),
+    0 5px 12px rgba(0,0,0,.30);
   transition-duration: 90ms;
+}
+/* Chromium can refract the live backdrop through an SVG displacement lens.
+   Other engines retain the tinted, reflective glass material above. */
+.contact-has-refraction .contact-link {
+  -webkit-backdrop-filter: url(#contact-glass-refraction) blur(1.2px) saturate(1.8);
+  backdrop-filter: url(#contact-glass-refraction) blur(1.2px) saturate(1.8);
 }
 .sr-only {
   position: absolute;
@@ -296,15 +385,14 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
   .contact::before { width: 104vw; top: 43%; right: -58%; }
   .contact::after { width: 82vw; top: 43%; right: -34%; }
   .contact-actions { gap: 12px; }
-  .contact-link { width: 68px; }
-  .contact-link-email {
-    width: auto;
-    min-height: 68px;
-    padding: 0 13px;
-    gap: 9px;
+  .contact-link {
+    flex-basis: 68px;
+    width: 68px;
+    border-radius: 21px;
   }
-  .contact-link-email > svg:first-of-type { width: 23px; height: 23px; }
-  .contact-email-address { font-size: 12px; }
+  .contact-link::before,
+  .contact-link::after { border-radius: 20px; }
+  .contact-link > svg:first-of-type { width: 26px; height: 26px; }
   .footer { min-height: 58px; }
 }
 @media (max-width: 380px) {
@@ -324,4 +412,5 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
     transition: none;
   }
   .contact-link, .contact-link > svg, .contact-link-arrow { transition: none; }
+  .contact-link { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
