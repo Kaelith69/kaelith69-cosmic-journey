@@ -1,0 +1,340 @@
+/* Contact page motion and visual system.
+   Keeps the shared site palette and comic typography while limiting motion to
+   transform and opacity for predictable rendering. */
+.contact {
+  --contact-pointer-x: 0px;
+  --contact-pointer-y: 0px;
+  --contact-ring-rotation: 0deg;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100svh;
+  padding: clamp(130px, 17vh, 190px) var(--gutter) 90px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 18% 78%, rgba(0,217,255,.07) 0 1px, transparent 2px),
+    radial-gradient(circle at 73% 22%, rgba(215,255,50,.1) 0 1px, transparent 2px),
+    linear-gradient(135deg, #061329 0%, #081a36 54%, #061329 100%);
+}
+.contact::before,
+.contact::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  border-radius: 50%;
+  will-change: transform;
+}
+.contact::before {
+  width: min(58vw, 760px);
+  aspect-ratio: 1;
+  right: -15%;
+  top: 4%;
+  background: radial-gradient(circle at 38% 35%, #3269ff 0%, #245bff 58%, #1739a6 100%);
+  box-shadow: 0 0 90px rgba(49,92,255,.24);
+  transform: translate3d(calc(var(--contact-pointer-x) * -.55), calc(var(--contact-pointer-y) * -.55), 0);
+  animation: contact-orbit 34s ease-in-out infinite alternate;
+}
+.contact::after {
+  z-index: -1;
+  width: min(43vw, 560px);
+  aspect-ratio: 1;
+  right: -4%;
+  top: 15%;
+  border: clamp(12px, 2.3vw, 30px) solid var(--pink);
+  box-shadow: 0 0 0 18px rgba(255,61,134,.045), 0 0 38px rgba(255,61,134,.12);
+  transform: translate3d(var(--contact-pointer-x), var(--contact-pointer-y), 0) rotate(var(--contact-ring-rotation));
+  animation: contact-ring-turn 72s linear infinite;
+}
+.contact-texture {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .16;
+  background-image: radial-gradient(rgba(164,197,255,.55) .7px, transparent .8px);
+  background-size: 8px 8px;
+  mask-image: linear-gradient(110deg, #000 0%, transparent 46%, #000 100%);
+}
+.contact-glow {
+  position: absolute;
+  z-index: -1;
+  width: clamp(240px, 36vw, 500px);
+  aspect-ratio: 1;
+  left: 18%;
+  top: 34%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(0,217,255,.12), rgba(0,217,255,.035) 38%, transparent 70%);
+  transform: translate3d(var(--contact-pointer-x), var(--contact-pointer-y), 0);
+  animation: contact-glow-breathe 8s ease-in-out infinite alternate;
+}
+.contact-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: auto;
+}
+.contact h1 {
+  position: relative;
+  width: fit-content;
+  margin: 0 0 clamp(42px, 7vh, 76px);
+  font: 900 clamp(88px, 17vw, 230px)/.76 var(--display);
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  color: #f4f7ff;
+  -webkit-text-stroke: 1px #030a18;
+  paint-order: stroke fill;
+  text-shadow: 5px 5px 0 var(--blue), 10px 10px 0 #030a18;
+}
+.contact h1 span {
+  position: relative;
+  display: block;
+  margin-left: clamp(24px, 12vw, 180px);
+  color: #00d9ff;
+  text-shadow: 5px 5px 0 var(--blue), 10px 10px 0 #030a18;
+}
+.contact h1 span::after {
+  content: "";
+  position: absolute;
+  inset: -5% -2%;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 35%, rgba(255,255,255,.72) 49%, rgba(0,217,255,.18) 53%, transparent 65%);
+  transform: translateX(-125%);
+  mix-blend-mode: screen;
+}
+.contact-copy {
+  max-width: 500px;
+  margin: 0 0 34px 4px;
+  padding: 3px 0 3px 18px;
+  border-left: 5px solid var(--lime);
+  font-size: clamp(17px, 1.65vw, 21px);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -.025em;
+}
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-left: 4px;
+  perspective: 800px;
+}
+.contact-link {
+  position: relative;
+  isolation: isolate;
+  min-width: 190px;
+  min-height: 58px;
+  padding: 0 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  overflow: hidden;
+  border: 1px solid rgba(143,184,255,.48);
+  background: #0b1c39;
+  color: #f4f7ff;
+  box-shadow: 5px 5px 0 #030a18;
+  font-size: 13px;
+  font-weight: 800;
+  transform: translate3d(var(--magnet-x, 0px), var(--magnet-y, 0px), 0);
+  transition:
+    transform 260ms cubic-bezier(.2,.8,.2,1),
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 260ms cubic-bezier(.2,.8,.2,1);
+  -webkit-tap-highlight-color: transparent;
+}
+.contact-link::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.18) 48%, transparent 72%);
+  transform: translateX(-120%);
+  transition: opacity 180ms ease;
+}
+.contact-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(110deg, transparent 15%, #00d9ff 48%, #ff3d86 62%, transparent 85%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 220ms ease;
+}
+.contact-link:hover,
+.contact-link:focus-visible {
+  transform: translate3d(calc(var(--magnet-x, 0px) - 3px), calc(var(--magnet-y, 0px) - 3px), 0);
+  background: var(--blue);
+  border-color: #8fb8ff;
+  box-shadow: 8px 8px 0 #030a18;
+}
+.contact-link:hover::before,
+.contact-link:focus-visible::before {
+  opacity: 1;
+  animation: contact-card-sheen 700ms ease both;
+}
+.contact-link:hover::after,
+.contact-link:focus-visible::after { opacity: 1; }
+.contact-link:active {
+  transform: translate3d(0, 0, 0) scale(.985);
+  box-shadow: 2px 2px 0 #030a18;
+  transition-duration: 90ms;
+}
+.contact-link svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  color: #00d9ff;
+  transition: color 180ms ease, transform 240ms cubic-bezier(.2,.8,.2,1);
+}
+.contact-link:hover svg,
+.contact-link:focus-visible svg {
+  color: #fff;
+  transform: scale(1.09) rotate(-4deg);
+}
+.contact-link span { display: grid; gap: 3px; }
+.contact-link strong {
+  font: 900 20px/.95 var(--display);
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+.contact-link small {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a9bce0;
+  transition: color 180ms ease;
+}
+.contact-link:hover small,
+.contact-link:focus-visible small { color: #eaf1ff; }
+.location {
+  margin: 28px 0 0 4px;
+  color: #a9bce0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.footer {
+  min-height: 64px;
+  padding: 20px var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #030a18;
+  border-top: 1px solid rgba(49,92,255,.55);
+  font-size: 11px;
+  color: #a9bce0;
+}
+.footer a {
+  color: var(--ink);
+  font: 400 22px/.9 "Bangers", "Impact", sans-serif;
+  text-shadow: 2px 2px 0 var(--blue);
+}
+.footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  margin-top: -21px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(0,217,255,.72), transparent);
+  opacity: .55;
+}
+/* Entrance is activated after the shared page transition has revealed the route. */
+.contact-motion-ready .contact [data-contact-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+}
+.contact-motion-ready .contact.is-visible [data-contact-reveal] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 620ms ease, transform 720ms cubic-bezier(.2,.75,.25,1);
+}
+.contact-motion-ready .contact.is-visible .contact-heading {
+  transition-duration: 760ms;
+}
+.contact-motion-ready .contact.is-visible .contact-copy { transition-delay: 390ms; }
+.contact-motion-ready .contact.is-visible .contact-links a:first-child { transition-delay: 520ms; }
+.contact-motion-ready .contact.is-visible .contact-links a:last-child { transition-delay: 640ms; }
+.contact-motion-ready .contact.is-visible h1 span::after {
+  animation: contact-heading-sweep 900ms 480ms ease-out both;
+}
+.contact-motion-ready .contact.is-visible .contact-glow {
+  animation: contact-glow-breathe 8s ease-in-out infinite alternate, contact-entry-pulse 900ms 150ms ease-out both;
+}
+.contact-motion-ready .contact.is-visible .contact::after {
+  animation: contact-ring-turn 72s linear infinite, contact-ring-pulse 900ms 100ms ease-out both;
+}
+@keyframes contact-orbit {
+  from { translate: 0 0; }
+  to { translate: -12px 14px; }
+}
+@keyframes contact-ring-turn {
+  to { rotate: 360deg; }
+}
+@keyframes contact-glow-breathe {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+@keyframes contact-heading-sweep {
+  0% { transform: translateX(-125%); }
+  100% { transform: translateX(125%); }
+}
+@keyframes contact-card-sheen {
+  to { transform: translateX(120%); }
+}
+@keyframes contact-entry-pulse {
+  0% { scale: .82; opacity: 0; }
+  55% { opacity: 1; }
+  100% { scale: 1; opacity: 1; }
+}
+@keyframes contact-ring-pulse {
+  0% { scale: .94; opacity: .25; }
+  65% { opacity: 1; }
+  100% { scale: 1; opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .contact-link { cursor: pointer; }
+}
+@media (max-width: 760px) {
+  .contact { min-height: 100svh; padding-top: 125px; }
+  .contact::before { width: 100vw; right: -48%; top: 7%; }
+  .contact::after { width: 76vw; right: -25%; top: 17%; border-width: 18px; }
+  .contact h1 { font-size: clamp(82px, 19vw, 150px); margin-bottom: 48px; }
+  .contact h1 span { margin-left: 7vw; }
+  .contact-copy { max-width: 420px; padding-left: 14px; border-left-width: 4px; font-size: clamp(16px, 3.2vw, 19px); }
+  .contact-link { flex: 1 1 220px; }
+}
+@media (max-width: 420px) {
+  .contact { padding-bottom: 70px; }
+  .contact h1 { font-size: 20vw; }
+  .contact-links { display: grid; grid-template-columns: 1fr; }
+  .contact-link { width: 100%; min-width: 0; }
+  .footer { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact::before, .contact::after, .contact-glow { animation: none !important; }
+  .contact-motion-ready .contact [data-contact-reveal],
+  .contact-motion-ready .contact.is-visible [data-contact-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .contact h1 span::after { display: none; }
+  .contact-link, .contact-link::before, .contact-link::after, .contact-link svg {
+    transition: none;
+    animation: none;
+  }
+}
