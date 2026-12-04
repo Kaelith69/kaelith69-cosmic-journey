@@ -16,6 +16,10 @@ assert.match(html, /const trainBounds = \$\('train'\)\.getBBox\(\)/, "Full train
 assert.match(html, /function updateTrainPosition\(\)[\s\S]*?positiveModulo\(trainDistanceOrigin \+ G, trainLoop\.cycleDistance\)/, "Train loop phase is driven by accumulated travel distance");
 assert.match(html, /phase <= trainLoop\.travelDistance[\s\S]*?trainLoop\.exitOffset/, "Train remains offscreen after the rear clears before it respawns");
 assert.match(html, /function measureTrainLoop\(preservePosition = false\)/, "Viewport changes preserve the current train position");
+assert.match(html, /const sparkPool=Array\.from\(\{length:MAX_SPARKS\}/, "Spark particles are allocated once and reused");
+assert.doesNotMatch(html, /sparks=sparks\.filter|sparks\.push|s\.c\.remove\(\)/, "Spark updates do not allocate arrays or mutate the SVG DOM every frame");
+assert.match(html, /for\(let i=0;i<ws\.length;i\+\+\)/, "Wheel updates use allocation free indexed iteration");
+assert.match(html, /for\(let i=0;i<vs\.length;i\+\+\)/, "Coach suspension updates use allocation free indexed iteration");
 assert.match(html, /const UNIFIED_CONSIST = \[\s*\{/, "Uploaded multi livery coach configuration is installed");
 assert.equal((html.match(/train: '/g) || []).length, 36, "All 36 uploaded coach configurations are retained");
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
@@ -95,7 +99,8 @@ try {
       sparksShareMotionParent:document.getElementById("sk")?.parentElement?.id==="train-motion",
       initialPatternTransform:document.getElementById("hills")?.getAttribute("patternTransform"),
       mastTransforms,
-      mastLayerTransform:document.getElementById("masts")?.getAttribute("transform")
+      mastLayerTransform:document.getElementById("masts")?.getAttribute("transform"),
+      sparkPoolSize:document.getElementById("sk")?.childElementCount
     };
   });
   assert.ok(initial.svg.width>=8800&&initial.svg.height>0,"Train SVG keeps its wide horizontally scrollable canvas: "+JSON.stringify(initial));
@@ -110,6 +115,7 @@ try {
   assert.equal(new Set(initial.mastTransforms).size,22,"Overhead mast groups have distinct initial positions");
   assert.ok(initial.mastTransforms.every(value=>value&&value.startsWith("translate(")),"All overhead mast groups have fixed local positions");
   assert.equal(initial.mastLayerTransform,"translate(-80.0 0)","All overhead masts share one initial parent offset");
+  assert.equal(initial.sparkPoolSize,12,"Twelve reusable spark elements are allocated once at initialization");
   assert.ok(initial.section.height>=120,"Train section occupies visible layout space");
   assert.equal(initial.initialWheelTransform,null,"Train waits until its scene enters the active viewport");
   assert.equal(initial.initialMotionTransform,null,"Train motion waits until the scene enters the active viewport");
