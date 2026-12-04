@@ -4,6 +4,8 @@
     radial-gradient(920px 560px at 9% 12%, rgba(42, 91, 210, .34), transparent 70%),
     radial-gradient(760px 540px at 91% 73%, rgba(230, 83, 72, .17), transparent 68%),
     radial-gradient(520px 300px at 51% 100%, rgba(42, 119, 177, .16), transparent 72%),
+    radial-gradient(ellipse 360px 240px at 14% 32%, transparent 0 55%, rgba(147, 183, 255, .12) 55.2% 55.55%, transparent 55.9% 100%),
+    radial-gradient(ellipse 580px 390px at 88% 71%, transparent 0 57%, rgba(147, 183, 255, .105) 57.2% 57.55%, transparent 57.9% 100%),
     linear-gradient(135deg, #071329 0%, #0b1b38 52%, #071329 100%);
   position: relative;
   isolation: isolate;
