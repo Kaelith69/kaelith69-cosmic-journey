@@ -1173,7 +1173,12 @@ function frame(ts){
     if (started) return;
     started = true;
 
-    if (window.scrollY > 0 || reducedMotion.matches) {
+    if (reducedMotion.matches) {
+      intro.dataset.workIntroState = 'expanded';
+      return;
+    }
+
+    if (window.scrollY > 0) {
       setCollapsedState();
       return;
     }
