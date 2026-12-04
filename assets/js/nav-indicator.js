@@ -168,6 +168,9 @@
   let fieldContext = null;
   let blurCanvas = null;
   let blurContext = null;
+  let refractionCanvas = null;
+  let refractionContext = null;
+  let refractionFrame = 0;
   let renderWidth = 0;
   let renderHeight = 0;
   let renderScale = 1;
@@ -217,6 +220,10 @@
     fieldContext = fieldCanvas.getContext("2d", { alpha: true });
     blurCanvas = document.createElement("canvas");
     blurContext = blurCanvas.getContext("2d", { alpha: true, willReadFrequently: true });
+    if (filterImage) {
+      refractionCanvas = document.createElement("canvas");
+      refractionContext = refractionCanvas.getContext("2d", { alpha: false, willReadFrequently: true });
+    }
     pill.style.cssText += ";top:0;left:0;width:100%;height:100%;border:0;border-radius:0;background:none;box-shadow:none;opacity:1;transform:none;overflow:visible";
     pill.setAttribute("data-ready", "");
     resizeRenderer();
@@ -234,6 +241,10 @@
     fieldCanvas.height = renderHeight;
     blurCanvas.width = renderWidth;
     blurCanvas.height = renderHeight;
+    if (refractionCanvas) {
+      refractionCanvas.width = renderWidth;
+      refractionCanvas.height = renderHeight;
+    }
     context.setTransform(1, 0, 0, 1, 0, 0);
   };
 
@@ -506,6 +517,8 @@
     const source = field.data;
     const output = context.createImageData(renderWidth, renderHeight);
     const pixels = output.data;
+    const displacement = refractionContext ? refractionContext.createImageData(renderWidth, renderHeight) : null;
+    const displacementPixels = displacement ? displacement.data : null;
     const threshold = 62;
     const lightX = -.42;
     const lightY = -.91;
@@ -515,7 +528,15 @@
       for (let x = 1; x < renderWidth - 1; x++) {
         const index = (row + x) * 4;
         const alpha = source[index + 3];
-        if (alpha <= threshold) continue;
+        if (alpha <= threshold) {
+          if (displacementPixels) {
+            displacementPixels[index] = 128;
+            displacementPixels[index + 1] = 128;
+            displacementPixels[index + 2] = 128;
+            displacementPixels[index + 3] = 255;
+          }
+          continue;
+        }
         const t = clamp((alpha - threshold) / 62, 0, 1);
         const coverage = t * t * (3 - 2 * t);
         const nxRaw = source[index + 3 + 4] - source[index + 3 - 4];
@@ -526,6 +547,13 @@
         const diffuse = Math.max(0, nx * lightX + ny * lightY);
         const specular = Math.pow(diffuse, 18) * .62;
         const fresnel = Math.pow(1 - Math.min(1, Math.abs(ny)), 2) * .42;
+        if (displacementPixels) {
+          const edgeStrength = coverage * 86;
+          displacementPixels[index] = Math.round(clamp(128 + nx * edgeStrength, 0, 255));
+          displacementPixels[index + 1] = Math.round(clamp(128 + ny * edgeStrength, 0, 255));
+          displacementPixels[index + 2] = 128;
+          displacementPixels[index + 3] = 255;
+        }
         const vertical = y / renderHeight;
         const top = [150, 197, 255];
         const bottom = [14, 43, 111];
@@ -538,11 +566,17 @@
           const lit = base + specular * 255 + fresnel * 92;
           pixels[index + channel] = clamp(Math.round(lit), 0, 255);
         }
-        pixels[index + 3] = Math.round(coverage * 246);
+        pixels[index + 3] = Math.round(coverage * 210);
       }
     }
     context.clearRect(0, 0, renderWidth, renderHeight);
     context.putImageData(output, 0, 0);
+    if (displacement && refractionContext && filterImage && (++refractionFrame % 2 === 0)) {
+      refractionContext.putImageData(displacement, 0, 0);
+      const displacementUrl = refractionCanvas.toDataURL("image/png");
+      filterImage.setAttribute("href", displacementUrl);
+      filterImage.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", displacementUrl);
+    }
 
     // Fine inner caustic and a restrained top-edge glint.
     context.globalCompositeOperation = "source-atop";
