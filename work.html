@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#071329">
 <meta name="description" content="Selected software, experiments and independent projects by KAELITH69.">
@@ -87,9 +89,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(max-width:420px){.wordmark{font-size:23px}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
+<link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-transition-continuity-v2">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
-<script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
+<script src="assets/js/page-transition.js?v=20261204-transition-continuity-v2"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap">
 <link rel="expect" href="#work-intro" blocking="render">
 <link rel="stylesheet" href="assets/css/liquid-glass-nav.css?v=20261204-liquid-glass">
@@ -102,6 +104,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <a href="work.html" data-nav-tab aria-current="page">Work</a><a href="about.html" data-nav-tab>About</a><a class="nav-contact" href="contact.html" data-nav-tab>Contact <svg class="nav-contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </nav>
 </header>
+<script src="assets/js/nav-indicator.js?v=20261204-transition-continuity-v2"></script>
 <main>
 <section class="intro" id="work-intro" aria-label="Work">
   <h1>SELECTED<span>WORK.</span></h1>
@@ -966,6 +969,7 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
 let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false;
+let pageHasRevealed=document.documentElement.dataset.cjPageRevealed==="true";
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
@@ -989,7 +993,7 @@ const sceneObserver='IntersectionObserver' in window
    },{rootMargin:'0px'})
  : null;
 function startWhenVisible(){
- if(started)return;
+ if(!pageHasRevealed||started||document.hidden)return;
  const rect=$('work').getBoundingClientRect();
  const topLimit=window.innerHeight*.88,bottomLimit=window.innerHeight*.16;
  if(rect.top>=topLimit||rect.bottom<=bottomLimit)return;
@@ -1003,14 +1007,27 @@ function startWhenVisible(){
  frameId=requestAnimationFrame(frame);
  if(sceneObserver)sceneObserver.observe($('work'));
  window.removeEventListener('scroll',startWhenVisible);
- window.removeEventListener('pageshow',startWhenVisible);
 }
+const revealTrainScene=()=>{
+ pageHasRevealed=true;
+ startWhenVisible();
+};
+window.addEventListener('kaelith:page-revealed',revealTrainScene,{once:true});
 window.addEventListener('scroll',startWhenVisible,{passive:true});
-window.addEventListener('pageshow',startWhenVisible);
-requestAnimationFrame(startWhenVisible);
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden)pauseAnimation();else resumeAnimation();
+window.addEventListener('pageswap',event=>{
+ if(event.viewTransition)pauseAnimation();
 });
+window.addEventListener('pageshow',event=>{
+ if(!event.persisted)return;
+ if(started)resumeAnimation();
+ else if(pageHasRevealed)startWhenVisible();
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)pauseAnimation();
+ else if(started)resumeAnimation();
+ else startWhenVisible();
+});
+if(pageHasRevealed)requestAnimationFrame(startWhenVisible);
 function frame(ts){
  if(document.hidden){pauseAnimation();return;}
  if(!running)return;
@@ -1095,6 +1112,6 @@ function frame(ts){
 
 
 
-<script src="assets/js/nav-indicator.js?v=20261204-liquid-glass"></script>
+
 </body>
 </html>
