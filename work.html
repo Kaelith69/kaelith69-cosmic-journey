@@ -906,7 +906,7 @@ let G=0,v=0,acc=0,lastFrame=0,sparks=[],started=false,startTime=0,hiddenAt=0;
 function startWhenVisible(){
  if(started)return;
  const rect=$('work').getBoundingClientRect();
- const topLimit=window.innerHeight*.84,bottomLimit=window.innerHeight*.16;
+ const topLimit=window.innerHeight*.88,bottomLimit=window.innerHeight*.16;
  if(rect.top>=topLimit||rect.bottom<=bottomLimit)return;
  started=true;
  startTime=performance.now();
