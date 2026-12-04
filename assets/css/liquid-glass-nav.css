@@ -1,6 +1,6 @@
 /* Shared Liquid Glass navigation.
    One functional material layer: live backdrop refraction, adaptive tint,
-   pointer driven specular light, a polished rim and a spring driven active lens. */
+   pointer driven specular light, a polished rim and a viscous, deformable liquid active lens. */
 
 .nav {
   --cj-light-x: 50%;
@@ -103,8 +103,9 @@
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0,0,0) scaleX(1);
-  transform-origin: left center;
-  will-change: transform;
+  transform-origin: center center;
+  border-radius: var(--liquid-leading-radius, 50%) var(--liquid-trailing-radius, 50%) var(--liquid-trailing-radius, 50%) var(--liquid-leading-radius, 50%);
+  will-change: transform, border-radius;
   background:
     radial-gradient(110% 95% at 50% -18%,
       rgba(255,255,255,.54) 0%,
