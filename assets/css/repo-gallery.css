@@ -13,27 +13,30 @@
 .repo-sort{min-height:50px;padding:10px 14px;border:2px solid #3974d5;border-radius:8px;background:#102650;color:#fff;font:700 14px "Comic Neue",cursive;box-shadow:5px 5px 0 #020817}
 .repo-sort option{background:#07152f;color:#fff}
 .repo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));align-items:stretch;gap:38px 28px}
-.repo-folder{--folder:#245bdb;--folder-dark:#102b70;--file:#10275a;--accent:#78e8ff;position:relative;isolation:isolate;min-width:0;min-height:300px;height:100%;perspective:900px}
-.repo-folder:nth-child(6n + 2){--folder:#e34c72;--folder-dark:#7d1d42;--file:#49172f;--accent:#ffd0dc}
-.repo-folder:nth-child(6n + 3){--folder:#f08a32;--folder-dark:#8b3b16;--file:#51250f;--accent:#ffe0a6}
-.repo-folder:nth-child(6n + 4){--folder:#24a879;--folder-dark:#105b4c;--file:#103c39;--accent:#baffdf}
-.repo-folder:nth-child(6n + 5){--folder:#8b62e8;--folder-dark:#452b91;--file:#2c205d;--accent:#e1d2ff}
-.repo-folder:nth-child(6n + 6){--folder:#12a9c4;--folder-dark:#07566e;--file:#103d56;--accent:#baf5ff}
-.repo-folder__back{position:absolute;inset:32px 0 0;z-index:-1;border:3px solid #020817;border-radius:8px 14px 13px 13px;background:linear-gradient(145deg,var(--folder),var(--folder-dark));box-shadow:9px 10px 0 #020817,12px 13px 0 rgba(0,0,0,.48)}
-.repo-folder__tab{position:absolute;top:14px;left:0;width:46%;height:34px;border:3px solid #020817;border-bottom:0;border-radius:9px 11px 0 0;background:var(--folder);box-shadow:inset 0 4px 0 rgba(255,255,255,.22)}
-.repo-file{position:absolute;z-index:2;inset:0 10px 20px;display:flex;min-width:0;min-height:270px;flex-direction:column;overflow:hidden;padding:20px 18px 16px;border:3px solid #020817;border-radius:8px;background:linear-gradient(150deg,var(--file),var(--folder-dark));color:#fff;box-shadow:7px 7px 0 #020817,10px 10px 0 var(--folder);transform:translate3d(0,35px,0);transform-origin:50% 100%;transition:transform 300ms cubic-bezier(.2,.8,.2,1),box-shadow 300ms ease}
-.repo-file::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:var(--folder);border-bottom:2px solid #020817}
-.repo-folder:hover .repo-file,.repo-folder:focus-within .repo-file{transform:translate3d(0,-9px,0) rotate(-.8deg);box-shadow:9px 10px 0 #020817,13px 14px 0 var(--folder)}
-.repo-file:focus-visible{outline:3px solid #00d5ff;outline-offset:4px}
-.repo-file__name{position:relative;display:-webkit-box;margin:5px 0 0;overflow:hidden;overflow-wrap:anywhere;color:#fff;font:400 clamp(27px,2.4vw,35px)/1 "Bangers",Impact,sans-serif;letter-spacing:.025em;text-shadow:2px 2px 0 #020817,4px 4px 0 var(--folder);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
-.repo-file__description{display:-webkit-box;min-height:36px;margin:12px 0 14px;overflow:hidden;color:#f0f4ff;font:700 13px/1.45 "Comic Neue",cursive;text-shadow:1px 1px 0 #020817;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3}
-.repo-file__bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px;border-top:2px dashed var(--accent);color:var(--accent);font:800 12px "Comic Neue",cursive}
-.repo-file__language{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.repo-file__stats{display:flex;flex:none;gap:12px;color:#fff}
-.repo-file__topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.repo-topic{max-width:100%;padding:4px 7px;border:2px solid #020817;border-radius:4px;background:var(--folder);color:#fff;font:800 10px "Comic Neue",cursive;box-shadow:2px 2px 0 #020817;overflow-wrap:anywhere}
+.repo-card-wrap{--card:#245bdb;--card-back:#00c8ff;position:relative;isolation:isolate;min-width:0;min-height:255px;height:100%;padding:0 9px 10px 0}
+.repo-card-wrap:nth-child(6n + 2){--card:#d83e68;--card-back:#ffb13b}
+.repo-card-wrap:nth-child(6n + 3){--card:#e87925;--card-back:#ffe05a}
+.repo-card-wrap:nth-child(6n + 4){--card:#168b68;--card-back:#8bf0b4}
+.repo-card-wrap:nth-child(6n + 5){--card:#7650d5;--card-back:#d0a5ff}
+.repo-card-wrap:nth-child(6n + 6){--card:#087f9c;--card-back:#54e4ef}
+.repo-card-wrap::before{content:"";position:absolute;z-index:-1;inset:8px 0 0 9px;border:3px solid #020817;border-radius:9px;background:var(--card-back);box-shadow:6px 7px 0 #020817;transform:rotate(2deg);transform-origin:center;transition:transform 220ms ease}
+.repo-card-wrap:nth-child(even)::before{transform:rotate(-2deg)}
+.repo-card{position:relative;display:flex;min-width:0;min-height:245px;height:100%;flex-direction:column;overflow:hidden;padding:23px 20px 17px;border:3px solid #020817;border-radius:9px;background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 66%,#071329));color:#fff;box-shadow:8px 9px 0 #020817,11px 12px 0 rgba(0,0,0,.38);transition:transform 220ms cubic-bezier(.2,.8,.2,1),box-shadow 220ms ease}
+.repo-card::before{content:"";position:absolute;inset:0 0 auto;height:9px;background:var(--card-back);border-bottom:2px solid #020817}
+.repo-card::after{content:"";position:absolute;right:-20px;top:20px;width:100px;height:100px;pointer-events:none;opacity:.13;background-image:radial-gradient(#fff 1.2px,transparent 1.5px);background-size:9px 9px;mask-image:linear-gradient(135deg,#000,transparent 75%)}
+.repo-card-wrap:hover::before,.repo-card-wrap:focus-within::before{transform:translate(5px,5px) rotate(3deg)}
+.repo-card-wrap:nth-child(even):hover::before,.repo-card-wrap:nth-child(even):focus-within::before{transform:translate(5px,5px) rotate(-3deg)}
+.repo-card:hover{transform:translate(-3px,-4px);box-shadow:11px 13px 0 #020817,14px 16px 0 var(--card-back)}
+.repo-card:focus-visible{outline:3px solid #00d5ff;outline-offset:5px}
+.repo-card__name{position:relative;z-index:1;display:-webkit-box;margin:5px 0 0;overflow:hidden;overflow-wrap:anywhere;color:#fff;font:400 clamp(27px,2.4vw,35px)/1 "Bangers",Impact,sans-serif;letter-spacing:.025em;text-shadow:2px 2px 0 #020817,4px 4px 0 rgba(0,0,0,.3);-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.repo-card__description{position:relative;z-index:1;display:-webkit-box;min-height:36px;margin:12px 0 14px;overflow:hidden;color:#fff;font:700 13px/1.45 "Comic Neue",cursive;text-shadow:1px 1px 0 rgba(0,0,0,.45);-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3}
+.repo-card__bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px;border-top:2px dashed rgba(255,255,255,.72);color:#fff;font:800 12px "Comic Neue",cursive}
+.repo-card__language{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.repo-card__stats{display:flex;flex:none;gap:12px;color:#fff}
+.repo-card__topics{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.repo-topic{max-width:100%;padding:4px 7px;border:2px solid #020817;border-radius:4px;background:rgba(2,8,23,.35);color:#fff;font:800 10px "Comic Neue",cursive;box-shadow:2px 2px 0 #020817;overflow-wrap:anywhere}
 .repo-state{grid-column:1/-1;padding:30px;border:3px solid #020817;border-radius:10px;background:#102650;color:#fff;text-align:center;font:700 16px/1.5 "Comic Neue",cursive;box-shadow:7px 7px 0 #020817}
 .repo-state a{color:#7deaff;text-decoration:underline}
-@media(max-width:700px){.repo-grid{grid-template-columns:1fr;gap:30px}.repo-folder{min-height:290px}.repo-file{inset-inline:9px;padding:19px 16px 15px}.repo-file__name{font-size:31px}}
-@media(hover:none){.repo-file{transform:translate3d(0,8px,0)}.repo-folder:hover .repo-file{transform:translate3d(0,8px,0)}}
-@media(prefers-reduced-motion:reduce){.repo-file{transition:none;transform:translate3d(0,8px,0)}.repo-folder:hover .repo-file,.repo-folder:focus-within .repo-file{transform:translate3d(0,8px,0) rotate(0)}}
+@media(max-width:700px){.repo-grid{grid-template-columns:1fr;gap:30px}.repo-card-wrap{min-height:245px}.repo-card{padding:21px 17px 16px}.repo-card__name{font-size:31px}}
+@media(hover:none){.repo-card-wrap::before{transform:rotate(1.5deg)}.repo-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.repo-card,.repo-card-wrap::before{transition:none}.repo-card:hover{transform:none}}
