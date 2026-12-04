@@ -38,6 +38,10 @@ assert.match(html, /\.train-rig\s*\{[^}]*position:\s*absolute/s, "The train artw
 assert.match(trainScript, /motionLayer\.appendChild\(trainRig\)/, "The complete train is nested in the animated parent");
 assert.match(trainScript, /trainRig\.appendChild\(wheelOverlay\)/, "Passenger wheel overlays share the train parent");
 assert.match(trainScript, /motionLayer\.animate\(/, "Train position is driven by native Web Animations API");
+assert.match(trainScript, /trainEntranceObserver\.observe\(corridor\)/, "Train entrance waits for corridor visibility");
+assert.match(trainScript, /threshold:\s*0\.99/, "Train cannot start when only a small part of the corridor is visible");
+assert.match(trainScript, /trainStartOffset\s*=\s*-rigWidth\s*-\s*2/, "The locomotive begins fully beyond the left edge");
+assert.match(trainScript, /trainEndOffset\s*=\s*corridorWidth \+ repoWagonsWidth \+ 2/, "The complete train clears the right edge before its loop resets");
 assert.doesNotMatch(trainScript, /runway\.style\.height|syncRunwayLength|trainTravelDistance\s*\/\s*1\.5/, "Train animation does not generate artificial page height");
 assert.match(trainScript, /AUTO_CRUISE_SPEED\s*=\s*552/, "Train speed is a single fixed value");
 assert.match(trainScript, /easing:\s*'linear'/, "Train movement uses constant linear velocity");
@@ -151,10 +155,37 @@ await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
 await page.waitForFunction(() => {
   const motion = document.getElementById("train-motion-layer");
   const wagons = document.getElementById("repo-wagons");
-  return motion && motion.getAnimations().length === 1 &&
-    wagons && wagons.querySelectorAll(".repo-carriage-unit").length === 85;
+  return motion && wagons && wagons.querySelectorAll(".repo-carriage-unit").length === 85;
 }, null, { timeout: 30000 });
 
+const preEntrance = await page.evaluate(() => {
+  const motion = document.getElementById("train-motion-layer");
+  const train = document.getElementById("train-rig");
+  const wagons = document.getElementById("train-wagons-layer");
+  const matrix = new DOMMatrixReadOnly(getComputedStyle(motion).transform);
+  return {
+    animationCount: motion.getAnimations().length,
+    trainRight: train.getBoundingClientRect().right,
+    wagonRight: wagons.getBoundingClientRect().right,
+    motionX: matrix.m41,
+    scrollY: window.scrollY
+  };
+});
+assert.equal(preEntrance.animationCount, 0, "Train has no motion animation before scrolling into the showcase");
+assert.ok(preEntrance.trainRight <= 0 && preEntrance.wagonRight <= 0,
+  "The locomotive and every passenger coach are outside the corridor before entrance: " + JSON.stringify(preEntrance));
+
+await page.evaluate(() => {
+  document.documentElement.style.scrollBehavior = "auto";
+  const showcase = document.querySelector(".locomotive-showcase");
+  const target = Math.round(window.scrollY + showcase.getBoundingClientRect().top);
+  window.scrollTo(0, target);
+});
+await page.waitForFunction(() => {
+  const motion = document.getElementById("train-motion-layer");
+  return motion && motion.getAnimations().length === 1 &&
+    motion.getAnimations()[0].playState === "running";
+}, null, { timeout: 15000 });
 await page.waitForTimeout(1200);
 
 const runtimeInventory = await page.evaluate(() => {
@@ -199,7 +230,7 @@ assert.equal(runtimeInventory.motionAnimationCount, 1, "Exactly one train moveme
 assert.ok(Math.abs(runtimeInventory.runwayHeight - runtimeInventory.viewportHeight) < 1, "Train runway occupies exactly one viewport");
 assert.equal(runtimeInventory.stagePosition, "relative", "Train stage is not sticky");
 assert.ok(runtimeInventory.pageHeight < runtimeInventory.viewportHeight * 2.2, "No artificial long scroll area is added");
-assert.equal(runtimeInventory.playState, "running", "Train motion starts automatically");
+assert.equal(runtimeInventory.playState, "running", "Train motion starts after the corridor enters the active viewport");
 assert.ok(runtimeInventory.startTime !== null, "Train animation has an anchored compositor start time");
 assert.ok(Number.isFinite(runtimeInventory.currentTime), "Train animation has a finite elapsed time");
 assert.deepEqual(runtimeInventory.childTransforms, { locomotive: "", wagons: "" },
@@ -477,10 +508,11 @@ const mobile = await page.evaluate(() => {
   const animation = motion.getAnimations()[0];
   const train = document.getElementById("train-rig");
   const wagons = document.getElementById("repo-wagons");
-  const endFrame = animation.effect.getKeyframes().at(-1);
-  const endX = Number((endFrame.transform.match(/translate3d\(([-0-9.]+)px/) || [])[1]);
+  const frames = animation.effect.getKeyframes();
+  const startX = Number((frames[0].transform.match(/translate3d\\(([-0-9.]+)px/) || [])[1]);
+  const endX = Number((frames.at(-1).transform.match(/translate3d\\(([-0-9.]+)px/) || [])[1]);
   const duration = Number(animation.effect.getTiming().duration);
-  const expectedSpeed = endX / (duration / 1000);
+  const expectedSpeed = (endX - startX) / (duration / 1000);
   return {
     width: innerWidth,
     height: innerHeight,
