@@ -323,13 +323,19 @@
     let driveX = clamp((desiredVx - meanVx) * 13, -9000, 9000);
     let driveY = clamp((desiredVy - meanVy) * 13, -6000, 6000);
 
+    // Pressure must be evaluated for every particle before any pair force
+    // reads a neighbour's pressure. This avoids order dependent forces.
+    for (let i = 0; i < count; i++) {
+      const p = particles[i];
+      const ratio = Math.min(1.65, p.density / restDensity);
+      p.pressure = ratio > 1
+        ? bulkModulus * (Math.pow(ratio, equationOfStateGamma) - 1)
+        : 0;
+    }
+
     for (let i = 0; i < count; i++) {
       const pi = particles[i];
       const rhoI = pi.density;
-      const ratio = Math.min(1.65, rhoI / restDensity);
-      pi.pressure = ratio > 1
-        ? bulkModulus * (Math.pow(ratio, equationOfStateGamma) - 1)
-        : 0;
       let ax = driveX;
       let ay = driveY;
       let gradX = 0;
