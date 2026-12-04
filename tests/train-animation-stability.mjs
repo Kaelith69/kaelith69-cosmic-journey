@@ -9,7 +9,7 @@ const artifacts = resolve(root, "artifacts");
 await mkdir(artifacts, { recursive: true });
 const html = await readFile(resolve(root, "work.html"), "utf8");
 
-assert.match(html, /<svg id="s" viewBox="-100 -230 2000 264"/, "Reference train SVG uses a tighter, centered canvas");
+assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
 assert.match(html, /<g id="train"><\/g>/, "Train drawing target exists");
 assert.match(html, /const cd=\[\[/, "Three reference passenger coaches are configured");
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
@@ -42,7 +42,7 @@ const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
 page.on("pageerror",e=>pageErrors.push(String(e)));
 try {
   await page.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
-  await page.waitForFunction(()=>document.querySelectorAll("#train > .v").length===4,{timeout:15000});
+  await page.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
   const initial=await page.evaluate(()=>{
     const svg=document.getElementById("s"),train=document.getElementById("train"),section=document.getElementById("work");
     const rect=svg.getBoundingClientRect(),box=train.getBBox(),mastTransforms=[...document.querySelectorAll("#masts > g")].map(g=>g.getAttribute("transform"));
@@ -55,15 +55,16 @@ try {
       mastTransforms
     };
   });
-  assert.ok(initial.svg.width>=1440&&initial.svg.height>0,"Desktop train SVG fills the viewport: "+JSON.stringify(initial));
+  assert.ok(initial.svg.width>=8800&&initial.svg.height>0,"Train SVG keeps its wide horizontally scrollable canvas: "+JSON.stringify(initial));
   assert.notEqual(initial.svg.display,"none","Train SVG is not display:none");
   assert.notEqual(initial.svg.visibility,"hidden","Train SVG is not visibility:hidden");
-  assert.equal(initial.train.vehicles,4,"Locomotive and all three coaches are generated");
-  assert.equal(initial.train.coachBodies,4,"All four vehicle bodies exist");
-  assert.equal(initial.train.wheels,18,"All locomotive and coach wheel groups exist");
-  assert.ok(initial.train.bbox.width>1800&&initial.train.bbox.height>80,"Train artwork has a substantial nonempty SVG bounding box");
-  assert.ok(initial.train.bbox.x>=-100&&initial.train.bbox.x+initial.train.bbox.width<=1900,"The complete train fits within the tightened SVG viewBox");
-  assert.equal(new Set(initial.mastTransforms).size,4,"Overhead mast groups have distinct initial positions");
+  assert.equal(initial.train.vehicles,37,"Locomotive and all 36 uploaded coaches are generated");
+  assert.equal(initial.train.coachBodies,37,"All 37 vehicle bodies exist");
+  assert.equal(initial.train.wheels,150,"All locomotive and coach wheel groups exist");
+  assert.ok(initial.train.bbox.width>16000&&initial.train.bbox.height>80,"Full 36 coach train has a substantial nonempty SVG bounding box");
+  assert.ok(initial.train.bbox.x>=-190&&initial.train.bbox.x+initial.train.bbox.width<=16910,"The complete train fits within its uploaded SVG viewBox");
+  assert.equal(initial.mastTransforms.length,22,"All overhead mast groups are generated");
+  assert.equal(new Set(initial.mastTransforms).size,22,"Overhead mast groups have distinct initial positions");
   assert.ok(initial.mastTransforms.every(value=>value&&value.startsWith("translate(")),"Overhead masts are positioned before the first animation frame");
   assert.ok(initial.section.height>=120,"Train section occupies visible layout space");
   assert.equal(initial.initialWheelTransform,null,"Train waits until its scene enters the active viewport");
@@ -88,8 +89,8 @@ try {
   });
   assert.ok(after.scrollY>0,"Test scrolled downward into the train section");
   assert.ok(after.maxScroll>0,"Work page provides a real scroll range without an artificial long runway");
-  assert.ok(after.trainRect.width>1000&&after.trainRect.height>80,"Train artwork remains geometrically present after scrolling");
-  assert.ok(after.trainRect.top<900&&after.trainRect.bottom>0&&after.trainRect.left>=0&&after.trainRect.right<=1440,"The complete train fits inside the desktop viewport after scrolling: "+JSON.stringify(after.trainRect));
+  assert.ok(after.trainRect.width>8000&&after.trainRect.height>80,"Train artwork remains geometrically present after scrolling");
+  assert.ok(after.trainRect.top<900&&after.trainRect.bottom>0,"Train remains vertically visible after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.wheelTransform&&after.wheelTransform!==initial.initialWheelTransform,"Train wheel animation starts after downward scroll: "+JSON.stringify(after));
   assert.ok(after.hillsTransform&&after.hillsTransform!==initial.initialPatternTransform,"Railway scenery begins moving after downward scroll: "+JSON.stringify(after));
   const wheelDegrees=Number(after.wheelTransform.split("rotate(")[1].replace(")",""));
@@ -105,9 +106,9 @@ try {
     const r=document.getElementById("s").getBoundingClientRect(),b=document.getElementById("train").getBBox(),scroll=document.querySelector(".train-showcase .scroll");
     return {svgWidth:r.width,svgHeight:r.height,vehicles:document.querySelectorAll("#train > .v").length,trainWidth:b.width,trainHeight:b.height,scrollWidth:scroll.scrollWidth,clientWidth:scroll.clientWidth};
   });
-  assert.ok(mobile.svgWidth>=1100&&mobile.svgHeight>0,"Mobile SVG retains a readable horizontal canvas");
+  assert.ok(mobile.svgWidth>=8800&&mobile.svgHeight>0,"Mobile SVG retains the uploaded horizontal canvas");
   assert.ok(mobile.scrollWidth>mobile.clientWidth,"Mobile users can horizontally inspect the full train");
-  assert.equal(mobile.vehicles,4,"All train vehicles remain present on mobile");
+  assert.equal(mobile.vehicles,37,"All train vehicles remain present on mobile");
   await page.screenshot({path:resolve(artifacts,"train-visible-mobile.png"),fullPage:false});
   const deepLinkPage=await browser.newPage({viewport:{width:1440,height:900}});
 const deepLinkErrors=[];
