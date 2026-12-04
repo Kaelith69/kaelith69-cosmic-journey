@@ -365,8 +365,10 @@
   color: #fff;
   transform: translate(2px,-2px);
 }
-.repo-card:active {
-  transform: scale(.994);
+.repo-card:active,
+.repo-card[data-pressed="true"] {
+  transform: scale(.99);
+  border-color: rgba(223, 237, 255, .58);
 }
 .repo-state {
   grid-column: 1 / -1;
