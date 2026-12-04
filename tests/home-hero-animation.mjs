@@ -69,7 +69,7 @@ try {
     revealCount: window.__pageRevealedCount,
     loaderVisible: document.documentElement.classList.contains("cj-loading-visible")
   }));
-  assert.ok(initial.transform?.includes("translate3d(0,-"), "Hero letters are staged above their resting position");
+  assert.ok(initial.transform?.includes("translate3d(0px, -"), "Hero letters are staged above their resting position");
   assert.equal(initial.revealCount, 0, "The hero does not start before the initial loader clears");
 
   await page.waitForTimeout(850);
