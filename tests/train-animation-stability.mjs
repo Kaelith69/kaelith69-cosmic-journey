@@ -21,7 +21,12 @@ assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second
 assert.match(html, /window\.addEventListener\('scroll',startWhenVisible/, "Viewport based startup listener is registered");
 assert.match(html, /window\.addEventListener\('pageshow',startWhenVisible/, "Restored page positions are checked");
 assert.doesNotMatch(html, /prefers-reduced-motion|reducedMotion|motionPreference/, "Train animation has no motion preference branches or preference detection");
-assert.match(html, /const initialMastBase\s*=/, "Overhead masts are positioned before the first animation frame");
+assert.match(html, /mastLayer\.setAttribute\('transform'/, "Overhead mast array moves through one parent transform");
+assert.doesNotMatch(html, /filter="url\(#mb\)"|id="mbv"/, "The oversized track layer has no per frame Gaussian blur filter");
+assert.doesNotMatch(html, /trainTwinkle|class="st"|animation-delay:/, "The 650 starfield points are static rather than independent CSS animations");
+assert.match(html, /trainScroller\.addEventListener\('scroll'/, "Horizontal viewport changes remeasure the train loop without resetting its position");
+assert.match(html, /new IntersectionObserver/, "The train animation is paused when its section leaves the viewport");
+assert.doesNotMatch(html, /pantographJitter|S\.style\.setProperty\('--sp'|S\.style\.setProperty\('--bl'/, "Unnecessary high frequency shake and inherited style invalidations are removed");
 assert.doesNotMatch(html, /id="repo-wagons"|id="locomotive-svg"/, "Obsolete 85 repository coach implementation is not mixed into the reference train");
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 for (const script of inlineScripts) new Function(script);
@@ -88,7 +93,8 @@ try {
       headlightSharesMotionParent:document.getElementById("headlight-beam")?.parentElement?.id==="train-motion",
       sparksShareMotionParent:document.getElementById("sk")?.parentElement?.id==="train-motion",
       initialPatternTransform:document.getElementById("hills")?.getAttribute("patternTransform"),
-      mastTransforms
+      mastTransforms,
+      mastLayerTransform:document.getElementById("masts")?.getAttribute("transform")
     };
   });
   assert.ok(initial.svg.width>=8800&&initial.svg.height>0,"Train SVG keeps its wide horizontally scrollable canvas: "+JSON.stringify(initial));
@@ -101,7 +107,8 @@ try {
   assert.ok(initial.train.bbox.x>=-190&&initial.train.bbox.x+initial.train.bbox.width<=16910,"The complete train fits within its uploaded SVG viewBox");
   assert.equal(initial.mastTransforms.length,22,"All overhead mast groups are generated");
   assert.equal(new Set(initial.mastTransforms).size,22,"Overhead mast groups have distinct initial positions");
-  assert.ok(initial.mastTransforms.every(value=>value&&value.startsWith("translate(")),"Overhead masts are positioned before the first animation frame");
+  assert.ok(initial.mastTransforms.every(value=>value&&value.startsWith("translate(")),"All overhead mast groups have fixed local positions");
+  assert.equal(initial.mastLayerTransform,"translate(-80.0 0)","All overhead masts share one initial parent offset");
   assert.ok(initial.section.height>=120,"Train section occupies visible layout space");
   assert.equal(initial.initialWheelTransform,null,"Train waits until its scene enters the active viewport");
   assert.equal(initial.initialMotionTransform,null,"Train motion waits until the scene enters the active viewport");
@@ -116,7 +123,10 @@ try {
   await page.waitForTimeout(100);
   await page.evaluate(()=>window.__frameDiagnostics.begin());
   await page.waitForTimeout(2100);
-  const baselineFrameDiagnostics=await page.evaluate(()=>window.__frameDiagnostics.read());
+  const frameDiagnostics=await page.evaluate(()=>window.__frameDiagnostics.read());
+  assert.ok(frameDiagnostics.frames>=70,"Frame probe captured the moving train: "+JSON.stringify(frameDiagnostics));
+  assert.ok(frameDiagnostics.meanMs>0&&frameDiagnostics.maxMs>0,"Frame cadence measurements are valid");
+  assert.ok(frameDiagnostics.writesPerFrame<225,"SVG attribute writes per frame dropped from the measured 235 write baseline: "+JSON.stringify(frameDiagnostics));
   const after=await page.evaluate(()=>{
     const train=document.getElementById("train"),wheel=train.querySelector(".w");
     return {
@@ -202,6 +212,23 @@ await loopPage.evaluate(()=>{
   window.dispatchEvent(new Event("scroll"));
   window.__advanceTrainClock(1);
 });
+const beforeScrollOffset=await loopPage.evaluate(()=>Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]));
+const afterHorizontalScroll=await loopPage.evaluate(()=>{
+  const scroller=document.querySelector(".train-showcase .scroll");
+  scroller.scrollLeft=240;
+  scroller.dispatchEvent(new Event("scroll"));
+  window.__advanceTrainClock(1);
+  return Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]);
+});
+assert.ok(Math.abs(afterHorizontalScroll-beforeScrollOffset)<.02,"Horizontal scrolling preserves the train's current position without a jump: "+JSON.stringify({beforeScrollOffset,afterHorizontalScroll}));
+const beforeResizeOffset=afterHorizontalScroll;
+await loopPage.setViewportSize({width:1280,height:900});
+const afterResizeOffset=await loopPage.evaluate(()=>{
+  window.dispatchEvent(new Event("resize"));
+  window.__advanceTrainClock(1);
+  return Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]);
+});
+assert.ok(Math.abs(afterResizeOffset-beforeResizeOffset)<.02,"Resizing preserves the train's current position without a jump: "+JSON.stringify({beforeResizeOffset,afterResizeOffset}));
 await loopPage.evaluate(()=>window.__advanceTrainClock(49000));
 const exitedLoop=await loopPage.evaluate(()=>{
   const svg=document.getElementById("s"),train=document.getElementById("train"),scroll=document.querySelector(".train-showcase .scroll");
@@ -227,16 +254,27 @@ assert.deepEqual(loopErrors,[],"Loop cycle has no uncaught browser JavaScript er
 await loopPage.close();
 
 const effectState=await page.evaluate(()=>({
-  blur:document.getElementById("mbv")?.getAttribute("stdDeviation"),
+  trackFilterPresent:document.getElementById("mbv")!==null,
   bodyTransforms:[...document.querySelectorAll("#train > .v > .bd")].map(g=>g.getAttribute("transform")),
   pantograph:document.querySelector("#p1 .up")?.getAttribute("d"),
   sparks:document.getElementById("sk")?.childElementCount
 }));
-assert.ok(effectState.blur&&effectState.blur!=="0 0","Motion blur responds to train speed");
+assert.equal(effectState.trackFilterPresent,false,"Expensive dynamic blur has been removed from the full width track textures");
 assert.ok(effectState.bodyTransforms.some(value=>value!=="translate(0 0) rotate(0 220 -25)"),"Coach suspension movement remains active");
 assert.ok(effectState.pantograph&&effectState.pantograph!=="","Pantograph animation remains active");
 assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
-console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,baselineFrameDiagnostics,effectState,mobile,deepLink,pageErrors},null,2));
+await page.evaluate(()=>{document.getElementById("work").style.transform="translateY(2000px)";});
+await page.waitForTimeout(200);
+const pausedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
+await page.waitForTimeout(500);
+const stillPausedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
+assert.equal(stillPausedOffset,pausedOffset,"Train requestAnimationFrame loop stops when the entire scene leaves the viewport");
+await page.evaluate(()=>document.getElementById("work").style.removeProperty("transform"));
+await page.waitForTimeout(300);
+const resumedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
+assert.notEqual(resumedOffset,stillPausedOffset,"Train resumes smoothly when the scene returns to the viewport");
+
+console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,frameDiagnostics,effectState,mobile,deepLink,pausedOffset,stillPausedOffset,resumedOffset,pageErrors},null,2));
 } finally {
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
