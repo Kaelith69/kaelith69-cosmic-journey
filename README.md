@@ -23,7 +23,7 @@ The portfolio features selected software projects including PickMe, Prism, GodVi
 
 - HTML, CSS and vanilla JavaScript.
 - Inline SVG for the train illustration and its animation.
-- Small shared JavaScript files for the progress face and page transitions.
+- Shared JavaScript assets for the progress face, page transitions and navigation indicator.
 
 The site is static. It has no application framework, backend, package manifest or build step. Google Fonts are loaded from the Google Fonts CDN.
 
@@ -74,6 +74,7 @@ GitHub Actions deploys the repository root to GitHub Pages when changes are push
 │   ├── css/
 │   │   └── page-transition.css
 │   └── js/
+│       ├── nav-indicator.js
 │       ├── page-transition.js
 │       └── progress-face.js
 ├── tests/
