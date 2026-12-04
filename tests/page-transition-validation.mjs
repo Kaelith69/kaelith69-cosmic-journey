@@ -142,6 +142,9 @@ try {
   await page.waitForFunction(() => window.__cjTransitionEvents?.some(event => event.active), null, { timeout: 10000 });
   const pushTransition = await page.evaluate(() => window.__cjTransitionEvents.find(event => event.active));
   assert.ok(pushTransition, "Internal same origin link navigation starts a cross document transition");
+  await page.waitForFunction(() =>
+    document.querySelector("#work-intro")?.dataset.workIntroState === "collapsed",
+  null, { timeout: 4000 });
 
   await page.locator('nav.nav a[href="about.html"]').click();
   await page.waitForURL("**/about.html");
