@@ -1,94 +1,76 @@
-/* Central motion contract for all four static routes. */
+/* One motion contract for every route and every shared element. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-
+  @view-transition { navigation: auto; }
   :root {
-    --cj-page-duration: 320ms;
-    --cj-shared-duration: 380ms;
-    --cj-page-ease: cubic-bezier(.22, .61, .36, 1);
-    --cj-page-exit-ease: cubic-bezier(.4, 0, 1, 1);
+    --cj-transition-duration: 360ms;
+    --cj-transition-easing: cubic-bezier(.4, 0, .2, 1);
   }
+  .wordmark { view-transition-name: cj-shared-brand; }
+  .nav { view-transition-name: cj-shared-navigation; }
+  .nav__pill { view-transition-name: cj-shared-nav-indicator; }
 
-  /* These are the only elements shared by every route. */
-  .wordmark {
-    view-transition-name: cj-shared-brand;
-  }
-
-  .nav {
-    view-transition-name: cj-shared-navigation;
-  }
-
-  ::view-transition-group(root) {
-    animation-duration: var(--cj-page-duration);
-    animation-timing-function: var(--cj-page-ease);
-  }
-
-  ::view-transition-old(root) {
-    animation: cj-page-out 160ms var(--cj-page-exit-ease) both;
-  }
-
-  ::view-transition-new(root) {
-    animation: cj-page-in var(--cj-page-duration) var(--cj-page-ease) both;
-  }
-
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root),
   ::view-transition-group(cj-shared-brand),
-  ::view-transition-group(cj-shared-navigation) {
-    animation-duration: var(--cj-shared-duration);
-    animation-timing-function: var(--cj-page-ease);
+  ::view-transition-old(cj-shared-brand),
+  ::view-transition-new(cj-shared-brand),
+  ::view-transition-group(cj-shared-navigation),
+  ::view-transition-old(cj-shared-navigation),
+  ::view-transition-new(cj-shared-navigation),
+  ::view-transition-group(cj-shared-nav-indicator),
+  ::view-transition-old(cj-shared-nav-indicator),
+  ::view-transition-new(cj-shared-nav-indicator) {
+    animation-duration: var(--cj-transition-duration);
+    animation-timing-function: var(--cj-transition-easing);
+    animation-delay: 0s;
+    animation-fill-mode: both;
   }
 
+  ::view-transition-old(root) { animation-name: cj-page-out; }
+  ::view-transition-new(root) { animation-name: cj-page-in; }
+
+  ::view-transition-image-pair(root),
   ::view-transition-image-pair(cj-shared-brand),
-  ::view-transition-image-pair(cj-shared-navigation) {
+  ::view-transition-image-pair(cj-shared-navigation),
+  ::view-transition-image-pair(cj-shared-nav-indicator) {
     isolation: isolate;
   }
 
-  /* Direction is applied only to real history traversal, never to peer links. */
   html:active-view-transition-type(cj-history-back)::view-transition-old(root) {
     animation-name: cj-page-out-to-right;
   }
-
   html:active-view-transition-type(cj-history-back)::view-transition-new(root) {
     animation-name: cj-page-in-from-left;
   }
-
   html:active-view-transition-type(cj-history-forward)::view-transition-old(root) {
     animation-name: cj-page-out-to-left;
   }
-
   html:active-view-transition-type(cj-history-forward)::view-transition-new(root) {
     animation-name: cj-page-in-from-right;
   }
 
-  @keyframes cj-page-out {
-    to { opacity: 0; }
-  }
-
-  @keyframes cj-page-in {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
+  @keyframes cj-page-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes cj-page-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes cj-page-out-to-left {
-    to { opacity: 0; transform: translateX(-12px); }
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(-8px); }
   }
-
   @keyframes cj-page-out-to-right {
-    to { opacity: 0; transform: translateX(12px); }
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(8px); }
   }
-
   @keyframes cj-page-in-from-left {
-    from { opacity: 0; transform: translateX(-12px); }
+    from { opacity: 0; transform: translateX(-8px); }
     to { opacity: 1; transform: translateX(0); }
   }
-
   @keyframes cj-page-in-from-right {
-    from { opacity: 0; transform: translateX(12px); }
+    from { opacity: 0; transform: translateX(8px); }
     to { opacity: 1; transform: translateX(0); }
   }
 }
 
+/* The first-visit home loader is independent of ordinary route transitions. */
 .cj-progress-loader {
   position: fixed; inset: 0; z-index: 2147483647;
   display: grid; place-content: center; justify-items: center;
@@ -96,22 +78,17 @@
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity 460ms cubic-bezier(.22,.61,.36,1), visibility 0s linear 460ms;
 }
-
 html.cj-loading-visible .cj-progress-loader {
   opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s;
 }
-
 html.cj-loading-dismiss .cj-progress-loader {
   opacity: 0; visibility: hidden; pointer-events: none;
 }
-
 .repo-loading-svg { display: block; width: min(230px,62vw); height: auto; overflow: visible; }
-
 .repo-loading-caption {
   color: #DDE7FF; font: 700 9px/1.4 "JetBrains Mono",monospace;
   letter-spacing: .16em; text-align: center;
 }
-
 @media (prefers-reduced-motion: reduce) {
   .cj-progress-loader { transition: none; }
 }
