@@ -50,7 +50,7 @@ try {
       initialPatternTransform:document.getElementById("hills")?.getAttribute("patternTransform")
     };
   });
-  assert.ok(initial.svg.width>0&&initial.svg.height>0,"Train SVG has visible dimensions: "+JSON.stringify(initial));
+  assert.ok(initial.svg.width>=1440&&initial.svg.height>0,"Desktop train SVG fills the viewport: "+JSON.stringify(initial));
   assert.notEqual(initial.svg.display,"none","Train SVG is not display:none");
   assert.notEqual(initial.svg.visibility,"hidden","Train SVG is not visibility:hidden");
   assert.equal(initial.train.vehicles,4,"Locomotive and all three coaches are generated");
@@ -80,7 +80,7 @@ try {
   assert.ok(after.scrollY>0,"Test scrolled downward into the train section");
   assert.ok(after.maxScroll>0,"Work page provides a real scroll range without an artificial long runway");
   assert.ok(after.trainRect.width>1000&&after.trainRect.height>80,"Train artwork remains geometrically present after scrolling");
-  assert.ok(after.trainRect.top<900&&after.trainRect.bottom>0&&after.trainRect.left<1440&&after.trainRect.right>0,"Train artwork intersects the desktop viewport after scrolling: "+JSON.stringify(after.trainRect));
+  assert.ok(after.trainRect.top<900&&after.trainRect.bottom>0&&after.trainRect.left>=0&&after.trainRect.right<=1440,"The complete train fits inside the desktop viewport after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.wheelTransform&&after.wheelTransform!==initial.initialWheelTransform,"Train wheel animation starts after downward scroll: "+JSON.stringify(after));
   assert.ok(after.hillsTransform&&after.hillsTransform!==initial.initialPatternTransform,"Railway scenery begins moving after downward scroll: "+JSON.stringify(after));
   assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
@@ -88,10 +88,11 @@ try {
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(300);
   const mobile=await page.evaluate(()=>{
-    const r=document.getElementById("s").getBoundingClientRect(),b=document.getElementById("train").getBBox();
-    return {svgWidth:r.width,svgHeight:r.height,vehicles:document.querySelectorAll("#train > .v").length,trainWidth:b.width,trainHeight:b.height};
+    const r=document.getElementById("s").getBoundingClientRect(),b=document.getElementById("train").getBBox(),scroll=document.querySelector(".train-showcase .scroll");
+    return {svgWidth:r.width,svgHeight:r.height,vehicles:document.querySelectorAll("#train > .v").length,trainWidth:b.width,trainHeight:b.height,scrollWidth:scroll.scrollWidth,clientWidth:scroll.clientWidth};
   });
-  assert.ok(mobile.svgWidth>0&&mobile.svgHeight>0,"Mobile SVG remains visible");
+  assert.ok(mobile.svgWidth>=1100&&mobile.svgHeight>0,"Mobile SVG retains a readable horizontal canvas");
+  assert.ok(mobile.scrollWidth>mobile.clientWidth,"Mobile users can horizontally inspect the full train");
   assert.equal(mobile.vehicles,4,"All train vehicles remain present on mobile");
   await page.screenshot({path:resolve(artifacts,"train-visible-mobile.png"),fullPage:false});
   console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,mobile,pageErrors},null,2));
