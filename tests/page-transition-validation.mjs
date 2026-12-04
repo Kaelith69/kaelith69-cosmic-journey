@@ -237,6 +237,22 @@ try {
   await reducedPage.waitForURL("**/contact.html");
   const reducedTransitions = await reducedPage.evaluate(() => window.__cjTransitions);
   assert.ok(reducedTransitions.every(active => !active), "Reduced motion never starts cross document transitions");
+
+  await reducedPage.locator('nav.nav a[href="work.html"]').click();
+  await reducedPage.waitForURL("**/work.html");
+  const reducedWork = await reducedPage.evaluate(() => {
+    const intro = document.querySelector("#work-intro");
+    const repo = document.querySelector("#repositories");
+    return {
+      state: intro?.dataset.workIntroState,
+      height: intro?.getBoundingClientRect().height || 0,
+      repoTop: repo?.getBoundingClientRect().top || 0
+    };
+  });
+  assert.equal(reducedWork.state, "expanded", "Reduced motion keeps the Work intro visible without collapsing it");
+  assert.ok(reducedWork.height > 500, "Reduced motion preserves the full intro layout");
+  assert.ok(Math.abs(reducedWork.repoTop - reducedWork.height) < 1,
+    "Reduced motion keeps the repository section in its original document flow");
   await reducedContext.close();
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
