@@ -265,6 +265,13 @@
     nav.style.setProperty("--cj-rim-angle", "135deg");
   });
 
+  window.addEventListener("focus", event => {
+    const focusedTab = tabs.find(tab => tab === event.target);
+    if (!focusedTab) return;
+    hoverTab = focusedTab;
+    measure(false, focusedTab);
+  }, true);
+
   nav.addEventListener("focusout", event => {
     if (!nav.contains(event.relatedTarget)) {
       hoverTab = null;
