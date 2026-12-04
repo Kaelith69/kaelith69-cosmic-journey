@@ -1209,7 +1209,7 @@ function frame(ts){
       '<a class="repo-name" href="' + escapeHTML(repo.html_url) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(repo.name) + '</a>' +
       '<p class="repo-description' + (repo.description ? '' : ' is-empty') + '">' + description + '</p>' +
       (topics ? '<div class="repo-topics">' + topics + '</div>' : '') +
-      '<div class="repo-meta">' + language + icon('★',compact(repo.stargazers_count)) + icon('⑂',compact(repo.forks_count)) +
+      '<div class="repo-meta">' + language + icon('★',compact(repo.stargazers_count)) + icon('⑂',compact(repo.forks_count)) + icon('◉',compact(repo.watchers_count)) + icon('◎',compact(repo.open_issues_count)) +
       (repo.license && repo.license.spdx_id ? '<span>' + escapeHTML(repo.license.spdx_id) + '</span>' : '') +
       '</div><p class="repo-updated">' + dateLabel(repo.updated_at) + '</p></article>';
   }
