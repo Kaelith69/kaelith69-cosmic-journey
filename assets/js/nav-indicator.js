@@ -222,7 +222,7 @@
     const navRect = nav.getBoundingClientRect();
     const tabRect = item.getBoundingClientRect();
     target = {
-      x: tabRect.left - navRect.left,
+      x: tabRect.left - navRect.left - nav.clientLeft,
       width: tabRect.width
     };
 
