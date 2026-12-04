@@ -519,6 +519,14 @@
     const pixels = output.data;
     const displacement = refractionContext ? refractionContext.createImageData(renderWidth, renderHeight) : null;
     const displacementPixels = displacement ? displacement.data : null;
+    if (displacementPixels) {
+      for (let i = 0; i < displacementPixels.length; i += 4) {
+        displacementPixels[i] = 128;
+        displacementPixels[i + 1] = 128;
+        displacementPixels[i + 2] = 128;
+        displacementPixels[i + 3] = 255;
+      }
+    }
     const threshold = 62;
     const lightX = -.42;
     const lightY = -.91;
@@ -571,7 +579,7 @@
     }
     context.clearRect(0, 0, renderWidth, renderHeight);
     context.putImageData(output, 0, 0);
-    if (displacement && refractionContext && filterImage && (++refractionFrame % 2 === 0)) {
+    if (displacement && refractionContext && filterImage && (++refractionFrame % 2 === 1)) {
       refractionContext.putImageData(displacement, 0, 0);
       const displacementUrl = refractionCanvas.toDataURL("image/png");
       filterImage.setAttribute("href", displacementUrl);
