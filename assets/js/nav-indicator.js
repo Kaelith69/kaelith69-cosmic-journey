@@ -249,7 +249,11 @@
       hoverTab = tab;
       measure();
     });
+  });
 
+  nav.addEventListener("focusin", event => {
+    if (!tabs.includes(event.target)) return;
+    measure();
   });
 
   nav.addEventListener("pointerleave", () => {
