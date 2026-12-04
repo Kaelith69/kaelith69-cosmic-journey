@@ -66,6 +66,7 @@ try {
   assert.equal(new Set(initial.mastTransforms).size,4,"Overhead mast groups have distinct initial positions");
   assert.ok(initial.mastTransforms.every(value=>value&&value.startsWith("translate(")),"Overhead masts are positioned before the first animation frame");
   assert.ok(initial.section.height>=120,"Train section occupies visible layout space");
+  assert.equal(initial.initialWheelTransform,null,"Train waits until its scene enters the active viewport");
 
   await page.evaluate(()=>{
     document.documentElement.style.scrollBehavior="auto";
@@ -113,16 +114,18 @@ const deepLinkErrors=[];
 deepLinkPage.on("pageerror",e=>deepLinkErrors.push(String(e)));
 await deepLinkPage.goto(baseUrl+"#work",{waitUntil:"domcontentloaded",timeout:45000});
 await deepLinkPage.waitForFunction(()=>{
-  const wheel=document.querySelector("#train .w");
-  return wheel?.getAttribute("transform")!==null;
+  const value=document.querySelector("#train .w")?.getAttribute("transform")||"";
+  const match=value.match(/rotate\(([-\d.]+)/);
+  return match&&Math.abs(Number(match[1]))>.1;
 },{timeout:15000});
+await deepLinkPage.waitForTimeout(300);
 const deepLink=await deepLinkPage.evaluate(()=>({
   scrollY:window.scrollY,
   wheel:document.querySelector("#train .w")?.getAttribute("transform"),
   scenery:document.getElementById("hills")?.getAttribute("patternTransform")
 }));
 assert.ok(deepLink.scrollY>0,"Direct #work navigation restores the train section in view");
-assert.ok(deepLink.scenery&&deepLink.scenery!=="translate(0)","Train starts on direct #work navigation");
+assert.ok(deepLink.wheel&&Math.abs(Number(deepLink.wheel.match(/rotate\(([-\d.]+)/)?.[1]||0))>.1,"Train wheels rotate after direct #work navigation");
 assert.deepEqual(deepLinkErrors,[],"Deep-link load has no uncaught browser errors");
 await deepLinkPage.close();
 
