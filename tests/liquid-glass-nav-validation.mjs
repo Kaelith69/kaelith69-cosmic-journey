@@ -109,8 +109,8 @@ try {
 
     if (state.mode === "refraction") {
       const filterState = await page.evaluate(() => {
-        const filter = document.querySelector("svg#cj-liquid-glass-nav-filter feDisplacementMap");
-        const image = document.querySelector("svg#cj-liquid-glass-nav-filter feImage");
+        const filter = document.querySelector("#cj-liquid-glass-nav-filter feDisplacementMap");
+        const image = document.querySelector("#cj-liquid-glass-nav-filter feImage");
         return {
           filterPresent: Boolean(filter),
           scale: filter?.getAttribute("scale"),
