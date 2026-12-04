@@ -264,8 +264,7 @@
       stopFluid();
       x = target.x;
       width = target.width;
-      velocityX = 0;
-      velocityWidth = 0;
+      filteredVelocityX = 0;
       initialized = true;
       applyPill();
       return;
