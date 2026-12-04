@@ -1,4 +1,4 @@
-name: Validate train animation
+name: Validate portfolio animations
 
 on:
   push:
@@ -8,7 +8,10 @@ on:
     branches:
       - main
     paths:
+      - index.html
       - work.html
+      - assets/js/page-transition.js
+      - tests/home-hero-animation.mjs
       - tests/train-animation-stability.mjs
       - .github/workflows/train-animation-validation.yml
 
@@ -43,7 +46,9 @@ jobs:
           fi
 
       - name: Run source and browser validation
-        run: node tests/train-animation-stability.mjs
+        run: |
+          node tests/train-animation-stability.mjs
+          node tests/home-hero-animation.mjs
 
       - name: Upload browser report and screenshots
         if: always()
