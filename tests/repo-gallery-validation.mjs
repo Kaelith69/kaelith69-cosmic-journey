@@ -39,7 +39,6 @@ await page.route("https://api.github.com/users/Kaelith69/repos*", route => route
 
 try {
   await page.goto("http://127.0.0.1:"+server.address().port+"/work.html", {waitUntil:"domcontentloaded"});
-  await page.waitForFunction(() => document.querySelector("#work-intro")?.classList.contains("work-intro-scroll"));
 
   const introState = () => page.evaluate(() => {
     const intro = document.querySelector("#work-intro");
@@ -47,74 +46,47 @@ try {
     const repoTitle = document.querySelector("#repo-title");
     const header = document.querySelector(".site-header");
     return {
-      scrollY: window.scrollY,
+      state: intro.dataset.workIntroState,
       height: intro.getBoundingClientRect().height,
       opacity: Number(getComputedStyle(heading).opacity),
-      inlineHeight: intro.style.getPropertyValue("--work-intro-height"),
-      inlineOpacity: intro.style.getPropertyValue("--work-intro-opacity"),
-      headingTop: heading.getBoundingClientRect().top,
-      headingBottom: heading.getBoundingClientRect().bottom,
-      introBottom: intro.getBoundingClientRect().bottom,
       repoTitleTop: repoTitle.getBoundingClientRect().top,
       headerBottom: header.getBoundingClientRect().bottom
     };
   });
 
-  await page.evaluate(() => {
-    window.__workScrollDebug = { events: 0, lastY: window.scrollY };
-    window.addEventListener("scroll", () => {
-      window.__workScrollDebug.events += 1;
-      window.__workScrollDebug.lastY = window.scrollY;
-    }, { passive: true });
-  });
-
   const initialIntro = await introState();
-  assert.ok(initialIntro.height >= 620, "the complete Work hero is present on entry");
+  assert.ok(initialIntro.height >= 620, "the complete Work hero is visible on first entry");
   assert.equal(initialIntro.opacity, 1, "the Selected Work title starts fully visible");
-  assert.ok(initialIntro.headingTop >= 0 && initialIntro.headingBottom <= initialIntro.introBottom + 1,
-    "the title is not clipped on initial entry");
 
-  const collapseDistance = Math.max(126, Math.min(page.viewportSize().height * 0.18, 170));
-  const endHeight = Math.max(148, Math.min(page.viewportSize().height * 0.20, 190));
-  const middleHeight = initialIntro.height - (initialIntro.height - endHeight) / 2;
-  await page.evaluate(y => {
-    document.documentElement.style.scrollBehavior = "auto";
-    window.scrollTo(0, y);
-  }, collapseDistance / 2);
-  await page.waitForFunction(expected => {
-    const value = parseFloat(getComputedStyle(document.querySelector("#work-intro"))
-      .getPropertyValue("--work-intro-height"));
-    return Math.abs(value - expected) < 1;
-  }, middleHeight);
-  const middleIntro = await introState();
-  assert.ok(middleIntro.height < initialIntro.height - 100,
-    "the intro physically contracts during the transition");
-  assert.ok(middleIntro.opacity > 0.35 && middleIntro.opacity < 0.65,
-    "the title fades in step with the section height");
-
-  await page.evaluate(y => window.scrollTo(0, y), collapseDistance);
   await page.waitForFunction(() => {
-    const heading = document.querySelector("#work-intro h1");
-    return Number(getComputedStyle(heading).opacity) < 0.01;
-  }, { timeout: 1500 });
+    const state = document.querySelector("#work-intro").dataset.workIntroState;
+    return state === "holding" || state === "collapsing" || state === "collapsed";
+  }, { timeout: 2500 });
+
+  await page.waitForFunction(() =>
+    document.querySelector("#work-intro").dataset.workIntroState === "collapsing" ||
+    document.querySelector("#work-intro").dataset.workIntroState === "collapsed",
+    { timeout: 2500 }
+  );
+
+  await page.waitForTimeout(400);
+  const middleIntro = await introState();
+  assert.ok(middleIntro.height < initialIntro.height - 100 && middleIntro.height > 0,
+    "the intro physically contracts during the entrance transition");
+  assert.ok(middleIntro.opacity > 0.01 && middleIntro.opacity < 0.99,
+    "the title fades while the intro contracts");
+
+  await page.waitForFunction(() =>
+    document.querySelector("#work-intro").dataset.workIntroState === "collapsed",
+    { timeout: 2000 }
+  );
   const collapsedIntro = await introState();
-  const scrollDebug = await page.evaluate(() => window.__workScrollDebug);
-  assert.ok(collapsedIntro.opacity < 0.01, "the Selected Work title has faded out");
-  assert.ok(Math.abs(scrollDebug.lastY - collapsedIntro.scrollY) < 1,
-    "scroll events and viewport position remain synchronized during collapse");
+  assert.ok(collapsedIntro.height < 1, "the intro collapses completely after the title fades");
+  assert.ok(collapsedIntro.opacity < 0.01, "the Selected Work title is fully hidden");
   assert.ok(collapsedIntro.repoTitleTop > collapsedIntro.headerBottom + 4,
     "the repository heading clears the fixed navigation");
   assert.ok(collapsedIntro.repoTitleTop < page.viewportSize().height * 0.5,
     "the repository heading rises into the upper half of the viewport");
-
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForFunction(() => {
-    const intro = document.querySelector("#work-intro");
-    return Number(getComputedStyle(intro.querySelector("h1")).opacity) > 0.99;
-  });
-  const restoredIntro = await introState();
-  assert.ok(Math.abs(restoredIntro.height - initialIntro.height) < 1,
-    "scrolling back restores the original hero height");
 
   await page.locator("#repo-grid").scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelectorAll("#repo-grid [data-repo-card]").length === 2);
@@ -164,31 +136,23 @@ try {
   const mobileErrors = [];
   mobile.on("pageerror", error => mobileErrors.push(String(error)));
   await mobile.goto("http://127.0.0.1:"+server.address().port+"/work.html", {waitUntil:"domcontentloaded"});
-  await mobile.waitForFunction(() => document.querySelector("#work-intro")?.classList.contains("work-intro-scroll"));
-  const mobileInitialHeight = await mobile.locator("#work-intro").evaluate(el => el.getBoundingClientRect().height);
+  const mobileIntro = mobile.locator("#work-intro");
+  const mobileInitialHeight = await mobileIntro.evaluate(el => el.getBoundingClientRect().height);
   assert.ok(mobileInitialHeight >= 620, "mobile Work hero starts fully expanded");
   assert.equal(await mobile.locator("#work-intro h1").evaluate(el => Number(getComputedStyle(el).opacity)), 1,
     "mobile Selected Work title starts visible");
-  const mobileDistance = Math.max(126, Math.min(844 * 0.18, 170));
-  const mobileEndHeight = Math.max(148, Math.min(844 * 0.20, 190));
-  await mobile.evaluate(y => {
-    document.documentElement.style.scrollBehavior = "auto";
-    window.scrollTo(0, y);
-  }, mobileDistance);
-  await mobile.waitForFunction(expected => {
-    const value = parseFloat(getComputedStyle(document.querySelector("#work-intro"))
-      .getPropertyValue("--work-intro-height"));
-    return Math.abs(value - expected) < 1;
-  }, mobileEndHeight);
+  await mobile.waitForFunction(() =>
+    document.querySelector("#work-intro").dataset.workIntroState === "collapsed",
+    { timeout: 4000 }
+  );
   const mobilePosition = await mobile.evaluate(() => ({
-    scrollY: window.scrollY,
+    introHeight: document.querySelector("#work-intro").getBoundingClientRect().height,
     repoTitleTop: document.querySelector("#repo-title").getBoundingClientRect().top,
     headerBottom: document.querySelector(".site-header").getBoundingClientRect().bottom,
     opacity: Number(getComputedStyle(document.querySelector("#work-intro h1")).opacity)
   }));
-  assert.ok(Math.abs(mobilePosition.scrollY - mobileDistance) < 1,
-    "mobile scroll position remains stable while the intro collapses");
-  assert.ok(mobilePosition.opacity < 0.01, "mobile title fades out at the end of the collapse");
+  assert.ok(mobilePosition.introHeight < 1, "mobile intro collapses completely");
+  assert.ok(mobilePosition.opacity < 0.01, "mobile title fades out after entry");
   assert.ok(mobilePosition.repoTitleTop > mobilePosition.headerBottom + 4,
     "mobile repository heading clears the navigation");
   assert.ok(mobilePosition.repoTitleTop < 844 * 0.5,
