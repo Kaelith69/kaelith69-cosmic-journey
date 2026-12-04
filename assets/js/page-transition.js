@@ -3,13 +3,28 @@
   const HOME_LOADER_KEY = "cj-home-entry-loader-shown";
   const COUNT_DURATION = 2400;
   const FADE_DURATION = 460;
+  const supportsPageReveal = "onpagereveal" in window;
 
   let removeTimer = 0;
   let running = false;
   let progressFace = null;
+  let revealAnnounced = false;
+  let activeRevealTransition = null;
 
   const announcePageRevealed = () => {
+    if (revealAnnounced) return;
+    revealAnnounced = true;
+    root.dataset.cjPageRevealed = "true";
     window.dispatchEvent(new Event("kaelith:page-revealed"));
+  };
+
+  const revealAfterTransition = transition => {
+    if (revealAnnounced) return;
+    if (!transition || !transition.finished || typeof transition.finished.then !== "function") {
+      announcePageRevealed();
+      return;
+    }
+    Promise.resolve(transition.finished).then(announcePageRevealed, announcePageRevealed);
   };
 
   const isHomePage = () => {
@@ -19,55 +34,44 @@
 
   const claimHomeEntryLoader = () => {
     if (!isHomePage()) return false;
-
     try {
       if (sessionStorage.getItem(HOME_LOADER_KEY) === "1") return false;
       sessionStorage.setItem(HOME_LOADER_KEY, "1");
-    } catch (_) {
-      // Continue without session persistence when storage is unavailable.
-    }
-
+    } catch (_) {}
     return true;
   };
 
   const prefersReducedMotion =
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Claim the first home visit even when reduced motion skips the visual loader.
   const firstHomeVisit = claimHomeEntryLoader();
   const showEntryLoader = firstHomeVisit && !prefersReducedMotion;
 
   const historyTransitionType = activation => {
     if (!activation || activation.navigationType !== "traverse") return null;
-
     const fromIndex = activation.from && activation.from.index;
     const toIndex = activation.entry && activation.entry.index;
-
-    if (!Number.isFinite(fromIndex) || !Number.isFinite(toIndex) || fromIndex === toIndex) {
-      return null;
-    }
-
+    if (!Number.isFinite(fromIndex) || !Number.isFinite(toIndex) || fromIndex === toIndex) return null;
     return toIndex < fromIndex ? "cj-history-back" : "cj-history-forward";
   };
 
   const applyHistoryTransitionType = (event, activation) => {
     const transition = event && event.viewTransition;
     if (!transition || !transition.types || typeof transition.types.add !== "function") return;
-
     const type = historyTransitionType(activation);
     if (type) transition.types.add(type);
   };
 
-  // These handlers run in the head before the browser's first destination render.
+  // Register before rendering so history direction is part of the captured state.
   window.addEventListener("pageswap", event => {
     applyHistoryTransitionType(event, event.activation);
   });
 
   window.addEventListener("pagereveal", event => {
-    const activation = event.activation ||
-      (window.navigation && window.navigation.activation);
+    const activation = event.activation || (window.navigation && window.navigation.activation);
     applyHistoryTransitionType(event, activation);
+    activeRevealTransition = event.viewTransition || null;
+    if (!showEntryLoader) revealAfterTransition(activeRevealTransition);
   });
 
   const loader = document.createElement("div");
@@ -83,12 +87,8 @@
 
   const mount = () => {
     if (loader.isConnected) return Boolean(progressFace);
-    if (!window.KaelithProgressFace || typeof window.KaelithProgressFace.create !== "function") {
-      return false;
-    }
-
+    if (!window.KaelithProgressFace || typeof window.KaelithProgressFace.create !== "function") return false;
     document.documentElement.appendChild(loader);
-
     try {
       progressFace = window.KaelithProgressFace.create(loader, {
         ariaLabel: "Loading page",
@@ -100,22 +100,19 @@
         },
         onComplete: finish
       });
-    } catch (error) {
+    } catch (_) {
       loader.remove();
       progressFace = null;
       return false;
     }
-
     return Boolean(progressFace);
   };
 
   const finish = () => {
     if (!running) return;
-
     running = false;
     setBusy(false);
     root.classList.add("cj-loading-dismiss");
-
     removeTimer = window.setTimeout(() => {
       root.classList.remove("cj-loading-visible", "cj-loading-dismiss");
       if (progressFace) progressFace.destroy();
@@ -130,7 +127,6 @@
       announcePageRevealed();
       return;
     }
-
     running = true;
     root.classList.remove("cj-loading-dismiss");
     root.classList.add("cj-loading-visible");
@@ -150,10 +146,10 @@
       root.classList.remove("cj-loading-visible", "cj-loading-dismiss");
       setBusy(false);
       if (loader.isConnected) loader.remove();
+      revealAfterTransition(activeRevealTransition || document.activeViewTransition);
+      return;
     }
-
-    // The first home visit waits for its loader. Other pages reveal immediately.
-    if (event.persisted || !showEntryLoader) {
+    if (!supportsPageReveal && !showEntryLoader) {
       requestAnimationFrame(announcePageRevealed);
     }
   });
