@@ -1,144 +1,322 @@
-/* Liquid Glass navigation indicator. The initial state is placed without animation. */
+/* Dynamic Liquid Glass navigation for the shared site header.
+   Chromium gets live backdrop refraction from a baked SVG displacement map.
+   Other engines retain the translucent material, adaptive lighting and rim. */
 (() => {
-  const nav = document.querySelector('.nav');
+  const nav = document.querySelector(".nav");
   if (!nav) return;
 
-  const pill = nav.querySelector('.nav__pill');
-  const tabs = [...nav.querySelectorAll('[data-nav-tab]')];
-  if (!pill || !tabs.length) return;
+  const pill = nav.querySelector(".nav__pill");
+  const glass = nav.querySelector(".nav__glass");
+  const tabs = Array.from(nav.querySelectorAll("[data-nav-tab]"));
+  if (!pill || !glass || !tabs.length) return;
 
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const smoothstep = (edge0, edge1, value) => {
+    const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  const hasChromiumBackdropRefraction = () => {
+    const brands = navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)
+      ? navigator.userAgentData.brands.map(item => item.brand)
+      : [];
+    const chromiumBrand = brands.some(name => /Chromium|Google Chrome|Microsoft Edge|Opera/i.test(name));
+    const ua = navigator.userAgent || "";
+    const chromiumUA = /(?:Chrome|Chromium|Edg|OPR)\//.test(ua) && !/(?:CriOS|FxiOS|EdgiOS)\//.test(ua);
+    return Boolean((chromiumBrand || chromiumUA) &&
+      window.CSS &&
+      CSS.supports("backdrop-filter", 'url("#cj-liquid-glass-nav-filter") blur(1px)'));
+  };
+
+  let filterImage = null;
+  let filterSvg = null;
+
+  const installRefractionFilter = () => {
+    const svgNS = "http://www.w3.org/2000/svg";
+    filterSvg = document.createElementNS(svgNS, "svg");
+    filterSvg.setAttribute("aria-hidden", "true");
+    filterSvg.setAttribute("width", "1");
+    filterSvg.setAttribute("height", "1");
+    filterSvg.setAttribute("focusable", "false");
+    filterSvg.style.cssText = "position:fixed;left:-2px;top:-2px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+
+    const defs = document.createElementNS(svgNS, "defs");
+    const filter = document.createElementNS(svgNS, "filter");
+    filter.setAttribute("id", "cj-liquid-glass-nav-filter");
+    filter.setAttribute("x", "-12%");
+    filter.setAttribute("y", "-35%");
+    filter.setAttribute("width", "124%");
+    filter.setAttribute("height", "170%");
+    filter.setAttribute("color-interpolation-filters", "sRGB");
+
+    filterImage = document.createElementNS(svgNS, "feImage");
+    filterImage.setAttribute("x", "0%");
+    filterImage.setAttribute("y", "0%");
+    filterImage.setAttribute("width", "100%");
+    filterImage.setAttribute("height", "100%");
+    filterImage.setAttribute("preserveAspectRatio", "none");
+    filterImage.setAttribute("result", "cj-refraction-map");
+
+    const displacement = document.createElementNS(svgNS, "feDisplacementMap");
+    displacement.setAttribute("in", "SourceGraphic");
+    displacement.setAttribute("in2", "cj-refraction-map");
+    displacement.setAttribute("scale", "18");
+    displacement.setAttribute("xChannelSelector", "R");
+    displacement.setAttribute("yChannelSelector", "G");
+    displacement.setAttribute("result", "cj-refracted-backdrop");
+
+    filter.append(filterImage, displacement);
+    defs.appendChild(filter);
+    filterSvg.appendChild(defs);
+    document.body.appendChild(filterSvg);
+  };
+
+  const bakeRefractionMap = () => {
+    if (!filterImage) return;
+
+    const rect = nav.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return;
+
+    const mapWidth = Math.round(clamp(rect.width * 1.2, 256, 512));
+    const mapHeight = Math.round(clamp(mapWidth * rect.height / rect.width, 64, 160));
+    const canvas = document.createElement("canvas");
+    canvas.width = mapWidth;
+    canvas.height = mapHeight;
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) return;
+
+    const pixels = context.createImageData(mapWidth, mapHeight);
+    const halfWidth = rect.width / 2;
+    const halfHeight = rect.height / 2;
+    const radius = Math.max(1, halfHeight - .8);
+    const halfStraight = Math.max(0, halfWidth - radius);
+    const edgeDepth = clamp(rect.height * .19, 6, 13);
+
+    for (let py = 0; py < mapHeight; py++) {
+      const y = ((py + .5) / mapHeight - .5) * rect.height;
+      for (let px = 0; px < mapWidth; px++) {
+        const x = ((px + .5) / mapWidth - .5) * rect.width;
+        const closestX = clamp(x, -halfStraight, halfStraight);
+        const dx = x - closestX;
+        const dy = y;
+        const distance = Math.hypot(dx, dy);
+        const depth = radius - distance;
+        const offset = (py * mapWidth + px) * 4;
+
+        let red = 128;
+        let green = 128;
+        if (depth > 0 && distance > .001) {
+          const intensity = 1 - smoothstep(0, edgeDepth, depth);
+          const inwardX = -dx / distance;
+          const inwardY = -dy / distance;
+          const strength = 112 * intensity;
+          red = Math.round(clamp(128 + inwardX * strength, 0, 255));
+          green = Math.round(clamp(128 + inwardY * strength, 0, 255));
+        }
+
+        pixels.data[offset] = red;
+        pixels.data[offset + 1] = green;
+        pixels.data[offset + 2] = 128;
+        pixels.data[offset + 3] = 255;
+      }
+    }
+
+    context.putImageData(pixels, 0, 0);
+    const dataUrl = canvas.toDataURL("image/png");
+    filterImage.setAttribute("href", dataUrl);
+    filterImage.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", dataUrl);
+  };
+
+  const refractionAvailable = hasChromiumBackdropRefraction();
+  if (refractionAvailable) {
+    installRefractionFilter();
+    glass.style.setProperty(
+      "backdrop-filter",
+      'url("#cj-liquid-glass-nav-filter") blur(1.15px) saturate(1.42)'
+    );
+    glass.style.setProperty(
+      "-webkit-backdrop-filter",
+      'url("#cj-liquid-glass-nav-filter") blur(1.15px) saturate(1.42)'
+    );
+  }
+  nav.dataset.liquidGlass = refractionAvailable ? "refraction" : "frosted";
+
   let hoverTab = null;
   let target = null;
   let x = 0;
   let width = 0;
-  let vx = 0;
-  let vw = 0;
-  let raf = 0;
+  let velocityX = 0;
+  let velocityWidth = 0;
+  let animationFrame = 0;
+  let lastFrameTime = 0;
   let initialized = false;
 
   const activeTab = () =>
-    hoverTab || tabs.find(tab => tab.hasAttribute('aria-current')) || tabs[0];
+    hoverTab || tabs.find(tab => tab.hasAttribute("aria-current")) || tabs[0];
 
-  const applyPosition = () => {
-    pill.style.width = Math.max(1, width) + 'px';
-    pill.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
-    pill.setAttribute('data-ready', '');
+  const applyPill = () => {
+    pill.style.width = Math.max(1, width).toFixed(2) + "px";
+    pill.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+    pill.setAttribute("data-ready", "");
   };
 
-  const animate = () => {
-    raf = 0;
+  const stopSpring = () => {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+    lastFrameTime = 0;
+  };
+
+  const springFrame = timestamp => {
+    animationFrame = 0;
     if (!target) return;
 
+    const dt = lastFrameTime
+      ? clamp((timestamp - lastFrameTime) / 1000, 0, 1 / 30)
+      : 1 / 60;
+    lastFrameTime = timestamp;
+
+    const stiffness = 250;
+    const damping = 27;
     const dx = target.x - x;
     const dw = target.width - width;
 
-    vx = (vx + dx * 0.20) * 0.70;
-    vw = (vw + dw * 0.20) * 0.70;
-    x += vx;
-    width += vw;
-    applyPosition();
+    velocityX += (dx * stiffness - velocityX * damping) * dt;
+    velocityWidth += (dw * stiffness - velocityWidth * damping) * dt;
+    x += velocityX * dt;
+    width += velocityWidth * dt;
+    applyPill();
 
     if (
-      Math.abs(dx) > 0.12 ||
-      Math.abs(dw) > 0.12 ||
-      Math.abs(vx) > 0.12 ||
-      Math.abs(vw) > 0.12
+      Math.abs(dx) > .16 ||
+      Math.abs(dw) > .16 ||
+      Math.abs(velocityX) > .8 ||
+      Math.abs(velocityWidth) > .8
     ) {
-      raf = requestAnimationFrame(animate);
+      animationFrame = requestAnimationFrame(springFrame);
       return;
     }
 
     x = target.x;
     width = target.width;
-    vx = 0;
-    vw = 0;
-    applyPosition();
+    velocityX = 0;
+    velocityWidth = 0;
+    lastFrameTime = 0;
+    applyPill();
   };
 
   const measure = (instant = false) => {
     const item = activeTab();
-    const navRect = nav.getBoundingClientRect();
-    const rect = item.getBoundingClientRect();
+    if (!item) return;
 
+    const navRect = nav.getBoundingClientRect();
+    const tabRect = item.getBoundingClientRect();
     target = {
-      x: rect.left - navRect.left,
-      width: rect.width
+      x: tabRect.left - navRect.left,
+      width: tabRect.width
     };
 
-    if (!initialized || instant || motionQuery.matches) {
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
+    if (!initialized || instant || reducedMotion.matches) {
+      stopSpring();
       x = target.x;
       width = target.width;
-      vx = 0;
-      vw = 0;
+      velocityX = 0;
+      velocityWidth = 0;
       initialized = true;
-      applyPosition();
+      applyPill();
       return;
     }
 
-    if (!raf) raf = requestAnimationFrame(animate);
+    if (!animationFrame) animationFrame = requestAnimationFrame(springFrame);
   };
 
   tabs.forEach(tab => {
-    tab.addEventListener('mouseenter', () => {
+    tab.addEventListener("pointerenter", event => {
+      if (event.pointerType === "touch") return;
       hoverTab = tab;
       measure();
     });
-    tab.addEventListener('focus', () => {
+
+    tab.addEventListener("focus", () => {
       hoverTab = tab;
       measure();
     });
   });
 
-  nav.addEventListener('mouseleave', () => {
+  nav.addEventListener("pointerleave", () => {
     hoverTab = null;
     measure();
+    nav.style.setProperty("--cj-light-x", "50%");
+    nav.style.setProperty("--cj-light-y", "18%");
+    nav.style.setProperty("--cj-light-strength", ".48");
+    nav.style.setProperty("--cj-rim-angle", "135deg");
   });
 
-  nav.addEventListener('focusout', event => {
+  nav.addEventListener("focusout", event => {
     if (!nav.contains(event.relatedTarget)) {
       hoverTab = null;
       measure();
     }
   });
 
-  nav.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch') return;
+  let pointerFrame = 0;
+  let pointerEvent = null;
+  nav.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch") return;
+    pointerEvent = event;
+    if (pointerFrame) return;
 
-    const rect = nav.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = 0;
+      if (!pointerEvent) return;
+      const rect = nav.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
 
-    nav.style.setProperty('--mx', ((event.clientX - rect.left) / rect.width * 100).toFixed(1) + '%');
-    nav.style.setProperty('--my', ((event.clientY - rect.top) / rect.height * 100).toFixed(1) + '%');
-    nav.style.setProperty('--spec', '.8');
-    nav.style.setProperty(
-      '--ang',
-      (Math.atan2(
-        event.clientY - rect.top - rect.height / 2,
-        event.clientX - rect.left - rect.width / 2
-      ) * 180 / Math.PI + 90).toFixed(1) + 'deg'
-    );
+      const px = pointerEvent.clientX - rect.left;
+      const py = pointerEvent.clientY - rect.top;
+      nav.style.setProperty("--cj-light-x", (px / rect.width * 100).toFixed(1) + "%");
+      nav.style.setProperty("--cj-light-y", (py / rect.height * 100).toFixed(1) + "%");
+      nav.style.setProperty("--cj-light-strength", ".92");
+      nav.style.setProperty(
+        "--cj-rim-angle",
+        (Math.atan2(py - rect.height / 2, px - rect.width / 2) * 180 / Math.PI + 90).toFixed(1) + "deg"
+      );
+      pointerEvent = null;
+    });
   }, { passive: true });
 
-  nav.addEventListener('pointerleave', () => {
-    nav.style.setProperty('--spec', '.55');
-    nav.style.setProperty('--ang', '135deg');
+  window.addEventListener("resize", () => {
+    measure(true);
+    bakeRefractionMap();
   }, { passive: true });
 
-  window.addEventListener('resize', () => measure(true), { passive: true });
-  window.addEventListener('pageshow', () => measure(true));
+  window.addEventListener("pageshow", () => {
+    measure(true);
+    bakeRefractionMap();
+  });
 
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => measure(true));
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(() => {
+      measure(true);
+      bakeRefractionMap();
+    });
+    observer.observe(nav);
   }
 
-  if (motionQuery.addEventListener) {
-    motionQuery.addEventListener('change', () => measure(true));
-  } else if (motionQuery.addListener) {
-    motionQuery.addListener(() => measure(true));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      measure(true);
+      bakeRefractionMap();
+    });
+  }
+
+  const onMotionPreferenceChange = () => measure(true);
+  if (reducedMotion.addEventListener) {
+    reducedMotion.addEventListener("change", onMotionPreferenceChange);
+  } else if (reducedMotion.addListener) {
+    reducedMotion.addListener(onMotionPreferenceChange);
   }
 
   measure(true);
+  bakeRefractionMap();
 })();
