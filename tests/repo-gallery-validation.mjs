@@ -44,7 +44,7 @@ try {
 
   const cards = page.locator("#repo-grid [data-repo-card]");
   assert.equal(await cards.count(), 2, "only public non-fork repositories render");
-  assert.deepEqual(await page.locator(".repo-file__name").allTextContents(), ["alpha","beta"]);
+  assert.deepEqual(await page.locator(".repo-file__name").allTextContents(), ["beta","alpha"]);
   assert.equal(await page.locator(".repo-folder__tab").count(), 2, "each project has a folder tab");
   assert.equal(await page.locator(".repo-file").count(), 2, "each project has a separate sliding file");
 
