@@ -218,7 +218,7 @@
       return;
     }
 
-    const dt = Math.min(elapsed, .05);
+    const dt = elapsed;
     const nextX = springAxis(x, velocityX, target.x, dt);
     const nextWidth = springAxis(width, velocityWidth, target.width, dt);
     x = nextX.value;
