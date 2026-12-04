@@ -162,6 +162,21 @@
   let animationFrame = 0;
   let lastFrameTime = 0;
   let initialized = false;
+  let baseWidth = 1;
+
+  // A critically damped spring gives the pill a fluid arrival without a
+  // synthetic bounce. The closed-form solution is refresh-rate independent
+  // and carries velocity forward whenever the destination changes.
+  const springOmega = 15.5;
+  const springAxis = (value, velocity, destination, dt) => {
+    const displacement = value - destination;
+    const coupledVelocity = velocity + springOmega * displacement;
+    const decay = Math.exp(-springOmega * dt);
+    return {
+      value: destination + (displacement + coupledVelocity * dt) * decay,
+      velocity: (velocity - springOmega * coupledVelocity * dt) * decay
+    };
+  };
 
   const activeTab = () =>
     focusTab ||
@@ -170,8 +185,9 @@
     tabs[0];
 
   const applyPill = () => {
-    pill.style.width = Math.max(1, width).toFixed(2) + "px";
-    pill.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+    const scaleX = baseWidth > 0 ? Math.max(.01, width / baseWidth) : 1;
+    pill.style.transform =
+      "translate3d(" + x.toFixed(3) + "px,0,0) scaleX(" + scaleX.toFixed(5) + ")";
     pill.setAttribute("data-ready", "");
   };
 
@@ -185,27 +201,37 @@
     animationFrame = 0;
     if (!target) return;
 
-    const dt = lastFrameTime
-      ? clamp((timestamp - lastFrameTime) / 1000, 0, 1 / 30)
+    const elapsed = lastFrameTime
+      ? Math.max(0, (timestamp - lastFrameTime) / 1000)
       : 1 / 60;
     lastFrameTime = timestamp;
 
-    const stiffness = 250;
-    const damping = 27;
-    const dx = target.x - x;
-    const dw = target.width - width;
+    // A long pause means the browser or tab was suspended. Avoid simulating
+    // the missing frames as one large jump.
+    if (elapsed > .12) {
+      x = target.x;
+      width = target.width;
+      velocityX = 0;
+      velocityWidth = 0;
+      applyPill();
+      lastFrameTime = 0;
+      return;
+    }
 
-    velocityX += (dx * stiffness - velocityX * damping) * dt;
-    velocityWidth += (dw * stiffness - velocityWidth * damping) * dt;
-    x += velocityX * dt;
-    width += velocityWidth * dt;
+    const dt = Math.min(elapsed, .05);
+    const nextX = springAxis(x, velocityX, target.x, dt);
+    const nextWidth = springAxis(width, velocityWidth, target.width, dt);
+    x = nextX.value;
+    velocityX = nextX.velocity;
+    width = nextWidth.value;
+    velocityWidth = nextWidth.velocity;
     applyPill();
 
     if (
-      Math.abs(dx) > .16 ||
-      Math.abs(dw) > .16 ||
-      Math.abs(velocityX) > .8 ||
-      Math.abs(velocityWidth) > .8
+      Math.abs(target.x - x) > .08 ||
+      Math.abs(target.width - width) > .08 ||
+      Math.abs(velocityX) > .35 ||
+      Math.abs(velocityWidth) > .35
     ) {
       animationFrame = requestAnimationFrame(springFrame);
       return;
@@ -229,6 +255,14 @@
       x: tabRect.left - navRect.left - nav.clientLeft,
       width: tabRect.width
     };
+
+    // Width is changed only when the destination changes. The visible width
+    // itself is animated with scaleX, keeping every animation frame on the
+    // compositor friendly transform path.
+    if (Math.abs(baseWidth - target.width) > .01) {
+      baseWidth = target.width;
+      pill.style.width = baseWidth.toFixed(3) + "px";
+    }
 
     if (!initialized || instant || reducedMotion.matches) {
       stopSpring();
@@ -281,6 +315,14 @@
       focusTab = null;
       measure();
     }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopSpring();
+      return;
+    }
+    measure(true);
   });
 
   let pointerFrame = 0;
