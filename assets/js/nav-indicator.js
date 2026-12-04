@@ -31,6 +31,7 @@
 
   let filterImage = null;
   let filterSvg = null;
+  let refractionFilter = null;
 
   const installRefractionFilter = () => {
     const svgNS = "http://www.w3.org/2000/svg";
@@ -42,19 +43,17 @@
     filterSvg.style.cssText = "position:fixed;left:-2px;top:-2px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
 
     const defs = document.createElementNS(svgNS, "defs");
-    const filter = document.createElementNS(svgNS, "filter");
-    filter.setAttribute("id", "cj-liquid-glass-nav-filter");
-    filter.setAttribute("x", "-12%");
-    filter.setAttribute("y", "-35%");
-    filter.setAttribute("width", "124%");
-    filter.setAttribute("height", "170%");
-    filter.setAttribute("color-interpolation-filters", "sRGB");
+    refractionFilter = document.createElementNS(svgNS, "filter");
+    refractionFilter.setAttribute("id", "cj-liquid-glass-nav-filter");
+    refractionFilter.setAttribute("filterUnits", "userSpaceOnUse");
+    refractionFilter.setAttribute("primitiveUnits", "userSpaceOnUse");
+    refractionFilter.setAttribute("color-interpolation-filters", "sRGB");
 
     filterImage = document.createElementNS(svgNS, "feImage");
-    filterImage.setAttribute("x", "0%");
-    filterImage.setAttribute("y", "0%");
-    filterImage.setAttribute("width", "100%");
-    filterImage.setAttribute("height", "100%");
+    filterImage.setAttribute("x", "0");
+    filterImage.setAttribute("y", "0");
+    filterImage.setAttribute("width", "1");
+    filterImage.setAttribute("height", "1");
     filterImage.setAttribute("preserveAspectRatio", "none");
     filterImage.setAttribute("result", "cj-refraction-map");
 
@@ -66,8 +65,8 @@
     displacement.setAttribute("yChannelSelector", "G");
     displacement.setAttribute("result", "cj-refracted-backdrop");
 
-    filter.append(filterImage, displacement);
-    defs.appendChild(filter);
+    refractionFilter.append(filterImage, displacement);
+    defs.appendChild(refractionFilter);
     filterSvg.appendChild(defs);
     document.body.appendChild(filterSvg);
   };
@@ -77,6 +76,17 @@
 
     const rect = nav.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) return;
+
+    const filterBleedX = rect.width * .12;
+    const filterBleedY = rect.height * .35;
+    refractionFilter.setAttribute("x", (-filterBleedX).toFixed(2));
+    refractionFilter.setAttribute("y", (-filterBleedY).toFixed(2));
+    refractionFilter.setAttribute("width", (rect.width + filterBleedX * 2).toFixed(2));
+    refractionFilter.setAttribute("height", (rect.height + filterBleedY * 2).toFixed(2));
+    filterImage.setAttribute("x", "0");
+    filterImage.setAttribute("y", "0");
+    filterImage.setAttribute("width", rect.width.toFixed(2));
+    filterImage.setAttribute("height", rect.height.toFixed(2));
 
     const mapWidth = Math.round(clamp(rect.width * 1.2, 256, 512));
     const mapHeight = Math.round(clamp(mapWidth * rect.height / rect.width, 64, 160));
