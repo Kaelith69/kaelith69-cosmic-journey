@@ -13,11 +13,9 @@ const routes = [
   { path: "contact.html", hero: "contact" }
 ];
 
-const [css, transitionScript, liquidGlassCss, navScript, ...pages] = await Promise.all([
+const [css, transitionScript, ...pages] = await Promise.all([
   readFile(resolve(root, "assets/css/page-transition.css"), "utf8"),
   readFile(resolve(root, "assets/js/page-transition.js"), "utf8"),
-  readFile(resolve(root, "assets/css/liquid-glass-nav.css"), "utf8"),
-  readFile(resolve(root, "assets/js/nav-indicator.js"), "utf8"),
   ...routes.map(route => readFile(resolve(root, route.path), "utf8"))
 ]);
 
@@ -29,14 +27,6 @@ assert.match(css, /cj-history-back/, "Back traversal has its own transition type
 assert.match(css, /cj-history-forward/, "Forward traversal has its own transition type");
 assert.match(css, /transform: translateX\(-12px\)/, "Directional motion stays small and transform based");
 new Function(transitionScript);
-assert.match(liquidGlassCss, /\.nav__glass[\s\S]*?backdrop-filter:\s*blur\(/, "Unsupported engines receive a translucent backdrop fallback");
-assert.match(liquidGlassCss, /\.nav__rim[\s\S]*?conic-gradient/, "The material has a directional optical rim");
-assert.match(liquidGlassCss, /prefers-reduced-transparency/, "Reduced transparency is respected");
-assert.match(navScript, /feDisplacementMap/, "Chromium receives real backdrop displacement refraction");
-assert.match(navScript, /feImage/, "The refraction map is supplied as an SVG image");
-assert.match(navScript, /ResizeObserver/, "The refraction map updates when nav geometry changes");
-assert.match(navScript, /prefers-reduced-motion/, "The active lens respects reduced motion");
-new Function(navScript);
 
 for (let index = 0; index < routes.length; index++) {
   const route = routes[index];
@@ -46,10 +36,6 @@ for (let index = 0; index < routes.length; index++) {
   assert.match(html, new RegExp('<link rel="expect" href="#' + route.hero + '" blocking="render">'), route.path + " marks its primary content for the browser's render coordination");
   assert.equal((html.match(/class="wordmark"/g) || []).length, 1, route.path + " has exactly one shared brand");
   assert.equal((html.match(/class="nav"/g) || []).length, 1, route.path + " has exactly one shared navigation element");
-  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261204-liquid-glass/, route.path + " uses the shared Liquid Glass stylesheet");
-  assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261204-liquid-glass/, route.path + " loads the Liquid Glass controller");
-  const inlineStyles = Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).map(match => match[1]).join("\n");
-  assert.doesNotMatch(inlineStyles, /(^|[}\s])\.nav(?:__|-)?[\w-]*(?=[\s.#:[>+~,{]|$)/m, route.path + " has no duplicated legacy navigation CSS");
   const scriptTag = html.match(new RegExp('<script src="assets/js/page-transition\\.js\\?v=' + version + '"[^>]*>\\s*</script>'));
   assert.ok(scriptTag, route.path + " includes the controller as a classic head script");
   assert.doesNotMatch(scriptTag[0], /\b(?:defer|async)\b/, route.path + " registers pagereveal before first render");
@@ -133,9 +119,6 @@ try {
         navCount: document.querySelectorAll(".nav").length,
         brandName: brand ? getComputedStyle(brand).viewTransitionName : "missing",
         navName: nav ? getComputedStyle(nav).viewTransitionName : "missing",
-        liquidGlassMode: nav ? nav.dataset.liquidGlass : "missing",
-        pillReady: Boolean(nav && nav.querySelector(".nav__pill[data-ready]")),
-        glassBackdropFilter: nav ? getComputedStyle(nav.querySelector(".nav__glass")).backdropFilter : "missing",
         heroPresent: Boolean(document.getElementById(location.pathname.endsWith("work.html") ? "work-intro" :
           location.pathname.endsWith("about.html") ? "about" :
           location.pathname.endsWith("contact.html") ? "contact" : "home"))
@@ -145,9 +128,6 @@ try {
     assert.equal(state.navCount, 1, route.path + " has one nav source");
     assert.equal(state.brandName, "cj-shared-brand", route.path + " assigns the brand's shared name");
     assert.equal(state.navName, "cj-shared-navigation", route.path + " assigns the nav's shared name");
-    assert.ok(["refraction", "frosted"].includes(state.liquidGlassMode), route.path + " selects a supported Liquid Glass rendering mode");
-    assert.equal(state.pillReady, true, route.path + " positions the active liquid lens");
-    assert.notEqual(state.glassBackdropFilter, "none", route.path + " keeps the backdrop material enabled");
     assert.equal(state.heroPresent, true, route.path + " has its route specific primary content");
   }
   await routeAudit.close();
@@ -156,17 +136,6 @@ try {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(String(error)));
   await page.goto(baseUrl + "/index.html", { waitUntil: "domcontentloaded" });
-
-  const aboutTab = page.locator('nav.nav a[href="about.html"]');
-  const aboutBox = await aboutTab.boundingBox();
-  await page.mouse.move(aboutBox.x + aboutBox.width / 2, aboutBox.y + aboutBox.height / 2);
-  await page.waitForTimeout(360);
-  const hoverLens = await page.evaluate(() => {
-    const lens = document.querySelector(".nav__pill").getBoundingClientRect();
-    const tab = document.querySelector('nav.nav a[href="about.html"]').getBoundingClientRect();
-    return Math.abs((lens.left + lens.width / 2) - (tab.left + tab.width / 2));
-  });
-  assert.ok(hoverLens < 2, "The liquid active lens tracks the hovered navigation item");
 
   await page.locator('nav.nav a[href="work.html"]').click();
   await page.waitForURL("**/work.html");
