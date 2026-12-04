@@ -319,7 +319,7 @@ const longRunPatternOffsets=await loopPage.evaluate(()=>{
   window.__advanceTrainClock(7*24*60*60*1000);
   return ["hills","lts","tr","bl","sl","jt"].map(id=>{
     const pattern=document.getElementById(id);
-    const match=pattern?.getAttribute("patternTransform")?.match(/translate\(([-\\d.]+)/);
+    const match=pattern?.getAttribute("patternTransform")?.match(/translate\(([-\d.]+)/);
     return {id,period:Number(pattern?.getAttribute("width")),offset:Number(match?.[1])};
   });
 });
