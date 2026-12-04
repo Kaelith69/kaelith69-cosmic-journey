@@ -1879,22 +1879,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   syncTrainGeometry();
 
-  // Start only after the showcase has been scrolled into its active position.
-  // At this point the corridor is fully visible and the train is still offscreen.
-  const showcase = corridor.closest('.locomotive-showcase');
-  function checkTrainEntrance() {
-    if (trainHasStarted || !showcase) return;
-    const sectionRect = showcase.getBoundingClientRect();
-    if (sectionRect.top <= 0 && sectionRect.bottom > 0) {
+  // Start only when the corridor is almost entirely inside the viewport.
+  // This prevents its small initial peek below the intro from starting the train.
+  const trainEntranceObserver = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.99)) {
       startTrainMotion();
-      window.removeEventListener('scroll', checkTrainEntrance);
-      window.removeEventListener('resize', checkTrainEntrance);
+      trainEntranceObserver.disconnect();
     }
-  }
-
-  window.addEventListener('scroll', checkTrainEntrance, { passive: true });
-  window.addEventListener('resize', checkTrainEntrance, { passive: true });
-  checkTrainEntrance();
+  }, { threshold: 0.99 });
+  trainEntranceObserver.observe(corridor);
 
   if ('IntersectionObserver' in window) {
     const passengerWheelObserver = new IntersectionObserver(entries => {
