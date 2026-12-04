@@ -740,8 +740,8 @@
 
   window.addEventListener("pageshow", () => {
     resizeRenderer();
-    measure(true);
     bakeRefractionMap();
+    measure(true);
   });
 
   if (window.ResizeObserver) {
