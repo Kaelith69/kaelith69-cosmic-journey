@@ -1920,7 +1920,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       resizeFrameId = null;
       const elapsedMotionTimeMs = motionAnimation ? Number(motionAnimation.currentTime) || 0 : 0;
       syncTrainGeometry();
-      configureMotionAnimation(elapsedMotionTimeMs);
+      if (trainHasStarted) configureMotionAnimation(elapsedMotionTimeMs);
     });
   }, { passive: true });
 })();
