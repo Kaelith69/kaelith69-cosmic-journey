@@ -4,7 +4,6 @@
 .contact {
   --contact-pointer-x: 0px;
   --contact-pointer-y: 0px;
-  --contact-ring-rotation: 0deg;
   position: relative;
   display: flex;
   align-items: center;
@@ -45,7 +44,7 @@
   top: 15%;
   border: clamp(12px, 2.3vw, 30px) solid var(--pink);
   box-shadow: 0 0 0 18px rgba(255,61,134,.045), 0 0 38px rgba(255,61,134,.12);
-  transform: translate3d(var(--contact-pointer-x), var(--contact-pointer-y), 0) rotate(var(--contact-ring-rotation));
+  transform: translate3d(var(--contact-pointer-x), var(--contact-pointer-y), 0) rotate(0deg);
   animation: contact-ring-turn 72s linear infinite;
 }
 .contact-texture {
@@ -240,17 +239,6 @@
   color: var(--ink);
   font: 400 22px/.9 "Bangers", "Impact", sans-serif;
   text-shadow: 2px 2px 0 var(--blue);
-}
-.footer::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  margin-top: -21px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(0,217,255,.72), transparent);
-  opacity: .55;
 }
 /* Entrance is activated after the shared page transition has revealed the route. */
 .contact-motion-ready .contact [data-contact-reveal] {
