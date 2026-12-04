@@ -1,3 +1,68 @@
+/* Standalone page foundation. Contact must not depend on styles embedded in other routes. */
+:root {
+  color-scheme: dark;
+  --paper: #071329;
+  --ink: #eaf1ff;
+  --blue: #245bff;
+  --orange: #ff5a24;
+  --lime: #d7ff36;
+  --pink: #ff3d86;
+  --gutter: clamp(20px, 5.8vw, 92px);
+  --display: Impact, "Arial Narrow", sans-serif;
+  --body: Arial, Helvetica, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+  overflow-x: clip;
+  background: var(--paper);
+}
+body {
+  min-width: 320px;
+  margin: 0;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+}
+a { color: inherit; text-decoration: none; }
+a:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 4px;
+}
+::selection { background: var(--blue); color: #fff; }
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 72px;
+  padding: 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  z-index: 1000;
+  color: var(--ink);
+}
+.wordmark {
+  flex: none;
+  font: 400 29px/.9 "Bangers", "Impact", "Arial Black", sans-serif;
+  letter-spacing: .015em;
+  color: #cfe0ff;
+  -webkit-text-stroke: 1.15px #03050f;
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 #3a63ff;
+  transform: rotate(-1.5deg);
+  transform-origin: left center;
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  .site-header { height: 64px; }
+}
+@media (max-width: 420px) {
+  .wordmark { font-size: 23px; }
+}
+
 /* Contact page motion and visual system.
    Keeps the shared site palette and comic typography while limiting motion to
    transform and opacity for predictable rendering. */
