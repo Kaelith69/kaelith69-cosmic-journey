@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#061329">
 <meta name="description" content="Connect with KAELITH69">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <title>Contact | KAELITH69</title>
 <style>
 :root{
@@ -983,31 +983,44 @@ body{
 }
 
 
-/* Contact page comic typography */
+/* Heavy comic display treatment, matching the supplied reference */
+.contact{
+  background:var(--navy);
+  color:var(--white);
+}
 .contact h2{
-  font-family:"Bangers","Impact","Arial Black",sans-serif;
+  font-family:"Anton","Impact","Arial Narrow",sans-serif;
   font-weight:400;
-  letter-spacing:.018em;
-  line-height:.82;
-  -webkit-text-stroke:1.5px var(--navy);
+  font-size:clamp(88px,17vw,230px);
+  line-height:.76;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+  -webkit-text-stroke:1px var(--navy);
   paint-order:stroke fill;
-  text-shadow:5px 5px 0 var(--navy),9px 9px 0 var(--blue);
+  text-shadow:5px 5px 0 var(--blue),10px 10px 0 #050505;
 }
 .contact h2 span{
-  color:#00D9FF;
-  -webkit-text-stroke:1.5px var(--navy);
+  display:block;
+  color:var(--lime);
+  -webkit-text-stroke:1px var(--navy);
   paint-order:stroke fill;
-  text-shadow:5px 5px 0 var(--navy),9px 9px 0 var(--magenta);
+  text-shadow:5px 5px 0 var(--blue),10px 10px 0 #050505;
+}
+.contact-links{
+  border-top-color:rgba(241,235,221,.55);
 }
 .contact-links a{
+  color:var(--white);
   font-family:"Comic Neue","Arial",sans-serif;
   font-weight:700;
-  text-shadow:2px 2px 0 rgba(7,16,30,.9);
+  text-shadow:2px 2px 0 #050505;
+}
+@media(max-width:760px){
+  .contact h2{font-size:clamp(76px,19vw,150px)}
 }
 @media(prefers-reduced-motion:reduce){
   .contact h2,.contact h2 span{transition:none}
 }
-
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
