@@ -109,12 +109,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   z-index: 1;
 }
 
+.train-motion-layer{
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  isolation: isolate;
+  overflow: visible;
+  pointer-events: none;
+  will-change: transform;
+}
 .train-wheel-overlay{
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
-  will-change: transform;
+  overflow: visible;
 }
 .train-wheel-overlay-item{
   position: absolute;
@@ -133,12 +142,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   overflow: visible;
 }
 .train-rig{
-  position: relative;
+  position: absolute;
+  left: 0;
+  bottom: 0;
   isolation: isolate;
   width: min(550px, 37vw);
   aspect-ratio: 920 / 250;
-  flex: 0 0 auto;
   z-index: 2;
+  pointer-events: auto;
 }
 .train-locomotive-layer{
   position: absolute;
@@ -147,7 +158,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   width: 100%;
   height: 100%;
   overflow: visible;
-  will-change: transform;
 }
 .train-locomotive-layer > .locomotive-svg{
   display: block;
@@ -167,7 +177,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   height: 100%;
   overflow: visible;
   pointer-events: auto;
-  will-change: transform;
 }
 .train-wagons-layer > #repo-wagons{
   display: block;
@@ -1576,37 +1585,47 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <script>
 (() => {
   'use strict';
+
   const runway = document.getElementById('runway');
   const corridor = document.querySelector('.corridor');
   const trainRig = document.getElementById('train-rig');
-  const locomotiveLayer = document.getElementById('train-locomotive-layer');
   const wagonLayer = document.getElementById('train-wagons-layer');
-  const locomotiveSvg = document.getElementById('locomotive-svg');
   const repoWagons = document.getElementById('repo-wagons');
   const coachWheelArt = repoWagons.querySelector('#coach-wheel-art');
-  const wheelOverlay = document.createElement('div');
-  wheelOverlay.className = 'train-wheel-overlay';
-  corridor.appendChild(wheelOverlay);
   const railwayTrack = document.querySelector('.railway-track');
-  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+
+  if (!runway || !corridor || !trainRig || !wagonLayer || !repoWagons || !coachWheelArt) return;
+
   const SVG_W = 920;
   const COACH_HORIZONTAL_SCALE = 4;
   const COACH_GAP = 16;
   const COACH_EDGE_BLEED = 16;
-  const autoCruiseVel = 552;
+  const AUTO_CRUISE_SPEED = 552;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // Keep wheel placement and scaling on the outer SVG group. Rotate only a
-  // small nested group so Chromium can composite the wheel independently.
+  const motionLayer = document.createElement('div');
+  motionLayer.className = 'train-motion-layer';
+  motionLayer.id = 'train-motion-layer';
+  corridor.insertBefore(motionLayer, trainRig);
+  motionLayer.appendChild(trainRig);
+
+  const wheelOverlay = document.createElement('div');
+  wheelOverlay.className = 'train-wheel-overlay';
+  trainRig.appendChild(wheelOverlay);
+
+  let motionAnimation = null;
+  let trainTravelDistance = 1;
+  let rigScale = 1;
+  let resizeFrameId = null;
+
   function createWheelSpinLayer(outerEl, className, localRadius) {
-    // A nested SVG viewport gives each wheel its own small compositing surface.
     const spinEl = document.createElementNS(SVG_NS, 'svg');
     spinEl.setAttribute('class', className);
     spinEl.setAttribute('x', -localRadius);
     spinEl.setAttribute('y', -localRadius);
     spinEl.setAttribute('width', localRadius * 2);
     spinEl.setAttribute('height', localRadius * 2);
-    spinEl.setAttribute('viewBox', `${-localRadius} ${-localRadius} ${localRadius * 2} ${localRadius * 2}`);
+    spinEl.setAttribute('viewBox', (-localRadius) + ' ' + (-localRadius) + ' ' + (localRadius * 2) + ' ' + (localRadius * 2));
     spinEl.setAttribute('overflow', 'visible');
     spinEl.style.transformBox = 'fill-box';
     spinEl.style.transformOrigin = 'center';
@@ -1615,22 +1634,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     return spinEl;
   }
 
-  function wheelPhaseTime(radius, travelledSvgX) {
-    const duration = (2 * Math.PI * radius / autoCruiseVel) * 1000;
-    const elapsed = (travelledSvgX / autoCruiseVel) * 1000;
-    return ((elapsed % duration) + duration) % duration;
-  }
-
-  function createWheelRotationAnimation(el, radius, travelledSvgX = 0) {
-    // The browser advances this transform on its compositor timeline.
-    // Playback rate follows train velocity; no per-frame style or layout writes.
-    const duration = (2 * Math.PI * radius / autoCruiseVel) * 1000;
-    const animation = el.animate(
+  function createWheelRotationAnimation(element, radius) {
+    const duration = (2 * Math.PI * radius / AUTO_CRUISE_SPEED) * 1000;
+    const animation = element.animate(
       [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
       { duration, iterations: Infinity, easing: 'linear', fill: 'both' }
     );
-    animation.pause();
-    animation.currentTime = wheelPhaseTime(radius, travelledSvgX);
+    if (motionAnimation && motionAnimation.startTime !== null) {
+      animation.startTime = motionAnimation.startTime;
+    }
     return animation;
   }
 
@@ -1638,16 +1650,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const localBox = coachWheelArt.getBBox();
     const wrapper = document.createElement('div');
     wrapper.className = 'train-wheel-overlay-item';
-    wrapper.style.display = 'none';
-    wrapper.style.width = `${localBox.width}px`;
-    wrapper.style.height = `${localBox.height}px`;
+    wrapper.style.visibility = 'hidden';
+    wrapper.style.width = localBox.width + 'px';
+    wrapper.style.height = localBox.height + 'px';
 
     const rotator = document.createElement('div');
     rotator.className = 'train-wheel-rotator';
 
     const spinEl = document.createElementNS(SVG_NS, 'svg');
     spinEl.setAttribute('class', 'wheel-spin');
-    spinEl.setAttribute('viewBox', `${localBox.x} ${localBox.y} ${localBox.width} ${localBox.height}`);
+    spinEl.setAttribute('viewBox', localBox.x + ' ' + localBox.y + ' ' + localBox.width + ' ' + localBox.height);
     spinEl.setAttribute('preserveAspectRatio', 'none');
 
     const artClone = coachWheelArt.cloneNode(true);
@@ -1657,27 +1669,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     wrapper.appendChild(rotator);
     wheelOverlay.appendChild(wrapper);
     sourceEl.style.visibility = 'hidden';
+
     return { wrapper, rotator, localBox };
   }
 
   function updateWheelOverlayGeometry() {
     const rigRect = trainRig.getBoundingClientRect();
-    const wagonLayerRect = wagonLayer.getBoundingClientRect();
-    const wagonLayerOffsetX = wagonLayer.offsetLeft;
-    const corridorRect = corridor.getBoundingClientRect();
-    const rigOriginX = rigRect.left - corridorRect.left;
     const measurements = [];
 
-    // Read every source rectangle before writing any overlay styles. Interleaving
-    // these operations forces Chromium to flush layout repeatedly during resize.
     for (const unit of repoCarriageUnits) {
       for (const wheel of unit.wheels) {
         const rect = wheel.sourceEl.getBoundingClientRect();
         const box = wheel.localBox;
-        // Convert the source wheel position into stationary corridor space.
-        // The wagon wrapper and wheel overlay then receive the same train translation.
-        const centerX = rect.left + rect.width / 2 - wagonLayerRect.left + wagonLayerOffsetX + rigOriginX;
-        const centerY = rect.top + rect.height / 2 - corridorRect.top;
+        const centerX = rect.left + rect.width / 2 - rigRect.left;
+        const centerY = rect.top + rect.height / 2 - rigRect.top;
         measurements.push({
           wheel,
           left: centerX - box.width / 2,
@@ -1688,76 +1693,71 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       }
     }
 
-    // Apply the writes as a separate phase, so the next resize starts cleanly.
     for (const item of measurements) {
-      item.wheel.wrapper.style.left = `${item.left}px`;
-      item.wheel.wrapper.style.top = `${item.top}px`;
-      item.wheel.wrapper.style.transform = `scale(${item.scaleX}, ${item.scaleY})`;
+      item.wheel.wrapper.style.left = item.left + 'px';
+      item.wheel.wrapper.style.top = item.top + 'px';
+      item.wheel.wrapper.style.transform = 'scale(' + item.scaleX + ', ' + item.scaleY + ')';
     }
   }
 
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
-    const r = Number(outerEl.dataset.r);
-    const el = createWheelSpinLayer(outerEl, 'engine-wheel-spin', 24);
-    return { animation: createWheelRotationAnimation(el, r) };
+    const radius = Number(outerEl.dataset.r);
+    if (!(radius > 0)) throw new Error('Invalid locomotive wheel rolling radius');
+    const element = createWheelSpinLayer(outerEl, 'engine-wheel-spin', 24);
+    element.style.willChange = 'transform';
+    return { element, radius, animation: null };
   });
 
   let cumulativeCoachWidth = 0;
-  const repoCarriageUnits = [...repoWagons.querySelectorAll('.repo-carriage-unit')].map((el, index) => {
-    const shell = el.querySelector('.ir-coach-body-shell');
-    if (!shell) throw new Error(`Missing coach body shell for carriage ${index + 1}`);
+  const repoCarriageUnits = [...repoWagons.querySelectorAll('.repo-carriage-unit')].map((element, index) => {
+    const shell = element.querySelector('.ir-coach-body-shell');
+    if (!shell) throw new Error('Missing coach body shell for carriage ' + (index + 1));
+
     const bodyX = Number(shell.getAttribute('x') || 0);
     const bodyWidth = Number(shell.getAttribute('width') || 0);
-    if (!(bodyWidth > 0)) throw new Error(`Invalid coach body width for carriage ${index + 1}`);
+    if (!(bodyWidth > 0)) throw new Error('Invalid coach body width for carriage ' + (index + 1));
+
     const scaleX = COACH_HORIZONTAL_SCALE;
     const scaledBodyWidth = bodyWidth * scaleX;
     const coachOffset = cumulativeCoachWidth + index * COACH_GAP;
     const targetBodyLeft = -(COACH_EDGE_BLEED + coachOffset + scaledBodyWidth);
     cumulativeCoachWidth += scaledBodyWidth;
     const xOffset = targetBodyLeft - bodyX * scaleX;
-    let boundsLeft = targetBodyLeft - COACH_EDGE_BLEED;
-    let boundsRight = targetBodyLeft + scaledBodyWidth + COACH_EDGE_BLEED;
-    try {
-      const box = el.getBBox();
-      if (box.width > 0) {
-        boundsLeft = box.x * scaleX + xOffset;
-        boundsRight = (box.x + box.width) * scaleX + xOffset;
-      }
-    } catch (_) {}
-    return {
-      el, bodyX, bodyWidth, scaleX, xOffset, boundsLeft, boundsRight,
-      label: el.querySelector('.repo-coach-label'),
-      wheels: [...el.querySelectorAll('.wheel-rot')].map(wheel => {
-        const r = Number(wheel.dataset.r);
-        if (!(r > 0)) throw new Error(`Invalid passenger wheel rolling radius for carriage ${index + 1}`);
 
-        // data-r is the outer tyre radius, including half the 0.9-unit outline,
-        // after the wheel's 1.5 vertical scale: (14.5 + 0.45) * 1.5 = 22.425.
-        const overlay = createPassengerWheelOverlay(wheel);
+    return {
+      element,
+      bodyX,
+      bodyWidth,
+      scaleX,
+      xOffset,
+      label: element.querySelector('.repo-coach-label'),
+      wheels: [...element.querySelectorAll('.wheel-rot')].map(sourceEl => {
+        const radius = Number(sourceEl.dataset.r);
+        if (!(radius > 0)) throw new Error('Invalid passenger wheel rolling radius for carriage ' + (index + 1));
+        const overlay = createPassengerWheelOverlay(sourceEl);
         return {
-          rotator: overlay.rotator,
           wrapper: overlay.wrapper,
-          sourceEl: wheel,
+          rotator: overlay.rotator,
           localBox: overlay.localBox,
-          r,
-          animation: null,
-          isVisible: false
+          sourceEl,
+          radius,
+          animation: null
         };
       })
     };
   });
-  // Fix coach spacing once. No per-frame horizontal slack is applied, so all
-  // 85 coach bodies retain their exact 16-unit coupling pitch.
+
   for (const unit of repoCarriageUnits) {
-    unit.el.setAttribute('transform', `translate(${unit.xOffset}, 0) scale(${unit.scaleX}, 1)`);
+    unit.element.setAttribute('transform', 'translate(' + unit.xOffset + ', 0) scale(' + unit.scaleX + ', 1)');
   }
 
-  const REPO_VIEWBOX_WIDTH = cumulativeCoachWidth + Math.max(0, repoCarriageUnits.length - 1) * COACH_GAP + COACH_EDGE_BLEED * 2;
-  const REPO_VIEWBOX_MIN_X = -REPO_VIEWBOX_WIDTH;
-  repoWagons.setAttribute('viewBox', `${REPO_VIEWBOX_MIN_X} -180 ${REPO_VIEWBOX_WIDTH} 430`);
+  const repoViewBoxWidth =
+    cumulativeCoachWidth +
+    Math.max(0, repoCarriageUnits.length - 1) * COACH_GAP +
+    COACH_EDGE_BLEED * 2;
+  const repoViewBoxMinX = -repoViewBoxWidth;
+  repoWagons.setAttribute('viewBox', repoViewBoxMinX + ' -180 ' + repoViewBoxWidth + ' 430');
 
-  // Label metrics and inverse horizontal scaling are invariant across viewport resizes.
-  // Batch all SVG text reads before applying writes to avoid repeated layout flushes.
   const coachLabelMetrics = repoCarriageUnits.map(unit => {
     const label = unit.label;
     if (!label) return null;
@@ -1767,10 +1767,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       : label.textContent.length * 6.6;
     return {
       label,
-      transform: `translate(${labelCenter} 0) scale(${(1 / unit.scaleX).toFixed(6)} 1) translate(${-labelCenter} 0)`,
+      transform: 'translate(' + labelCenter + ' 0) scale(' + (1 / unit.scaleX).toFixed(6) + ' 1) translate(' + (-labelCenter) + ' 0)',
       condensed: naturalWidth > 70
     };
   });
+
   for (const item of coachLabelMetrics) {
     item.label.setAttribute('transform', item.transform);
     if (item.condensed) {
@@ -1782,266 +1783,116 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     }
   }
 
-  let repoWagonsWidth = 0, repoSvgScale = 0;
-  let viewportWidth = window.innerWidth, rigWidth = 920, rigScale = 1, svgScale = 1;
-  let trainTravelDistance = 1, runwayDocumentTop = 0, runwayScrollable = 1;
-  let currentProgress = 0, lastTrainTransform = '';
-  let worldTravelSvgX = 0;
-  const MAX_MANUAL_SCROLL_SPEED = 1200;
-  const SCROLL_IDLE_TIMEOUT_MS = 80;
-  let lastScrollTime = -Infinity;
-  let pendingScrollDelta = 0;
-  let lastObservedRunwayScroll = 0;
-  let currentCruiseVel = autoCruiseVel;
-  let lastWheelPlaybackRate = 1;
-
-  function updateWheelPlaybackRate() {
-    const playbackRate = clamp(currentCruiseVel / autoCruiseVel, -4, 4);
-    if (Math.abs(playbackRate - lastWheelPlaybackRate) < 0.002) return;
-    for (const wheel of driveWheels) wheel.animation.updatePlaybackRate(playbackRate);
-    for (const unit of repoCarriageUnits) {
-      for (const wheel of unit.wheels) {
-        if (wheel.isVisible && wheel.animation) wheel.animation.updatePlaybackRate(playbackRate);
-      }
-    }
-    lastWheelPlaybackRate = playbackRate;
+  const wheelByWrapper = new Map();
+  for (const unit of repoCarriageUnits) {
+    for (const wheel of unit.wheels) wheelByWrapper.set(wheel.wrapper, wheel);
   }
 
-  function pauseWheelAnimations() {
-    for (const wheel of driveWheels) wheel.animation.pause();
-    for (const unit of repoCarriageUnits) {
-      for (const wheel of unit.wheels) wheel.animation?.pause();
-    }
+  function startPassengerWheel(wheel) {
+    if (wheel.animation) return;
+    wheel.rotator.style.willChange = 'transform';
+    wheel.wrapper.style.visibility = 'visible';
+    wheel.animation = createWheelRotationAnimation(wheel.rotator, wheel.radius);
   }
 
-  function resumeWheelAnimations() {
-    const playbackRate = clamp(currentCruiseVel / autoCruiseVel, -4, 4);
-    for (const wheel of driveWheels) {
-      wheel.animation.updatePlaybackRate(playbackRate);
-      wheel.animation.play();
+  function stopPassengerWheel(wheel) {
+    if (wheel.animation) {
+      wheel.animation.cancel();
+      wheel.animation = null;
     }
-    for (const unit of repoCarriageUnits) {
-      for (const wheel of unit.wheels) {
-        if (wheel.isVisible && wheel.animation) {
-          wheel.animation.updatePlaybackRate(playbackRate);
-          wheel.animation.play();
-        }
-      }
-    }
-    lastWheelPlaybackRate = playbackRate;
+    wheel.rotator.style.willChange = 'auto';
+    wheel.wrapper.style.visibility = 'hidden';
   }
-
-  window.addEventListener('scroll', () => {
-    const nextRunwayScroll = getRunwayScrollPosition();
-    pendingScrollDelta += nextRunwayScroll - lastObservedRunwayScroll;
-    lastObservedRunwayScroll = nextRunwayScroll;
-    lastScrollTime = performance.now();
-  }, { passive: true });
 
   function syncRunwayLength() {
-    if (!runway || !trainRig || !repoWagons) return;
-    rigWidth = trainRig.offsetWidth || 920;
-    viewportWidth = window.innerWidth;
+    const rigWidth = trainRig.offsetWidth || SVG_W;
     rigScale = rigWidth / SVG_W;
-    svgScale = SVG_W / rigWidth;
 
     const repoSvgHeight = rigWidth * 430 / SVG_W;
-    // The SVG uses an intrinsic auto width and a 430-unit viewBox height.
-    // Its exact rendered scale is therefore rigScale, without a forced layout read.
-    repoSvgScale = rigScale;
-    repoWagonsWidth = REPO_VIEWBOX_WIDTH * repoSvgScale;
-    trainTravelDistance = viewportWidth + repoWagonsWidth;
+    const repoWagonsWidth = repoViewBoxWidth * rigScale;
+    trainTravelDistance = window.innerWidth + repoWagonsWidth;
 
-    const viewportHeight = window.innerHeight;
-    const runwayHeight = Math.ceil(viewportHeight + trainTravelDistance / 1.5);
-    const runwayRect = runway.getBoundingClientRect();
-    runwayDocumentTop = runwayRect.top + window.scrollY;
-    runwayScrollable = Math.max(1, runwayHeight - viewportHeight);
-
-    // Size the HTML motion wrappers once. Their SVG children stay geometrically static.
-    wagonLayer.style.width = `${repoWagonsWidth}px`;
-    wagonLayer.style.height = `${repoSvgHeight}px`;
+    wagonLayer.style.width = repoWagonsWidth + 'px';
+    wagonLayer.style.height = repoSvgHeight + 'px';
     repoWagons.style.width = '100%';
     repoWagons.style.height = '100%';
 
-    // Apply dimensions only after geometry reads are complete.
-    runway.style.height = `${runwayHeight}px`;
-    updateWheelOverlayGeometry();
-    // Use the same full precision scale for the CSS sleeper pitch and JS wrap distance.
+    const runwayHeight = Math.ceil(window.innerHeight + trainTravelDistance / 1.5);
+    runway.style.height = runwayHeight + 'px';
     if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', String(rigScale));
+    updateWheelOverlayGeometry();
   }
 
-  function getScrollProgress() {
-    return clamp((window.scrollY - runwayDocumentTop) / runwayScrollable, 0, 1);
-  }
+  function configureMotionAnimation(elapsedMotionTimeMs) {
+    if (motionAnimation) motionAnimation.cancel();
 
-  function getRunwayScrollPosition() {
-    return clamp(window.scrollY - runwayDocumentTop, 0, runwayScrollable);
-  }
+    const motionDurationMs = Math.max(
+      1,
+      (trainTravelDistance / Math.max(1, AUTO_CRUISE_SPEED * rigScale)) * 1000
+    );
 
-  function updateKinematics(progress, isAutoCruising, cruiseDistanceDelta, manualDistanceDelta) {
-    const screenX = trainTravelDistance * progress;
-    const transform = `translate3d(${screenX.toFixed(3)}px, 0, 0)`;
-    if (transform !== lastTrainTransform) {
-      // Transform lightweight HTML wrappers, never the large SVG documents.
-      // This keeps SVG geometry and layout stable while the compositor moves pixels.
-      locomotiveLayer.style.transform = transform;
-      wagonLayer.style.transform = transform;
-      wheelOverlay.style.transform = transform;
-      lastTrainTransform = transform;
-    }
+    motionAnimation = motionLayer.animate(
+      [
+        { transform: 'translate3d(0px, 0, 0)' },
+        { transform: 'translate3d(' + trainTravelDistance + 'px, 0, 0)' }
+      ],
+      {
+        duration: motionDurationMs,
+        iterations: Infinity,
+        easing: 'linear',
+        fill: 'both'
+      }
+    );
 
-    // Only the train advances. The railway bed, rails and sleepers remain fixed.
-    // This world-distance accumulator is used exclusively for wheel rotation.
-    if (isAutoCruising) worldTravelSvgX += cruiseDistanceDelta;
-    else worldTravelSvgX += manualDistanceDelta;
+    const elapsed = Math.max(0, elapsedMotionTimeMs || 0);
+    motionAnimation.currentTime = elapsed;
+    const timelineTime = document.timeline.currentTime;
+    if (timelineTime !== null) motionAnimation.startTime = timelineTime - elapsed;
 
-    const repoSvgLeft = screenX - repoWagonsWidth;
-
-    updateWheelPlaybackRate();
-
-    // Keep the wheel overlay as one persistent compositor layer. Per-wheel
-    // layer promotion on viewport entry repeatedly triggers layer allocation.
-    for (const unit of repoCarriageUnits) {
-      const left = repoSvgLeft + (unit.boundsLeft - REPO_VIEWBOX_MIN_X) * repoSvgScale;
-      const right = repoSvgLeft + (unit.boundsRight - REPO_VIEWBOX_MIN_X) * repoSvgScale;
-      const visible = right >= -240 && left <= viewportWidth + 240;
-
-      for (const wheel of unit.wheels) {
-        if (!visible) {
-          if (wheel.isVisible) {
-            wheel.wrapper.style.display = 'none';
-            wheel.animation?.pause();
-            wheel.isVisible = false;
-          }
-          continue;
-        }
-
-        if (!wheel.isVisible) {
-          wheel.wrapper.style.display = 'block';
-          wheel.isVisible = true;
-          if (!wheel.animation) {
-            wheel.animation = createWheelRotationAnimation(wheel.rotator, wheel.r, worldTravelSvgX);
-          } else {
-            wheel.animation.currentTime = wheelPhaseTime(wheel.r, worldTravelSvgX);
-          }
-          wheel.animation.updatePlaybackRate(lastWheelPlaybackRate);
-          if (!document.hidden && runwayInView) wheel.animation.play();
-        }
+    for (const wheel of driveWheels) {
+      if (wheel.animation) {
+        wheel.animation.cancel();
+        wheel.animation = createWheelRotationAnimation(wheel.element, wheel.radius);
       }
     }
-
-
+    for (const wheel of wheelByWrapper.values()) {
+      if (wheel.animation) {
+        wheel.animation.cancel();
+        wheel.animation = createWheelRotationAnimation(wheel.rotator, wheel.radius);
+      }
+    }
   }
 
   syncRunwayLength();
-  lastObservedRunwayScroll = getRunwayScrollPosition();
-  let resizeFrameId = null;
+  configureMotionAnimation(0);
+
+  for (const wheel of driveWheels) {
+    wheel.animation = createWheelRotationAnimation(wheel.element, wheel.radius);
+  }
+
+  if ('IntersectionObserver' in window) {
+    const passengerWheelObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const wheel = wheelByWrapper.get(entry.target);
+        if (!wheel) continue;
+        if (entry.isIntersecting) startPassengerWheel(wheel);
+        else stopPassengerWheel(wheel);
+      }
+    }, { root: corridor, rootMargin: '0px 180px', threshold: 0 });
+    for (const wheel of wheelByWrapper.values()) passengerWheelObserver.observe(wheel.wrapper);
+  } else {
+    for (const wheel of wheelByWrapper.values()) startPassengerWheel(wheel);
+  }
+
   window.addEventListener('resize', () => {
-    // Resize can fire many times while a window is being dragged. Coalesce all
-    // geometry reads and writes into one animation-frame update.
     if (resizeFrameId !== null) return;
     resizeFrameId = requestAnimationFrame(() => {
       resizeFrameId = null;
+      const elapsedMotionTimeMs = motionAnimation ? Number(motionAnimation.currentTime) || 0 : 0;
       syncRunwayLength();
-      // Ignore scroll offsets caused by layout changes during resize.
-      lastObservedRunwayScroll = getRunwayScrollPosition();
-      pendingScrollDelta = 0;
-      lastTrainTransform = '';
+      configureMotionAnimation(elapsedMotionTimeMs);
     });
   }, { passive: true });
-
-  let prevTime = performance.now(), animationFrameId = null;
-  let runwayInView = !('IntersectionObserver' in window);
-  function stopAnimationLoop() {
-    if (animationFrameId !== null) {
-      cancelAnimationFrame(animationFrameId);
-      animationFrameId = null;
-    }
-    pauseWheelAnimations();
-  }
-  function startAnimationLoop() {
-    if (animationFrameId !== null || document.hidden || !runwayInView) return;
-    prevTime = performance.now();
-    resumeWheelAnimations();
-    animationFrameId = requestAnimationFrame(loop);
-  }
-  function loop(now) {
-    animationFrameId = null;
-    if (document.hidden || !runwayInView) return;
-    const elapsedSeconds = Math.max(0, (now - prevTime) / 1000);
-    prevTime = now;
-    // Bound pathological pauses, but preserve ordinary missed-frame time. The
-    // analytic cruise integrator handles variable frame intervals without
-    // refresh-rate-dependent velocity changes.
-    const dt = Math.min(elapsedSeconds, 0.1);
-    const recentlyScrolled = (now - lastScrollTime) < SCROLL_IDLE_TIMEOUT_MS;
-    const scrollBacklog = Math.abs(pendingScrollDelta) > 0.5;
-    let isAutoCruising;
-    let cruiseDistanceDelta = 0;
-    let manualDistanceDelta = 0;
-
-    if (recentlyScrolled || scrollBacklog) {
-      // Consume scroll input at a bounded rate instead of snapping the train to
-      // the absolute page scroll position. This preserves the current auto-cruise
-      // position when manual scrolling begins, so forward scrolling cannot pull
-      // the train backwards merely because auto cruise had moved ahead.
-      const maxScrollStep = MAX_MANUAL_SCROLL_SPEED * dt;
-      const appliedScrollDelta = clamp(pendingScrollDelta, -maxScrollStep, maxScrollStep);
-      pendingScrollDelta -= appliedScrollDelta;
-      const previousProgress = currentProgress;
-      currentProgress = clamp(
-        currentProgress + appliedScrollDelta / Math.max(1, runwayScrollable),
-        0, 1
-      );
-      const appliedProgressDelta = currentProgress - previousProgress;
-      manualDistanceDelta =
-        appliedProgressDelta * trainTravelDistance * svgScale;
-      if (dt > 0 && manualDistanceDelta !== 0) {
-        // Carry the last measured manual velocity into automatic cruise.
-        // The analytic cruise integrator then transitions continuously to cruise speed.
-        currentCruiseVel = manualDistanceDelta / dt;
-      }
-      isAutoCruising = false;
-    } else {
-      isAutoCruising = true;
-      // Integrate the exponential cruise acceleration analytically. This gives the
-      // same travelled distance at 60 Hz, 120 Hz and 144 Hz rather than using a
-      // frame-step approximation that changes slightly with refresh rate.
-      const cruiseDecay = Math.exp(-3.2 * dt);
-      cruiseDistanceDelta =
-        autoCruiseVel * dt +
-        (currentCruiseVel - autoCruiseVel) * (1 - cruiseDecay) / 3.2;
-      currentCruiseVel =
-        autoCruiseVel + (currentCruiseVel - autoCruiseVel) * cruiseDecay;
-      currentProgress += (cruiseDistanceDelta * rigScale) / Math.max(1, trainTravelDistance);
-      if (currentProgress >= 1) currentProgress %= 1;
-    }
-    updateKinematics(currentProgress, isAutoCruising, cruiseDistanceDelta, manualDistanceDelta);
-    animationFrameId = requestAnimationFrame(loop);
-  }
-
-  currentProgress = getScrollProgress();
-  lastObservedRunwayScroll = getRunwayScrollPosition();
-  updateKinematics(currentProgress, false, 0, 0);
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      runwayInView = entries.some(entry => entry.isIntersecting);
-      if (runwayInView) startAnimationLoop();
-      else stopAnimationLoop();
-    }, { rootMargin: '120px 0px' });
-    observer.observe(runway);
-  } else startAnimationLoop();
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopAnimationLoop();
-    else {
-      // Ignore hidden-tab scroll jumps; resume from the last rendered train state.
-      lastObservedRunwayScroll = getRunwayScrollPosition();
-      pendingScrollDelta = 0;
-      startAnimationLoop();
-    }
-  });
 })();
 </script>
 </section>
