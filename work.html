@@ -1813,9 +1813,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const repoWagonsWidth = repoViewBoxWidth * rigScale;
     const corridorWidth = corridor.clientWidth || window.innerWidth;
 
-    // Coaches extend to the left of the locomotive. Keep the complete train
-    // outside the stage until the showcase enters the viewport.
-    trainStartOffset = -(repoWagonsWidth + rigWidth);
+    // The locomotive is the train's rightmost element. Moving its right
+    // edge just beyond the left boundary keeps every coach offscreen too.
+    trainStartOffset = -rigWidth;
     trainTravelDistance = corridorWidth - trainStartOffset;
 
     wagonLayer.style.width = repoWagonsWidth + 'px';
