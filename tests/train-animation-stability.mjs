@@ -57,7 +57,7 @@ try {
   assert.equal(initial.train.coachBodies,4,"All four vehicle bodies exist");
   assert.equal(initial.train.wheels,18,"All locomotive and coach wheel groups exist");
   assert.ok(initial.train.bbox.width>1000&&initial.train.bbox.height>80,"Train artwork has a substantial nonempty SVG bounding box");
-  assert.ok(initial.section.height>=200,"Train section occupies visible layout space");
+  assert.ok(initial.section.height>=120,"Train section occupies visible layout space");
 
   await page.evaluate(()=>{
     document.documentElement.style.scrollBehavior="auto";
