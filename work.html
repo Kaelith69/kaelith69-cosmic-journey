@@ -145,154 +145,768 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 </section>
 <section class="melody train-showcase" id="work" aria-label="Indian Railways electric locomotive showcase">
-<section class="train" aria-label="Indian Railways electric locomotive 20203 hauling a 3 tier AC, 2 tier AC and first AC coach">
-<div class="scroll" role="region" tabindex="0" aria-label="Horizontally scrollable train scene"><svg id="s" viewBox="-100 -230 2000 264" role="img" aria-label="Animated side view of locomotive 20203 and three blue AC coaches">
-<defs>
-<linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3212a"/><stop offset=".5" stop-color="#aa2025"/><stop offset="1" stop-color="#99171d"/></linearGradient>
-<linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d908f"/><stop offset="1" stop-color="#9c9f9e"/></linearGradient>
-<linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4b3b1"/><stop offset=".8" stop-color="#aaaaae"/><stop offset="1" stop-color="#9696a8"/></linearGradient>
-<linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3d8c"/><stop offset=".45" stop-color="#22409a"/><stop offset="1" stop-color="#1d3680"/></linearGradient>
-<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8aa0a0"/><stop offset="1" stop-color="#6b8283"/></linearGradient>
-<linearGradient id="bm" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".28"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
-<radialGradient id="tl"><stop offset="0" stop-color="#ff3b30" stop-opacity=".7"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0"/></radialGradient>
-<pattern id="lvx" width="4" height="5" patternUnits="userSpaceOnUse"><rect width="4" height="5" fill="#440b0c"/><rect y="3.4" width="4" height="1.6" fill="#64161b"/></pattern>
-<pattern id="gv" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="4" fill="#3f3f3f"/><rect y="2.8" width="6" height="1.2" fill="#2a2a2a"/></pattern>
-<pattern id="hills" x="0" y="-90" width="800" height="90" patternUnits="userSpaceOnUse"><path d="M0,90V62Q100,10 200,56T400,48T600,64T800,62V90Z" fill="#0a1a34"/></pattern>
-<pattern id="lts" x="0" y="-60" width="520" height="60" patternUnits="userSpaceOnUse"><g fill="#ffd98a"><circle cx="40" cy="50" r="1"/><circle cx="46" cy="52" r=".8"/><circle cx="190" cy="48" r="1"/><circle cx="198" cy="51" r=".8"/><circle cx="203" cy="49" r=".7"/><circle cx="330" cy="52" r="1"/><circle cx="470" cy="50" r=".9"/><circle cx="476" cy="53" r=".7"/></g></pattern>
-<pattern id="tr" x="0" y="-52" width="410" height="52" patternUnits="userSpaceOnUse"><g fill="#07101e" stroke="#07101e" stroke-linecap="round"><ellipse cx="150" cy="50" rx="46" ry="11" stroke="none"/><ellipse cx="330" cy="51" rx="34" ry="9" stroke="none"/><path d="M60,52Q58,34 62,16M300,52Q304,36 298,18" fill="none" stroke-width="2.2"/><path d="M62,16q-14-6-22,4M62,16q14-6 22,4M62,16q-6-10-14-8M62,16q6-10 14-8M298,18q-14-6-22,4M298,18q14-6 22,4M298,18q-6-10-14-8M298,18q6-10 14-8" fill="none" stroke-width="2.4"/></g></pattern>
-<pattern id="bl" x="0" y="2.8" width="37" height="22" patternUnits="userSpaceOnUse"><rect width="37" height="22" fill="#74777c"/><g fill="#90939a"><circle cx="4" cy="5" r="2.2"/><circle cx="15" cy="12" r="2.8"/><circle cx="27" cy="4" r="2"/><circle cx="32" cy="16" r="2.5"/><circle cx="9" cy="18" r="2"/></g><g fill="#55585e"><circle cx="21" cy="3" r="1.6"/><circle cx="3" cy="13" r="1.8"/><circle cx="25" cy="19" r="2"/></g></pattern>
-<pattern id="sl" x="0" y="3" width="9.75" height="6.5" patternUnits="userSpaceOnUse"><rect x="1.4" width="6.6" height="6.5" rx="1.4" fill="#b5b7b9"/></pattern>
-<pattern id="jt" x="0" y="0" width="195" height="7" patternUnits="userSpaceOnUse"><rect x="-8" y="3" width="16" height="3.4" fill="#7f858c"/><g fill="#2c3036"><circle cx="-5" cy="4.7" r=".5"/><circle cx="-2" cy="4.7" r=".5"/><circle cx="2" cy="4.7" r=".5"/><circle cx="5" cy="4.7" r=".5"/></g><rect x="-.3" y="0" width=".7" height="2.8" fill="#000"/></pattern>
-<filter id="mb" x="-2%" width="104%"><feGaussianBlur id="mbv" stdDeviation="0 0"/></filter>
+<style>
+.train-showcase .train{border-block:1px solid var(--line);background:#050d20}
+.train-showcase .scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#2a3d66 #050d20;scroll-behavior:smooth}
+.train-showcase .scroll svg{display:block;width:100%;height:auto;min-width:8800px;transition:min-width .25s ease}
+.train-showcase .scroll svg text{font-family:'Noto Sans Devanagari',Arial,sans-serif;font-weight:500}
+.train-showcase .scroll svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
+.train-showcase .scroll svg .st{animation:trainTwinkle 3.4s ease-in-out infinite}
+@keyframes trainTwinkle{50%{opacity:.2}}
+</style>
+<section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
+  <div class="scroll">
+    <svg id="s" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
+      <defs>
+        <!-- Sky & Scenery Gradients -->
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#040a1a"/>
+          <stop offset=".7" stop-color="#0c2250"/>
+          <stop offset="1" stop-color="#1b3a6e"/>
+        </linearGradient>
+        <!-- WAP-4 Locomotive Liveries -->
+        <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b3212a"/>
+          <stop offset=".5" stop-color="#aa2025"/>
+          <stop offset="1" stop-color="#99171d"/>
+        </linearGradient>
+        <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8d908f"/>
+          <stop offset="1" stop-color="#9c9f9e"/>
+        </linearGradient>
+        <!-- Coach Roof Gradients -->
+        <linearGradient id="cr" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b4b3b1"/>
+          <stop offset=".8" stop-color="#aaaaae"/>
+          <stop offset="1" stop-color="#9696a8"/>
+        </linearGradient>
+        <linearGradient id="lhbRoof" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d2d6dc"/>
+          <stop offset=".6" stop-color="#b8bec7"/>
+          <stop offset="1" stop-color="#9ca3af"/>
+        </linearGradient>
+        <!-- 1. Classic ICF Blue -->
+        <linearGradient id="cb" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1d3a8a"/>
+          <stop offset=".45" stop-color="#203e96"/>
+          <stop offset="1" stop-color="#193178"/>
+        </linearGradient>
+        <linearGradient id="csky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9dcbe3"/>
+          <stop offset="1" stop-color="#8abfd9"/>
+        </linearGradient>
+        <!-- 2. Utkrisht Maroon & Beige -->
+        <linearGradient id="utkBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8b222a"/>
+          <stop offset="1" stop-color="#6e181f"/>
+        </linearGradient>
+        <linearGradient id="utkBand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f2e6cf"/>
+          <stop offset="1" stop-color="#e3d3b6"/>
+        </linearGradient>
+        <!-- 3. LHB Rajdhani Crimson & Silver -->
+        <linearGradient id="rajRed" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c81e2b"/>
+          <stop offset=".55" stop-color="#b01722"/>
+          <stop offset="1" stop-color="#8f111a"/>
+        </linearGradient>
+        <linearGradient id="lhbGrey" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cbd5e1"/>
+          <stop offset="1" stop-color="#94a3b8"/>
+        </linearGradient>
+        <!-- 4. LHB Shatabdi / Gatimaan Sky Blue & Silver -->
+        <linearGradient id="shatBlue" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1d70b8"/>
+          <stop offset=".6" stop-color="#165a96"/>
+          <stop offset="1" stop-color="#104473"/>
+        </linearGradient>
+        <!-- 5. Garib Rath Green & Yellow -->
+        <linearGradient id="garibGreen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#15803d"/>
+          <stop offset=".6" stop-color="#166534"/>
+          <stop offset="1" stop-color="#14532d"/>
+        </linearGradient>
+        <!-- 6. Tejas Express Saffron / Orange & Sunburst -->
+        <linearGradient id="tejasOrg" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#f59e0b"/>
+          <stop offset=".35" stop-color="#ea580c"/>
+          <stop offset=".7" stop-color="#dc2626"/>
+          <stop offset="1" stop-color="#f97316"/>
+        </linearGradient>
+        <!-- 7. Humsafar Express Deep Blue & Cyan -->
+        <linearGradient id="humBlue" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#0f295c"/>
+          <stop offset=".5" stop-color="#1e40af"/>
+          <stop offset="1" stop-color="#0369a1"/>
+        </linearGradient>
+        <!-- 8. Mahamana Express Royal Purple / Violet -->
+        <linearGradient id="mahaPurp" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5b21b6"/>
+          <stop offset=".6" stop-color="#4c1d95"/>
+          <stop offset="1" stop-color="#3b0764"/>
+        </linearGradient>
+        <!-- 9. Double Decker / UDAY Yellow & Red -->
+        <linearGradient id="ddYel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#facc15"/>
+          <stop offset=".65" stop-color="#eab308"/>
+          <stop offset="1" stop-color="#ca8a04"/>
+        </linearGradient>
+        <!-- 10. Vande Bharat Blue-White & Saffron-Grey -->
+        <linearGradient id="vbBlue" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#0284c7"/>
+          <stop offset=".5" stop-color="#0369a1"/>
+          <stop offset="1" stop-color="#1d4ed8"/>
+        </linearGradient>
+        <linearGradient id="vbSaf" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ea580c"/>
+          <stop offset=".5" stop-color="#f97316"/>
+          <stop offset="1" stop-color="#c2410c"/>
+        </linearGradient>
+        <!-- 11. Amrit Bharat Orange & Slate Grey -->
+        <linearGradient id="amritOrg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f97316"/>
+          <stop offset=".6" stop-color="#ea580c"/>
+          <stop offset="1" stop-color="#9a3412"/>
+        </linearGradient>
+        <!-- 12. Palace on Wheels / Luxury Royal Cream & Maroon-Gold -->
+        <linearGradient id="royalGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7f1d1d"/>
+          <stop offset=".5" stop-color="#991b1b"/>
+          <stop offset="1" stop-color="#450a0a"/>
+        </linearGradient>
+        <!-- 13. 1970s Heritage ICF Maroon/Oxide Red -->
+        <linearGradient id="icfMaroon" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7f1d1d"/>
+          <stop offset=".5" stop-color="#6b1414"/>
+          <stop offset="1" stop-color="#4c0d0d"/>
+        </linearGradient>
+        <!-- 14. Bharat Gaurav Cultural Tourist Livery -->
+        <linearGradient id="bgGaurav" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#b45309"/>
+          <stop offset=".5" stop-color="#d97706"/>
+          <stop offset="1" stop-color="#7c2d12"/>
+        </linearGradient>
+        <!-- 15. Golden Chariot Royal Purple & Gold -->
+        <linearGradient id="goldChariot" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4c1d95"/>
+          <stop offset=".55" stop-color="#581c87"/>
+          <stop offset="1" stop-color="#3b0764"/>
+        </linearGradient>
+        <!-- 16. Suburban EMU / MEMU Silver-Grey -->
+        <linearGradient id="emuSilver" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e2e8f0"/>
+          <stop offset=".55" stop-color="#cbd5e1"/>
+          <stop offset="1" stop-color="#94a3b8"/>
+        </linearGradient>
+        <!-- Window & Headlight Gradients -->
+        <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8aa0a0"/>
+          <stop offset="1" stop-color="#6b8283"/>
+        </linearGradient>
+        <linearGradient id="acGl" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#232833"/>
+          <stop offset=".5" stop-color="#171a21"/>
+          <stop offset="1" stop-color="#12141a"/>
+        </linearGradient>
+        <linearGradient id="vistaGl" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#bae6fd" stop-opacity=".85"/>
+          <stop offset=".45" stop-color="#38bdf8" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#0f172a" stop-opacity=".9"/>
+        </linearGradient>
+        <linearGradient id="bm" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0" stop-color="#fff6c8" stop-opacity=".32"/>
+          <stop offset="1" stop-color="#fff6c8" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="tl">
+          <stop offset="0" stop-color="#ff3b30" stop-opacity=".85"/>
+          <stop offset="1" stop-color="#ff3b30" stop-opacity="0"/>
+        </radialGradient>
 
-<g id="wh">
-<circle r="12" fill="#030303"/><circle r="9.3" fill="#0d0d0d"/>
-<path d="M0,0L8,4.6M0,0V9.2M0,0L-8,4.6M0,0L-8-4.6M0,0V-9.2M0,0L8-4.6" stroke="#222" stroke-width="1" style="opacity:var(--sp,1)"/>
-<g fill="#3a3a3a"><circle cx="7.4" r=".6"/><circle cx="3.7" cy="6.4" r=".6"/><circle cx="-3.7" cy="6.4" r=".6"/><circle cx="-7.4" r=".6"/><circle cx="-3.7" cy="-6.4" r=".6"/><circle cx="3.7" cy="-6.4" r=".6"/></g>
-<circle r="10.4" fill="#0a0a0a" style="opacity:var(--bl,0)"/>
-<circle r="5.3" fill="#000" stroke="#3c3c3c" stroke-width="1.9"/><circle r="3.1" fill="#000"/><rect x="-.9" y="-8.2" width="1.8" height="2.6" fill="#7a7a7a"/>
-</g>
+        <!-- Louver & Scenery Patterns -->
+        <pattern id="lvx" width="4" height="5" patternUnits="userSpaceOnUse">
+          <rect width="4" height="5" fill="#440b0c"/>
+          <rect y="3.4" width="4" height="1.6" fill="#64161b"/>
+        </pattern>
+        <pattern id="gv" width="6" height="4" patternUnits="userSpaceOnUse">
+          <rect width="6" height="4" fill="#3f3f3f"/>
+          <rect y="2.8" width="6" height="1.2" fill="#2a2a2a"/>
+        </pattern>
+        <!-- Non-AC Horizontal Security Bars Pattern -->
+        <pattern id="bars" width="20" height="4.2" patternUnits="userSpaceOnUse">
+          <rect width="20" height="4.2" fill="#18191e"/>
+          <rect y="2.6" width="20" height="1.1" fill="#8b929e"/>
+        </pattern>
+        <!-- Pantry Car Louvered Kitchen Vent Pattern -->
+        <pattern id="pcVent" width="12" height="3.2" patternUnits="userSpaceOnUse">
+          <rect width="12" height="3.2" fill="#2c3342"/>
+          <rect y="1.8" width="12" height="1.1" fill="#687691"/>
+        </pattern>
+        <!-- EOG Generator Car Cooling Louvers -->
+        <pattern id="eogVent" width="10" height="4" patternUnits="userSpaceOnUse">
+          <rect width="10" height="4" fill="#3b0d11"/>
+          <rect y="2.4" width="10" height="1.4" fill="#7f1d1d"/>
+        </pattern>
+        <!-- Corrugated Steel Shutter Pattern for VPH Parcel / SLR Luggage -->
+        <pattern id="corrug" width="7" height="12" patternUnits="userSpaceOnUse">
+          <rect width="7" height="12" fill="#1e293b"/>
+          <rect x="3" width="2.5" height="12" fill="#475569"/>
+        </pattern>
+        <pattern id="hills" x="0" y="-90" width="800" height="90" patternUnits="userSpaceOnUse">
+          <path d="M0,90V62Q100,10 200,56T400,48T600,64T800,62V90Z" fill="#0a1a34"/>
+        </pattern>
+        <pattern id="lts" x="0" y="-60" width="520" height="60" patternUnits="userSpaceOnUse">
+          <g fill="#ffd98a">
+            <circle cx="40" cy="50" r="1"/><circle cx="46" cy="52" r=".8"/>
+            <circle cx="190" cy="48" r="1"/><circle cx="198" cy="51" r=".8"/>
+            <circle cx="203" cy="49" r=".7"/><circle cx="330" cy="52" r="1"/>
+            <circle cx="470" cy="50" r=".9"/><circle cx="476" cy="53" r=".7"/>
+          </g>
+        </pattern>
+        <pattern id="tr" x="0" y="-52" width="410" height="52" patternUnits="userSpaceOnUse">
+          <g fill="#07101e" stroke="#07101e" stroke-linecap="round">
+            <ellipse cx="150" cy="50" rx="46" ry="11" stroke="none"/>
+            <ellipse cx="330" cy="51" rx="34" ry="9" stroke="none"/>
+            <path d="M60,52Q58,34 62,16M300,52Q304,36 298,18" fill="none" stroke-width="2.2"/>
+            <path d="M62,16q-14-6-22,4M62,16q14-6 22,4M62,16q-6-10-14-8M62,16q6-10 14-8M298,18q-14-6-22,4M298,18q14-6 22,4M298,18q-6-10-14-8M298,18q6-10 14-8" fill="none" stroke-width="2.4"/>
+          </g>
+        </pattern>
+        <pattern id="bl" x="0" y="2.8" width="37" height="22" patternUnits="userSpaceOnUse">
+          <rect width="37" height="22" fill="#74777c"/>
+          <g fill="#90939a">
+            <circle cx="4" cy="5" r="2.2"/><circle cx="15" cy="12" r="2.8"/>
+            <circle cx="27" cy="4" r="2"/><circle cx="32" cy="16" r="2.5"/><circle cx="9" cy="18" r="2"/>
+          </g>
+          <g fill="#55585e">
+            <circle cx="21" cy="3" r="1.6"/><circle cx="3" cy="13" r="1.8"/><circle cx="25" cy="19" r="2"/>
+          </g>
+        </pattern>
+        <pattern id="sl" x="0" y="3" width="9.75" height="6.5" patternUnits="userSpaceOnUse">
+          <rect x="1.4" width="6.6" height="6.5" rx="1.4" fill="#b5b7b9"/>
+        </pattern>
+        <pattern id="jt" x="0" y="0" width="195" height="7" patternUnits="userSpaceOnUse">
+          <rect x="-8" y="3" width="16" height="3.4" fill="#7f858c"/>
+          <g fill="#2c3036">
+            <circle cx="-5" cy="4.7" r=".5"/><circle cx="-2" cy="4.7" r=".5"/>
+            <circle cx="2" cy="4.7" r=".5"/><circle cx="5" cy="4.7" r=".5"/>
+          </g>
+          <rect x="-.3" y="0" width=".7" height="2.8" fill="#000"/>
+        </pattern>
 
-<g id="cabL">
-<rect x="86" y="118" width="6" height="28" fill="#2b0d0f"/>
-<path d="M101,99L148,97V136H89Z" fill="#1a1a1d" stroke="#2b0d0f" stroke-width="3" stroke-linejoin="round"/>
-<path d="M126,98V136" stroke="#2b0d0f" stroke-width="3"/>
-<g fill="#8d8d93" opacity=".5"><path d="M104,100H112L100,135H92Z"/><path d="M116,100H121L110,135H105Z"/><path d="M131,98H137L131,135H127Z"/><path d="M139,98H144L138,135H134Z"/></g>
-<rect x="185" y="98" width="29" height="110" rx="5" fill="#791215"/>
-<rect x="189" y="102" width="20" height="26" rx="2" fill="#555" stroke="#3a0a0c" stroke-width="2"/><path d="M191,104H200L193,126H191Z" fill="#8e8e90" opacity=".6"/>
-<rect x="201" y="150" width="4" height="9" rx="1" fill="#2a0709"/><rect x="189" y="201" width="20" height="5" fill="#0b0000"/>
-<path d="M179,113V210M218.4,113V210" stroke="#3f0a0d" stroke-width="3.2"/>
-<g fill="url(#lvx)" stroke="#5e1216" stroke-width="1.5"><rect x="250" y="98" width="35" height="52"/><rect x="305" y="98" width="35" height="52"/><rect x="358" y="98" width="34" height="52"/></g>
-<rect x="60" y="205" width="19" height="5" fill="#0b0000"/><rect x="60" y="222" width="19" height="6" fill="#0b0000"/>
-<path d="M64,230H100L106,252L60,262Z" fill="#0b0000"/><path d="M68,238H98M67,246H101M64,254H103" stroke="#8f171c" stroke-width="2"/>
-<rect x="60" y="169" width="8" height="16" rx="2" fill="#e23a3a" stroke="#5c0f12" stroke-width="1.5"/>
-<path d="M30,234H58V246H30Z" fill="#7a7a7a"/><path d="M22,222L30,230V250L22,258Z" fill="#4d4d4d"/><path d="M22,222V258" stroke="#8a8a8a" stroke-width="1.5"/>
-</g>
-</defs>
+        <filter id="mb" x="-2%" width="104%">
+          <feGaussianBlur id="mbv" stdDeviation="0 0"/>
+        </filter>
 
-<rect x="-190" y="-230" width="2220" height="264" fill="#071329"/>
+        <!-- Reusable Spoked / Solid Wheel -->
+        <g id="wh">
+          <circle r="12" fill="#030303"/>
+          <circle r="9.3" fill="#0d0d0d"/>
+          <path d="M0,0L8,4.6M0,0V9.2M0,0L-8,4.6M0,0L-8-4.6M0,0V-9.2M0,0L8-4.6" stroke="#222" stroke-width="1" style="opacity:var(--sp,1)"/>
+          <g fill="#3a3a3a">
+            <circle cx="7.4" r=".6"/><circle cx="3.7" cy="6.4" r=".6"/><circle cx="-3.7" cy="6.4" r=".6"/>
+            <circle cx="-7.4" r=".6"/><circle cx="-3.7" cy="-6.4" r=".6"/><circle cx="3.7" cy="-6.4" r=".6"/>
+          </g>
+          <circle r="10.4" fill="#0a0a0a" style="opacity:var(--bl,0)"/>
+          <circle r="5.3" fill="#000" stroke="#3c3c3c" stroke-width="1.9"/>
+          <circle r="3.1" fill="#000"/>
+          <rect x="-.9" y="-8.2" width="1.8" height="2.6" fill="#7a7a7a"/>
+        </g>
 
-<rect x="-190" y="-90" width="2220" height="90" fill="url(#hills)"/>
-<rect x="-190" y="-60" width="2220" height="60" fill="url(#lts)"/>
-<rect x="-190" y="-52" width="2220" height="52" fill="url(#tr)"/>
-<rect x="-190" y="3" width="2220" height="31" fill="#0b0e14"/>
-<g id="masts"></g>
-<path d="M-190,-140H2030" stroke="#d9b98a" stroke-width="1.1"/>
-<g filter="url(#mb)"><rect x="-190" y="2.8" width="2220" height="22" fill="url(#bl)"/><rect x="-190" y="3" width="2220" height="6.5" fill="url(#sl)"/>
-<rect x="-190" y="0" width="2220" height="2.8" fill="#050505"/><rect x="-190" y="0" width="2220" height=".6" fill="#6a6f77"/>
-<rect x="-190" y="0" width="2220" height="7" fill="url(#jt)"/></g>
-<path d="M2,-46L-175,-86V-6Z" fill="url(#bm)"/>
-<g id="train"></g>
-<g id="sk" fill="#ffd27a"></g>
-</svg></div>
+        <!-- Locomotive Cab Left Half (Mirrored for Right Half) -->
+        <g id="cabL">
+          <rect x="86" y="118" width="6" height="28" fill="#2b0d0f"/>
+          <path d="M101,99L148,97V136H89Z" fill="#1a1a1d" stroke="#2b0d0f" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M126,98V136" stroke="#2b0d0f" stroke-width="3"/>
+          <g fill="#8d8d93" opacity=".5">
+            <path d="M104,100H112L100,135H92Z"/>
+            <path d="M116,100H121L110,135H105Z"/>
+            <path d="M131,98H137L131,135H127Z"/>
+            <path d="M139,98H144L138,135H134Z"/>
+          </g>
+          <rect x="185" y="98" width="29" height="110" rx="5" fill="#791215"/>
+          <rect x="189" y="102" width="20" height="26" rx="2" fill="#555" stroke="#3a0a0c" stroke-width="2"/>
+          <path d="M191,104H200L193,126H191Z" fill="#8e8e90" opacity=".6"/>
+          <rect x="201" y="150" width="4" height="9" rx="1" fill="#2a0709"/>
+          <rect x="189" y="201" width="20" height="5" fill="#0b0000"/>
+          <path d="M179,113V210M218.4,113V210" stroke="#3f0a0d" stroke-width="3.2"/>
+          <g fill="url(#lvx)" stroke="#5e1216" stroke-width="1.5">
+            <rect x="250" y="98" width="35" height="52"/>
+            <rect x="305" y="98" width="35" height="52"/>
+            <rect x="358" y="98" width="34" height="52"/>
+          </g>
+          <rect x="60" y="205" width="19" height="5" fill="#0b0000"/>
+          <rect x="60" y="222" width="19" height="6" fill="#0b0000"/>
+          <path d="M64,230H100L106,252L60,262Z" fill="#0b0000"/>
+          <path d="M68,238H98M67,246H101M64,254H103" stroke="#8f171c" stroke-width="2"/>
+          <rect x="60" y="169" width="8" height="16" rx="2" fill="#e23a3a" stroke="#5c0f12" stroke-width="1.5"/>
+          <path d="M30,234H58V246H30Z" fill="#7a7a7a"/>
+          <path d="M22,222L30,230V250L22,258Z" fill="#4d4d4d"/>
+          <path d="M22,222V258" stroke="#8a8a8a" stroke-width="1.5"/>
+        </g>
+      </defs>
+
+      <!-- Background Layers -->
+      <rect id="bgSky" x="-190" y="-230" width="17500" height="264" fill="url(#sky)"/>
+      <g id="stars"></g>
+      <rect id="bgHills" x="-190" y="-90" width="17500" height="90" fill="url(#hills)"/>
+      <rect id="bgLts" x="-190" y="-60" width="17500" height="60" fill="url(#lts)"/>
+      <rect id="bgTr" x="-190" y="-52" width="17500" height="52" fill="url(#tr)"/>
+      <rect id="bgSub" x="-190" y="3" width="17500" height="31" fill="#0b0e14"/>
+      <g id="masts"></g>
+      <path id="catenary" d="M-190,-140H17310" stroke="#d9b98a" stroke-width="1.1"/>
+
+      <!-- Track & Ballast -->
+      <g filter="url(#mb)">
+        <rect id="trkBl" x="-190" y="2.8" width="17500" height="22" fill="url(#bl)"/>
+        <rect id="trkSl" x="-190" y="3" width="17500" height="6.5" fill="url(#sl)"/>
+        <rect id="trkJt" x="-190" y="0" width="17500" height="7" fill="url(#jt)"/>
+      </g>
+      <rect id="trkRl1" x="-190" y="0" width="17500" height="2.8" fill="#050505"/>
+      <rect id="trkRl2" x="-190" y="0" width="17500" height=".6" fill="#6a6f77"/>
+
+      <!-- Headlight Beam -->
+      <path d="M2,-46L-175,-86V-6Z" fill="url(#bm)"/>
+
+      <!-- Locomotive + All 36 Liveries & Coach Types in One Train -->
+      <g id="train"></g>
+
+      <!-- Pantograph Arc Sparks -->
+      <g id="sk" fill="#ffd27a"></g>
+    </svg>
+  </div>
 </section>
 <script>
-(()=>{
-const $=i=>document.getElementById(i),S=$('s'),K=15,PITCH=195,MAST=870,BRAND='INDIAN RAILWAYS';
+(() => {
+  const $ = id => document.getElementById(id);
+  const S = $('s');
+  const K = 15, PITCH = 195, MAST = 870, BRAND = 'INDIAN RAILWAYS';
 
-/* overhead line equipment */
-let lat='M-2.2,0';for(let y=-14,s=1;y>-205;y-=14,s=-s)lat+=`L${1.8*s},${y}`;
-let ohe=`<path d="M-3,0L-1.6,-205H1.6L3,0Z" fill="#59616d"/><path d="${lat}" stroke="#8b94a1" stroke-width=".5" fill="none"/><path d="M-6,-196H6" stroke="#8b94a1" stroke-width="1.5"/><path d="M0,-186Q435,-150 ${MAST},-186" stroke="#9aa4b2" stroke-width=".9" fill="none"/>`;
-for(let k=1;k<15;k++){const x=k*58,t=x/MAST,y=(1-t)**2*-186+2*t*(1-t)*-150+t*t*-186;ohe+=`<path d="M${x},${y.toFixed(1)}V-140" stroke="#9aa4b2" stroke-width=".5"/>`}
-const mg=[0,1,2,3].map(()=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=ohe;$('masts').appendChild(g);return g});
-const initialMastBase=((80%MAST)+MAST)%MAST-160;
-mg.forEach((g,i)=>g.setAttribute('transform',`translate(${(initialMastBase+(i-1)*MAST).toFixed(1)} 0)`));
+  /* ---------- 1. NIGHT SKY STARS ---------- */
+  let st = '';
+  for (let i = 0; i < 650; i++) {
+    const r = Math.sin(i * 91.7) * 43758.5, u = r - Math.floor(r);
+    st += `<circle class="st" cx="${(-190 + (i * 137.5) % 17500).toFixed(1)}" cy="${(-228 + u * 130).toFixed(1)}" r="${(.4 + u * .9).toFixed(2)}" fill="#fff" style="animation-delay:${(u * 3.4).toFixed(2)}s"/>`;
+  }
+  $('stars').innerHTML = st;
 
-/* ---------- LOCOMOTIVE: drawn in reference pixel space (2x image), scaled to 440 wide ---------- */
-const LS='scale(.4007) translate(-52 -307)';
-const gbox=(x,y,w,h,n)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#9a9a9a" stroke="#6f6f6f" stroke-width="1.5"/>`;const ch=(h-8-(n-1)*3)/n;for(let i=0;i<n;i++)s+=`<rect x="${x+4}" y="${y+4+i*(ch+3)}" width="${w-8}" height="${ch}" fill="url(#gv)"/>`;return s};
-const bead=x=>`<ellipse cx="${x}" cy="50" rx="6.5" ry="11.5" fill="#4a3f36"/><path d="M${x-2.5},42V58" stroke="#7a6a58" stroke-width="2"/><rect x="${x-4}" y="37" width="8" height="3" rx="1.5" fill="#6a5a48"/>`;
-const vents=[[265,310],[348,372],[400,425],[640,690],[775,800],[830,852],[872,930]].map(a=>`<rect x="${a[0]}" y="70" width="${a[1]-a[0]}" height="7" fill="#050505"/>`).join('');
-const roofEq=gbox(316,23,67,38,2)+gbox(806,23,64,38,2)+gbox(390,42,51,19,1)+gbox(446,42,51,19,1)+gbox(693,42,52,19,1)+gbox(748,42,50,19,1)+gbox(570,44,35,17,1)
-+'<path d="M253,47H295M253,54H295M520,47H545M520,54H545M633,47H662M633,54H662M907,47H949M907,54H949M189,47H206M189,54H206M996,47H1013M996,54H1013" stroke="#b7a68b" stroke-width="1.6"/>'
-+[189,253,275,295,520,545,633,662,907,927,949,1013].map(bead).join('')
-+'<rect x="206" y="47" width="36" height="14" fill="#8c8c8c" stroke="#6a6a6a" stroke-width="1.5"/><rect x="960" y="47" width="36" height="14" fill="#8c8c8c" stroke="#6a6a6a" stroke-width="1.5"/>'
-+'<rect x="134" y="39" width="13" height="17" rx="2" fill="#0a0a0a"/><circle cx="130" cy="48" r="4" fill="#333"/><rect x="1055" y="39" width="13" height="17" rx="2" fill="#0a0a0a"/><circle cx="1072" cy="48" r="4" fill="#333"/>';
-const panC=`<path class="lo" fill="none" stroke="#0e0e0e" stroke-width="5.5" stroke-linecap="round"/><path class="up" fill="none" stroke="#0a0a0a" stroke-width="8" stroke-linecap="round"/><path class="rd" fill="none" stroke="#dcdcdc" stroke-width="2"/><path class="tp" fill="#9c9c9c"/><path class="br" fill="none" stroke="#1b1b1b" stroke-width="6" stroke-linecap="round"/>`;
-const bogie2x=cs=>{let s=`<rect x="${cs[0]-40}" y="240" width="${cs[2]-cs[0]+80}" height="38" rx="8" fill="#0d0d0d"/>`;
- cs.forEach((c,i)=>{s+=`<path d="M${c-42},272Q${c-42},230 ${c-20},226H${c+20}Q${c+42},230 ${c+42},272Z" fill="#363636"/><path d="M${c-32},234Q${c},225 ${c+32},234" stroke="#505050" stroke-width="2" fill="none"/>`;
- if(i<2){const a=c+37,b=cs[i+1]-37,m=(a+b)/2;s+=`<path d="M${a},247L${m},258L${b},247V272L${m},263L${a},272Z" fill="#4a4a4a"/><path d="M${m-8},236v10M${m-3},236v10M${m+2},236v10M${m+7},236v10" stroke="#6b6b6b" stroke-width="1.4"/>`}});return s};
-const ov2x=c=>`<rect x="${c-34}" y="257" width="22" height="4" fill="#e4e4e4"/><rect x="${c-34}" y="263" width="22" height="3" fill="#8e8e8e"/><rect x="${c+12}" y="257" width="22" height="4" fill="#e4e4e4"/><rect x="${c+12}" y="263" width="22" height="3" fill="#8e8e8e"/><rect x="${c-31}" y="275" width="62" height="5" fill="#454545"/><path d="M${c-34},272A34,34 0 0 0 ${c+34},272" fill="none" stroke="#c2c2c2" stroke-width="2.4"/>`;
-const lad='<g fill="none" stroke="#7d7d7d" stroke-width="2.6"><rect x="180" y="223" width="41" height="75"/><path d="M180,243H221M180,258H221M180,273H221"/></g>';
-const LB=`<path d="M90,82L185,53L186,62H1016L1017,53L1112,82Z" fill="url(#rg)"/><path d="M186,62H1016" stroke="#6b6e6d" stroke-width="2"/>${roofEq}${vents}
-<path d="M88,82L60,150L55,198L52,232L58,262L106,250L110,222H1092L1096,250L1144,262L1150,232L1147,198L1142,150L1114,82Z" fill="url(#red)"/>
-<rect x="110" y="222" width="982" height="10" fill="#0b0000"/><rect x="588" y="222" width="26" height="10" fill="#99171d"/>
-<rect x="527" y="231" width="151" height="54" fill="#4b4b4b"/><rect x="527" y="231" width="151" height="18" fill="#3f3f3f"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${535+i*17.3}" y="256" width="14" height="20" fill="#232323"/>`).join('')}<rect x="587" y="285" width="31" height="8" fill="#4b4b4b"/>
-<use href="#cabL"/><use href="#cabL" transform="translate(1202 0) scale(-1 1)"/>
-<g fill="#e2b630" stroke="#c18a2a" stroke-width="1.4"><rect x="60" y="164" width="1082" height="13"/><rect x="52" y="186" width="1098" height="12.5"/></g><rect x="60" y="177" width="1082" height="9" fill="#bd2e35"/>
-<text class="lat" x="593" y="146" text-anchor="middle" font-size="37" fill="#fff" textLength="300" lengthAdjust="spacingAndGlyphs">${BRAND}</text>
-<text class="lat" x="593" y="217" text-anchor="middle" font-size="26" fill="#fff" textLength="70" lengthAdjust="spacingAndGlyphs">20203</text>
-<g id="p1">${panC}</g><g id="p2" transform="translate(1202 0) scale(-1 1)">${panC}</g>`;
-const LCS=[143,285,428],RCS=[774,917,1059];
-const locoWheels=[...LCS,...RCS].map(c=>`<g class="w" data-x="${((c-52)*.4007).toFixed(1)}" data-y="-14.8" data-r="14.7"><use href="#wh" transform="scale(1.225)"/></g>`).join('');
-let h=`<g class="v" data-x="0"><g class="bd"><g transform="${LS}">${LB}</g></g><g transform="${LS}">${bogie2x(LCS)}${bogie2x(RCS)}</g>${locoWheels}<g transform="${LS}">${[...LCS,...RCS].map(ov2x).join('')}${lad}<g transform="translate(1202 0) scale(-1 1)">${lad}</g></g><path d="M452,-20H466" stroke="#222" stroke-width="3"/></g>`;
+  /* ---------- 2. OVERHEAD LINE EQUIPMENT (OHE CATENARY) ---------- */
+  let lat = 'M-2.2,0';
+  for (let y = -14, s = 1; y > -205; y -= 14, s = -s) lat += `L${1.8 * s},${y}`;
+  let ohe = `<path d="M-3,0L-1.6,-205H1.6L3,0Z" fill="#59616d"/><path d="${lat}" stroke="#8b94a1" stroke-width=".5" fill="none"/><path d="M-6,-196H6" stroke="#8b94a1" stroke-width="1.5"/><path d="M0,-186Q435,-150 ${MAST},-186" stroke="#9aa4b2" stroke-width=".9" fill="none"/>`;
+  for (let k = 1; k < 15; k++) {
+    const x = k * 58, t = x / MAST, y = (1 - t) ** 2 * -186 + 2 * t * (1 - t) * -150 + t * t * -186;
+    ohe += `<path d="M${x},${y.toFixed(1)}V-140" stroke="#9aa4b2" stroke-width=".5"/>`;
+  }
+  const mg = Array.from({ length: 22 }, () => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.innerHTML = ohe;
+    $('masts').appendChild(g);
+    return g;
+  });
+  const initialMastBase = ((80 % MAST) + MAST) % MAST - 160;
+  mg.forEach((g, i) => g.setAttribute('transform', `translate(${(initialMastBase + (i - 1) * MAST).toFixed(1)} 0)`));
 
-/* ---------- COACHES: drawn in reference pixel space (4x image), scaled to ~446 wide ---------- */
-const CS='scale(.5184) translate(-22 -174)';
-const W=[[[52,72],[192,236],[256,304],[324,372],[392,440],[460,508],[528,576],[596,644],[664,712],[828,848]],
-[[52,72],[156,176],[192,212],[228,248],[264,284],[300,320],[336,356],[368,392],[404,428],[440,464],[476,500],[512,536],[548,572],[584,604],[620,640],[656,676],[692,712],[832,852]],
-[[52,76],[192,240],[260,304],[328,372],[396,440],[464,508],[532,576],[600,644],[664,712],[828,852]]];
-const door=`<rect x="104" y="68" width="30" height="25" fill="url(#gl)"/><path d="M100,67V103M134,67V103" stroke="#a9ad82" stroke-width="2.2"/>`;
-const frames=cx=>`<rect x="${cx-24}" y="146" width="148" height="22" rx="4" fill="#0e0e12"/><g fill="#c9cacf"><rect x="${cx+30}" y="150" width="16" height="5"/><rect x="${cx+52}" y="158" width="12" height="6"/><rect x="${cx+72}" y="149" width="8" height="10"/></g>`;
-const COACH=(i,a,b)=>{
- const t=['<path d="M32,46V27H150L170,12H736L756,27H873V46Z" fill="url(#cr)"/><path d="M32,27H150L170,12H736L756,27H873" fill="none" stroke="#c6c5c4" stroke-width="1.5"/><path d="M32,40H873" stroke="#8d8d9c" stroke-width="2"/>','<path d="M32,44H873V128Q873,134 867,134H38Q32,134 32,128Z" fill="url(#cb)"/>','<rect x="32" y="44" width="841" height="24" fill="#1f3d8f"/><rect x="32" y="68" width="841" height="27" fill="#a6d1e6"/>'];
- W[i].forEach(w=>t.push(`<rect x="${w[0]}" y="72" width="${w[1]-w[0]}" height="20" rx="4" fill="#1b1a20"/>`));
- t.push(door,`<g transform="translate(905 0) scale(-1 1)">${door}</g>`);
- t.push('<rect x="22" y="40" width="10" height="92" rx="2" fill="#0a1330"/><rect x="873" y="40" width="10" height="92" rx="2" fill="#0a1330"/><rect x="22" y="122" width="9" height="8" fill="#dcdcdf"/><rect x="874" y="122" width="9" height="8" fill="#dcdcdf"/>');
- t.push('<g fill="#e0c36a"><rect x="375" y="50" width="46" height="5"/><rect x="428" y="50" width="47" height="5"/><rect x="480" y="50" width="48" height="5"/></g><circle cx="452" cy="63" r="3.6" fill="#f0d060"/>');
- t.push('<text x="282" y="61.5" font-size="8.6" fill="#e8eeff">पू.रे. E.R.</text>',`<text x="653" y="55" text-anchor="middle" font-size="7.6" fill="#e8eeff">${a}</text><text x="653" y="63.4" text-anchor="middle" font-size="7.6" fill="#e8eeff">${b}</text>`);
- t.push('<circle cx="452" cy="115" r="9.5" fill="#d8353b"/><circle cx="452" cy="115" r="5.6" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="452" cy="115" r="2" fill="#fff"/>');
- t.push('<rect x="32" y="128" width="841" height="8" fill="#171a26"/><rect x="48" y="137" width="42" height="21" fill="#b1b1b3"/><rect x="815" y="137" width="43" height="21" fill="#b1b1b3"/>');
- [[250,135,45,19,'#3a363c'],[300,135,45,15,'#322f36'],[372,138,110,22,'#3c3a3d'],[490,138,110,17,'#2f2d31'],[605,138,40,14,'#38353a']].forEach(d=>t.push(`<rect x="${d[0]}" y="${d[1]}" width="${d[2]}" height="${d[3]}" fill="${d[4]}"/>`));
- t.push('<path d="M498,142V154M510,142V154M522,142V154M534,142V154M546,142V154M558,142V154M570,142V154M582,142V154" stroke="#46444a" stroke-width="2"/>');
- return t.join('')};
-const cd=[['वातानुकूलित 3 टियर','AC 3 TIER'],['वातानुकूलित 2 टियर','AC TWO TIER'],['प्रथम वातानुकूलित','FIRST A.C']];
-const cw=[[50.8,9.85],[102.6,9.85],[341.1,9.85],[392.9,9.85]].map(a=>`<g class="w" data-x="${a[0]}" data-y="-9.85" data-r="9.85"><use href="#wh" transform="scale(.82)"/></g>`).join('');
-cd.forEach((c,i)=>{const x=462+i*454,isLast=i===cd.length-1;
- h+=`<g class="v" data-x="${x}" transform="translate(${x} 0)"><g class="bd"><g transform="${CS}">${COACH(i,c[0],c[1])}</g>${isLast?'<circle cx="446" cy="-40" r="9" fill="url(#tl)"/><circle cx="446" cy="-40" r="2" fill="#ff3b30"/>':'<rect x="444" y="-62" width="12" height="46" fill="#0c1019"/><path d="M446,-62V-16M449,-62V-16M452,-62V-16" stroke="#222836" stroke-width=".8"/><path d="M440,-20H460" stroke="#222" stroke-width="3"/>'}</g><g transform="${CS}">${frames(120)}${frames(680)}</g>${cw}</g>`});
-$('train').innerHTML=h;
+  /* ---------- 3. WAP-4 ELECTRIC LOCOMOTIVE (20203) ---------- */
+  const LS = 'scale(.4007) translate(-52 -307)';
+  const gbox = (x, y, w, h, n) => {
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#9a9a9a" stroke="#6f6f6f" stroke-width="1.5"/>`;
+    const ch = (h - 8 - (n - 1) * 3) / n;
+    for (let i = 0; i < n; i++) s += `<rect x="${x + 4}" y="${y + 4 + i * (ch + 3)}" width="${w - 8}" height="${ch}" fill="url(#gv)"/>`;
+    return s;
+  };
+  const bead = x => `<ellipse cx="${x}" cy="50" rx="6.5" ry="11.5" fill="#4a3f36"/><path d="M${x - 2.5},42V58" stroke="#7a6a58" stroke-width="2"/><rect x="${x - 4}" y="37" width="8" height="3" rx="1.5" fill="#6a5a48"/>`;
+  const vents = [[265, 310], [348, 372], [400, 425], [640, 690], [775, 800], [830, 852], [872, 930]]
+    .map(a => `<rect x="${a[0]}" y="70" width="${a[1] - a[0]}" height="7" fill="#050505"/>`).join('');
+  const roofEq = gbox(316, 23, 67, 38, 2) + gbox(806, 23, 64, 38, 2) + gbox(390, 42, 51, 19, 1) + gbox(446, 42, 51, 19, 1) + gbox(693, 42, 52, 19, 1) + gbox(748, 42, 50, 19, 1) + gbox(570, 44, 35, 17, 1)
+    + '<path d="M253,47H295M253,54H295M520,47H545M520,54H545M633,47H662M633,54H662M907,47H949M907,54H949M189,47H206M189,54H206M996,47H1013M996,54H1013" stroke="#b7a68b" stroke-width="1.6"/>'
+    + [189, 253, 275, 295, 520, 545, 633, 662, 907, 927, 949, 1013].map(bead).join('')
+    + '<rect x="206" y="47" width="36" height="14" fill="#8c8c8c" stroke="#6a6a6a" stroke-width="1.5"/><rect x="960" y="47" width="36" height="14" fill="#8c8c8c" stroke="#6a6a6a" stroke-width="1.5"/>'
+    + '<rect x="134" y="39" width="13" height="17" rx="2" fill="#0a0a0a"/><circle cx="130" cy="48" r="4" fill="#333"/><rect x="1055" y="39" width="13" height="17" rx="2" fill="#0a0a0a"/><circle cx="1072" cy="48" r="4" fill="#333"/>';
+  const panC = `<path class="lo" fill="none" stroke="#0e0e0e" stroke-width="5.5" stroke-linecap="round"/><path class="up" fill="none" stroke="#0a0a0a" stroke-width="8" stroke-linecap="round"/><path class="rd" fill="none" stroke="#dcdcdc" stroke-width="2"/><path class="tp" fill="#9c9c9c"/><path class="br" fill="none" stroke="#1b1b1b" stroke-width="6" stroke-linecap="round"/>`;
+  const bogie2x = cs => {
+    let s = `<rect x="${cs[0] - 40}" y="240" width="${cs[2] - cs[0] + 80}" height="38" rx="8" fill="#0d0d0d"/>`;
+    cs.forEach((c, i) => {
+      s += `<path d="M${c - 42},272Q${c - 42},230 ${c - 20},226H${c + 20}Q${c + 42},230 ${c + 42},272Z" fill="#363636"/><path d="M${c - 32},234Q${c},225 ${c + 32},234" stroke="#505050" stroke-width="2" fill="none"/>`;
+      if (i < 2) {
+        const a = c + 37, b = cs[i + 1] - 37, m = (a + b) / 2;
+        s += `<path d="M${a},247L${m},258L${b},247V272L${m},263L${a},272Z" fill="#4a4a4a"/><path d="M${m - 8},236v10M${m - 3},236v10M${m + 2},236v10M${m + 7},236v10" stroke="#6b6b6b" stroke-width="1.4"/>`;
+      }
+    });
+    return s;
+  };
+  const ov2x = c => `<rect x="${c - 34}" y="257" width="22" height="4" fill="#e4e4e4"/><rect x="${c - 34}" y="263" width="22" height="3" fill="#8e8e8e"/><rect x="${c + 12}" y="257" width="22" height="4" fill="#e4e4e4"/><rect x="${c + 12}" y="263" width="22" height="3" fill="#8e8e8e"/><rect x="${c - 31}" y="275" width="62" height="5" fill="#454545"/><path d="M${c - 34},272A34,34 0 0 0 ${c + 34},272" fill="none" stroke="#c2c2c2" stroke-width="2.4"/>`;
+  const lad = '<g fill="none" stroke="#7d7d7d" stroke-width="2.6"><rect x="180" y="223" width="41" height="75"/><path d="M180,243H221M180,258H221M180,273H221"/></g>';
+  const LB = `<path d="M90,82L185,53L186,62H1016L1017,53L1112,82Z" fill="url(#rg)"/><path d="M186,62H1016" stroke="#6b6e6d" stroke-width="2"/>${roofEq}${vents}
+    <path d="M88,82L60,150L55,198L52,232L58,262L106,250L110,222H1092L1096,250L1144,262L1150,232L1147,198L1142,150L1114,82Z" fill="url(#red)"/>
+    <rect x="110" y="222" width="982" height="10" fill="#0b0000"/><rect x="588" y="222" width="26" height="10" fill="#99171d"/>
+    <rect x="527" y="231" width="151" height="54" fill="#4b4b4b"/><rect x="527" y="231" width="151" height="18" fill="#3f3f3f"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${535 + i * 17.3}" y="256" width="14" height="20" fill="#232323"/>`).join('')}<rect x="587" y="285" width="31" height="8" fill="#4b4b4b"/>
+    <use href="#cabL"/><use href="#cabL" transform="translate(1202 0) scale(-1 1)"/>
+    <g fill="#e2b630" stroke="#c18a2a" stroke-width="1.4"><rect x="60" y="164" width="1082" height="13"/><rect x="52" y="186" width="1098" height="12.5"/></g><rect x="60" y="177" width="1082" height="9" fill="#bd2e35"/>
+    <text class="lat" x="593" y="146" text-anchor="middle" font-size="37" fill="#fff" textLength="300" lengthAdjust="spacingAndGlyphs">${BRAND}</text>
+    <text class="lat" x="593" y="217" text-anchor="middle" font-size="26" fill="#fff" textLength="70" lengthAdjust="spacingAndGlyphs">20203</text>
+    <g id="p1">${panC}</g><g id="p2" transform="translate(1202 0) scale(-1 1)">${panC}</g>`;
+  const LCS = [143, 285, 428], RCS = [774, 917, 1059];
+  const locoWheels = [...LCS, ...RCS].map(c => `<g class="w" data-x="${((c - 52) * .4007).toFixed(1)}" data-y="-14.8" data-r="14.7"><use href="#wh" transform="scale(1.225)"/></g>`).join('');
+  const LOCO_HTML = `<g class="v" data-x="0"><g class="bd"><g transform="${LS}">${LB}</g></g><g transform="${LS}">${bogie2x(LCS)}${bogie2x(RCS)}</g>${locoWheels}<g transform="${LS}">${[...LCS, ...RCS].map(ov2x).join('')}${lad}<g transform="translate(1202 0) scale(-1 1)">${lad}</g></g><path d="M452,-20H466" stroke="#222" stroke-width="3"/></g>`;
 
-const ws=[...S.querySelectorAll('.w')].map(g=>({g,x:+g.dataset.x,y:+g.dataset.y,r:+g.dataset.r}));
-const vs=[...S.querySelectorAll('.v')].map((g,i)=>({b:g.querySelector('.bd'),x:+g.dataset.x,i}));
+  /* ---------- 4. COACH ARCHITECTURE & BOGIE HELPERS ---------- */
+  const CS = 'scale(.5184) translate(-22 -174)';
 
-/* single-arm pantograph: two-link IK reproduces the reference's folded pose at e=0 */
-const B=[230,45],Hl=[268.6,20],Hr=[290,-39],L1=83.4,L2=120.2;
-function pan(g,e,j){const hx=Hl[0]+(Hr[0]-Hl[0])*e,hy=Hl[1]+(Hr[1]-Hl[1])*e+j,dx=hx-B[0],dy=hy-B[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,a=(L1*L1-L2*L2+d*d)/(2*d),hh=Math.sqrt(Math.max(L1*L1-a*a,0)),
- kx=B[0]+a*ux+hh*uy,ky=B[1]+a*uy-hh*ux,ex=hx-kx,ey=hy-ky,el=Math.hypot(ex,ey),tx=ex/el,ty=ey/el,nx=ty,ny=-tx,f=n=>n.toFixed(1),q=s=>g.querySelector(s);
- q('.lo').setAttribute('d',`M${B[0]},${B[1]}L${f(kx)},${f(ky)}`);q('.up').setAttribute('d',`M${f(kx)},${f(ky)}L${f(hx)},${f(hy)}`);
- q('.rd').setAttribute('d',`M${f(kx+nx*7+tx*14)},${f(ky+ny*7+ty*14)}L${f(hx+nx*7-tx*14)},${f(hy+ny*7-ty*14)}`);
- q('.tp').setAttribute('d',`M${f(hx+tx*7)},${f(hy+ty*7)}L${f(hx-tx*8+nx*8)},${f(hy-ty*8+ny*8)}L${f(hx-tx*8-nx*8)},${f(hy-ty*8-ny*8)}Z`);
- q('.br').setAttribute('d',`M${f(hx-36)},${f(hy)}H${f(hx+10)}`);q('.br').style.opacity=e}
-const P1=$('p1'),P2=$('p2');pan(P1,0,0);pan(P2,0,0);
+  const icfBogieBack = cx => `<rect x="${cx - 24}" y="146" width="148" height="22" rx="4" fill="#0e0e12"/>`;
+  const icfBogieFront = cx => `
+    <path d="M${cx - 22},156 H${cx + 122} V164 H${cx + 96} L${cx + 86},170 H${cx + 14} L${cx + 4},164 H${cx - 22} Z" fill="#1e222b" stroke="#363c4a" stroke-width="1.2"/>
+    <g fill="#c9cacf">
+      <rect x="${cx + 32}" y="151" width="14" height="5" rx="1"/>
+      <rect x="${cx + 52}" y="159" width="12" height="6" rx="1"/>
+      <rect x="${cx + 70}" y="150" width="8" height="10" rx="1"/>
+    </g>
+    <circle cx="${cx}" cy="155" r="4.5" fill="#4b5563" stroke="#9ca3af" stroke-width="1"/>
+    <circle cx="${cx + 100}" cy="155" r="4.5" fill="#4b5563" stroke="#9ca3af" stroke-width="1"/>`;
+
+  const lhbBogieBack = cx => `<rect x="${cx - 26}" y="145" width="152" height="21" rx="5" fill="#0b0f17"/>`;
+  const lhbBogieFront = cx => `
+    <path d="M${cx - 22},155 L${cx + 6},148 H${cx + 94} L${cx + 122},155 V163 H${cx + 92} L${cx + 82},168 H${cx + 18} L${cx + 8},163 H${cx - 22} Z" fill="#232a38" stroke="#475569" stroke-width="1.3"/>
+    <rect x="${cx + 28}" y="150" width="44" height="8" rx="2" fill="#334155"/>
+    <line x1="${cx + 18}" y1="164" x2="${cx + 82}" y2="152" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="155" r="5.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4"/>
+    <circle cx="${cx + 100}" cy="155" r="5.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4"/>`;
+
+  const doorSVG = (bg = 'url(#gl)', frame = '#a9ad82', accent = '') => `
+    <rect x="104" y="68" width="30" height="36" rx="2" fill="${bg}"/>
+    <rect x="109" y="72" width="20" height="14" rx="1.5" fill="#1b2230"/>
+    ${accent}
+    <path d="M100,67V126M134,67V126" stroke="${frame}" stroke-width="2.2"/>`;
+
+  const WIN = {
+    ac3: [[52, 72], [156, 176], [192, 212], [228, 248], [264, 284], [300, 320], [336, 356], [368, 392], [404, 428], [440, 464], [476, 500], [512, 536], [548, 572], [584, 604], [620, 640], [656, 676], [692, 712], [832, 852]],
+    ac2: [[52, 72], [192, 236], [256, 304], [324, 372], [392, 440], [460, 508], [528, 576], [596, 644], [664, 712], [828, 848]],
+    ac1: [[52, 76], [192, 240], [260, 304], [328, 372], [396, 440], [464, 508], [532, 576], [600, 644], [664, 712], [828, 852]],
+    cc:  [[52, 74], [158, 198], [214, 254], [270, 310], [326, 366], [382, 422], [438, 478], [494, 534], [550, 590], [606, 646], [662, 702], [830, 852]],
+    sl:  [[52, 72], [160, 200], [216, 256], [272, 312], [328, 368], [384, 424], [440, 480], [496, 536], [552, 592], [608, 648], [664, 704], [832, 852]],
+    gs:  [[52, 72], [160, 196], [212, 248], [264, 300], [316, 352], [368, 404], [486, 522], [538, 574], [590, 626], [642, 678], [694, 730], [832, 852]],
+    pc:  [[52, 72], [165, 198], [214, 248], [556, 592], [608, 644], [660, 696], [832, 852]],
+    slr: [[52, 72], [155, 185], [202, 232], [590, 624], [642, 676], [705, 735]],
+    dd:  [[52, 72], [160, 194], [210, 244], [260, 294], [310, 344], [360, 394], [410, 444], [460, 494], [510, 544], [560, 594], [610, 644], [660, 694], [832, 852]],
+    vista: [[52, 74], [158, 228], [244, 314], [330, 400], [416, 486], [502, 572], [588, 658], [674, 744], [818, 868]],
+    emu: [[52, 72], [165, 200], [214, 249], [338, 373], [387, 422], [436, 471], [485, 520], [534, 569], [658, 693], [707, 742], [832, 852]]
+  };
+
+  /* ---------- 5. ALL 36 INDIAN RAILWAYS LIVERIES & SPECIAL COACHES ---------- */
+  const UNIFIED_CONSIST = [
+    { train: 'Vande Bharat Express', hindi: 'वंदे भारत एक्सप्रेस', eng: 'VANDE BHARAT EXP', code: 'C1', type: 'VB', lhb: true, body: '#f8fafc', band: 'url(#vbBlue)', stripe: '#0284c7', roof: 'url(#lhbRoof)', win: 'cc', ac: true, zone: 'उ.रे. N.R.', darkText: true, aeroRibbon: true, aeroSkirt: '#cbd5e1' },
+    { train: 'Vande Bharat Saffron', hindi: 'वंदे भारत एक्सप्रेस', eng: 'VANDE BHARAT EXP', code: 'E1', type: 'VB', lhb: true, body: '#e2e8f0', band: 'url(#vbSaf)', stripe: '#ea580c', roof: 'url(#lhbRoof)', win: 'cc', ac: true, zone: 'प.रे. W.R.', darkText: true, aeroRibbon: true, aeroSkirt: '#94a3b8' },
+    { train: 'Namo Bharat Rapid Rail', hindi: 'नमो भारत रैपिड रेल', eng: 'NAMO BHARAT RAPID', code: 'N1', type: 'NB', lhb: true, body: '#ffffff', band: '#be185d', stripe: '#f59e0b', roof: 'url(#lhbRoof)', win: 'cc', ac: true, zone: 'प.रे. W.R.', darkText: true, aeroRibbon: true, aeroSkirt: '#e2e8f0' },
+    { train: 'Rajdhani Power Car', hindi: 'जनरेटर यान', eng: 'GENERATOR CAR', code: 'EOG', type: 'EOG', lhb: true, body: 'url(#rajRed)', band: 'url(#lhbGrey)', stripe: '#dc2626', roof: 'url(#lhbRoof)', win: 'slr', ac: true, zone: 'पू.रे. E.R.' },
+    { train: 'Rajdhani Express', hindi: 'प्रथम वातानुकूलित', eng: 'FIRST A.C', code: 'H1', type: '1A', lhb: true, body: 'url(#rajRed)', band: 'url(#lhbGrey)', stripe: '#dc2626', roof: 'url(#lhbRoof)', win: 'ac1', ac: true, zone: 'पू.रे. E.R.' },
+    { train: 'Shatabdi Express', hindi: 'एक्जीक्यूटिव चेयर कार', eng: 'EXECUTIVE CLASS', code: 'E1', type: 'EC', lhb: true, body: 'url(#shatBlue)', band: 'url(#lhbGrey)', stripe: '#38bdf8', roof: 'url(#lhbRoof)', win: 'cc', ac: true, zone: 'उ.रे. N.R.' },
+    { train: 'Gatimaan Express', hindi: 'गतिमान एक्सप्रेस', eng: 'GATIMAAN EXP 160', code: 'C1', type: 'CC', lhb: true, body: 'url(#shatBlue)', band: 'url(#lhbGrey)', stripe: '#facc15', roof: 'url(#lhbRoof)', win: 'cc', ac: true, zone: 'उ.म.रे. N.C.R.' },
+    { train: 'Executive Anubhuti', hindi: 'अनुभूति श्रेणी', eng: 'ANUBHUTI CLASS', code: 'EA1', type: 'EA', lhb: true, body: '#cbd5e1', band: '#1e3a8a', stripe: '#f59e0b', roof: 'url(#lhbRoof)', win: 'vista', ac: true, zone: 'द.रे. S.R.', darkText: true },
+    { train: 'Duronto Express', hindi: 'दुरंतो वातानुकूलित', eng: 'DURONTO AC 2 TIER', code: 'A1', type: '2A', lhb: true, body: '#15803d', band: '#fef08a', stripe: '#0284c7', roof: 'url(#lhbRoof)', win: 'ac2', ac: true, zone: 'पू.रे. E.R.', vinyl: 'duronto' },
+    { train: 'Humsafar Express', hindi: 'हमसफ़र एक्सप्रेस', eng: 'HUMSAFAR AC 3 TIER', code: 'B1', type: '3A', lhb: true, body: 'url(#humBlue)', band: '#38bdf8', stripe: '#f97316', roof: 'url(#lhbRoof)', win: 'ac3', ac: true, zone: 'उ.पू.रे. N.E.R.', vinyl: 'humsafar' },
+    { train: 'AC 3-Tier Economy', hindi: 'वातानुकूलित 3 इकोनॉमी', eng: 'AC 3 TIER ECONOMY', code: 'M1', type: '3E', lhb: true, body: 'url(#rajRed)', band: '#fde047', stripe: '#1e3a8a', roof: 'url(#lhbRoof)', win: 'ac3', ac: true, zone: 'उ.रे. N.R.' },
+    { train: 'Tejas Express', hindi: 'तेजस एक्सप्रेस', eng: 'TEJAS EXPRESS', code: 'T1', type: 'CC', lhb: true, body: 'url(#tejasOrg)', band: '#fef08a', stripe: '#b91c1c', roof: 'url(#lhbRoof)', win: 'cc', ac: true, zone: 'म.रे. C.R.', vinyl: 'tejas' },
+    { train: 'UDAY Double Decker', hindi: 'उदय डबल डेकर', eng: 'DOUBLE DECKER AC', code: 'D1', type: 'DD', lhb: true, body: 'url(#ddYel)', band: '#dc2626', stripe: '#b91c1c', roof: 'url(#lhbRoof)', win: 'dd', ac: true, zone: 'द.प.रे. S.W.R.', darkText: true },
+    { train: 'Garib Rath Express', hindi: 'गरीब रथ एक्सप्रेस', eng: 'GARIB RATH AC 3', code: 'G1', type: '3A', lhb: false, body: 'url(#garibGreen)', band: '#facc15', stripe: '#fde047', roof: 'url(#cr)', win: 'ac3', ac: true, zone: 'पू.म.रे. E.C.R.' },
+    { train: 'Jan Shatabdi Express', hindi: 'जन शताब्दी एक्सप्रेस', eng: 'JAN SHATABDI', code: 'J1', type: 'CC', lhb: false, body: '#f8fafc', band: '#1d4ed8', stripe: '#dc2626', roof: 'url(#cr)', win: 'cc', ac: true, zone: 'द.रे. S.R.', darkText: true },
+    { train: 'Amrit Bharat Express', hindi: 'अमृत भारत एक्सप्रेस', eng: 'AMRIT BHARAT EXP', code: 'S1', type: 'SL', lhb: true, body: 'url(#amritOrg)', band: '#64748b', stripe: '#facc15', roof: 'url(#lhbRoof)', win: 'sl', ac: false, zone: 'पू.म.रे. E.C.R.' },
+    { train: 'Yuva Express', hindi: 'युवा एक्सप्रेस', eng: 'YUVA EXPRESS', code: 'Y1', type: 'CC', lhb: true, body: '#16a34a', band: '#fef08a', stripe: '#f97316', roof: 'url(#lhbRoof)', win: 'cc', ac: true, zone: 'पू.रे. E.R.', vinyl: 'yuva' },
+    { train: 'Mahamana Express', hindi: 'महामना रसोई यान', eng: 'MAHAMANA PANTRY', code: 'PC', type: 'PC', lhb: false, body: 'url(#mahaPurp)', band: '#fef3c7', stripe: '#f59e0b', roof: 'url(#cr)', win: 'pc', ac: true, zone: 'उ.रे. N.R.', pantry: true },
+    { train: 'Utkrisht Livery', hindi: 'उत्कृष्ट शयनयान', eng: 'UTKRISHT SLEEPER', code: 'S2', type: 'SL', lhb: false, body: 'url(#utkBody)', band: 'url(#utkBand)', stripe: '#d97706', roof: 'url(#cr)', win: 'sl', ac: false, zone: 'उ.रे. N.R.' },
+    { train: 'Classic ICF Blue', hindi: 'शयनयान श्रेणी', eng: 'SLEEPER CLASS', code: 'S3', type: 'SL', lhb: false, body: 'url(#cb)', band: 'url(#csky)', stripe: '#93c5fd', roof: 'url(#cr)', win: 'sl', ac: false, zone: 'पू.रे. E.R.' },
+    { train: '1970s ICF Maroon', hindi: 'भारतीय रेल शयनयान', eng: 'HERITAGE ICF MAROON', code: 'S4', type: 'SL', lhb: false, body: 'url(#icfMaroon)', band: '#fde68a', stripe: '#f59e0b', roof: 'url(#cr)', win: 'sl', ac: false, zone: 'म.रे. C.R.' },
+    { train: 'Venad Express', hindi: 'वेनाड एक्सप्रेस', eng: 'VENAD EXPRESS', code: 'D2', type: '2S', lhb: false, body: '#15803d', band: '#fde047', stripe: '#facc15', roof: 'url(#cr)', win: 'sl', ac: false, zone: 'द.रे. S.R.' },
+    { train: 'Deccan Queen', hindi: 'डेक्कन क्वीन', eng: 'DECCAN QUEEN', code: 'DQ', type: 'DQ', lhb: false, body: '#f8fafc', band: '#1e3a8a', stripe: '#dc2626', roof: 'url(#cr)', win: 'ac2', ac: true, zone: 'म.रे. C.R.', darkText: true },
+    { train: 'Antyodaya Express', hindi: 'अंत्योदय अनारक्षित', eng: 'ANTYODAYA GENERAL', code: 'GS', type: 'GS', lhb: true, body: '#b91c1c', band: '#facc15', stripe: '#fde047', roof: 'url(#lhbRoof)', win: 'gs', ac: false, zone: 'द.पू.रे. S.E.R.', midDoor: true },
+    { train: 'Palace on Wheels', hindi: 'पैलेस ऑन व्हील्स', eng: 'PALACE ON WHEELS', code: 'PW1', type: 'LUX', lhb: false, body: '#fef3c7', band: 'url(#royalGold)', stripe: '#eab308', roof: 'url(#cr)', win: 'ac1', ac: true, zone: 'उ.प.रे. N.W.R.', darkText: true, royal: true },
+    { train: 'Golden Chariot', hindi: 'गोल्डन चैरियट', eng: 'GOLDEN CHARIOT', code: 'GC1', type: 'LUX', lhb: false, body: 'url(#goldChariot)', band: '#fde047', stripe: '#f59e0b', roof: 'url(#cr)', win: 'ac1', ac: true, zone: 'द.प.रे. S.W.R.', royal: true },
+    { train: 'Bharat Gaurav', hindi: 'भारत गौरव पर्यटक', eng: 'BHARAT GAURAV', code: 'BG1', type: 'BG', lhb: true, body: 'url(#bgGaurav)', band: '#fef08a', stripe: '#dc2626', roof: 'url(#lhbRoof)', win: 'ac3', ac: true, zone: 'उ.रे. N.R.', vinyl: 'bharatgaurav' },
+    { train: 'Suburban EMU / MEMU', hindi: 'उपनगरीय ई.एम.यू', eng: 'SUBURBAN EMU', code: 'EMU', type: 'EMU', lhb: false, body: 'url(#emuSilver)', band: '#1d4ed8', stripe: '#16a34a', roof: 'url(#cr)', win: 'emu', ac: false, zone: 'प.रे. W.R.', darkText: true, emuDoors: true },
+    { train: 'Inspection Saloon', hindi: 'निरीक्षण यान', eng: 'INSPECTION SALOON', code: 'RA', type: 'RA', lhb: false, body: '#fef3c7', band: '#7f1d1d', stripe: '#eab308', roof: 'url(#cr)', win: 'ac1', ac: true, zone: 'उ.रे. N.R.', darkText: true },
+    { train: 'Accident Medical Van', hindi: 'चिकित्सा राहत यान', eng: 'ACCIDENT MEDICAL', code: 'AMV', type: 'AMV', lhb: false, body: '#ffffff', band: '#dc2626', stripe: '#dc2626', roof: 'url(#cr)', win: 'pc', ac: true, zone: 'म.रे. C.R.', darkText: true, medical: true },
+    { train: 'Military Defence Car', hindi: 'सैन्य यान', eng: 'DEFENCE / MILITARY', code: 'MIL', type: 'MIL', lhb: false, body: '#3f4f2a', band: '#5c6e3e', stripe: '#a3b18a', roof: '#333d24', win: 'sl', ac: false, zone: 'भारतीय सेना' },
+    { train: 'VPH Parcel & RMS Van', hindi: 'पार्सल एवं डाक यान', eng: 'PARCEL / RMS POST', code: 'VPH', type: 'VPH', lhb: true, body: '#991b1b', band: '#facc15', stripe: '#dc2626', roof: 'url(#lhbRoof)', win: 'slr', ac: false, zone: 'पू.रे. E.R.', parcel: true },
+    { train: 'NMG Auto Carrier', hindi: 'ऑटोमोबाइल वाहक यान', eng: 'NMG AUTO CARRIER', code: 'NMG', type: 'NMG', lhb: false, body: '#1e3a8a', band: '#facc15', stripe: '#ef4444', roof: 'url(#cr)', win: 'slr', ac: false, zone: 'उ.म.रे. N.C.R.', nmg: true },
+    { train: 'Accident Relief Van', hindi: 'दुर्घटना राहत यान', eng: 'ACCIDENT RELIEF ART', code: 'ART', type: 'ART', lhb: false, body: '#b91c1c', band: '#fef08a', stripe: '#facc15', roof: 'url(#cr)', win: 'slr', ac: false, zone: 'पू.रे. E.R.', art: true },
+    { train: 'SLR Guard & Luggage', hindi: 'एस.एल.आर गार्ड यान', eng: 'GUARD & LUGGAGE', code: 'SLR', type: 'SLR', lhb: false, body: 'url(#cb)', band: 'url(#csky)', stripe: '#facc15', roof: 'url(#cr)', win: 'slr', ac: false, zone: 'पू.रे. E.R.', luggage: true },
+    { train: 'Vistadome Tourist Car', hindi: 'विस्टाडोम पर्यटक यान', eng: 'VISTADOME COACH', code: 'EV1', type: 'EV', lhb: true, body: 'url(#shatBlue)', band: '#bae6fd', stripe: '#f59e0b', roof: 'url(#lhbRoof)', win: 'vista', ac: true, zone: 'द.म.रे. S.C.R.', vistadome: true }
+  ];
+
+  /* ---------- 6. COACH SVG RENDERER ---------- */
+  function buildCoachSVG(cfg, isLast) {
+    const t = [];
+    const txtColor = cfg.darkText ? '#0f172a' : '#f1f5f9';
+    const subTxtColor = cfg.darkText ? '#1e293b' : '#e2e8f0';
+
+    // 1. Roof Profile
+    if (cfg.vistadome) {
+      t.push(`<path d="M32,46V27H150L170,11H736L756,27H873V46Z" fill="url(#lhbRoof)"/>`);
+      t.push(`<path d="M175,13H731L745,26H161Z" fill="url(#vistaGl)" stroke="#e0f2fe" stroke-width="1.3"/>`);
+      t.push(`<path d="M240,13V26M310,13V26M380,13V26M450,13V26M520,13V26M590,13V26M660,13V26" stroke="#334155" stroke-width="1.8"/>`);
+    } else if (cfg.lhb) {
+      t.push(`<path d="M32,46V26H148L168,11H738L758,26H873V46Z" fill="${cfg.roof}"/>`);
+      t.push(`<path d="M172,15H734M165,20H741" stroke="#64748b" stroke-width="1.2" opacity=".6"/>`);
+      t.push(`<path d="M32,26H148L168,11H738L758,26H873" fill="none" stroke="#e2e8f0" stroke-width="1.4"/>`);
+    } else {
+      t.push(`<path d="M32,46V27H150L170,12H736L756,27H873V46Z" fill="${cfg.roof}"/>`);
+      t.push(`<path d="M32,27H150L170,12H736L756,27H873" fill="none" stroke="#c6c5c4" stroke-width="1.5"/>`);
+      if (!cfg.ac) {
+        let vents = '';
+        for (let vx = 185; vx <= 720; vx += 44) {
+          vents += `<rect x="${vx}" y="7" width="12" height="5" rx="1.5" fill="#475569"/>`;
+        }
+        t.push(vents);
+      }
+    }
+
+    if (cfg.type === 'EOG') {
+      t.push(`<rect x="240" y="6" width="54" height="6" rx="2" fill="#1e293b"/><rect x="610" y="6" width="54" height="6" rx="2" fill="#1e293b"/>`);
+    } else if (cfg.pantry) {
+      t.push(`<rect x="290" y="5" width="38" height="7" rx="1.5" fill="#334155"/><rect x="345" y="5" width="38" height="7" rx="1.5" fill="#334155"/>`);
+    } else if (cfg.type === 'EMU') {
+      t.push(`<rect x="250" y="5" width="75" height="7" rx="2" fill="#334155"/><rect x="580" y="5" width="75" height="7" rx="2" fill="#334155"/>`);
+    }
+    t.push(`<path d="M32,40H873" stroke="#64748b" stroke-width="1.8"/>`);
+
+    // 2. Main Coach Shell
+    t.push(`<path d="M32,44H873V128Q873,134 867,134H38Q32,134 32,128Z" fill="${cfg.body}"/>`);
+    t.push(`<rect x="32" y="44" width="841" height="24" fill="${cfg.body}"/>`);
+
+    // 3. Window Band & Accent Stripes
+    if (cfg.type === 'DD') {
+      t.push(`<rect x="32" y="72" width="841" height="8" fill="${cfg.band}"/>`);
+      t.push(`<rect x="32" y="114" width="841" height="5" fill="${cfg.stripe}"/>`);
+    } else if (cfg.aeroRibbon) {
+      t.push(`<rect x="32" y="66" width="841" height="29" fill="#0f172a"/>`);
+      t.push(`<rect x="32" y="63" width="841" height="3.5" fill="${cfg.stripe}"/>`);
+      t.push(`<rect x="32" y="95" width="841" height="4.5" fill="${cfg.band}"/>`);
+    } else {
+      t.push(`<rect x="32" y="68" width="841" height="27" fill="${cfg.band}"/>`);
+      t.push(`<rect x="32" y="95" width="841" height="4" fill="${cfg.stripe}"/>`);
+    }
+
+    // 4. Special Liveries & Vinyl Artwork
+    if (cfg.vinyl === 'duronto') {
+      t.push(`<g opacity=".92">
+        <path d="M150,128 Q230,96 310,128 Z" fill="#facc15"/>
+        <path d="M275,128 Q370,92 465,128 Z" fill="#0284c7"/>
+        <path d="M430,128 Q525,94 620,128 Z" fill="#22c55e"/>
+        <path d="M585,128 Q675,98 760,128 Z" fill="#f97316"/>
+        <circle cx="370" cy="112" r="7" fill="#fef08a"/>
+        <circle cx="525" cy="111" r="8" fill="#bae6fd"/>
+      </g>`);
+    } else if (cfg.vinyl === 'humsafar') {
+      t.push(`<g opacity=".85">
+        <polygon points="150,128 210,99 270,128" fill="#0284c7"/>
+        <polygon points="240,128 300,99 360,128" fill="#38bdf8"/>
+        <polygon points="330,128 390,99 450,128" fill="#f97316"/>
+        <polygon points="480,128 540,99 600,128" fill="#0284c7"/>
+        <polygon points="570,128 630,99 690,128" fill="#38bdf8"/>
+        <polygon points="660,128 720,99 770,128" fill="#f97316"/>
+      </g>`);
+    } else if (cfg.vinyl === 'tejas') {
+      t.push(`<g opacity=".85">
+        <circle cx="260" cy="114" r="14" fill="#fde047"/>
+        <path d="M260,114 L340,100 L340,128 Z" fill="#facc15"/>
+        <circle cx="640" cy="114" r="14" fill="#fde047"/>
+        <path d="M640,114 L560,100 L560,128 Z" fill="#facc15"/>
+      </g>`);
+    } else if (cfg.vinyl === 'yuva') {
+      t.push(`<g opacity=".85">
+        <path d="M160,128 L220,99 L260,99 L200,128 Z" fill="#facc15"/>
+        <path d="M230,128 L290,99 L330,99 L270,128 Z" fill="#f97316"/>
+        <path d="M580,128 L640,99 L680,99 L620,128 Z" fill="#facc15"/>
+        <path d="M650,128 L710,99 L750,99 L690,128 Z" fill="#f97316"/>
+      </g>`);
+    } else if (cfg.vinyl === 'bharatgaurav') {
+      t.push(`<g opacity=".85">
+        <path d="M180,128 Q240,100 300,128" fill="none" stroke="#fef08a" stroke-width="4"/>
+        <path d="M330,128 Q390,100 450,128" fill="none" stroke="#fde047" stroke-width="4"/>
+        <path d="M480,128 Q540,100 600,128" fill="none" stroke="#fef08a" stroke-width="4"/>
+        <path d="M630,128 Q690,100 750,128" fill="none" stroke="#fde047" stroke-width="4"/>
+      </g>`);
+    } else if (cfg.royal) {
+      t.push(`<g stroke="#ca8a04" stroke-width="1.6" fill="none">
+        <rect x="152" y="102" width="600" height="22" rx="4"/>
+        <path d="M210,102V124M270,102V124M330,102V124M390,102V124M515,102V124M575,102V124M635,102V124M695,102V124"/>
+      </g>`);
+    } else if (cfg.medical) {
+      t.push(`<g>
+        <rect x="275" y="103" width="22" height="22" rx="3" fill="#ffffff"/>
+        <rect x="283" y="106" width="6" height="16" fill="#dc2626"/>
+        <rect x="278" y="111" width="16" height="6" fill="#dc2626"/>
+        <rect x="608" y="103" width="22" height="22" rx="3" fill="#ffffff"/>
+        <rect x="616" y="106" width="6" height="16" fill="#dc2626"/>
+        <rect x="611" y="111" width="16" height="6" fill="#dc2626"/>
+      </g>`);
+    } else if (cfg.type === 'MIL') {
+      t.push(`<g fill="#2b361c" opacity=".55">
+        <path d="M160,128 Q210,104 270,116 T380,128 Z"/>
+        <path d="M510,128 Q570,102 640,118 T740,128 Z"/>
+      </g>`);
+    } else if (cfg.type === 'EOG') {
+      t.push(`<g fill="url(#eogVent)" stroke="#450a0a" stroke-width="1.4">
+        <rect x="255" y="66" width="110" height="52" rx="3"/>
+        <rect x="540" y="66" width="110" height="52" rx="3"/>
+      </g>`);
+    } else if (cfg.pantry) {
+      t.push(`<rect x="268" y="68" width="165" height="30" rx="3" fill="url(#pcVent)" stroke="#475569" stroke-width="1.2"/>`);
+      t.push(`<rect x="448" y="70" width="88" height="54" rx="2" fill="url(#corrug)" stroke="#64748b" stroke-width="1.5"/>`);
+    } else if (cfg.parcel) {
+      t.push(`<rect x="260" y="66" width="115" height="60" rx="2" fill="url(#corrug)" stroke="#facc15" stroke-width="1.5"/>`);
+      t.push(`<rect x="530" y="66" width="115" height="60" rx="2" fill="url(#corrug)" stroke="#facc15" stroke-width="1.5"/>`);
+      t.push(`<text class="lat" x="452" y="112" text-anchor="middle" font-size="9" fill="#fef08a">HIGH CAPACITY PARCEL VAN • 24T</text>`);
+    } else if (cfg.nmg) {
+      t.push(`<rect x="200" y="68" width="505" height="56" rx="3" fill="url(#corrug)" stroke="#facc15" stroke-width="1.5"/>`);
+      t.push(`<text class="lat" x="452" y="102" text-anchor="middle" font-size="11" fill="#fef08a">NMG • AUTOMOBILE CARRIER</text>`);
+    } else if (cfg.art) {
+      t.push(`<rect x="265" y="68" width="120" height="56" rx="2" fill="url(#corrug)" stroke="#fef08a" stroke-width="1.5"/>`);
+      t.push(`<text class="lat" x="560" y="112" text-anchor="middle" font-size="10" fill="#fef08a">ACCIDENT RELIEF TRAIN (ART)</text>`);
+    } else if (cfg.luggage) {
+      t.push(`<rect x="255" y="68" width="115" height="58" rx="2" fill="url(#corrug)" stroke="#facc15" stroke-width="1.5"/>`);
+      t.push(`<text class="lat" x="312" y="62" text-anchor="middle" font-size="7.5" fill="#fef08a">LUGGAGE 4T</text>`);
+    }
+
+    // 5. Windows
+    const winFill = cfg.vistadome ? 'url(#vistaGl)' : (cfg.ac ? 'url(#acGl)' : 'url(#bars)');
+    const winList = WIN[cfg.win] || WIN.ac3;
+    winList.forEach((w, idx) => {
+      const ww = w[1] - w[0];
+      if (cfg.type === 'DD' && idx > 0 && idx < winList.length - 1) {
+        t.push(`<rect x="${w[0]}" y="49" width="${ww}" height="18" rx="3" fill="${winFill}" stroke="#334155" stroke-width="1"/>`);
+        t.push(`<rect x="${w[0]}" y="84" width="${ww}" height="20" rx="3" fill="${winFill}" stroke="#334155" stroke-width="1"/>`);
+      } else if (cfg.vistadome && idx > 0 && idx < winList.length - 1) {
+        t.push(`<rect x="${w[0]}" y="62" width="${ww}" height="34" rx="4" fill="${winFill}" stroke="#e0f2fe" stroke-width="1.2"/>`);
+      } else if (cfg.vistadome && idx === winList.length - 1) {
+        t.push(`<rect x="${w[0]}" y="60" width="${ww + 4}" height="38" rx="5" fill="${winFill}" stroke="#facc15" stroke-width="1.5"/>`);
+      } else {
+        t.push(`<rect x="${w[0]}" y="72" width="${ww}" height="20" rx="3.5" fill="${winFill}" stroke="${cfg.aeroRibbon ? '#334155' : 'none'}" stroke-width=".9"/>`);
+      }
+    });
+
+    // 6. Doors
+    const dFrame = cfg.lhb ? '#cbd5e1' : '#a9ad82';
+    if (cfg.emuDoors) {
+      t.push(`<rect x="266" y="66" width="54" height="60" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/>`);
+      t.push(`<line x1="293" y1="66" x2="293" y2="126" stroke="#1e293b" stroke-width="2"/>`);
+      t.push(`<rect x="272" y="72" width="16" height="18" rx="2" fill="#1e293b"/><rect x="298" y="72" width="16" height="18" rx="2" fill="#1e293b"/>`);
+      t.push(`<rect x="585" y="66" width="54" height="60" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/>`);
+      t.push(`<line x1="612" y1="66" x2="612" y2="126" stroke="#1e293b" stroke-width="2"/>`);
+      t.push(`<rect x="591" y="72" width="16" height="18" rx="2" fill="#1e293b"/><rect x="617" y="72" width="16" height="18" rx="2" fill="#1e293b"/>`);
+      t.push(`<rect x="264" y="96" width="58" height="6" fill="#16a34a"/><rect x="583" y="96" width="58" height="6" fill="#16a34a"/>`);
+    } else {
+      t.push(doorSVG('url(#gl)', dFrame), `<g transform="translate(905 0) scale(-1 1)">${doorSVG('url(#gl)', dFrame)}</g>`);
+      if (cfg.midDoor) {
+        t.push(`<g transform="translate(334 0)">${doorSVG('url(#gl)', dFrame)}</g>`);
+      }
+    }
+
+    // 7. Vestibules & Buffers
+    t.push(`<rect x="22" y="40" width="10" height="92" rx="2" fill="#0a1330"/><rect x="873" y="40" width="10" height="92" rx="2" fill="#0a1330"/>`);
+    t.push(`<rect x="22" y="122" width="9" height="8" fill="#dcdcdf"/><rect x="874" y="122" width="9" height="8" fill="#dcdcdf"/>`);
+
+    // 8. Safety Diagonal End Stripes
+    if (!cfg.ac && !cfg.lhb) {
+      t.push(`<g fill="#facc15" opacity=".9">
+        <polygon points="36,104 54,104 36,122"/>
+        <polygon points="62,104 74,104 48,128 36,128"/>
+        <polygon points="869,104 851,104 869,122"/>
+        <polygon points="843,104 831,104 857,128 869,128"/>
+      </g>`);
+    }
+
+    // 9. Train Boards, Destination Plates & Coach Code
+    t.push(`<g fill="#e0c36a">
+      <rect x="372" y="49" width="48" height="5.5" rx="1"/>
+      <rect x="428" y="49" width="48" height="5.5" rx="1"/>
+      <rect x="484" y="49" width="48" height="5.5" rx="1"/>
+    </g>`);
+    t.push(`<rect x="438" y="57.5" width="28" height="9" rx="2" fill="#0f172a" stroke="#facc15" stroke-width=".9"/>`);
+    t.push(`<text class="lat" x="452" y="64.5" text-anchor="middle" font-size="6.8" fill="#facc15">${cfg.code}</text>`);
+
+    t.push(`<text x="278" y="61" font-size="8.4" fill="${txtColor}">${cfg.zone}</text>`);
+    t.push(`<text x="655" y="54.5" text-anchor="middle" font-size="7.5" fill="${txtColor}">${cfg.hindi}</text>`);
+    t.push(`<text class="lat" x="655" y="63" text-anchor="middle" font-size="7.3" fill="${subTxtColor}">${cfg.eng}</text>`);
+
+    // 10. Indian Railways Emblem
+    t.push(`<circle cx="452" cy="115" r="9.5" fill="#d8353b"/>
+      <circle cx="452" cy="115" r="5.6" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="452" cy="115" r="2" fill="#fff"/>`);
+
+    // 11. Rear Guard 'X' Safety Mark
+    if (isLast) {
+      t.push(`<path d="M845,98 L869,124 M869,98 L845,124" stroke="#facc15" stroke-width="3.6" stroke-linecap="round"/>`);
+    }
+
+    // 12. Underframe & Equipment
+    t.push(`<rect x="32" y="128" width="841" height="8" fill="#171a26"/>`);
+    if (cfg.aeroSkirt) {
+      t.push(`<path d="M185,134 H720 L706,158 H199 Z" fill="${cfg.aeroSkirt}" stroke="#475569" stroke-width="1.4"/>`);
+      t.push(`<rect x="240" y="140" width="425" height="6" rx="2" fill="#334155"/>`);
+    } else {
+      t.push(`<rect x="48" y="137" width="42" height="21" fill="#b1b1b3"/><rect x="815" y="137" width="43" height="21" fill="#b1b1b3"/>`);
+      [[250, 135, 45, 19, '#3a363c'], [300, 135, 45, 15, '#322f36'], [372, 138, 110, 22, '#3c3a3d'], [490, 138, 110, 17, '#2f2d31'], [605, 138, 40, 14, '#38353a']]
+        .forEach(d => t.push(`<rect x="${d[0]}" y="${d[1]}" width="${d[2]}" height="${d[3]}" fill="${d[4]}"/>`));
+      t.push(`<path d="M498,142V154M510,142V154M522,142V154M534,142V154M546,142V154M558,142V154M570,142V154M582,142V154" stroke="#46444a" stroke-width="2"/>`);
+    }
+
+    return t.join('');
+  }
+
+  const cw = [[50.8, 9.85], [102.6, 9.85], [341.1, 9.85], [392.9, 9.85]]
+    .map(a => `<g class="w" data-x="${a[0]}" data-y="-9.85" data-r="9.85"><use href="#wh" transform="scale(.82)"/></g>`).join('');
+
+  let trainHTML = LOCO_HTML;
+  UNIFIED_CONSIST.forEach((cfg, i) => {
+    const x = 462 + i * 454;
+    const isLast = i === UNIFIED_CONSIST.length - 1;
+    const bogieBackFn = cfg.lhb ? lhbBogieBack : icfBogieBack;
+    const bogieFrontFn = cfg.lhb ? lhbBogieFront : icfBogieFront;
+    const coupler = isLast
+      ? `<circle cx="446" cy="-40" r="10" fill="url(#tl)"/><circle cx="446" cy="-40" r="2.2" fill="#ff3b30"/>`
+      : `<rect x="444" y="-62" width="12" height="46" fill="#0c1019"/><path d="M446,-62V-16M449,-62V-16M452,-62V-16" stroke="#222836" stroke-width=".8"/><path d="M440,-20H460" stroke="#222" stroke-width="3"/>`;
+
+    trainHTML += `<g class="v" data-x="${x}" transform="translate(${x} 0)">
+      <g class="bd">
+        <g transform="${CS}">${buildCoachSVG(cfg, isLast)}</g>
+        ${coupler}
+      </g>
+      <g transform="${CS}">${bogieBackFn(120)}${bogieBackFn(680)}</g>
+      ${cw}
+      <g transform="${CS}">${bogieFrontFn(120)}${bogieFrontFn(680)}</g>
+    </g>`;
+  });
+  $('train').innerHTML = trainHTML;
+
+  const ws = [...S.querySelectorAll('.w')].map(g => ({ g, x: +g.dataset.x, y: +g.dataset.y, r: +g.dataset.r }));
+  const vs = [...S.querySelectorAll('.v')].map((g, i) => ({ b: g.querySelector('.bd'), x: +g.dataset.x, i }));
+
+  /* ---------- 7. PANTOGRAPH IK & SPEED STATE ---------- */
+  const B = [230, 45], Hl = [268.6, 20], Hr = [290, -39], L1 = 83.4, L2 = 120.2;
+  function pan(g, e, j) {
+    const hx = Hl[0] + (Hr[0] - Hl[0]) * e, hy = Hl[1] + (Hr[1] - Hl[1]) * e + j;
+    const dx = hx - B[0], dy = hy - B[1], d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+    const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
+    const kx = B[0] + a * ux + hh * uy, ky = B[1] + a * uy - hh * ux;
+    const ex = hx - kx, ey = hy - ky, el = Math.hypot(ex, ey), tx = ex / el, ty = ey / el, nx = ty, ny = -tx;
+    const f = n => n.toFixed(1), q = s => g.querySelector(s);
+    q('.lo').setAttribute('d', `M${B[0]},${B[1]}L${f(kx)},${f(ky)}`);
+    q('.up').setAttribute('d', `M${f(kx)},${f(ky)}L${f(hx)},${f(hy)}`);
+    q('.rd').setAttribute('d', `M${f(kx + nx * 7 + tx * 14)},${f(ky + ny * 7 + ty * 14)}L${f(hx + nx * 7 - tx * 14)},${f(hy + ny * 7 - ty * 14)}`);
+    q('.tp').setAttribute('d', `M${f(hx + tx * 7)},${f(hy + ty * 7)}L${f(hx - tx * 8 + nx * 8)},${f(hy - ty * 8 + ny * 8)}L${f(hx - tx * 8 - nx * 8)},${f(hy - ty * 8 - ny * 8)}Z`);
+    q('.br').setAttribute('d', `M${f(hx - 36)},${f(hy)}H${f(hx + 10)}`);
+    q('.br').style.opacity = e;
+  }
+  const P1 = $('p1'), P2 = $('p2');
+  pan(P1, 0, 0);
+  pan(P2, 0, 0);
 
 /* Start as the train scene enters the usable viewport, including hash navigation and restored scroll positions. */
-const pats=[['hills',.03],['lts',.06],['tr',.35],['bl',1],['sl',1],['jt',1]].map(([i,f])=>[$(i),f]);
+const pats=[['hills',.03],['lts',.06],['tr',.35],['bl',1],['sl',1],['jt',1]].map(([i,f])=>[$(i),f]).filter(([el])=>el!==null);
 const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250;
 let G=0,v=0,acc=0,lastFrame=0,sparks=[],started=false,startTime=0,hiddenAt=0;
 function startWhenVisible(){
  if(started)return;
  const rect=$('work').getBoundingClientRect();
- const topLimit=window.innerHeight*.84,bottomLimit=window.innerHeight*.16;
+ const topLimit=window.innerHeight*.88,bottomLimit=window.innerHeight*.16;
  if(rect.top>=topLimit||rect.bottom<=bottomLimit)return;
  started=true;
  startTime=performance.now();
