@@ -13,6 +13,7 @@ This report covers the static portfolio and the animated railway scene in `work.
 - Wheel and coach metadata is collected once, sorted by horizontal position and searched with binary search.
 - Each animation frame updates the train parent, six parallax patterns, visible wheels, visible coach bodies, one mast layer and a fixed pool of 12 spark elements.
 - The animation pauses when the train scene leaves the viewport or the document becomes hidden.
+- The navigation indicator is a shared JavaScript asset used by the home, about and contact pages instead of three duplicate inline copies.
 
 ## Time complexity
 
@@ -57,6 +58,7 @@ These are measurements from one automated browser run, not a guarantee of 60 FPS
 - Pantograph SVG subnodes are resolved once during initialization and reused during deployment. The per frame solver no longer performs repeated `querySelector` calls.
 - Parallax pattern widths are read once. Translation values are wrapped to the repeating pattern period, keeping SVG transform values bounded during long sessions without changing the repeating visual phase.
 - Added a simulated one week runtime assertion for bounded pattern offsets.
+- Extracted the byte identical navigation controller from three pages into one shared, cacheable JavaScript asset. This removes about 7.4 KB of repeated source across the three pages before compression.
 - Updated this report and the README to match the actual pages, scripts, workflows and browser tests.
 
 ## Verification and limitations
