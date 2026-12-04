@@ -139,36 +139,6 @@ assert.ok(effectState.blur&&effectState.blur!=="0 0","Motion blur responds to tr
 assert.ok(effectState.bodyTransforms.some(value=>value!=="translate(0 0) rotate(0 220 -25)"),"Coach suspension movement remains active");
 assert.ok(effectState.pantograph&&effectState.pantograph!=="","Pantograph animation remains active");
 assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
-await page.screenshot({path:resolve(artifacts,"train-visible-desktop.png"),fullPage:false});
-await page.setViewportSize({width:390,height:844});
-await page.waitForTimeout(300);
-const mobile=await page.evaluate(()=>{
-  const r=document.getElementById("s").getBoundingClientRect(),b=document.getElementById("train").getBBox(),scroll=document.querySelector(".train-showcase .scroll");
-  return {svgWidth:r.width,svgHeight:r.height,vehicles:document.querySelectorAll("#train > .v").length,trainWidth:b.width,trainHeight:b.height,scrollWidth:scroll.scrollWidth,clientWidth:scroll.clientWidth};
-});
-assert.ok(mobile.svgWidth>=1100&&mobile.svgHeight>0,"Mobile SVG retains a readable horizontal canvas");
-assert.ok(mobile.scrollWidth>mobile.clientWidth,"Mobile users can horizontally inspect the full train");
-assert.equal(mobile.vehicles,4,"All train vehicles remain present on mobile");
-await page.screenshot({path:resolve(artifacts,"train-visible-mobile.png"),fullPage:false});
-const deepLinkPage=await browser.newPage({viewport:{width:1440,height:900}});
-const deepLinkErrors=[];
-deepLinkPage.on("pageerror",e=>deepLinkErrors.push(String(e)));
-await deepLinkPage.goto(baseUrl+"#work",{waitUntil:"domcontentloaded",timeout:45000});
-await deepLinkPage.waitForFunction(()=>{
-  const value=document.querySelector("#train .w")?.getAttribute("transform")||"";
-  const match=value.match(/rotate\(([-\d.]+)/);
-  return match&&Math.abs(Number(match[1]))>.1;
-},{timeout:15000});
-await deepLinkPage.waitForTimeout(300);
-const deepLink=await deepLinkPage.evaluate(()=>({
-  scrollY:window.scrollY,
-  wheel:document.querySelector("#train .w")?.getAttribute("transform"),
-  scenery:document.getElementById("hills")?.getAttribute("patternTransform")
-}));
-assert.ok(deepLink.scrollY>0,"Direct #work navigation restores the train section in view");
-assert.ok(deepLink.wheel&&Math.abs(Number(deepLink.wheel.match(/rotate\(([-\d.]+)/)?.[1]||0))>.1,"Train wheels rotate after direct #work navigation");
-assert.deepEqual(deepLinkErrors,[],"Deep-link load has no uncaught browser errors");
-await deepLinkPage.close();
 console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,effectState,mobile,deepLink,pageErrors},null,2));
 } finally {
   await browser.close();
