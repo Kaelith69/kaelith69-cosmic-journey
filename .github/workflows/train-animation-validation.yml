@@ -22,6 +22,7 @@ on:
       - tests/home-hero-animation.mjs
       - tests/liquid-glass-nav-validation.mjs
       - tests/train-animation-stability.mjs
+      - tests/repo-gallery-validation.mjs
       - .github/workflows/train-animation-validation.yml
 
 permissions:
@@ -56,6 +57,7 @@ jobs:
 
       - name: Run source and browser validation
         run: |
+          node tests/repo-gallery-validation.mjs
           node tests/train-animation-stability.mjs
           node tests/home-hero-animation.mjs
           node tests/liquid-glass-nav-validation.mjs
