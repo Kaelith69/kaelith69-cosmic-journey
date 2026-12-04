@@ -10,7 +10,11 @@ on:
     paths:
       - index.html
       - work.html
+      - about.html
+      - contact.html
+      - assets/css/page-transition.css
       - assets/js/page-transition.js
+      - tests/page-transition-validation.mjs
       - tests/home-hero-animation.mjs
       - tests/train-animation-stability.mjs
       - .github/workflows/train-animation-validation.yml
@@ -49,6 +53,7 @@ jobs:
         run: |
           node tests/train-animation-stability.mjs
           node tests/home-hero-animation.mjs
+          node tests/page-transition-validation.mjs
 
       - name: Upload browser report and screenshots
         if: always()

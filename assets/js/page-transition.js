@@ -19,16 +19,56 @@
 
   const claimHomeEntryLoader = () => {
     if (!isHomePage()) return false;
+
     try {
       if (sessionStorage.getItem(HOME_LOADER_KEY) === "1") return false;
       sessionStorage.setItem(HOME_LOADER_KEY, "1");
     } catch (_) {
-      // If session storage is unavailable, preserve the first home visit loader.
+      // Continue without session persistence when storage is unavailable.
     }
+
     return true;
   };
 
-  const showEntryLoader = claimHomeEntryLoader();
+  const prefersReducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Claim the first home visit even when reduced motion skips the visual loader.
+  const firstHomeVisit = claimHomeEntryLoader();
+  const showEntryLoader = firstHomeVisit && !prefersReducedMotion;
+
+  const historyTransitionType = activation => {
+    if (!activation || activation.navigationType !== "traverse") return null;
+
+    const fromIndex = activation.from && activation.from.index;
+    const toIndex = activation.entry && activation.entry.index;
+
+    if (!Number.isFinite(fromIndex) || !Number.isFinite(toIndex) || fromIndex === toIndex) {
+      return null;
+    }
+
+    return toIndex < fromIndex ? "cj-history-back" : "cj-history-forward";
+  };
+
+  const applyHistoryTransitionType = (event, activation) => {
+    const transition = event && event.viewTransition;
+    if (!transition || !transition.types || typeof transition.types.add !== "function") return;
+
+    const type = historyTransitionType(activation);
+    if (type) transition.types.add(type);
+  };
+
+  // These handlers run in the head before the browser's first destination render.
+  window.addEventListener("pageswap", event => {
+    applyHistoryTransitionType(event, event.activation);
+  });
+
+  window.addEventListener("pagereveal", event => {
+    const activation = event.activation ||
+      (window.navigation && window.navigation.activation);
+    applyHistoryTransitionType(event, activation);
+  });
 
   const loader = document.createElement("div");
   loader.className = "cj-progress-loader";
@@ -42,25 +82,40 @@
   };
 
   const mount = () => {
-    if (loader.isConnected) return;
+    if (loader.isConnected) return Boolean(progressFace);
+    if (!window.KaelithProgressFace || typeof window.KaelithProgressFace.create !== "function") {
+      return false;
+    }
+
     document.documentElement.appendChild(loader);
-    progressFace = window.KaelithProgressFace.create(loader, {
-      ariaLabel: "Loading page",
-      caption: "LOADING PAGE",
-      onUpdate: value => {
-        if (progressFace) {
-          progressFace.setCaption(value >= 100 ? "READY" : value >= 92 ? "ALMOST THERE" : "LOADING PAGE");
-        }
-      },
-      onComplete: finish
-    });
+
+    try {
+      progressFace = window.KaelithProgressFace.create(loader, {
+        ariaLabel: "Loading page",
+        caption: "LOADING PAGE",
+        onUpdate: value => {
+          if (progressFace) {
+            progressFace.setCaption(value >= 100 ? "READY" : value >= 92 ? "ALMOST THERE" : "LOADING PAGE");
+          }
+        },
+        onComplete: finish
+      });
+    } catch (error) {
+      loader.remove();
+      progressFace = null;
+      return false;
+    }
+
+    return Boolean(progressFace);
   };
 
   const finish = () => {
     if (!running) return;
+
     running = false;
     setBusy(false);
     root.classList.add("cj-loading-dismiss");
+
     removeTimer = window.setTimeout(() => {
       root.classList.remove("cj-loading-visible", "cj-loading-dismiss");
       if (progressFace) progressFace.destroy();
@@ -71,8 +126,7 @@
   };
 
   const startEntryLoader = () => {
-    mount();
-    if (!progressFace) {
+    if (!mount()) {
       announcePageRevealed();
       return;
     }
@@ -97,8 +151,8 @@
       setBusy(false);
       if (loader.isConnected) loader.remove();
     }
-    // The first home visit must wait for the entry loader to finish.
-    // Every other native navigation can reveal immediately on its first frame.
+
+    // The first home visit waits for its loader. Other pages reveal immediately.
     if (event.persisted || !showEntryLoader) {
       requestAnimationFrame(announcePageRevealed);
     }
