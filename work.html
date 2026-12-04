@@ -86,8 +86,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .stage{
-  position: sticky;
-  top: 0;
+  position: relative;
+  top: auto;
   height: 100svh;
   width: 100%;
   display: flex;
@@ -1586,7 +1586,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 (() => {
   'use strict';
 
-  const runway = document.getElementById('runway');
   const corridor = document.querySelector('.corridor');
   const trainRig = document.getElementById('train-rig');
   const wagonLayer = document.getElementById('train-wagons-layer');
@@ -1594,7 +1593,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const coachWheelArt = repoWagons.querySelector('#coach-wheel-art');
   const railwayTrack = document.querySelector('.railway-track');
 
-  if (!runway || !corridor || !trainRig || !wagonLayer || !repoWagons || !coachWheelArt) return;
+  if (!corridor || !trainRig || !wagonLayer || !repoWagons || !coachWheelArt) return;
 
   const SVG_W = 920;
   const COACH_HORIZONTAL_SCALE = 4;
@@ -1804,7 +1803,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     wheel.wrapper.style.visibility = 'hidden';
   }
 
-  function syncRunwayLength() {
+  function syncTrainGeometry() {
     const rigWidth = trainRig.offsetWidth || SVG_W;
     rigScale = rigWidth / SVG_W;
 
@@ -1817,8 +1816,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     repoWagons.style.width = '100%';
     repoWagons.style.height = '100%';
 
-    const runwayHeight = Math.ceil(window.innerHeight + trainTravelDistance / 1.5);
-    runway.style.height = runwayHeight + 'px';
     if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', String(rigScale));
     updateWheelOverlayGeometry();
   }
@@ -1863,7 +1860,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     }
   }
 
-  syncRunwayLength();
+  syncTrainGeometry();
   configureMotionAnimation(0);
 
   for (const wheel of driveWheels) {
@@ -1889,7 +1886,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     resizeFrameId = requestAnimationFrame(() => {
       resizeFrameId = null;
       const elapsedMotionTimeMs = motionAnimation ? Number(motionAnimation.currentTime) || 0 : 0;
-      syncRunwayLength();
+      syncTrainGeometry();
       configureMotionAnimation(elapsedMotionTimeMs);
     });
   }, { passive: true });
