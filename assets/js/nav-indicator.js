@@ -1,5 +1,5 @@
 /* Dynamic Liquid Glass navigation for the shared site header.
-   Chromium gets live backdrop refraction from a baked SVG displacement map.
+   Supported Chromium builds get live backdrop refraction from the simulated surface normals.
    Other engines retain the translucent material, adaptive lighting and rim. */
 (() => {
   const nav = document.querySelector(".nav");
