@@ -18,8 +18,8 @@ assert.match(html, /phase <= trainLoop\.travelDistance[\s\S]*?trainLoop\.exitOff
 assert.match(html, /function measureTrainLoop\(preservePosition = false\)/, "Viewport changes preserve the current train position");
 assert.match(html, /const sparkPool=Array\.from\(\{length:MAX_SPARKS\}/, "Spark particles are allocated once and reused");
 assert.doesNotMatch(html, /sparks=sparks\.filter|sparks\.push|s\.c\.remove\(\)/, "Spark updates do not allocate arrays or mutate the SVG DOM every frame");
-assert.match(html, /for\(let i=0;i<ws\.length;i\+\+\)/, "Wheel updates use allocation free indexed iteration");
-assert.match(html, /for\(let i=0;i<vs\.length&&vs\[i\]\.x<=localVisibleRight;i\+\+\)/, "Coach suspension updates are culled to the visible spatial range");
+assert.match(html, /for\(let i=firstVisibleWheel;i<ws\.length&&ws\[i\]\.trainX<=localVisibleRight\+WHEEL_CULL_MARGIN;i\+\+\)/, "Wheel updates are culled to the visible spatial range");
+assert.match(html, /for\(let i=firstVisibleVehicle;i<vs\.length&&vs\[i\]\.x<=localVisibleRight;i\+\+\)/, "Coach suspension updates are culled to the visible spatial range");
 assert.match(html, /function lowerBound\(items, target, key\)/, "Sorted train elements use logarithmic range lookup");
 assert.match(html, /wheel\.trainX<=localVisibleRight\+WHEEL_CULL_MARGIN/, "Offscreen wheel transforms are skipped");
 assert.match(html, /trainMarkup\.join\(''\)/, "Train markup is joined once rather than repeatedly concatenated");
