@@ -982,6 +982,32 @@ body{
 @media(prefers-reduced-transparency:reduce){
 }
 
+
+/* Contact page comic typography */
+.contact h2{
+  font-family:"Bangers","Impact","Arial Black",sans-serif;
+  font-weight:400;
+  letter-spacing:.018em;
+  line-height:.82;
+  -webkit-text-stroke:1.5px var(--navy);
+  paint-order:stroke fill;
+  text-shadow:5px 5px 0 var(--navy),9px 9px 0 var(--blue);
+}
+.contact h2 span{
+  color:#00D9FF;
+  -webkit-text-stroke:1.5px var(--navy);
+  paint-order:stroke fill;
+  text-shadow:5px 5px 0 var(--navy),9px 9px 0 var(--magenta);
+}
+.contact-links a{
+  font-family:"Comic Neue","Arial",sans-serif;
+  font-weight:700;
+  text-shadow:2px 2px 0 rgba(7,16,30,.9);
+}
+@media(prefers-reduced-motion:reduce){
+  .contact h2,.contact h2 span{transition:none}
+}
+
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
