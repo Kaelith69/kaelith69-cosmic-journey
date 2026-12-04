@@ -983,10 +983,14 @@ body{
 }
 
 
-/* Heavy comic display treatment, matching the supplied reference */
+/* Heavy comic display treatment with the original Contact palette */
 .contact{
-  background:var(--navy);
-  color:var(--white);
+  background:
+    radial-gradient(circle at 18% 78%,rgba(0,217,255,.09) 0 1px,transparent 2px),
+    radial-gradient(circle at 73% 22%,rgba(215,255,50,.12) 0 1px,transparent 2px),
+    radial-gradient(circle at 88% 72%,rgba(255,54,138,.14) 0 1.5px,transparent 2.5px),
+    linear-gradient(135deg,#061329 0%,#081A36 54%,#061329 100%);
+  color:#F4F7FF;
 }
 .contact h2{
   font-family:"Anton","Impact","Arial Narrow",sans-serif;
@@ -995,25 +999,30 @@ body{
   line-height:.76;
   letter-spacing:-.035em;
   text-transform:uppercase;
-  -webkit-text-stroke:1px var(--navy);
+  color:#F4F7FF;
+  -webkit-text-stroke:1px #030A18;
   paint-order:stroke fill;
-  text-shadow:5px 5px 0 var(--blue),10px 10px 0 #050505;
+  text-shadow:5px 5px 0 #315CFF,10px 10px 0 #030A18;
 }
 .contact h2 span{
   display:block;
-  color:var(--lime);
-  -webkit-text-stroke:1px var(--navy);
+  color:#00D9FF;
+  -webkit-text-stroke:1px #030A18;
   paint-order:stroke fill;
-  text-shadow:5px 5px 0 var(--blue),10px 10px 0 #050505;
+  text-shadow:5px 5px 0 #315CFF,10px 10px 0 #030A18;
 }
 .contact-links{
-  border-top-color:rgba(241,235,221,.55);
+  border-top-color:rgba(0,217,255,.8);
 }
 .contact-links a{
-  color:var(--white);
+  color:#F4F7FF;
   font-family:"Comic Neue","Arial",sans-serif;
   font-weight:700;
-  text-shadow:2px 2px 0 #050505;
+  text-shadow:2px 2px 0 rgba(3,10,24,.9);
+}
+.contact-links a:hover{
+  color:#00D9FF;
+  border-color:#00D9FF;
 }
 @media(max-width:760px){
   .contact h2{font-size:clamp(76px,19vw,150px)}
