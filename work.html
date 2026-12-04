@@ -97,7 +97,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .nav a:hover, .nav a[aria-current=page]{ color: #ffffff; }
 .nav .nav-contact{ color: #ffffff; background: linear-gradient(180deg,#477aff,#245bff 48%,#1239c9); box-shadow: inset 0 1px 0 rgba(255,255,255,.42),inset 0 -3px 8px rgba(0,8,70,.5),0 6px 18px rgba(36,91,255,.4); }
 .intro{ background: #071329; }
-.intro::before{ background: radial-gradient(circle at 42% 38%,#3474ff 0%,#1748d8 48%,#0b2464 100%); box-shadow: 0 0 90px rgba(36,91,255,.22); }
+.intro::before{display:none}
 .intro::after{ border-color: #8fb8ff; box-shadow: 0 0 0 22px transparent,0 0 0 24px rgba(112,157,255,.2); }
 .intro h1{ color: #edf3ff; }
 .intro h1 span{ color: #ff642e; }
@@ -118,9 +118,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .train-showcase svg.z{min-width:4400px}
 .train-showcase svg text{font-family:'Noto Sans Devanagari',Arial,sans-serif;font-weight:500}
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
-.train-showcase .st{animation:tw 3.4s ease-in-out infinite}
-@keyframes tw{50%{opacity:.2}}
-@media (prefers-reduced-motion:reduce){.train-showcase .st{animation:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261201-single-clock-smile">
@@ -145,7 +142,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <section class="train" aria-label="Indian Railways electric locomotive 20203 hauling a 3 tier AC, 2 tier AC and first AC coach">
 <div class="scroll"><svg id="s" viewBox="-190 -230 2220 264" role="img" aria-label="Animated side view of locomotive 20203 and three blue AC coaches">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040a1a"/><stop offset=".7" stop-color="#0c2250"/><stop offset="1" stop-color="#1b3a6e"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071329"/><stop offset="1" stop-color="#071329"/></linearGradient>
 <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3212a"/><stop offset=".5" stop-color="#aa2025"/><stop offset="1" stop-color="#99171d"/></linearGradient>
 <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d908f"/><stop offset="1" stop-color="#9c9f9e"/></linearGradient>
 <linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4b3b1"/><stop offset=".8" stop-color="#aaaaae"/><stop offset="1" stop-color="#9696a8"/></linearGradient>
@@ -189,7 +186,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </defs>
 
 <rect x="-190" y="-230" width="2220" height="264" fill="url(#sky)"/>
-<g id="stars"></g>
+
 <rect x="-190" y="-90" width="2220" height="90" fill="url(#hills)"/>
 <rect x="-190" y="-60" width="2220" height="60" fill="url(#lts)"/>
 <rect x="-190" y="-52" width="2220" height="52" fill="url(#tr)"/>
@@ -208,11 +205,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 (()=>{
 const $=i=>document.getElementById(i),S=$('s'),K=15,PITCH=195,MAST=870,BRAND='INDIAN RAILWAYS',
 RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-/* stars */
-let st='';for(let i=0;i<110;i++){const r=Math.sin(i*91.7)*43758.5,u=r-Math.floor(r);
-st+=`<circle class="st" cx="${(-190+(i*137.5)%2220).toFixed(1)}" cy="${(-228+u*130).toFixed(1)}" r="${(.4+u*.9).toFixed(2)}" fill="#fff" style="animation-delay:${(u*3.4).toFixed(2)}s"/>`}
-$('stars').innerHTML=st;
 
 /* overhead line equipment */
 let lat='M-2.2,0';for(let y=-14,s=1;y>-205;y-=14,s=-s)lat+=`L${1.8*s},${y}`;
