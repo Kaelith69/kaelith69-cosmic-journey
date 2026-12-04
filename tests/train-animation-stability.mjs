@@ -8,6 +8,18 @@ const root = process.cwd();
 const artifacts = resolve(root, "artifacts");
 await mkdir(artifacts, { recursive: true });
 const html = await readFile(resolve(root, "work.html"), "utf8");
+const [indexHtml, aboutHtml, contactHtml, navigationScript] = await Promise.all([
+  readFile(resolve(root, "index.html"), "utf8"),
+  readFile(resolve(root, "about.html"), "utf8"),
+  readFile(resolve(root, "contact.html"), "utf8"),
+  readFile(resolve(root, "assets/js/nav-indicator.js"), "utf8")
+]);
+for (const [pageName, source] of [["index.html", indexHtml], ["about.html", aboutHtml], ["contact.html", contactHtml]]) {
+  assert.match(source, /<script src="assets\/js\/nav-indicator\.js\?v=20261204-shared-nav"><\/script>/, pageName + " loads the shared navigation controller");
+  assert.doesNotMatch(source, /Liquid Glass navigation indicator/, pageName + " no longer embeds a duplicate navigation controller");
+}
+assert.match(navigationScript, /nav__pill/, "Shared navigation asset contains the indicator controller");
+new Function(navigationScript);
 
 assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
 assert.match(html, /<g id="train"><\/g>/, "Train drawing target exists");
@@ -37,6 +49,13 @@ assert.match(html, /trainScroller\.addEventListener\('scroll'/, "Horizontal view
 assert.match(html, /new IntersectionObserver/, "The train animation is paused when its section leaves the viewport");
 assert.doesNotMatch(html, /pantographJitter|S\.style\.setProperty\('--sp'|S\.style\.setProperty\('--bl'/, "Unnecessary high frequency shake and inherited style invalidations are removed");
 assert.doesNotMatch(html, /id="repo-wagons"|id="locomotive-svg"/, "Obsolete 85 repository coach implementation is not mixed into the reference train");
+assert.match(html, /const pantographParts = group => \(\{/, "Pantograph SVG nodes are cached once during initialization");
+assert.match(html, /const P1 = pantographParts\(\$\('p1'\)\), P2 = pantographParts\(\$\('p2'\)\);/, "Both pantographs reuse their cached part references");
+const panBody = html.match(/function pan\(parts, e, j\) \{([\s\S]*?)\n  \}/)?.[1] ?? "";
+assert.ok(panBody && !/querySelector/.test(panBody), "Pantograph frame updates perform no repeated DOM selector lookups");
+assert.match(html, /period=Number\(element\.getAttribute\('width'\)\)/, "Parallax pattern periods are measured once from their SVG definitions");
+assert.match(html, /positiveModulo\(G\*pattern\.factor,pattern\.period\)/, "Parallax translations are wrapped to each pattern's repeating tile width");
+assert.match(navigationScript, /requestAnimationFrame/, "Shared navigation controller retains its frame driven measurement loop");
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 for (const script of inlineScripts) new Function(script);
 
@@ -309,6 +328,16 @@ const lastCoachMotion=await loopPage.evaluate(async start=>{
 assert.ok(lastCoachMotion.bodyTransform,"The final coach receives suspension updates when it reaches the viewport");
 assert.equal(lastCoachMotion.wheelTransforms.length,4,"Final coach retains all four wheel groups");
 assert.ok(lastCoachMotion.wheelTransforms.every(Boolean),"Final coach wheel transforms are populated when it passes the viewport");
+const longRunPatternOffsets=await loopPage.evaluate(()=>{
+  window.__advanceTrainClock(7*24*60*60*1000);
+  return ["hills","lts","tr","bl","sl","jt"].map(id=>{
+    const pattern=document.getElementById(id);
+    const match=pattern?.getAttribute("patternTransform")?.match(/translate\(([-\d.]+)/);
+    return {id,period:Number(pattern?.getAttribute("width")),offset:Number(match?.[1])};
+  });
+});
+assert.equal(longRunPatternOffsets.length,6,"All six parallax layers remain active after extended runtime");
+assert.ok(longRunPatternOffsets.every(({period,offset})=>Number.isFinite(period)&&period>0&&Number.isFinite(offset)&&offset>=0&&offset<period),"Parallax transform values remain finite and bounded after one simulated week: "+JSON.stringify(longRunPatternOffsets));
 assert.deepEqual(loopErrors,[],"Loop cycle has no uncaught browser JavaScript errors");
 await loopPage.close();
 
@@ -333,7 +362,26 @@ await page.waitForTimeout(300);
 const resumedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
 assert.notEqual(resumedOffset,stillPausedOffset,"Train resumes smoothly when the scene returns to the viewport");
 
-console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,frameDiagnostics,effectState,mobile,deepLink,pausedOffset,stillPausedOffset,resumedOffset,pageErrors},null,2));
+const navigationSmoke=[];
+for(const route of ["index.html","about.html","contact.html"]){
+  const navPage=await browser.newPage({viewport:{width:1440,height:900}});
+  const navErrors=[];
+  navPage.on("pageerror",error=>navErrors.push(String(error)));
+  await navPage.goto(new URL(route,baseUrl).href,{waitUntil:"domcontentloaded",timeout:45000});
+  await navPage.waitForFunction(()=>document.querySelector(".nav__pill")?.hasAttribute("data-ready"),{timeout:10000});
+  const navState=await navPage.evaluate(()=>{
+    const pill=document.querySelector(".nav__pill");
+    const rect=pill?.getBoundingClientRect();
+    return {ready:pill?.hasAttribute("data-ready"),width:rect?.width,height:rect?.height};
+  });
+  assert.equal(navState.ready,true,route+" initializes the shared navigation indicator");
+  assert.ok(navState.width>0&&navState.height>0,route+" renders a measurable navigation indicator");
+  assert.deepEqual(navErrors,[],route+" loads without uncaught JavaScript errors");
+  navigationSmoke.push({route,...navState});
+  await navPage.close();
+}
+
+console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,frameDiagnostics,effectState,mobile,deepLink,pausedOffset,stillPausedOffset,resumedOffset,navigationSmoke,pageErrors},null,2));
 } finally {
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));

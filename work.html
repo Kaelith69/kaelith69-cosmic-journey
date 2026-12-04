@@ -959,26 +959,41 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   /* ---------- 7. PANTOGRAPH IK & SPEED STATE ---------- */
   const B = [230, 45], Hl = [268.6, 20], Hr = [290, -39], L1 = 83.4, L2 = 120.2;
-  function pan(g, e, j) {
+  const pantographParts = group => ({
+    lower: group.querySelector('.lo'),
+    upper: group.querySelector('.up'),
+    rod: group.querySelector('.rd'),
+    top: group.querySelector('.tp'),
+    brace: group.querySelector('.br')
+  });
+  const P1 = pantographParts($('p1')), P2 = pantographParts($('p2'));
+
+  function pan(parts, e, j) {
     const hx = Hl[0] + (Hr[0] - Hl[0]) * e, hy = Hl[1] + (Hr[1] - Hl[1]) * e + j;
     const dx = hx - B[0], dy = hy - B[1], d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
     const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
     const kx = B[0] + a * ux + hh * uy, ky = B[1] + a * uy - hh * ux;
     const ex = hx - kx, ey = hy - ky, el = Math.hypot(ex, ey), tx = ex / el, ty = ey / el, nx = ty, ny = -tx;
-    const f = n => n.toFixed(1), q = s => g.querySelector(s);
-    q('.lo').setAttribute('d', `M${B[0]},${B[1]}L${f(kx)},${f(ky)}`);
-    q('.up').setAttribute('d', `M${f(kx)},${f(ky)}L${f(hx)},${f(hy)}`);
-    q('.rd').setAttribute('d', `M${f(kx + nx * 7 + tx * 14)},${f(ky + ny * 7 + ty * 14)}L${f(hx + nx * 7 - tx * 14)},${f(hy + ny * 7 - ty * 14)}`);
-    q('.tp').setAttribute('d', `M${f(hx + tx * 7)},${f(hy + ty * 7)}L${f(hx - tx * 8 + nx * 8)},${f(hy - ty * 8 + ny * 8)}L${f(hx - tx * 8 - nx * 8)},${f(hy - ty * 8 - ny * 8)}Z`);
-    q('.br').setAttribute('d', `M${f(hx - 36)},${f(hy)}H${f(hx + 10)}`);
-    q('.br').style.opacity = e;
+    const f = n => n.toFixed(1);
+    parts.lower.setAttribute('d', `M${B[0]},${B[1]}L${f(kx)},${f(ky)}`);
+    parts.upper.setAttribute('d', `M${f(kx)},${f(ky)}L${f(hx)},${f(hy)}`);
+    parts.rod.setAttribute('d', `M${f(kx + nx * 7 + tx * 14)},${f(ky + ny * 7 + ty * 14)}L${f(hx + nx * 7 - tx * 14)},${f(hy + ny * 7 - ty * 14)}`);
+    parts.top.setAttribute('d', `M${f(hx + tx * 7)},${f(hy + ty * 7)}L${f(hx - tx * 8 + nx * 8)},${f(hy - ty * 8 + ny * 8)}L${f(hx - tx * 8 - nx * 8)},${f(hy - ty * 8 - ny * 8)}Z`);
+    parts.brace.setAttribute('d', `M${f(hx - 36)},${f(hy)}H${f(hx + 10)}`);
+    parts.brace.style.opacity = e;
   }
-  const P1 = $('p1'), P2 = $('p2');
   pan(P1, 0, 0);
   pan(P2, 0, 0);
 
 /* Start as the train scene enters the usable viewport, including hash navigation and restored scroll positions. */
-const pats=[['hills',.03],['lts',.06],['tr',.35],['bl',1],['sl',1],['jt',1]].map(([i,f])=>[$(i),f]).filter(([el])=>el!==null);
+const pats=[['hills',.03],['lts',.06],['tr',.35],['bl',1],['sl',1],['jt',1]]
+ .map(([id,factor])=>{
+  const element=$(id);
+  if(!element)return null;
+  const period=Number(element.getAttribute('width'));
+  return period>0?{element,factor,period}:null;
+ })
+ .filter(pattern=>pattern!==null);
 const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250,SPARK_LIFETIME=.22,MAX_SPARKS=12;
 const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -1055,8 +1070,10 @@ function frame(ts){
  updateTrainPosition();
 
  for(let i=0;i<pats.length;i++){
-  const pattern=pats[i][0],factor=pats[i][1];
-  pattern.setAttribute('patternTransform',`translate(${(G*factor).toFixed(2)})`);
+  const pattern=pats[i];
+  const roundedOffset=Number(positiveModulo(G*pattern.factor,pattern.period).toFixed(2));
+  const offset=roundedOffset>=pattern.period?0:roundedOffset;
+  pattern.element.setAttribute('patternTransform',`translate(${offset})`);
  }
  const base=positiveModulo(MAST_PHASE+G,MAST)-160;
  mastLayer.setAttribute('transform',`translate(${base.toFixed(1)} 0)`);
