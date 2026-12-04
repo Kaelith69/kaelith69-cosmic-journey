@@ -238,16 +238,20 @@
 }
 
 @media (max-width: 420px) {
+  .site-header { gap: 8px; }
+
+  .site-header .wordmark { font-size: 20px; }
+
   .nav {
     gap: 0;
     padding: 3px;
-    font-size: 10px;
+    font-size: 9px;
   }
 
   .nav a {
     height: 35px;
     min-height: 35px;
-    padding-inline: 9px;
+    padding-inline: 7px;
   }
 
   .nav__pill {
@@ -256,13 +260,13 @@
   }
 
   .nav .nav-contact {
-    gap: 5px;
-    padding-inline: 10px;
+    gap: 4px;
+    padding-inline: 8px;
   }
 
   .nav-contact-icon {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
   }
 }
 
