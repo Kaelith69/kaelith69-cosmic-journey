@@ -14,7 +14,9 @@ on:
       - contact.html
       - assets/css/page-transition.css
       - assets/css/liquid-glass-nav.css
+      - assets/css/repo-gallery.css
       - assets/js/nav-indicator.js
+      - assets/js/repo-gallery.js
       - assets/js/page-transition.js
       - tests/page-transition-validation.mjs
       - tests/home-hero-animation.mjs
