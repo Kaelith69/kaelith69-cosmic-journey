@@ -87,6 +87,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(max-width:420px){.wordmark{font-size:23px}}
 
 
+
+/* Scroll linked work intro: keep the title prominent on entry, then fold the
+   hero upward as the repository grid approaches. The effect is disabled for
+   reduced motion and never changes the repository section itself. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro.work-intro-scroll {
+    min-height: 0;
+    height: var(--work-intro-height, max(90svh, 620px));
+    transition: none;
+  }
+  .intro.work-intro-scroll h1 {
+    opacity: var(--work-intro-opacity, 1);
+    transform: translate3d(0, var(--work-intro-shift, 0px), 0);
+    transform-origin: left bottom;
+    will-change: opacity, transform;
+  }
+}
+
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
@@ -1122,5 +1140,49 @@ function frame(ts){
 
 <script src="assets/js/repo-gallery.js?v=20261204-offset-cards-v4"></script>
 <script src="assets/js/nav-indicator.js?v=20261204-liquid-glass"></script>
+
+<script>
+/* Collapse the Work hero in sync with scroll so the projects rise naturally
+   into view instead of leaving an oversized empty intro behind. */
+(() => {
+  const intro = document.querySelector('#work-intro');
+  if (!intro || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let startHeight = 0;
+  let collapseDistance = 0;
+  let frame = 0;
+
+  const measure = () => {
+    intro.style.removeProperty('--work-intro-height');
+    startHeight = intro.getBoundingClientRect().height;
+    collapseDistance = Math.max(360, window.innerHeight * 0.72);
+    update();
+  };
+
+  const update = () => {
+    frame = 0;
+    const startY = intro.offsetTop;
+    const progress = Math.min(1, Math.max(0, (window.scrollY - startY) / collapseDistance));
+    const eased = progress * progress * (3 - 2 * progress);
+    const minHeight = Math.min(startHeight, Math.max(230, window.innerHeight * 0.34));
+    const height = startHeight - (startHeight - minHeight) * eased;
+
+    intro.style.setProperty('--work-intro-height', height.toFixed(2) + 'px');
+    intro.style.setProperty('--work-intro-opacity', (1 - eased).toFixed(3));
+    intro.style.setProperty('--work-intro-shift', (-34 * eased).toFixed(2) + 'px');
+  };
+
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+
+  intro.classList.add('work-intro-scroll');
+  measure();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', measure, { passive: true });
+  window.addEventListener('pageshow', measure);
+})();
+</script>
+
 </body>
 </html>
