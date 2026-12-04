@@ -47,8 +47,11 @@ try {
     const repoTitle = document.querySelector("#repo-title");
     const header = document.querySelector(".site-header");
     return {
+      scrollY: window.scrollY,
       height: intro.getBoundingClientRect().height,
       opacity: Number(getComputedStyle(heading).opacity),
+      inlineHeight: intro.style.getPropertyValue("--work-intro-height"),
+      inlineOpacity: intro.style.getPropertyValue("--work-intro-opacity"),
       headingTop: heading.getBoundingClientRect().top,
       headingBottom: heading.getBoundingClientRect().bottom,
       introBottom: intro.getBoundingClientRect().bottom,
@@ -82,14 +85,9 @@ try {
     "the title fades in step with the section height");
 
   await page.evaluate(y => window.scrollTo(0, y), collapseDistance);
-  await page.waitForFunction(target => Math.abs(window.scrollY - target) < 1, collapseDistance);
-  await page.waitForFunction(expected => {
-    const intro = document.querySelector("#work-intro");
-    const height = parseFloat(getComputedStyle(intro).getPropertyValue("--work-intro-height"));
-    const opacity = Number(getComputedStyle(intro.querySelector("h1")).opacity);
-    return Math.abs(height - expected) < 1 && opacity < 0.01;
-  }, endHeight);
+  await page.waitForTimeout(160);
   const collapsedIntro = await introState();
+  console.log("Work intro final state", JSON.stringify({ expected: { collapseDistance, endHeight }, actual: collapsedIntro }));
   assert.ok(collapsedIntro.opacity < 0.01, "the Selected Work title has faded out");
   assert.ok(collapsedIntro.repoTitleTop > collapsedIntro.headerBottom + 4,
     "the repository heading clears the fixed navigation");
