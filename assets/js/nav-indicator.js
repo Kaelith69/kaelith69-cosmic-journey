@@ -75,6 +75,7 @@
     place(leading, lead);
     place(trailing, tail);
     place(droplet, drop);
+    droplet.style.opacity = "0";
     pill.dataset.ready = "true";
     initialized = true;
   };
