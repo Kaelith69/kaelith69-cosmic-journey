@@ -107,6 +107,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .nav__pill{ background: linear-gradient(180deg,#477aff,#183c91); }
 }
 
+/* Keep a real, short scroll range so the train entrance trigger can fire on tall viewports. */
+.intro{min-height:max(85svh,620px)}
+
 
 
 /* Replacement train artwork and animation, scoped to the train showcase. */
