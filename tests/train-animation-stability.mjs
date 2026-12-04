@@ -360,19 +360,43 @@ assert.ok(traceSummary.passengerSvgPaintCount <= Math.max(4, Math.ceil(traceFram
 assert.equal(traceSummary.droppedFrameCount, 0, "No dropped frame events were recorded during the trace");
 
 // A deliberately blocked main thread must not freeze or jump the compositor animation.
-const stall = await page.evaluate(async () => {
+const stallBefore = await page.evaluate(() => {
   const motion = document.getElementById("train-motion-layer");
-  const readX = () => new DOMMatrixReadOnly(getComputedStyle(motion).transform).m41;
-  const before = readX();
+  const animation = motion.getAnimations()[0];
+  return {
+    x: new DOMMatrixReadOnly(getComputedStyle(motion).transform).m41,
+    animationTime: Number(animation.currentTime),
+    wallTime: performance.now()
+  };
+});
+await page.evaluate(() => {
   const started = performance.now();
   while (performance.now() - started < 120) {}
-  await new Promise(resolveFrame => requestAnimationFrame(() => resolveFrame()));
-  const after = readX();
-  return { before, after, delta: after - before };
 });
-const expectedStallTravel = expectedDesktopSpeed * 0.12;
-assert.ok(stall.delta > expectedStallTravel * 0.55 && stall.delta < expectedStallTravel * 1.8,
-  "Compositor keeps constant movement through a 120 ms main thread stall: " +
+// Let the next compositor commit reach the computed style before measuring it.
+// A read inside the first rAF callback can observe the previous frame's style.
+await page.waitForTimeout(35);
+const stallAfter = await page.evaluate(() => {
+  const motion = document.getElementById("train-motion-layer");
+  const animation = motion.getAnimations()[0];
+  return {
+    x: new DOMMatrixReadOnly(getComputedStyle(motion).transform).m41,
+    animationTime: Number(animation.currentTime),
+    wallTime: performance.now()
+  };
+});
+const stall = {
+  before: stallBefore.x,
+  after: stallAfter.x,
+  delta: stallAfter.x - stallBefore.x,
+  elapsedMs: stallAfter.wallTime - stallBefore.wallTime,
+  animationElapsedMs: stallAfter.animationTime - stallBefore.animationTime
+};
+const expectedStallTravel = expectedDesktopSpeed * stall.elapsedMs / 1000;
+assert.ok(stall.animationElapsedMs >= 110,
+  "Native animation timeline advances through the blocked main thread: " + JSON.stringify(stall));
+assert.ok(stall.delta > expectedStallTravel * 0.65 && stall.delta < expectedStallTravel * 1.6,
+  "Compositor catches up to constant train travel after the main thread resumes: " +
     JSON.stringify({ stall, expectedStallTravel }));
 
 // 60 second steady state test for pacing, frame intervals and long tasks.
