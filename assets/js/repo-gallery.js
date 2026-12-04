@@ -42,32 +42,30 @@
       '<span class="repo-topic">' + escapeHTML(topic) + '</span>'
     ).join('');
     const description = repo.description
-      ? '<p class="repo-file__description">' + escapeHTML(repo.description) + '</p>'
+      ? '<p class="repo-card__description">' + escapeHTML(repo.description) + '</p>'
       : '';
     const language = repo.language
-      ? '<span class="repo-file__language">' + escapeHTML(repo.language) + '</span>'
+      ? '<span class="repo-card__language">' + escapeHTML(repo.language) + '</span>'
       : '';
     const stars = Number(repo.stargazers_count) || 0;
     const forks = Number(repo.forks_count) || 0;
     const name = escapeHTML(repo.name);
 
-    return '<article class="repo-folder" data-repo-card>' +
-      '<span class="repo-folder__tab" aria-hidden="true"></span>' +
-      '<div class="repo-folder__back" aria-hidden="true"></div>' +
-      '<a class="repo-file" href="' + escapeHTML(repositoryURL(repo.html_url)) +
+    return '<article class="repo-card-wrap" data-repo-card>' +
+      '<a class="repo-card" href="' + escapeHTML(repositoryURL(repo.html_url)) +
         '" target="_blank" rel="noopener noreferrer" aria-label="Open ' +
         name + ' repository on GitHub">' +
-        '<h3 class="repo-file__name">' + name + '</h3>' +
+        '<h3 class="repo-card__name">' + name + '</h3>' +
         description +
-        '<div class="repo-file__bottom">' +
+        '<div class="repo-card__bottom">' +
           language +
-          '<span class="repo-file__stats" aria-label="' + number(stars) +
+          '<span class="repo-card__stats" aria-label="' + number(stars) +
             ' stars and ' + number(forks) + ' forks">' +
             '<span title="Stars">★ ' + number(stars) + '</span>' +
             '<span title="Forks">⑂ ' + number(forks) + '</span>' +
           '</span>' +
         '</div>' +
-        (topicMarkup ? '<div class="repo-file__topics">' + topicMarkup + '</div>' : '') +
+        (topicMarkup ? '<div class="repo-card__topics">' + topicMarkup + '</div>' : '') +
       '</a>' +
     '</article>';
   }
