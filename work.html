@@ -217,7 +217,7 @@ let lat='M-2.2,0';for(let y=-14,s=1;y>-205;y-=14,s=-s)lat+=`L${1.8*s},${y}`;
 let ohe=`<path d="M-3,0L-1.6,-205H1.6L3,0Z" fill="#59616d"/><path d="${lat}" stroke="#8b94a1" stroke-width=".5" fill="none"/><path d="M-6,-196H6" stroke="#8b94a1" stroke-width="1.5"/><path d="M0,-186Q435,-150 ${MAST},-186" stroke="#9aa4b2" stroke-width=".9" fill="none"/>`;
 for(let k=1;k<15;k++){const x=k*58,t=x/MAST,y=(1-t)**2*-186+2*t*(1-t)*-150+t*t*-186;ohe+=`<path d="M${x},${y.toFixed(1)}V-140" stroke="#9aa4b2" stroke-width=".5"/>`}
 const mg=[0,1,2,3].map(()=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=ohe;$('masts').appendChild(g);return g});
-const initialMastBase=((80%MAST)+MAST)%MAST-190;
+const initialMastBase=((80%MAST)+MAST)%MAST-160;
 mg.forEach((g,i)=>g.setAttribute('transform',`translate(${(initialMastBase+(i-1)*MAST).toFixed(1)} 0)`));
 
 /* ---------- LOCOMOTIVE: drawn in reference pixel space (2x image), scaled to 440 wide ---------- */
@@ -326,7 +326,7 @@ function frame(ts){
   : 0;
  G=distanceKmhSeconds/3.6*K;
  pats.forEach(([pattern,f])=>pattern.setAttribute('patternTransform',`translate(${(G*f).toFixed(2)})`));
- const base=((80+G)%MAST+MAST)%MAST-190;
+ const base=((80+G)%MAST+MAST)%MAST-160;
  mg.forEach((g,i)=>g.setAttribute('transform',`translate(${(base+(i-1)*MAST).toFixed(1)} 0)`));
  $('mbv').setAttribute('stdDeviation',!reducedMotion&&v>40?`${(v*.007).toFixed(2)} 0`:'0 0');
  const ang=-G*180/Math.PI,om=v/12,sp=Math.min(1,Math.max(0,1-(om-26)/20));
