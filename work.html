@@ -463,14 +463,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <rect id="trkRl1" x="-190" y="0" width="17500" height="2.8" fill="#050505"/>
       <rect id="trkRl2" x="-190" y="0" width="17500" height=".6" fill="#6a6f77"/>
 
-      <!-- Headlight Beam -->
-      <path d="M2,-46L-175,-86V-6Z" fill="url(#bm)"/>
-
-      <!-- Locomotive + All 36 Liveries & Coach Types in One Train -->
-      <g id="train"></g>
-
-      <!-- Pantograph Arc Sparks -->
-      <g id="sk" fill="#ffd27a"></g>
+      <!-- The headlight, complete consist and pantograph sparks move as one unit. -->
+      <g id="train-motion">
+        <path id="headlight-beam" d="M2,-46L-175,-86V-6Z" fill="url(#bm)"/>
+        <g id="train"></g>
+        <g id="sk" fill="#ffd27a"></g>
+      </g>
     </svg>
   </div>
 </section>
@@ -879,6 +877,47 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const ws = [...S.querySelectorAll('.w')].map(g => ({ g, x: +g.dataset.x, y: +g.dataset.y, r: +g.dataset.r }));
   const vs = [...S.querySelectorAll('.v')].map((g, i) => ({ b: g.querySelector('.bd'), x: +g.dataset.x, i }));
 
+  /*
+   * The train is authored at x=0. Move the entire consist in SVG user units,
+   * using the actual clipped horizontal viewport, not the full 17,100-unit
+   * SVG canvas. This lets the long consist pass the screen in one continuous
+   * forward movement even though the illustration remains horizontally
+   * scrollable for inspection.
+   */
+  const trainMotion = $('train-motion');
+  const trainScroller = S.closest('.scroll');
+  const trainBounds = $('train').getBBox();
+  const TRAIN_EXIT_MARGIN = 40;
+  let trainLoop = null;
+
+  function measureTrainLoop() {
+    const viewBox = S.viewBox.baseVal;
+    const matrix = S.getScreenCTM();
+    const scaleX = Math.max(
+      0.0001,
+      matrix ? Math.abs(matrix.a) : S.getBoundingClientRect().width / viewBox.width
+    );
+    const viewportWidth = trainScroller.clientWidth / scaleX;
+    const visibleLeft = viewBox.x + trainScroller.scrollLeft / scaleX;
+    const visibleRight = visibleLeft + viewportWidth;
+    const startOffset = visibleRight - trainBounds.x;
+    const exitOffset = visibleLeft - trainBounds.x - trainBounds.width - TRAIN_EXIT_MARGIN;
+    const travelDistance = Math.max(1, startOffset - exitOffset);
+    const gapDistance = Math.max(650, Math.min(1400, viewportWidth * 0.22));
+
+    return {
+      startOffset,
+      exitOffset,
+      travelDistance,
+      cycleDistance: travelDistance + gapDistance
+    };
+  }
+
+  trainLoop = measureTrainLoop();
+  window.addEventListener('resize', () => {
+    trainLoop = measureTrainLoop();
+  }, { passive: true });
+
   /* ---------- 7. PANTOGRAPH IK & SPEED STATE ---------- */
   const B = [230, 45], Hl = [268.6, 20], Hr = [290, -39], L1 = 83.4, L2 = 120.2;
   function pan(g, e, j) {
@@ -909,6 +948,7 @@ function startWhenVisible(){
  const topLimit=window.innerHeight*.88,bottomLimit=window.innerHeight*.16;
  if(rect.top>=topLimit||rect.bottom<=bottomLimit)return;
  started=true;
+ trainLoop=measureTrainLoop();
  startTime=performance.now();
  lastFrame=0;
  requestAnimationFrame(frame);
@@ -936,6 +976,16 @@ function frame(ts){
   ? TOP_SPEED_KMH/ACCELERATION_SECONDS/3.6*K
   : 0;
  G=distanceKmhSeconds/3.6*K;
+
+ /* Move the locomotive and every coach forward as one rigid consist. Once
+    the rear clears the clipped viewport, hold it offscreen briefly. The
+    modulo cycle then respawns it beyond the right edge, never in view. */
+ const trainPhase=((trainLoop.startOffset+G)%trainLoop.cycleDistance+trainLoop.cycleDistance)%trainLoop.cycleDistance;
+ const trainOffset=trainPhase<=trainLoop.travelDistance
+  ? trainLoop.startOffset-trainPhase
+  : trainLoop.exitOffset;
+ trainMotion.setAttribute('transform',`translate(${trainOffset.toFixed(2)} 0)`);
+
  pats.forEach(([pattern,f])=>pattern.setAttribute('patternTransform',`translate(${(G*f).toFixed(2)})`));
  const base=((80+G)%MAST+MAST)%MAST-160;
  mg.forEach((g,i)=>g.setAttribute('transform',`translate(${(base+(i-1)*MAST).toFixed(1)} 0)`));
