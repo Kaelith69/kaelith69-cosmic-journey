@@ -1553,6 +1553,47 @@ a:focus-visible,button:focus-visible{outline-color:#00D9FF}
 }
 </style>
 
+
+<style id="midnight-hero-shadow-fix">
+/* Keep every falling glyph on one consistent cool white. */
+.hero h1 .fall-letter{
+  color:#F4F7FF;
+  -webkit-text-fill-color:#F4F7FF;
+  -webkit-text-stroke:1px rgba(3,10,24,.72);
+  text-shadow:0 1px 0 rgba(255,255,255,.12);
+}
+/* Replace the near invisible black extrusion with a visible cobalt depth layer. */
+.hero h1 .fall-object::before{
+  color:#1735D9;
+  -webkit-text-fill-color:#1735D9;
+  text-shadow:
+    2px 2px 0 #1735D9,
+    4px 4px 0 #244BFF,
+    6px 6px 0 #244BFF,
+    8px 8px 0 rgba(0,217,255,.72),
+    10px 10px 0 rgba(3,10,24,.88);
+}
+/* Preserve the cyan and magenta depth on the lower line without muddy black edges. */
+.hero h1>span:not(.hero-word){
+  color:#00D9FF;
+  -webkit-text-fill-color:#00D9FF;
+  -webkit-text-stroke:2px #030A18;
+  text-shadow:
+    4px 4px 0 #030A18,
+    8px 8px 0 #315CFF,
+    12px 12px 0 #FF368A,
+    0 0 18px rgba(0,217,255,.18);
+  filter:none;
+}
+.hero-physics-shadow{z-index:1;mix-blend-mode:normal;opacity:1}
+@media(max-width:760px){
+ .hero h1>span:not(.hero-word){
+  -webkit-text-stroke:1.5px #030A18;
+  text-shadow:3px 3px 0 #030A18,6px 6px 0 #315CFF,9px 9px 0 #FF368A;
+ }
+}
+</style>
+
 </head><body>
 <header class="site-header">
 <a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
@@ -1960,7 +2001,7 @@ loadRepositories();
     const style=getComputedStyle(face);
 
     maskCtx.setTransform(dpr,0,0,dpr,0,0);
-    maskCtx.fillStyle="#171717";
+    maskCtx.fillStyle="#244BFF";
     maskCtx.font=style.font;
     maskCtx.textAlign="center";
     maskCtx.textBaseline="alphabetic";
@@ -2063,14 +2104,14 @@ loadRepositories();
     // Approximate the area light penumbra by blurring the single hard projection.
     // This avoids nine complete mesh projections for every glyph on every frame.
     ctx.save();
-    ctx.globalAlpha=0.30;
+    ctx.globalAlpha=0.38;
     ctx.filter="blur(5px)";
     ctx.drawImage(softCanvas,0,0,softCanvas.width,softCanvas.height,0,0,heroWidth,heroHeight);
     ctx.restore();
 
     // Keep the crisp umbra over the soft penumbra.
     ctx.save();
-    ctx.globalAlpha=0.48;
+    ctx.globalAlpha=0.68;
     ctx.drawImage(softCanvas,0,0,softCanvas.width,softCanvas.height,0,0,heroWidth,heroHeight);
     ctx.restore();
   };
