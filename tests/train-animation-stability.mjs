@@ -11,7 +11,7 @@ const html = await readFile(resolve(root, "work.html"), "utf8");
 
 assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
 assert.match(html, /<g id="train"><\/g>/, "Train drawing target exists");
-assert.match(html, /const UNIFIED_CONSIST = \\[\\s*\\{/, "Uploaded multi livery coach configuration is installed");
+assert.match(html, /const UNIFIED_CONSIST = \[\s*\{/, "Uploaded multi livery coach configuration is installed");
 assert.equal((html.match(/train: '/g) || []).length, 36, "All 36 uploaded coach configurations are retained");
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
 assert.match(html, /window\.addEventListener\('scroll',startWhenVisible/, "Viewport based startup listener is registered");
