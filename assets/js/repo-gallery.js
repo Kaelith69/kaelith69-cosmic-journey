@@ -457,7 +457,7 @@
         galleryObserver.disconnect();
         startLoading();
       }
-    }, { rootMargin: '160px 0px' });
+    }, { rootMargin: '0px', threshold: 0 });
     galleryObserver.observe(section);
   } else {
     startLoading();
