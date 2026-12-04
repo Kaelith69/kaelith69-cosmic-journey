@@ -32,6 +32,7 @@
   let filterImage = null;
   let filterSvg = null;
   let refractionFilter = null;
+  let bakedMapGeometry = "";
 
   const installRefractionFilter = () => {
     const svgNS = "http://www.w3.org/2000/svg";
@@ -88,6 +89,9 @@
     filterImage.setAttribute("width", rect.width.toFixed(2));
     filterImage.setAttribute("height", rect.height.toFixed(2));
 
+    const geometryKey = rect.width.toFixed(2) + "x" + rect.height.toFixed(2);
+    if (geometryKey === bakedMapGeometry) return;
+
     const mapWidth = Math.round(clamp(rect.width * 1.2, 256, 512));
     const mapHeight = Math.round(clamp(mapWidth * rect.height / rect.width, 64, 160));
     const canvas = document.createElement("canvas");
@@ -136,6 +140,7 @@
     const dataUrl = canvas.toDataURL("image/png");
     filterImage.setAttribute("href", dataUrl);
     filterImage.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", dataUrl);
+    bakedMapGeometry = geometryKey;
   };
 
   const refractionAvailable = hasChromiumBackdropRefraction();
@@ -313,6 +318,16 @@
     measure(true);
     bakeRefractionMap();
   }, { passive: true });
+
+  window.addEventListener("pageswap", event => {
+    if (!event.viewTransition) return;
+    hoverTab = null;
+    focusTab = null;
+    measure(true);
+    if (pointerFrame) cancelAnimationFrame(pointerFrame);
+    pointerFrame = 0;
+    pointerEvent = null;
+  });
 
   window.addEventListener("pageshow", () => {
     measure(true);
