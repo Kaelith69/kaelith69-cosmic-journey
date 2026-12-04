@@ -12,10 +12,6 @@
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-  const smoothstep = (a, b, v) => {
-    const t = clamp((v - a) / (b - a), 0, 1);
-    return t * t * (3 - 2 * t);
-  };
 
   const svgNS = "http://www.w3.org/2000/svg";
   const filterId = "cj-nav-goo-filter";
@@ -23,7 +19,7 @@
   defsSvg.setAttribute("aria-hidden", "true");
   defsSvg.setAttribute("focusable", "false");
   defsSvg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
-  defsSvg.innerHTML = '<defs><filter id="' + filterId + '" x="-35%" y="-80%" width="170%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4.2" result="goo-blur"/><feColorMatrix in="goo-blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -8.2" result="goo-threshold"/><feComposite in="SourceGraphic" in2="goo-threshold" operator="atop"/></filter></defs>';
+  defsSvg.innerHTML = '<defs><filter id="' + filterId + '" x="-35%" y="-80%" width="170%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4.2" result="goo-blur"/><feColorMatrix in="goo-blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -8.2"/></filter></defs>';
   document.body.appendChild(defsSvg);
 
   pill.replaceChildren();
@@ -66,9 +62,9 @@
   };
 
   const place = (node, state) => {
-    node.style.width = state.width.toFixed(2) + "px";
-    node.style.height = state.height.toFixed(2) + "px";
-    node.style.transform = "translate3d(" + state.x.toFixed(2) + "px," + state.y.toFixed(2) + "px,0)";
+    const scaleX = Math.max(.001, state.width / 100);
+    const scaleY = Math.max(.001, state.height / 100);
+    node.style.transform = "translate3d(" + state.x.toFixed(2) + "px," + state.y.toFixed(2) + "px,0) scale(" + scaleX.toFixed(5) + "," + scaleY.toFixed(5) + ")";
   };
 
   const snap = next => {
