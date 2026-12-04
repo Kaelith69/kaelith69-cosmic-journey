@@ -11,6 +11,10 @@ const html = await readFile(resolve(root, "work.html"), "utf8");
 
 assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
 assert.match(html, /<g id="train"><\/g>/, "Train drawing target exists");
+assert.match(html, /<g id="train-motion">[\\s\\S]*?<path id="headlight-beam"/, "Headlight, train and effects share a moving parent");
+assert.match(html, /const trainBounds = \$\('train'\)\.getBBox\(\)/, "Full train bounds are measured for offscreen loop boundaries");
+assert.match(html, /const trainPhase=\(\(trainLoop\.startOffset\+G\)%trainLoop\.cycleDistance/, "Train loop phase is driven by accumulated travel distance");
+assert.match(html, /trainPhase<=trainLoop\.travelDistance[\\s\\S]*?trainLoop\.exitOffset/, "Train remains offscreen after the rear clears before it respawns");
 assert.match(html, /const UNIFIED_CONSIST = \[\s*\{/, "Uploaded multi livery coach configuration is installed");
 assert.equal((html.match(/train: '/g) || []).length, 36, "All 36 uploaded coach configurations are retained");
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
@@ -52,6 +56,9 @@ try {
       train:{vehicles:train.querySelectorAll(":scope > .v").length,coachBodies:train.querySelectorAll(":scope > .v > .bd").length,wheels:train.querySelectorAll(".w").length,bbox:{x:box.x,y:box.y,width:box.width,height:box.height}},
       section:{top:section.getBoundingClientRect().top,bottom:section.getBoundingClientRect().bottom,height:section.getBoundingClientRect().height},
       initialWheelTransform:train.querySelector(".w")?.getAttribute("transform"),
+      initialMotionTransform:document.getElementById("train-motion")?.getAttribute("transform"),
+      headlightSharesMotionParent:document.getElementById("headlight-beam")?.parentElement?.id==="train-motion",
+      sparksShareMotionParent:document.getElementById("sk")?.parentElement?.id==="train-motion",
       initialPatternTransform:document.getElementById("hills")?.getAttribute("patternTransform"),
       mastTransforms
     };
@@ -69,6 +76,9 @@ try {
   assert.ok(initial.mastTransforms.every(value=>value&&value.startsWith("translate(")),"Overhead masts are positioned before the first animation frame");
   assert.ok(initial.section.height>=120,"Train section occupies visible layout space");
   assert.equal(initial.initialWheelTransform,null,"Train waits until its scene enters the active viewport");
+  assert.equal(initial.initialMotionTransform,null,"Train motion waits until the scene enters the active viewport");
+  assert.equal(initial.headlightSharesMotionParent,true,"Headlight remains attached to the moving locomotive");
+  assert.equal(initial.sparksShareMotionParent,true,"Pantograph sparks remain attached to the moving locomotive");
 
   await page.evaluate(()=>{
     document.documentElement.style.scrollBehavior="auto";
@@ -81,6 +91,7 @@ try {
     return {
       scrollY:window.scrollY,
       wheelTransform:wheel?.getAttribute("transform"),
+      trainMotionTransform:document.getElementById("train-motion")?.getAttribute("transform"),
       hillsTransform:document.getElementById("hills")?.getAttribute("patternTransform"),
       ltsTransform:document.getElementById("lts")?.getAttribute("patternTransform"),
       trainRect:(()=>{const r=document.getElementById("s").getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}})(),
@@ -93,6 +104,8 @@ try {
   assert.ok(after.trainRect.width>8000&&after.trainRect.height>100,"Train SVG remains geometrically present after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.trainRect.top<900&&after.trainRect.bottom>0,"Train remains vertically visible after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.wheelTransform&&after.wheelTransform!==initial.initialWheelTransform,"Train wheel animation starts after downward scroll: "+JSON.stringify(after));
+  const trainOffset=Number(after.trainMotionTransform?.match(/translate\\(([-\\d.]+)/)?.[1]);
+  assert.ok(Number.isFinite(trainOffset)&&trainOffset < -1,"The entire train translates forward, not just its wheels and scenery: "+JSON.stringify(after));
   assert.ok(after.hillsTransform&&after.hillsTransform!==initial.initialPatternTransform,"Railway scenery begins moving after downward scroll: "+JSON.stringify(after));
   const wheelDegrees=Number(after.wheelTransform.split("rotate(")[1].replace(")",""));
   const sceneryOffset=Number(after.hillsTransform.slice(10,-1));
@@ -105,7 +118,7 @@ try {
   await page.waitForTimeout(300);
   const mobile=await page.evaluate(()=>{
     const r=document.getElementById("s").getBoundingClientRect(),b=document.getElementById("train").getBBox(),scroll=document.querySelector(".train-showcase .scroll");
-    return {svgWidth:r.width,svgHeight:r.height,vehicles:document.querySelectorAll("#train > .v").length,trainWidth:b.width,trainHeight:b.height,scrollWidth:scroll.scrollWidth,clientWidth:scroll.clientWidth};
+    return {svgWidth:r.width,svgHeight:r.height,vehicles:document.querySelectorAll("#train > .v").length,trainWidth:b.width,trainHeight:b.height,scrollWidth:scroll.scrollWidth,clientWidth:scroll.clientWidth,trainMotion:document.getElementById("train-motion")?.getAttribute("transform")};
   });
   assert.ok(mobile.svgWidth>=8800&&mobile.svgHeight>0,"Mobile SVG retains the uploaded horizontal canvas");
   assert.ok(mobile.scrollWidth>mobile.clientWidth,"Mobile users can horizontally inspect the full train");
