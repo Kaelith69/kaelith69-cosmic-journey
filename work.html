@@ -1614,10 +1614,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   trainRig.appendChild(wheelOverlay);
 
   let motionAnimation = null;
-  let motionDurationMs = 1;
   let trainTravelDistance = 1;
-  let repoSvgScale = 1;
-  let rigWidth = 920;
   let rigScale = 1;
   let resizeFrameId = null;
 
@@ -1727,24 +1724,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     cumulativeCoachWidth += scaledBodyWidth;
     const xOffset = targetBodyLeft - bodyX * scaleX;
 
-    let boundsLeft = targetBodyLeft - COACH_EDGE_BLEED;
-    let boundsRight = targetBodyLeft + scaledBodyWidth + COACH_EDGE_BLEED;
-    try {
-      const box = element.getBBox();
-      if (box.width > 0) {
-        boundsLeft = box.x * scaleX + xOffset;
-        boundsRight = (box.x + box.width) * scaleX + xOffset;
-      }
-    } catch (_) {}
-
     return {
       element,
       bodyX,
       bodyWidth,
       scaleX,
       xOffset,
-      boundsLeft,
-      boundsRight,
       label: element.querySelector('.repo-coach-label'),
       wheels: [...element.querySelectorAll('.wheel-rot')].map(sourceEl => {
         const radius = Number(sourceEl.dataset.r);
@@ -1819,27 +1804,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     wheel.wrapper.style.visibility = 'hidden';
   }
 
-  if ('IntersectionObserver' in window) {
-    const passengerWheelObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        const wheel = wheelByWrapper.get(entry.target);
-        if (!wheel) continue;
-        if (entry.isIntersecting) startPassengerWheel(wheel);
-        else stopPassengerWheel(wheel);
-      }
-    }, { root: corridor, rootMargin: '0px 180px', threshold: 0 });
-    for (const wheel of wheelByWrapper.values()) passengerWheelObserver.observe(wheel.wrapper);
-  } else {
-    for (const wheel of wheelByWrapper.values()) startPassengerWheel(wheel);
-  }
-
   function syncRunwayLength() {
-    rigWidth = trainRig.offsetWidth || 920;
+    const rigWidth = trainRig.offsetWidth || SVG_W;
     rigScale = rigWidth / SVG_W;
-    repoSvgScale = rigScale;
 
     const repoSvgHeight = rigWidth * 430 / SVG_W;
-    const repoWagonsWidth = repoViewBoxWidth * repoSvgScale;
+    const repoWagonsWidth = repoViewBoxWidth * rigScale;
     trainTravelDistance = window.innerWidth + repoWagonsWidth;
 
     wagonLayer.style.width = repoWagonsWidth + 'px';
@@ -1856,7 +1826,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   function configureMotionAnimation(elapsedMotionTimeMs) {
     if (motionAnimation) motionAnimation.cancel();
 
-    motionDurationMs = Math.max(
+    const motionDurationMs = Math.max(
       1,
       (trainTravelDistance / Math.max(1, AUTO_CRUISE_SPEED * rigScale)) * 1000
     );
@@ -1898,6 +1868,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   for (const wheel of driveWheels) {
     wheel.animation = createWheelRotationAnimation(wheel.element, wheel.radius);
+  }
+
+  if ('IntersectionObserver' in window) {
+    const passengerWheelObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const wheel = wheelByWrapper.get(entry.target);
+        if (!wheel) continue;
+        if (entry.isIntersecting) startPassengerWheel(wheel);
+        else stopPassengerWheel(wheel);
+      }
+    }, { root: corridor, rootMargin: '0px 180px', threshold: 0 });
+    for (const wheel of wheelByWrapper.values()) passengerWheelObserver.observe(wheel.wrapper);
+  } else {
+    for (const wheel of wheelByWrapper.values()) startPassengerWheel(wheel);
   }
 
   window.addEventListener('resize', () => {
