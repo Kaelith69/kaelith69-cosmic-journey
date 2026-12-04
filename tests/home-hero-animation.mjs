@@ -131,10 +131,12 @@ try {
   });
   await skipPage.goto(baseUrl + "/index.html?internal-navigation=1", { waitUntil: "domcontentloaded", timeout: 45000 });
   await skipPage.waitForFunction(() => window.__pageRevealedCount === 1, { timeout: 10000 });
-  await skipPage.waitForFunction(() => {
+  const skipInitialTransform = await skipPage.evaluate(() => document.querySelector(".hero h1 .fall-object")?.style.transform);
+  await skipPage.waitForFunction(startTransform => {
     const first = document.querySelector(".hero h1 .fall-object");
-    return first && first.style.transform !== "" && !document.documentElement.classList.contains("cj-loading-visible");
-  }, { timeout: 5000 });
+    return first && first.style.transform && first.style.transform !== startTransform &&
+      !document.documentElement.classList.contains("cj-loading-visible");
+  }, skipInitialTransform, { timeout: 5000 });
   const skippedLoader = await skipPage.evaluate(() => ({
     revealCount: window.__pageRevealedCount,
     loaderVisible: document.documentElement.classList.contains("cj-loading-visible"),
