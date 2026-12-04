@@ -1614,8 +1614,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   let motionAnimation = null;
   let trainTravelDistance = 1;
+  let trainStartOffset = 0;
   let rigScale = 1;
   let resizeFrameId = null;
+  let trainHasStarted = false;
 
   function createWheelSpinLayer(outerEl, className, localRadius) {
     const spinEl = document.createElementNS(SVG_NS, 'svg');
@@ -1809,12 +1811,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     const repoSvgHeight = rigWidth * 430 / SVG_W;
     const repoWagonsWidth = repoViewBoxWidth * rigScale;
-    trainTravelDistance = window.innerWidth + repoWagonsWidth;
+    const corridorWidth = corridor.clientWidth || window.innerWidth;
+
+    // Coaches extend to the left of the locomotive. Keep the complete train
+    // outside the stage until the showcase enters the viewport.
+    trainStartOffset = -(repoWagonsWidth + rigWidth);
+    trainTravelDistance = corridorWidth - trainStartOffset;
 
     wagonLayer.style.width = repoWagonsWidth + 'px';
     wagonLayer.style.height = repoSvgHeight + 'px';
     repoWagons.style.width = '100%';
     repoWagons.style.height = '100%';
+
+    if (!trainHasStarted) {
+      motionLayer.style.transform = 'translate3d(' + trainStartOffset + 'px, 0, 0)';
+    }
 
     if (railwayTrack) railwayTrack.style.setProperty('--rail-scale', String(rigScale));
     updateWheelOverlayGeometry();
@@ -1830,8 +1841,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     motionAnimation = motionLayer.animate(
       [
-        { transform: 'translate3d(0px, 0, 0)' },
-        { transform: 'translate3d(' + trainTravelDistance + 'px, 0, 0)' }
+        { transform: 'translate3d(' + trainStartOffset + 'px, 0, 0)' },
+        { transform: 'translate3d(' + (corridor.clientWidth || window.innerWidth) + 'px, 0, 0)' }
       ],
       {
         duration: motionDurationMs,
@@ -1847,10 +1858,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     if (timelineTime !== null) motionAnimation.startTime = timelineTime - elapsed;
 
     for (const wheel of driveWheels) {
-      if (wheel.animation) {
-        wheel.animation.cancel();
-        wheel.animation = createWheelRotationAnimation(wheel.element, wheel.radius);
-      }
+      if (wheel.animation) wheel.animation.cancel();
+      wheel.animation = createWheelRotationAnimation(wheel.element, wheel.radius);
     }
     for (const wheel of wheelByWrapper.values()) {
       if (wheel.animation) {
@@ -1860,11 +1869,35 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     }
   }
 
-  syncTrainGeometry();
-  configureMotionAnimation(0);
+  function startTrainMotion() {
+    if (trainHasStarted) return;
+    trainHasStarted = true;
+    configureMotionAnimation(0);
+  }
 
-  for (const wheel of driveWheels) {
-    wheel.animation = createWheelRotationAnimation(wheel.element, wheel.radius);
+  syncTrainGeometry();
+
+  // Scroll only triggers the entrance. Train speed remains independent of scroll.
+  if ('IntersectionObserver' in window) {
+    const trainEntranceObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        startTrainMotion();
+        trainEntranceObserver.disconnect();
+      }
+    }, { threshold: 0 });
+    trainEntranceObserver.observe(corridor);
+  } else {
+    const checkTrainEntrance = () => {
+      const rect = corridor.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        startTrainMotion();
+        window.removeEventListener('scroll', checkTrainEntrance);
+        window.removeEventListener('resize', checkTrainEntrance);
+      }
+    };
+    window.addEventListener('scroll', checkTrainEntrance, { passive: true });
+    window.addEventListener('resize', checkTrainEntrance, { passive: true });
+    checkTrainEntrance();
   }
 
   if ('IntersectionObserver' in window) {
