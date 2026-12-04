@@ -266,15 +266,15 @@
   transition-duration: 760ms;
 }
 .contact-motion-ready .contact.is-visible .contact-copy { transition-delay: 390ms; }
-.contact-motion-ready .contact.is-visible .contact-links a:first-child { transition-delay: 520ms; }
-.contact-motion-ready .contact.is-visible .contact-links a:last-child { transition-delay: 640ms; }
+.contact-motion-ready .contact.is-visible .contact-link:first-child { transition-delay: 520ms; }
+.contact-motion-ready .contact.is-visible .contact-link:last-child { transition-delay: 640ms; }
 .contact-motion-ready .contact.is-visible h1 span::after {
   animation: contact-heading-sweep 900ms 480ms ease-out both;
 }
 .contact-motion-ready .contact.is-visible .contact-glow {
   animation: contact-glow-breathe 8s ease-in-out infinite alternate, contact-entry-pulse 900ms 150ms ease-out both;
 }
-.contact-motion-ready .contact.is-visible .contact::after {
+.contact-motion-ready .contact.is-visible::after {
   animation: contact-ring-turn 72s linear infinite, contact-ring-pulse 900ms 100ms ease-out both;
 }
 @keyframes contact-orbit {
@@ -324,7 +324,10 @@
   .contact-link { width: 100%; min-width: 0; }
   .footer { align-items: flex-start; flex-direction: column; }
 }
+ .footer { opacity: 0; transform: translateY(8px); transition: opacity 500ms ease, transform 600ms cubic-bezier(.2,.75,.25,1); }
+.footer.is-visible { opacity: 1; transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) {
+  .footer, .footer.is-visible { opacity: 1; transform: none; transition: none; }
   .contact::before, .contact::after, .contact-glow { animation: none !important; }
   .contact-motion-ready .contact [data-contact-reveal],
   .contact-motion-ready .contact.is-visible [data-contact-reveal] {
