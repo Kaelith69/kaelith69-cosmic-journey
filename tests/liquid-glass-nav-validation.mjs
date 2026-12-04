@@ -120,6 +120,7 @@ try {
       assert.equal(filterState.filterPresent, true, route + " installs the SVG refraction filter");
       assert.equal(filterState.scale, "18", route + " applies edge focused displacement");
       assert.equal(filterState.mapData, true, route + " bakes the capsule displacement map");
+      assert.match(state.backdropFilter, /url\\(/, route + " applies the SVG filter to the live backdrop");
     }
 
     routeAudit.push({ route, ...state });
@@ -164,15 +165,22 @@ try {
   });
   const reducedPage = await reducedContext.newPage();
   await reducedPage.goto(baseUrl + "/about.html", { waitUntil: "domcontentloaded" });
+  await reducedPage.waitForFunction(() => {
+    const nav = document.querySelector(".nav");
+    return nav && nav.querySelector(".nav__pill[data-ready]");
+  });
   const contactTab = reducedPage.locator('nav.nav a[href="contact.html"]');
-  const contactBox = await contactTab.boundingBox();
-  await reducedPage.mouse.move(contactBox.x + contactBox.width / 2, contactBox.y + contactBox.height / 2);
-  const reducedError = await reducedPage.evaluate(() => {
+  await contactTab.focus();
+  const reducedState = await reducedPage.evaluate(() => {
     const pill = document.querySelector(".nav__pill").getBoundingClientRect();
     const tab = document.querySelector('nav.nav a[href="contact.html"]').getBoundingClientRect();
-    return Math.abs((pill.left + pill.width / 2) - (tab.left + tab.width / 2));
+    return {
+      reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      centerError: Math.abs((pill.left + pill.width / 2) - (tab.left + tab.width / 2))
+    };
   });
-  assert.ok(reducedError < 2, "Reduced motion places the active lens without a spring animation");
+  assert.equal(reducedState.reducedMotion, true, "The reduced motion browser context is active");
+  assert.ok(reducedState.centerError < 2, "Reduced motion places the focused active lens without a spring animation");
 
   assert.deepEqual(pageErrors, [], "Liquid Glass navigation has no uncaught JavaScript errors");
   console.log(JSON.stringify({
@@ -181,7 +189,7 @@ try {
     routeAudit,
     pointerState,
     mobile,
-    reducedError,
+    reducedState,
     pageErrors
   }, null, 2));
 
