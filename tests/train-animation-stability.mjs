@@ -18,8 +18,12 @@ assert.match(html, /phase <= trainLoop\.travelDistance[\s\S]*?trainLoop\.exitOff
 assert.match(html, /function measureTrainLoop\(preservePosition = false\)/, "Viewport changes preserve the current train position");
 assert.match(html, /const sparkPool=Array\.from\(\{length:MAX_SPARKS\}/, "Spark particles are allocated once and reused");
 assert.doesNotMatch(html, /sparks=sparks\.filter|sparks\.push|s\.c\.remove\(\)/, "Spark updates do not allocate arrays or mutate the SVG DOM every frame");
-assert.match(html, /for\(let i=0;i<ws\.length;i\+\+\)/, "Wheel updates use allocation free indexed iteration");
-assert.match(html, /for\(let i=0;i<vs\.length;i\+\+\)/, "Coach suspension updates use allocation free indexed iteration");
+assert.match(html, /for\(let i=firstVisibleWheel;i<ws\.length&&ws\[i\]\.trainX<=localVisibleRight\+WHEEL_CULL_MARGIN;i\+\+\)/, "Wheel updates are culled to the visible spatial range");
+assert.match(html, /for\(let i=firstVisibleVehicle;i<vs\.length&&vs\[i\]\.x<=localVisibleRight;i\+\+\)/, "Coach suspension updates are culled to the visible spatial range");
+assert.match(html, /function lowerBound\(items, target, key\)/, "Sorted train elements use logarithmic range lookup");
+assert.match(html, /ws\[i\]\.trainX<=localVisibleRight\+WHEEL_CULL_MARGIN/, "Offscreen wheel transforms are skipped");
+assert.match(html, /trainMarkup\.join\(''\)/, "Train markup is joined once rather than repeatedly concatenated");
+assert.match(html, /roundedRectPath\(/, "Repeated coach windows are grouped into compound paths");
 assert.match(html, /const UNIFIED_CONSIST = \[\s*\{/, "Uploaded multi livery coach configuration is installed");
 assert.equal((html.match(/train: '/g) || []).length, 36, "All 36 uploaded coach configurations are retained");
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
@@ -56,12 +60,15 @@ const pageErrors=[];
 const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
 page.on("pageerror",e=>pageErrors.push(String(e)));
 await page.addInitScript(()=>{
-  let enabled=false,last=null,writes=0;
+  let enabled=false,last=null,writes=0,wheelWrites=0,coachWrites=0,otherWrites=0;
   const intervals=[],longTasks=[];
   const nativeSetAttribute=Element.prototype.setAttribute;
   Element.prototype.setAttribute=function(name,value){
     if(enabled){
       writes++;
+      if(name==="transform"&&this.classList?.contains("w"))wheelWrites++;
+      else if(name==="transform"&&this.classList?.contains("bd"))coachWrites++;
+      else otherWrites++;
       if(this.id==="train-motion"&&name==="transform"){
         const timestamp=performance.now();
         if(last!==null)intervals.push(timestamp-last);
@@ -75,11 +82,11 @@ await page.addInitScript(()=>{
       .observe({type:"longtask",buffered:true});
   }catch{}
   window.__frameDiagnostics={
-    begin(){enabled=true;last=null;writes=0;intervals.length=0;longTasks.length=0;},
+    begin(){enabled=true;last=null;writes=0;wheelWrites=0;coachWrites=0;otherWrites=0;intervals.length=0;longTasks.length=0;},
     read(){
       const sorted=[...intervals].sort((a,b)=>a-b);
       const percentile=p=>sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))]:0;
-      return {frames:intervals.length,meanMs:intervals.length?intervals.reduce((a,b)=>a+b,0)/intervals.length:0,p50Ms:percentile(.5),p95Ms:percentile(.95),maxMs:sorted.at(-1)||0,over16_7ms:intervals.filter(x=>x>16.7).length,over20ms:intervals.filter(x=>x>20).length,over33ms:intervals.filter(x=>x>33).length,attributeWrites:writes,writesPerFrame:intervals.length?writes/intervals.length:0,longTasksMs:longTasks};
+      return {frames:intervals.length,meanMs:intervals.length?intervals.reduce((a,b)=>a+b,0)/intervals.length:0,p50Ms:percentile(.5),p95Ms:percentile(.95),maxMs:sorted.at(-1)||0,over16_7ms:intervals.filter(x=>x>16.7).length,over20ms:intervals.filter(x=>x>20).length,over33ms:intervals.filter(x=>x>33).length,attributeWrites:writes,writesPerFrame:intervals.length?writes/intervals.length:0,wheelWrites,wheelWritesPerFrame:intervals.length?wheelWrites/intervals.length:0,coachWrites,coachWritesPerFrame:intervals.length?coachWrites/intervals.length:0,otherWrites,otherWritesPerFrame:intervals.length?otherWrites/intervals.length:0,longTasksMs:longTasks};
     }
   };
 });
@@ -88,7 +95,9 @@ try {
   await page.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
   const initial=await page.evaluate(()=>{
     const svg=document.getElementById("s"),train=document.getElementById("train"),section=document.getElementById("work");
-    const rect=svg.getBoundingClientRect(),box=train.getBBox(),mastTransforms=[...document.querySelectorAll("#masts > g")].map(g=>g.getAttribute("transform"));
+    const rect=svg.getBoundingClientRect(),box=train.getBBox(),mastElements=[...document.querySelectorAll("#masts > use")];
+    const mastPositions=mastElements.map(mast=>Number(mast.getAttribute("x")));
+    const starPath=document.querySelector("#stars path")?.getAttribute("d")||"";
     return {
       svg:{width:rect.width,height:rect.height,display:getComputedStyle(svg).display,visibility:getComputedStyle(svg).visibility,opacity:getComputedStyle(svg).opacity},
       train:{vehicles:train.querySelectorAll(":scope > .v").length,coachBodies:train.querySelectorAll(":scope > .v > .bd").length,wheels:train.querySelectorAll(".w").length,bbox:{x:box.x,y:box.y,width:box.width,height:box.height}},
@@ -98,9 +107,17 @@ try {
       headlightSharesMotionParent:document.getElementById("headlight-beam")?.parentElement?.id==="train-motion",
       sparksShareMotionParent:document.getElementById("sk")?.parentElement?.id==="train-motion",
       initialPatternTransform:document.getElementById("hills")?.getAttribute("patternTransform"),
-      mastTransforms,
+      mastPositions,
+      mastInstancesUseSharedSymbol:mastElements.every(mast=>mast.getAttribute("href")==="#ohe-mast-symbol"),
+      sharedMastGeometryNodes:document.getElementById("ohe-mast-symbol")?.querySelectorAll("*").length,
+      starSubpaths:(starPath.match(/M/g)||[]).length,
       mastLayerTransform:document.getElementById("masts")?.getAttribute("transform"),
-      sparkPoolSize:document.getElementById("sk")?.childElementCount
+      sparkPoolSize:document.getElementById("sk")?.childElementCount,
+      domNodes:document.getElementsByTagName("*").length,
+      svgNodes:document.getElementById("s")?.querySelectorAll("*").length,
+      trainNodes:train.querySelectorAll("*").length,
+      mastNodes:document.getElementById("masts")?.querySelectorAll("*").length,
+      starNodes:document.getElementById("stars")?.childElementCount
     };
   });
   assert.ok(initial.svg.width>=8800&&initial.svg.height>0,"Train SVG keeps its wide horizontally scrollable canvas: "+JSON.stringify(initial));
@@ -111,9 +128,16 @@ try {
   assert.equal(initial.train.wheels,150,"All locomotive and coach wheel groups exist");
   assert.ok(initial.train.bbox.width>16000&&initial.train.bbox.height>80,"Full 36 coach train has a substantial nonempty SVG bounding box");
   assert.ok(initial.train.bbox.x>=-190&&initial.train.bbox.x+initial.train.bbox.width<=16910,"The complete train fits within its uploaded SVG viewBox");
-  assert.equal(initial.mastTransforms.length,22,"All overhead mast groups are generated");
-  assert.equal(new Set(initial.mastTransforms).size,22,"Overhead mast groups have distinct initial positions");
-  assert.ok(initial.mastTransforms.every(value=>value&&value.startsWith("translate(")),"All overhead mast groups have fixed local positions");
+  assert.equal(initial.mastPositions.length,22,"All 22 overhead masts use shared symbol instances");
+  assert.equal(new Set(initial.mastPositions).size,22,"Overhead mast instances have distinct positions");
+  assert.ok(initial.mastPositions.every(Number.isFinite),"All overhead mast instance coordinates are valid");
+  assert.equal(initial.mastInstancesUseSharedSymbol,true,"All mast instances reference the same SVG definition");
+  assert.ok(initial.sharedMastGeometryNodes>0&&initial.sharedMastGeometryNodes<30,"OHE path geometry is defined once rather than repeated 22 times");
+  assert.equal(initial.mastNodes,22,"Shared mast instances use only 22 live scene nodes");
+  assert.equal(initial.starNodes,1,"The 650 stars share one compound SVG path");
+  assert.equal(initial.starSubpaths,650,"The compound path preserves all 650 star positions");
+  assert.equal(initial.domNodes<4000,true,"The consolidated scene stays below 4,000 DOM nodes: "+initial.domNodes);
+  assert.equal(initial.trainNodes<3100,true,"Compound coach artwork reduces train DOM nodes below 3,100: "+initial.trainNodes);
   assert.equal(initial.mastLayerTransform,"translate(-80.0 0)","All overhead masts share one initial parent offset");
   assert.equal(initial.sparkPoolSize,12,"Twelve reusable spark elements are allocated once at initialization");
   assert.ok(initial.section.height>=120,"Train section occupies visible layout space");
@@ -133,7 +157,9 @@ try {
   const frameDiagnostics=await page.evaluate(()=>window.__frameDiagnostics.read());
   assert.ok(frameDiagnostics.frames>=70,"Frame probe captured the moving train: "+JSON.stringify(frameDiagnostics));
   assert.ok(frameDiagnostics.meanMs>0&&frameDiagnostics.maxMs>0,"Frame cadence measurements are valid");
-  assert.ok(frameDiagnostics.writesPerFrame<225,"SVG attribute writes per frame dropped from the measured 235 write baseline: "+JSON.stringify(frameDiagnostics));
+  assert.ok(frameDiagnostics.writesPerFrame<120,"Viewport culling cuts total SVG attribute writes per frame: "+JSON.stringify(frameDiagnostics));
+  assert.ok(frameDiagnostics.wheelWritesPerFrame<60,"Offscreen wheels are not transformed every frame: "+JSON.stringify(frameDiagnostics));
+  assert.ok(frameDiagnostics.coachWritesPerFrame<12,"Offscreen coach bodies are not transformed every frame: "+JSON.stringify(frameDiagnostics));
   const after=await page.evaluate(()=>{
     const train=document.getElementById("train"),wheel=train.querySelector(".w");
     return {
@@ -270,6 +296,19 @@ assert.ok(reenteredLoop.trainLeft>reenteredLoop.visibleLeft&&reenteredLoop.train
 await loopPage.evaluate(time=>window.__advanceTrainClock(time),loopTiming.reentryMs+1000);
 const loopContinues=await loopPage.evaluate(()=>Number(document.getElementById("train-motion").getAttribute("transform").match(/translate\(([-\d.]+)/)[1]));
 assert.ok(loopContinues<reenteredLoop.offset,"The restarted train continues moving forward rather than staying frozen: "+JSON.stringify({reenteredLoop,loopContinues}));
+/* Advance in small steps through the complete consist. Every offscreen coach
+   and wheel must receive its current transform when its position enters view. */
+const lastCoachMotion=await loopPage.evaluate(async start=>{
+  for(let time=start;time<=start+26000;time+=250)window.__advanceTrainClock(time);
+  const lastCoach=document.querySelector("#train > .v:last-child");
+  return {
+    bodyTransform:lastCoach.querySelector(".bd")?.getAttribute("transform"),
+    wheelTransforms:[...lastCoach.querySelectorAll(".w")].map(wheel=>wheel.getAttribute("transform"))
+  };
+},loopTiming.reentryMs+1000);
+assert.ok(lastCoachMotion.bodyTransform,"The final coach receives suspension updates when it reaches the viewport");
+assert.equal(lastCoachMotion.wheelTransforms.length,4,"Final coach retains all four wheel groups");
+assert.ok(lastCoachMotion.wheelTransforms.every(Boolean),"Final coach wheel transforms are populated when it passes the viewport");
 assert.deepEqual(loopErrors,[],"Loop cycle has no uncaught browser JavaScript errors");
 await loopPage.close();
 
