@@ -83,6 +83,11 @@ try {
   assert.ok(after.trainRect.top<900&&after.trainRect.bottom>0&&after.trainRect.left>=0&&after.trainRect.right<=1440,"The complete train fits inside the desktop viewport after scrolling: "+JSON.stringify(after.trainRect));
   assert.ok(after.wheelTransform&&after.wheelTransform!==initial.initialWheelTransform,"Train wheel animation starts after downward scroll: "+JSON.stringify(after));
   assert.ok(after.hillsTransform&&after.hillsTransform!==initial.initialPatternTransform,"Railway scenery begins moving after downward scroll: "+JSON.stringify(after));
+  const wheelDegrees=Number(after.wheelTransform.split("rotate(")[1].replace(")",""));
+  const sceneryOffset=Number(after.hillsTransform.slice(10,-1));
+  assert.ok(Math.abs(wheelDegrees)>90,"Train gains visible wheel rotation immediately after scroll: "+JSON.stringify({wheelDegrees,after}));
+  assert.ok(sceneryOffset>0.5,"Scenery displacement is visibly nonzero during initial acceleration: "+JSON.stringify({sceneryOffset,after}));
+  assert.match(html,/const speedKmh=TOP_SPEED_KMH\\*progress;/,"Train uses a constant linear acceleration ramp");
   assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
   await page.screenshot({path:resolve(artifacts,"train-visible-desktop.png"),fullPage:false});
   await page.setViewportSize({width:390,height:844});
