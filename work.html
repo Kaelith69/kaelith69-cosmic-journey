@@ -88,15 +88,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 
-/* Scroll linked work intro: keep the title prominent on entry, then fold the
-   hero upward as the repository grid approaches. The effect is disabled for
-   reduced motion and never changes the repository section itself. */
+/* Scroll linked Work title: fade the heading as the intro scrolls away.
+   Keep the section's natural height so the repository grid follows normal flow. */
 @media (prefers-reduced-motion: no-preference) {
-  .intro.work-intro-scroll {
-    min-height: 0;
-    height: var(--work-intro-height, max(90svh, 620px));
-    transition: none;
-  }
   .intro.work-intro-scroll h1 {
     opacity: var(--work-intro-opacity, 1);
     transform: translate3d(0, var(--work-intro-shift, 0px), 0);
@@ -104,7 +98,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     will-change: opacity, transform;
   }
 }
-
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
@@ -1142,34 +1135,27 @@ function frame(ts){
 <script src="assets/js/nav-indicator.js?v=20261204-liquid-glass"></script>
 
 <script>
-/* Collapse the Work hero in sync with scroll so the projects rise naturally
-   into view instead of leaving an oversized empty intro behind. */
+<script>
+/* Fade the Work title during the intro's natural scroll out. The intro keeps
+   its measured layout height, allowing the repositories to move up normally. */
 (() => {
   const intro = document.querySelector('#work-intro');
   if (!intro || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  let startHeight = 0;
-  let collapseDistance = 0;
   let frame = 0;
-
-  const measure = () => {
-    intro.style.removeProperty('--work-intro-height');
-    startHeight = intro.getBoundingClientRect().height;
-    collapseDistance = Math.max(360, window.innerHeight * 0.72);
-    update();
-  };
+  let fadeDistance = 0;
 
   const update = () => {
     frame = 0;
-    const startY = intro.offsetTop;
-    const progress = Math.min(1, Math.max(0, (window.scrollY - startY) / collapseDistance));
+    const progress = Math.min(1, Math.max(0, window.scrollY / fadeDistance));
     const eased = progress * progress * (3 - 2 * progress);
-    const minHeight = Math.min(startHeight, Math.max(230, window.innerHeight * 0.34));
-    const height = startHeight - (startHeight - minHeight) * eased;
-
-    intro.style.setProperty('--work-intro-height', height.toFixed(2) + 'px');
     intro.style.setProperty('--work-intro-opacity', (1 - eased).toFixed(3));
-    intro.style.setProperty('--work-intro-shift', (-34 * eased).toFixed(2) + 'px');
+    intro.style.setProperty('--work-intro-shift', (-28 * eased).toFixed(2) + 'px');
+  };
+
+  const measure = () => {
+    fadeDistance = Math.max(240, Math.min(intro.offsetHeight * 0.72, window.innerHeight * 0.82));
+    update();
   };
 
   const schedule = () => {
