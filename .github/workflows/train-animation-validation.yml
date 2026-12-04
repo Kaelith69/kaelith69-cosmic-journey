@@ -13,9 +13,12 @@ on:
       - about.html
       - contact.html
       - assets/css/page-transition.css
+      - assets/css/liquid-glass-nav.css
+      - assets/js/nav-indicator.js
       - assets/js/page-transition.js
       - tests/page-transition-validation.mjs
       - tests/home-hero-animation.mjs
+      - tests/liquid-glass-nav-validation.mjs
       - tests/train-animation-stability.mjs
       - .github/workflows/train-animation-validation.yml
 
@@ -53,6 +56,7 @@ jobs:
         run: |
           node tests/train-animation-stability.mjs
           node tests/home-hero-animation.mjs
+          node tests/liquid-glass-nav-validation.mjs
           node tests/page-transition-validation.mjs
 
       - name: Upload browser report and screenshots
