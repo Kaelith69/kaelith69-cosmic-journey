@@ -13,8 +13,9 @@ assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi 
 assert.match(html, /<g id="train"><\/g>/, "Train drawing target exists");
 assert.match(html, /<g id="train-motion">[\s\S]*?<path id="headlight-beam"/, "Headlight, train and effects share a moving parent");
 assert.match(html, /const trainBounds = \$\('train'\)\.getBBox\(\)/, "Full train bounds are measured for offscreen loop boundaries");
-assert.match(html, /const trainPhase=\(\(trainLoop\.startOffset\+G\)%trainLoop\.cycleDistance/, "Train loop phase is driven by accumulated travel distance");
-assert.match(html, /trainPhase<=trainLoop\.travelDistance[\s\S]*?trainLoop\.exitOffset/, "Train remains offscreen after the rear clears before it respawns");
+assert.match(html, /function updateTrainPosition\(\)[\s\S]*?positiveModulo\(trainDistanceOrigin \+ G, trainLoop\.cycleDistance\)/, "Train loop phase is driven by accumulated travel distance");
+assert.match(html, /phase <= trainLoop\.travelDistance[\s\S]*?trainLoop\.exitOffset/, "Train remains offscreen after the rear clears before it respawns");
+assert.match(html, /function measureTrainLoop\(preservePosition = false\)/, "Viewport changes preserve the current train position");
 assert.match(html, /const UNIFIED_CONSIST = \[\s*\{/, "Uploaded multi livery coach configuration is installed");
 assert.equal((html.match(/train: '/g) || []).length, 36, "All 36 uploaded coach configurations are retained");
 assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second acceleration to 250 km/h is retained");
