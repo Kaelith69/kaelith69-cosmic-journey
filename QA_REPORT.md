@@ -24,7 +24,7 @@ Let `W` be the number of wheel groups, `V` the number of vehicles, `Wv` and `Vv`
 
 ## Space complexity
 
-- Persistent scene memory is `O(N + W + V + P + S)), where `N` is the generated DOM and SVG node count.
+- Persistent scene memory is `O(N + W + V + P + S)`, where `N` is the generated DOM and SVG node count.
 - The latest baseline Chromium run measured 3,272 total DOM elements, 3,227 SVG descendants, 2,942 descendants under the train group, 37 vehicles and 150 wheel groups.
 - The 650 stars occupy one path node, the overhead masts occupy 22 instance nodes backed by one 18 node symbol, and the spark system reuses 12 circle nodes.
 - The animation does not create SVG nodes or build new arrays on each frame. It still creates short strings for SVG attribute values.
