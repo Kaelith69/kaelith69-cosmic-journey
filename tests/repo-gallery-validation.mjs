@@ -60,6 +60,14 @@ try {
     };
   });
 
+  await page.evaluate(() => {
+    window.__workScrollDebug = { events: 0, lastY: window.scrollY };
+    window.addEventListener("scroll", () => {
+      window.__workScrollDebug.events += 1;
+      window.__workScrollDebug.lastY = window.scrollY;
+    }, { passive: true });
+  });
+
   const initialIntro = await introState();
   assert.ok(initialIntro.height >= 620, "the complete Work hero is present on entry");
   assert.equal(initialIntro.opacity, 1, "the Selected Work title starts fully visible");
@@ -87,7 +95,8 @@ try {
   await page.evaluate(y => window.scrollTo(0, y), collapseDistance);
   await page.waitForTimeout(160);
   const collapsedIntro = await introState();
-  console.log("Work intro final state", JSON.stringify({ expected: { collapseDistance, endHeight }, actual: collapsedIntro }));
+  const scrollDebug = await page.evaluate(() => window.__workScrollDebug);
+  console.log("Work intro final state", JSON.stringify({ expected: { collapseDistance, endHeight }, actual: collapsedIntro, scrollDebug }));
   assert.ok(collapsedIntro.opacity < 0.01, "the Selected Work title has faded out");
   assert.ok(collapsedIntro.repoTitleTop > collapsedIntro.headerBottom + 4,
     "the repository heading clears the fixed navigation");
