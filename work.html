@@ -333,6 +333,7 @@ function frame(ts){
  sparks=sparks.filter(s=>{s.l-=dt;if(s.l<=0){s.c.remove();return false}s.vy+=260*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.c.setAttribute('cx',s.x.toFixed(1));s.c.setAttribute('cy',s.y.toFixed(1));s.c.style.opacity=Math.min(1,s.l*6);return true});
  requestAnimationFrame(frame);
 }
+if(!reducedMotion)window.addEventListener('scroll',startOnScroll,{passive:true});
 </script>
 </section>
 
