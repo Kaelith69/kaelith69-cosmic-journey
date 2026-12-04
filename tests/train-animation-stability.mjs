@@ -17,7 +17,7 @@ assert.match(html, /const ACCELERATION_SECONDS=72,TOP_SPEED_KMH=250/, "72 second
 assert.match(html, /window\.addEventListener\('scroll',startWhenVisible/, "Viewport based startup listener is registered");
 assert.match(html, /window\.addEventListener\('pageshow',startWhenVisible/, "Restored page positions are checked");
 assert.doesNotMatch(html, /prefers-reduced-motion|reducedMotion|motionPreference/, "Train animation has no motion preference branches or preference detection");
-assert.match(html, /const initialMastBase=/, "Overhead masts are positioned before the first animation frame");
+assert.match(html, /const initialMastBase\s*=/, "Overhead masts are positioned before the first animation frame");
 assert.doesNotMatch(html, /id="repo-wagons"|id="locomotive-svg"/, "Obsolete 85 repository coach implementation is not mixed into the reference train");
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 for (const script of inlineScripts) new Function(script);
