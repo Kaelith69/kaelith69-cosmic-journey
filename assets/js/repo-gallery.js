@@ -170,8 +170,8 @@
   /* The displacement map models a rounded, convex lens. The centre remains
      nearly unchanged; displacement rises sharply at the curved perimeter. */
   function createDisplacementMap(ratio) {
-    const width = 512;
-    const height = clamp(Math.round(width / ratio), 160, 512);
+    const width = 320;
+    const height = clamp(Math.round(width / ratio), 120, 320);
     const canvas = document.createElement('canvas');
     const specularCanvas = document.createElement('canvas');
     canvas.width = specularCanvas.width = width;
@@ -184,8 +184,8 @@
     const specularImage = specularContext.createImageData(width, height);
     const halfWidth = width / 2;
     const halfHeight = height / 2;
-    const radius = 28;
-    const bevel = 22;
+    const radius = 18;
+    const bevel = 14;
 
     for (let py = 0; py < height; py += 1) {
       const y = py + .5 - halfHeight;
@@ -259,7 +259,7 @@
   const filterCache = new Map();
 
   function filterForRatio(ratio) {
-    const bucket = (Math.round(ratio * 20) / 20).toFixed(2);
+    const bucket = (Math.round(ratio * 5) / 5).toFixed(2);
     if (filterCache.has(bucket)) return filterCache.get(bucket);
     const map = createDisplacementMap(Number(bucket));
     if (!map || !filterDefs) return null;
@@ -441,5 +441,25 @@
     });
   }
 
-  load();
+  /* Keep network, DOM construction and filter rasterisation out of the
+     critical path for the page's other animations. The gallery wakes shortly
+     before it is actually needed, and only once. */
+  let loadStarted = false;
+  const startLoading = () => {
+    if (loadStarted) return;
+    loadStarted = true;
+    load();
+  };
+
+  if ('IntersectionObserver' in window) {
+    const galleryObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        galleryObserver.disconnect();
+        startLoading();
+      }
+    }, { rootMargin: '160px 0px' });
+    galleryObserver.observe(section);
+  } else {
+    startLoading();
+  }
 })();
