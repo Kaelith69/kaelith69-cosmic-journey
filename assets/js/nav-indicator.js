@@ -249,6 +249,11 @@
       hoverTab = tab;
       measure();
     });
+
+    tab.addEventListener("focus", () => {
+      hoverTab = tab;
+      measure();
+    });
   });
 
   nav.addEventListener("focusin", event => {
