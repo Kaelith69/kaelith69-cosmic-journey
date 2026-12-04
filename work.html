@@ -10,9 +10,8 @@
 
 :root{color-scheme:light;--paper:#F1EBDD;--ink:#171717;--blue:#244BFF;--orange:#FF4D00;--lime:#D9F04A;--pink:#E83F78;--gutter:clamp(20px,5.8vw,92px);--display:Impact,"Arial Narrow",sans-serif;--body:Arial,Helvetica,sans-serif;--ease:cubic-bezier(.22,.72,.18,1)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip;overflow-anchor:none}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);overflow-x:clip;overflow-anchor:none}
-main{overflow-anchor:none}
+html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);overflow-x:clip}
 a{color:inherit;text-decoration:none}
 button, input, select{font:inherit}
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
@@ -89,23 +88,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 
 
-/* Scroll controlled Work intro. Height and padding collapse together so
-   the repository section physically moves upward as the title fades. */
+/* One time Work page entrance. The hero holds its full layout first,
+   then contracts to zero so the repository section moves up in normal flow. */
 @media (prefers-reduced-motion: no-preference) {
-  .intro.work-intro-scroll {
+  .intro.work-intro-ready {
     min-height: 0 !important;
-    height: var(--work-intro-height);
-    padding-top: var(--work-intro-padding-top);
-    padding-bottom: var(--work-intro-padding-bottom);
+    transition:
+      height 900ms var(--ease),
+      padding-top 900ms var(--ease),
+      padding-bottom 900ms var(--ease);
   }
 
-  .intro.work-intro-scroll h1 {
-    opacity: var(--work-intro-opacity, 1);
-    transform: translate3d(0, var(--work-intro-shift, 0px), 0);
+  .intro.work-intro-ready h1 {
+    transition:
+      opacity 520ms ease,
+      transform 820ms var(--ease);
     transform-origin: left bottom;
     will-change: opacity, transform;
   }
 
+  .intro.work-intro-collapsed {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .intro.work-intro-collapsed h1 {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0);
+  }
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
@@ -126,7 +138,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </nav>
 </header>
 <main>
-<section class="intro" id="work-intro" aria-label="Work">
+<section class="intro" id="work-intro" aria-label="Work" data-work-intro-state="expanded">
   <h1>SELECTED<span>WORK.</span></h1>
 
 </section>
@@ -1144,66 +1156,73 @@ function frame(ts){
 <script src="assets/js/nav-indicator.js?v=20261204-liquid-glass"></script>
 
 <script>
-/* Collapse the Work intro as the visitor begins scrolling.
-   One progress value controls title fade, intro height and vertical padding. */
+/* Reveal the complete Work hero once, then fold it away after the page is shown. */
 (() => {
   const intro = document.querySelector('#work-intro');
   if (!intro || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
-  let frame = 0;
-  let startHeight = 0;
-  let startPaddingTop = 0;
-  let startPaddingBottom = 0;
-  let endHeight = 0;
-  let collapseDistance = 0;
+  let started = false;
+  let collapseTimer = 0;
+  let finishTimer = 0;
 
-  const clamp01 = value => Math.min(1, Math.max(0, value));
-  const smoothstep = value => value * value * (3 - 2 * value);
-
-  const measure = () => {
-    const wasEnabled = intro.classList.contains('work-intro-scroll');
-    if (wasEnabled) intro.classList.remove('work-intro-scroll');
-
-    const style = getComputedStyle(intro);
-    startHeight = intro.getBoundingClientRect().height;
-    startPaddingTop = parseFloat(style.paddingTop) || 0;
-    startPaddingBottom = parseFloat(style.paddingBottom) || 0;
-
-    if (wasEnabled) intro.classList.add('work-intro-scroll');
-
-    endHeight = Math.min(startHeight, Math.max(148, Math.min(window.innerHeight * 0.20, 190)));
-    collapseDistance = Math.max(126, Math.min(window.innerHeight * 0.18, 170));
-
-    intro.style.setProperty('--work-intro-height', startHeight.toFixed(2) + 'px');
-    intro.style.setProperty('--work-intro-padding-top', startPaddingTop.toFixed(2) + 'px');
-    intro.style.setProperty('--work-intro-padding-bottom', startPaddingBottom.toFixed(2) + 'px');
-    update();
+  const finish = () => {
+    window.clearTimeout(finishTimer);
+    intro.dataset.workIntroState = 'collapsed';
+    intro.style.removeProperty('height');
+    intro.style.removeProperty('min-height');
+    intro.style.removeProperty('padding-top');
+    intro.style.removeProperty('padding-bottom');
   };
 
-  const update = () => {
-    frame = 0;
-    const progress = smoothstep(clamp01(window.scrollY / collapseDistance));
-    const height = startHeight - (startHeight - endHeight) * progress;
-    const paddingTop = startPaddingTop * (1 - progress);
-    const paddingBottom = startPaddingBottom * (1 - progress);
-
-    intro.style.setProperty('--work-intro-height', height.toFixed(2) + 'px');
-    intro.style.setProperty('--work-intro-padding-top', paddingTop.toFixed(2) + 'px');
-    intro.style.setProperty('--work-intro-padding-bottom', paddingBottom.toFixed(2) + 'px');
-    intro.style.setProperty('--work-intro-opacity', (1 - progress).toFixed(3));
-    intro.style.setProperty('--work-intro-shift', (-36 * progress).toFixed(2) + 'px');
+  const collapseImmediately = () => {
+    intro.classList.add('work-intro-collapsed');
+    intro.dataset.workIntroState = 'collapsed';
   };
 
-  const scheduleUpdate = () => {
-    if (!frame) frame = requestAnimationFrame(update);
+  const start = () => {
+    if (started) return;
+    started = true;
+
+    if (window.scrollY > 0) {
+      collapseImmediately();
+      return;
+    }
+
+    const initialHeight = intro.getBoundingClientRect().height;
+    const initialStyle = getComputedStyle(intro);
+
+    intro.style.height = initialHeight + 'px';
+    intro.style.minHeight = '0px';
+    intro.style.paddingTop = initialStyle.paddingTop;
+    intro.style.paddingBottom = initialStyle.paddingBottom;
+    intro.classList.add('work-intro-ready');
+    intro.dataset.workIntroState = 'holding';
+
+    void intro.offsetHeight;
+
+    collapseTimer = window.setTimeout(() => {
+      intro.dataset.workIntroState = 'collapsing';
+      intro.classList.add('work-intro-collapsed');
+      finishTimer = window.setTimeout(finish, 1050);
+    }, 950);
   };
 
-  intro.classList.add('work-intro-scroll');
-  measure();
-  window.addEventListener('scroll', scheduleUpdate, { passive: true });
-  window.addEventListener('scrollend', scheduleUpdate, { passive: true });
-  window.addEventListener('resize', measure, { passive: true });
-  window.addEventListener('pageshow', measure);
+  intro.addEventListener('transitionend', event => {
+    if (event.target === intro && event.propertyName === 'height' &&
+        intro.classList.contains('work-intro-collapsed')) {
+      finish();
+    }
+  });
+
+  window.addEventListener('kaelith:page-revealed', start, { once: true });
+  window.addEventListener('scroll', start, { once: true, passive: true });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      started = true;
+      window.clearTimeout(collapseTimer);
+      window.clearTimeout(finishTimer);
+    }
+  }, { once: true });
 })();
 </script>
 
