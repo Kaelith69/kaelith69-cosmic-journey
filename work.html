@@ -1017,9 +1017,14 @@ function resumeAnimation(){
 const sceneObserver='IntersectionObserver' in window
  ? new IntersectionObserver(entries=>{
      sceneInView=entries.some(entry=>entry.isIntersecting);
+     if(!started){
+      if(sceneInView)startWhenVisible();
+      return;
+     }
      if(sceneInView)resumeAnimation();else pauseAnimation();
    },{rootMargin:'0px'})
  : null;
+let introResizeObserver=null;
 function startWhenVisible(){
  if(started)return;
  const rect=$('work').getBoundingClientRect();
@@ -1033,12 +1038,20 @@ function startWhenVisible(){
  lastFrame=0;
  running=true;
  frameId=requestAnimationFrame(frame);
- if(sceneObserver)sceneObserver.observe($('work'));
+ if(introResizeObserver){introResizeObserver.disconnect();introResizeObserver=null;}
  window.removeEventListener('scroll',startWhenVisible);
  window.removeEventListener('pageshow',startWhenVisible);
 }
 window.addEventListener('scroll',startWhenVisible,{passive:true});
 window.addEventListener('pageshow',startWhenVisible);
+if(sceneObserver)sceneObserver.observe($('work'));
+if('ResizeObserver' in window){
+ const intro=$('work-intro');
+ if(intro){
+  introResizeObserver=new ResizeObserver(startWhenVisible);
+  introResizeObserver.observe(intro);
+ }
+}
 requestAnimationFrame(startWhenVisible);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)pauseAnimation();else resumeAnimation();
