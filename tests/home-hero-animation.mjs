@@ -50,7 +50,11 @@ try {
   page.on("pageerror", error => pageErrors.push(String(error)));
   await page.addInitScript(() => {
     window.__pageRevealedCount = 0;
-    window.addEventListener("kaelith:page-revealed", () => window.__pageRevealedCount++);
+    window.__heroTransformAtReveal = null;
+    window.addEventListener("kaelith:page-revealed", () => {
+      window.__pageRevealedCount++;
+      window.__heroTransformAtReveal = document.querySelector(".hero h1 .fall-object")?.style.transform || null;
+    });
   });
 
   await page.goto(baseUrl + "/index.html", { waitUntil: "domcontentloaded", timeout: 45000 });
@@ -127,16 +131,20 @@ try {
   await skipPage.addInitScript(() => {
     sessionStorage.setItem("cj-skip-entry-loader", "1");
     window.__pageRevealedCount = 0;
-    window.addEventListener("kaelith:page-revealed", () => window.__pageRevealedCount++);
+    window.__heroTransformAtReveal = null;
+    window.addEventListener("kaelith:page-revealed", () => {
+      window.__pageRevealedCount++;
+      window.__heroTransformAtReveal = document.querySelector(".hero h1 .fall-object")?.style.transform || null;
+    });
   });
   await skipPage.goto(baseUrl + "/index.html?internal-navigation=1", { waitUntil: "domcontentloaded", timeout: 45000 });
   await skipPage.waitForFunction(() => window.__pageRevealedCount === 1, { timeout: 10000 });
-  const skipInitialTransform = await skipPage.evaluate(() => document.querySelector(".hero h1 .fall-object")?.style.transform);
-  await skipPage.waitForFunction(startTransform => {
+  await skipPage.waitForFunction(() => {
     const first = document.querySelector(".hero h1 .fall-object");
-    return first && first.style.transform && first.style.transform !== startTransform &&
+    return first && window.__heroTransformAtReveal &&
+      first.style.transform !== window.__heroTransformAtReveal &&
       !document.documentElement.classList.contains("cj-loading-visible");
-  }, skipInitialTransform, { timeout: 5000 });
+  }, { timeout: 5000 });
   const skippedLoader = await skipPage.evaluate(() => ({
     revealCount: window.__pageRevealedCount,
     loaderVisible: document.documentElement.classList.contains("cj-loading-visible"),
