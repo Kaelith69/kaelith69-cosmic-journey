@@ -45,6 +45,32 @@ const page = await browser.newPage({viewport:{width:1440,height:900}});
 const pageErrors=[];
 const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
 page.on("pageerror",e=>pageErrors.push(String(e)));
+await page.addInitScript(()=>{
+  let enabled=false,last=null,writes=0;
+  const intervals=[],longTasks=[];
+  const nativeRaf=window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame=callback=>nativeRaf(timestamp=>{
+    if(enabled){if(last!==null)intervals.push(timestamp-last);last=timestamp;}
+    callback(timestamp);
+  });
+  const nativeSetAttribute=Element.prototype.setAttribute;
+  Element.prototype.setAttribute=function(name,value){
+    if(enabled)writes++;
+    return nativeSetAttribute.call(this,name,value);
+  };
+  try{
+    new PerformanceObserver(list=>longTasks.push(...list.getEntries().map(entry=>entry.duration)))
+      .observe({type:"longtask",buffered:true});
+  }catch{}
+  window.__frameDiagnostics={
+    begin(){enabled=true;last=null;writes=0;intervals.length=0;longTasks.length=0;},
+    read(){
+      const sorted=[...intervals].sort((a,b)=>a-b);
+      const percentile=p=>sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))]:0;
+      return {frames:intervals.length,meanMs:intervals.length?intervals.reduce((a,b)=>a+b,0)/intervals.length:0,p50Ms:percentile(.5),p95Ms:percentile(.95),maxMs:sorted.at(-1)||0,over20ms:intervals.filter(x=>x>20).length,over33ms:intervals.filter(x=>x>33).length,attributeWrites:writes,longTasksMs:longTasks};
+    }
+  };
+});
 try {
   await page.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
   await page.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
@@ -85,7 +111,10 @@ try {
     const section=document.getElementById("work");
     window.scrollTo(0,Math.round(window.scrollY+section.getBoundingClientRect().top+12));
   });
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(100);
+  await page.evaluate(()=>window.__frameDiagnostics.begin());
+  await page.waitForTimeout(2100);
+  const baselineFrameDiagnostics=await page.evaluate(()=>window.__frameDiagnostics.read());
   const after=await page.evaluate(()=>{
     const train=document.getElementById("train"),wheel=train.querySelector(".w");
     return {
@@ -205,7 +234,7 @@ assert.ok(effectState.blur&&effectState.blur!=="0 0","Motion blur responds to tr
 assert.ok(effectState.bodyTransforms.some(value=>value!=="translate(0 0) rotate(0 220 -25)"),"Coach suspension movement remains active");
 assert.ok(effectState.pantograph&&effectState.pantograph!=="","Pantograph animation remains active");
 assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
-console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,effectState,mobile,deepLink,pageErrors},null,2));
+console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,baselineFrameDiagnostics,effectState,mobile,deepLink,pageErrors},null,2));
 } finally {
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
