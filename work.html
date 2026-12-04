@@ -104,6 +104,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     transform-origin: left bottom;
     will-change: opacity, transform;
   }
+
+  /* Prevent scroll anchoring from cancelling the intentional upward movement. */
+  .intro.work-intro-scroll + .repo-showcase {
+    overflow-anchor: none;
+  }
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
