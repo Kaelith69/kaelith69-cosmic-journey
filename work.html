@@ -17,7 +17,7 @@ button, input, select{font:inherit}
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
 ::selection{background:var(--blue);color:var(--paper)}
 .site-header{position:fixed;inset:0 0 auto;height:72px;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:24px;z-index:1000;color:var(--ink)}
-.wordmark{font:400 29px/.9 "Bangers","Impact","Arial Black",sans-serif;letter-spacing:.015em;color:#cfe0ff;-webkit-text-stroke:1.15px #03050f;paint-order:stroke fill;text-shadow:3px 3px 0 #3a63ff;transform:rotate(-1.5deg);white-space:nowrap}
+.wordmark{font:400 29px/.9 "Bangers","Impact","Arial Black",sans-serif;letter-spacing:.015em;color:#cfe0ff;-webkit-text-stroke:1.15px #03050f;paint-order:stroke fill;text-shadow:3px 3px 0 #3a63ff;transform:rotate(-1.5deg);transform-origin:left center;white-space:nowrap}
 .nav{--ang:135deg;--mx:28%;--my:22%;--spec:.55;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:2px;padding:6px;border:0;border-radius:999px;color:var(--ink);background:transparent;box-shadow:0 0 0 .5px rgba(255,255,255,.52),0 1px 3px rgba(15,22,110,.10),0 12px 26px -8px rgba(18,26,118,.28),0 30px 54px -22px rgba(18,26,118,.26);font-size:12px;font-weight:700}
 .nav__glass, .nav__tint, .nav__spec, .nav__rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .nav__glass{z-index:0;backdrop-filter:blur(18px) saturate(1.85) brightness(1.05)}
@@ -52,8 +52,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media(max-width:620px){
  .site-header{height:64px}
- .wordmark{font-size:24px}
- .nav{gap:0;padding:3px;font-size:10px}
+  .nav{gap:0;padding:3px;font-size:10px}
  .nav a{height:35px;padding:0 9px}
  .nav__pill{top:3px;height:35px}
  .nav .nav-contact{padding:0 10px;gap:5px}
@@ -85,7 +84,6 @@ html, body{ background: #071329; color: #eaf1ff; }
 ::selection{ background: #245bff; color: #ffffff; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible{ outline-color: #d7ff36; }
 .site-header{ color: #eaf1ff; }
-.wordmark{ color: #f3f7ff; -webkit-text-stroke-color: #020817; text-shadow: 3px 3px 0 #245bff, 0 0 18px rgba(36,91,255,.28); }
 .nav{ color: #f1f5ff; box-shadow: 0 0 0 1px rgba(112,157,255,.34),0 8px 26px rgba(0,0,0,.34),0 20px 48px rgba(0,20,70,.38); }
 .nav__glass{ backdrop-filter: blur(18px) saturate(1.5) brightness(.72); }
 .nav__tint{ background: linear-gradient(180deg,rgba(35,58,102,.92),rgba(12,28,59,.94) 54%,rgba(5,17,39,.96)); box-shadow: inset 0 1px 0 rgba(190,213,255,.24),inset 0 -1px 2px rgba(0,0,0,.48),inset 0 0 22px rgba(36,91,255,.14); }
