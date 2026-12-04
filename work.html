@@ -260,8 +260,8 @@ const COACH=(i,a,b)=>{
  return t.join('')};
 const cd=[['वातानुकूलित 3 टियर','AC 3 TIER'],['वातानुकूलित 2 टियर','AC TWO TIER'],['प्रथम वातानुकूलित','FIRST A.C']];
 const cw=[[50.8,9.85],[102.6,9.85],[341.1,9.85],[392.9,9.85]].map(a=>`<g class="w" data-x="${a[0]}" data-y="-9.85" data-r="9.85"><use href="#wh" transform="scale(.82)"/></g>`).join('');
-cd.forEach((c,i)=>{const x=462+i*454;
- h+=`<g class="v" data-x="${x}" transform="translate(${x} 0)"><g class="bd"><g transform="${CS}">${COACH(i,c[0],c[1])}</g>${last?'<circle cx="446" cy="-40" r="9" fill="url(#tl)"/><circle cx="446" cy="-40" r="2" fill="#ff3b30"/>':'<rect x="444" y="-62" width="12" height="46" fill="#0c1019"/><path d="M446,-62V-16M449,-62V-16M452,-62V-16" stroke="#222836" stroke-width=".8"/><path d="M440,-20H460" stroke="#222" stroke-width="3"/>'}</g><g transform="${CS}">${frames(120)}${frames(680)}</g>${cw}</g>`});
+cd.forEach((c,i)=>{const x=462+i*454,isLast=i===cd.length-1;
+ h+=`<g class="v" data-x="${x}" transform="translate(${x} 0)"><g class="bd"><g transform="${CS}">${COACH(i,c[0],c[1])}</g>${isLast?'<circle cx="446" cy="-40" r="9" fill="url(#tl)"/><circle cx="446" cy="-40" r="2" fill="#ff3b30"/>':'<rect x="444" y="-62" width="12" height="46" fill="#0c1019"/><path d="M446,-62V-16M449,-62V-16M452,-62V-16" stroke="#222836" stroke-width=".8"/><path d="M440,-20H460" stroke="#222" stroke-width="3"/>'}</g><g transform="${CS}">${frames(120)}${frames(680)}</g>${cw}</g>`});
 $('train').innerHTML=h;
 
 const ws=[...S.querySelectorAll('.w')].map(g=>({g,x:+g.dataset.x,y:+g.dataset.y,r:+g.dataset.r}));
