@@ -112,9 +112,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .train-wheel-overlay{
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
   pointer-events: none;
-  will-change: transform;
 }
 .train-wheel-overlay-item{
   position: absolute;
@@ -139,6 +138,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   aspect-ratio: 920 / 250;
   flex: 0 0 auto;
   z-index: 2;
+  /* One compositor transform keeps the locomotive, coaches and wheel overlay in lockstep. */
+  will-change: transform;
 }
 .train-locomotive-layer{
   position: absolute;
@@ -147,7 +148,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   width: 100%;
   height: 100%;
   overflow: visible;
-  will-change: transform;
 }
 .train-locomotive-layer > .locomotive-svg{
   display: block;
@@ -167,7 +167,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   height: 100%;
   overflow: visible;
   pointer-events: auto;
-  will-change: transform;
 }
 .train-wagons-layer > #repo-wagons{
   display: block;
@@ -1579,14 +1578,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const runway = document.getElementById('runway');
   const corridor = document.querySelector('.corridor');
   const trainRig = document.getElementById('train-rig');
-  const locomotiveLayer = document.getElementById('train-locomotive-layer');
   const wagonLayer = document.getElementById('train-wagons-layer');
-  const locomotiveSvg = document.getElementById('locomotive-svg');
   const repoWagons = document.getElementById('repo-wagons');
   const coachWheelArt = repoWagons.querySelector('#coach-wheel-art');
   const wheelOverlay = document.createElement('div');
   wheelOverlay.className = 'train-wheel-overlay';
-  corridor.appendChild(wheelOverlay);
+  trainRig.appendChild(wheelOverlay);
   const railwayTrack = document.querySelector('.railway-track');
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const SVG_W = 920;
@@ -1662,10 +1659,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   function updateWheelOverlayGeometry() {
     const rigRect = trainRig.getBoundingClientRect();
-    const wagonLayerRect = wagonLayer.getBoundingClientRect();
-    const wagonLayerOffsetX = wagonLayer.offsetLeft;
-    const corridorRect = corridor.getBoundingClientRect();
-    const rigOriginX = rigRect.left - corridorRect.left;
     const measurements = [];
 
     // Read every source rectangle before writing any overlay styles. Interleaving
@@ -1674,10 +1667,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       for (const wheel of unit.wheels) {
         const rect = wheel.sourceEl.getBoundingClientRect();
         const box = wheel.localBox;
-        // Convert the source wheel position into stationary corridor space.
-        // The wagon wrapper and wheel overlay then receive the same train translation.
-        const centerX = rect.left + rect.width / 2 - wagonLayerRect.left + wagonLayerOffsetX + rigOriginX;
-        const centerY = rect.top + rect.height / 2 - corridorRect.top;
+        // Store wheel positions in train-rig local space. The shared parent transform
+        // then moves the wheel overlay and both SVG layers together without offset math.
+        const centerX = rect.left + rect.width / 2 - rigRect.left;
+        const centerY = rect.top + rect.height / 2 - rigRect.top;
         measurements.push({
           wheel,
           left: centerX - box.width / 2,
@@ -1699,7 +1692,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const driveWheels = [...document.querySelectorAll('#locomotive .engine-wheel')].map(outerEl => {
     const r = Number(outerEl.dataset.r);
     const el = createWheelSpinLayer(outerEl, 'engine-wheel-spin', 24);
-    return { animation: createWheelRotationAnimation(el, r) };
+    return { r, animation: createWheelRotationAnimation(el, r) };
   });
 
   let cumulativeCoachWidth = 0;
@@ -1807,6 +1800,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     lastWheelPlaybackRate = playbackRate;
   }
 
+  function synchronizeWheelPhases() {
+    // The compositor keeps wheels moving while the main thread is busy. If the
+    // train intentionally drops excess elapsed time to avoid a visible jump,
+    // realign wheel phase to the distance the train actually travelled.
+    for (const wheel of driveWheels) {
+      wheel.animation.currentTime = wheelPhaseTime(wheel.r, worldTravelSvgX);
+    }
+    for (const unit of repoCarriageUnits) {
+      for (const wheel of unit.wheels) {
+        if (wheel.isVisible && wheel.animation) {
+          wheel.animation.currentTime = wheelPhaseTime(wheel.r, worldTravelSvgX);
+        }
+      }
+    }
+  }
+
   function pauseWheelAnimations() {
     for (const wheel of driveWheels) wheel.animation.pause();
     for (const unit of repoCarriageUnits) {
@@ -1883,11 +1892,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     const screenX = trainTravelDistance * progress;
     const transform = `translate3d(${screenX.toFixed(3)}px, 0, 0)`;
     if (transform !== lastTrainTransform) {
-      // Transform lightweight HTML wrappers, never the large SVG documents.
-      // This keeps SVG geometry and layout stable while the compositor moves pixels.
-      locomotiveLayer.style.transform = transform;
-      wagonLayer.style.transform = transform;
-      wheelOverlay.style.transform = transform;
+      // Move the complete train through one shared compositor layer. The locomotive,
+      // all 85 coaches and the wheel overlay cannot drift onto separate frame updates.
+      trainRig.style.transform = transform;
       lastTrainTransform = transform;
     }
 
@@ -1971,10 +1978,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     if (document.hidden || !runwayInView) return;
     const elapsedSeconds = Math.max(0, (now - prevTime) / 1000);
     prevTime = now;
-    // Bound pathological pauses, but preserve ordinary missed-frame time. The
-    // analytic cruise integrator handles variable frame intervals without
-    // refresh-rate-dependent velocity changes.
-    const dt = Math.min(elapsedSeconds, 0.1);
+    // Never turn a long main-thread pause into a large visible position jump.
+    // Advance at most one 60 Hz simulation step per presented frame; the tiny
+    // lost-time slowdown is preferable to a multi-frame teleport.
+    const dt = Math.min(elapsedSeconds, 1 / 60);
+    const droppedFrameTime = Math.max(0, elapsedSeconds - dt);
     const recentlyScrolled = (now - lastScrollTime) < SCROLL_IDLE_TIMEOUT_MS;
     const scrollBacklog = Math.abs(pendingScrollDelta) > 0.5;
     let isAutoCruising;
@@ -2018,6 +2026,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       if (currentProgress >= 1) currentProgress %= 1;
     }
     updateKinematics(currentProgress, isAutoCruising, cruiseDistanceDelta, manualDistanceDelta);
+    if (droppedFrameTime > 0.001) synchronizeWheelPhases();
     animationFrameId = requestAnimationFrame(loop);
   }
 
