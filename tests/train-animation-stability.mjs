@@ -22,7 +22,7 @@ const mime = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; chars
 const server = createServer(async (req,res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
-    const relative = path === "/" ? "work.html" : path.replace(/^\\/+/, "");
+    const relative = path === "/" ? "work.html" : path.slice(1);
     const file = resolve(root, relative);
     if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     const info = await stat(file);
