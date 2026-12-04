@@ -509,8 +509,8 @@ const mobile = await page.evaluate(() => {
   const train = document.getElementById("train-rig");
   const wagons = document.getElementById("repo-wagons");
   const frames = animation.effect.getKeyframes();
-  const startX = Number((frames[0].transform.match(/translate3d\\(([-0-9.]+)px/) || [])[1]);
-  const endX = Number((frames.at(-1).transform.match(/translate3d\\(([-0-9.]+)px/) || [])[1]);
+  const startX = Number((frames[0].transform.match(/translate3d\(([-0-9.]+)px/) || [])[1]);
+  const endX = Number((frames.at(-1).transform.match(/translate3d\(([-0-9.]+)px/) || [])[1]);
   const duration = Number(animation.effect.getTiming().duration);
   const expectedSpeed = (endX - startX) / (duration / 1000);
   return {
