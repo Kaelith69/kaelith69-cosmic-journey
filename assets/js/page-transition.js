@@ -97,9 +97,11 @@
       setBusy(false);
       if (loader.isConnected) loader.remove();
     }
-    // Native page navigation has no transition overlay. Still announce reveal
-    // so page specific entrance animations can synchronize on their first frame.
-    requestAnimationFrame(announcePageRevealed);
+    // The first home visit must wait for the entry loader to finish.
+    // Every other native navigation can reveal immediately on its first frame.
+    if (event.persisted || !showEntryLoader) {
+      requestAnimationFrame(announcePageRevealed);
+    }
   });
 
   if (showEntryLoader) {
