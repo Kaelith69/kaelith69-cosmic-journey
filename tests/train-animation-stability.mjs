@@ -40,7 +40,7 @@ assert.match(html, /function pauseWheelAnimations[\s\S]*function resumeWheelAnim
 assert.doesNotMatch(html, /wheel\.el\.style\.transform/, "per-frame passenger wheel transform writes are removed");
 assert.doesNotMatch(html, /wheel\.el\.style\.willChange/, "passenger wheels do not create per wheel compositor layers");
 assert.match(html, /\.train-rig\s*\{[^}]*will-change:\s*transform/s, "one shared train parent owns the compositor transform");
-assert.doesNotMatch(html, /\.train-rig\s*\{[^}]*will-change:\s*transform|\.train-wagons-layer\s*\{[^}]*will-change:\s*transform|\.train-wheel-overlay\s*\{[^}]*will-change:\s*transform/s, "child layers do not create competing train motion surfaces");
+assert.doesNotMatch(html, /\.train-locomotive-layer\s*\{[^}]*will-change:\s*transform|\.train-wagons-layer\s*\{[^}]*will-change:\s*transform|\.train-wheel-overlay\s*\{[^}]*will-change:\s*transform/s, "child layers do not create competing train motion surfaces");
 assert.match(html, /trainRig\.appendChild\(wheelOverlay\)/, "wheel overlay is nested inside the moving train parent");
 assert.match(html, /trainRig\.style\.transform = transform/, "the complete train receives one translation");
 assert.doesNotMatch(html, /locomotiveLayer\.style\.transform|wagonLayer\.style\.transform|wheelOverlay\.style\.transform/, "child layers are not independently translated");
