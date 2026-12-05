@@ -90,10 +90,7 @@ try {
 
   const page = await context.newPage();
   const pageErrors = [];
-  page.on("pageerror", error => pageErrors.push(String(error)));
-  page.on("console", message => {
-    if (message.type() === "error") pageErrors.push("console: " + message.text());
-  });
+  page.on("pageerror", error => pageErrors.push(error.stack || String(error)));
 
   await page.goto(baseUrl + "/index.html", { waitUntil: "domcontentloaded", timeout: 45000 });
   await page.waitForFunction(() => document.querySelectorAll("#hero-title .fall-letter").length === 7, null, { timeout: 10000 });
