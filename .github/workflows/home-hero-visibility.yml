@@ -1,0 +1,41 @@
+name: Validate home hero visibility
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - index.html
+      - assets/js/page-transition.js
+      - assets/js/progress-face.js
+      - assets/css/page-transition.css
+      - tests/home-hero-visibility.mjs
+      - .github/workflows/home-hero-visibility.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Select browser
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+            echo "PLAYWRIGHT_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Inspect title visibility in Chromium
+        run: node tests/home-hero-visibility.mjs
