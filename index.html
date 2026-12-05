@@ -1173,7 +1173,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 
 .hero-description.is-revealed .hero-description-word {
   animation: hero-description-word-in 440ms cubic-bezier(.2, .72, .22, 1) both;
-  animation-delay: calc(var(--word-index, 0) * 64ms);
+  animation-delay: 0ms;
 }
 
 @keyframes hero-description-word-in {
@@ -2142,7 +2142,7 @@ loadRepositories();
     const label = document.createElement("span");
     label.className = "hero-description-word";
     label.textContent = word;
-    label.style.setProperty("--word-index", index);
+    label.style.animationDelay = `${index * 64}ms`;
     fragment.appendChild(label);
 
     if (index < words.length - 1) {
