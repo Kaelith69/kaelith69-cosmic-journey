@@ -1675,8 +1675,6 @@ loadRepositories();
   );
   if(!sourceText) return;
 
-  // Preserve the original heading until the physics setup is ready.
-  const originalHeadingText=sourceText.textContent;
   const word=document.createElement("span");
   word.className="hero-word";
   word.setAttribute("aria-hidden","true");
