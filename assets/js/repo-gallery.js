@@ -15,6 +15,7 @@
     maximumFractionDigits: 1
   });
   let repositories = [];
+  let hasRenderedCards = false;
 
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -55,6 +56,7 @@
       '<a class="repo-card" href="' + escapeHTML(repositoryURL(repo.html_url)) +
         '" target="_blank" rel="noopener noreferrer" aria-label="Open ' +
         name + ' repository on GitHub">' +
+        '<span class="repo-card__shine" aria-hidden="true"></span>' +
         '<h3 class="repo-card__name">' + name + '</h3>' +
         description +
         '<div class="repo-card__bottom">' +
@@ -100,6 +102,10 @@
       return;
     }
     grid.innerHTML = visible.map(folder).join('');
+    if (window.KaelithContentMotion && typeof window.KaelithContentMotion.observeRepositoryCards === "function") {
+      window.KaelithContentMotion.observeRepositoryCards(grid, !hasRenderedCards);
+    }
+    hasRenderedCards = true;
   }
 
   async function fetchRepositories() {

@@ -22,7 +22,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .intro::before{content:"";position:absolute;z-index:-2;width:min(58vw,760px);aspect-ratio:1;border-radius:50%;background:var(--blue);right:-13%;top:8%;clip-path:circle(50%)}
 .intro::after{content:"";position:absolute;z-index:-1;width:min(46vw,590px);aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;right:-4%;top:16%;box-shadow:0 0 0 22px transparent,0 0 0 24px rgba(23,23,23,.18);pointer-events:none}
 .intro h1{margin:0;max-width:100%;font:900 clamp(100px,20vw,290px)/.72 var(--display);letter-spacing:-.035em;text-transform:uppercase;position:relative;z-index:2}
-.intro h1 span{display:block;color:var(--orange);margin-left:clamp(28px,11vw,170px)}
+.intro h1>.cm-accent-line{display:block;color:var(--orange);margin-left:clamp(28px,11vw,170px)}
 
 .melody{position:relative;padding:0;background:var(--ink);color:var(--paper);overflow:visible}
 @media(max-width:390px){
@@ -39,7 +39,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  .intro::before{width:112vw;right:-54%;top:5%}
  .intro::after{width:86vw;right:-30%;top:12%}
  .intro h1{font-size:clamp(86px,21vw,150px)}
- .intro h1 span{margin-left:7vw}
+ .intro h1>.cm-accent-line{margin-left:7vw}
 }
 @media(max-width:390px){
 }
@@ -62,7 +62,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .intro::before{display:none}
 .intro::after{ border-color: #8fb8ff; box-shadow: 0 0 0 22px transparent,0 0 0 24px rgba(112,157,255,.2); }
 .intro h1{ color: #edf3ff; }
-.intro h1 span{ color: #ff642e; }
+.intro h1>.cm-accent-line{ color: #ff642e; }
 .melody{ background: #061127; color: #edf3ff; }
 @media(max-width:620px) {
 }
@@ -108,6 +108,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261204-comic-offset-cards-v6">
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/nav-illumination.css?v=20261205-label-only-v7">
+<link rel="stylesheet" href="assets/css/content-motion.css?v=20261205-content-motion-v1">
 </head>
 <body>
 <header class="site-header">
@@ -119,12 +120,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </nav>
 </header>
 <main>
-<section class="intro" id="work-intro" aria-label="Work" data-work-intro-state="expanded">
-  <h1>SELECTED<span>WORK.</span></h1>
+<section class="intro" id="work-intro" data-cm-entry="work-heading" aria-label="Work" data-work-intro-state="expanded">
+  <h1><span class="cm-line-clip"><span class="cm-line-inner" style="--cm-line-index:0">SELECTED</span></span><span class="cm-line-clip cm-accent-line"><span class="cm-line-inner" style="--cm-line-index:1">WORK.</span></span></h1>
 
 </section>
 
-<section class="repo-showcase" id="repositories" aria-labelledby="repo-title">
+<section class="repo-showcase" id="repositories" data-cm-reveal="repositories" aria-labelledby="repo-title">
   <div class="repo-head">
     <h2 class="repo-title" id="repo-title">MY <span>REPOS</span></h2>
   </div>
@@ -142,7 +143,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   </div>
 </section>
 
-<section class="melody train-showcase" id="work" aria-label="Indian Railways electric locomotive showcase">
+<section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
 <section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
   <div class="scroll">
     <svg id="s" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
@@ -1229,5 +1230,6 @@ function frame(ts){
 })();
 </script>
 
+<script src="assets/js/content-motion.js?v=20261205-content-motion-v1"></script>
 </body>
 </html>

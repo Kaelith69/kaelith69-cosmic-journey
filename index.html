@@ -989,7 +989,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 .home-kicker,.page-kicker{font:800 11px/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
 .home-intro h2,.home-outro h2{font:900 clamp(54px,8.5vw,116px)/.82 var(--display);letter-spacing:-.02em;text-transform:uppercase;margin:18px 0 0}
 .home-intro h2{color:var(--white);-webkit-text-stroke:.6px var(--navy);paint-order:stroke fill;text-shadow:4px 4px 0 var(--blue),8px 8px 0 rgba(0,0,0,.72)}
-.home-intro h2 span{color:var(--lime);text-shadow:4px 4px 0 var(--blue),8px 8px 0 rgba(0,0,0,.72)}
+.home-intro h2>.cm-accent-line>.cm-line-inner{color:var(--lime);text-shadow:4px 4px 0 var(--blue),8px 8px 0 rgba(0,0,0,.72)}
 .home-outro h2 span{color:var(--lime)}
 .home-intro-copy{max-width:680px}
 .home-intro-copy p{font-size:clamp(19px,2.2vw,29px);line-height:1.48;margin:0 0 24px}
@@ -1035,7 +1035,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 @media(max-width:760px){
   .home-intro{grid-template-columns:1fr;gap:28px}
   .home-intro h2{text-shadow:3px 3px 0 var(--blue),6px 6px 0 rgba(0,0,0,.72)}
-  .home-intro h2 span{text-shadow:3px 3px 0 var(--blue),6px 6px 0 rgba(0,0,0,.72)}
+  .home-intro h2>.cm-accent-line>.cm-line-inner{text-shadow:3px 3px 0 var(--blue),6px 6px 0 rgba(0,0,0,.72)}
   .home-intro-copy>p:first-child{border-left-width:4px;padding-left:16px}
 }
 
@@ -1099,19 +1099,6 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   border-top:1px solid currentColor;
   font:900 11px/1.45 var(--body);letter-spacing:.055em;text-transform:uppercase;
 }
-.home-focus.is-pending .home-focus-card{
-  visibility:hidden;opacity:0;pointer-events:none;
-}
-.home-focus.is-revealed .home-focus-card{
-  visibility:visible;pointer-events:auto;
-  animation:home-focus-card-enter 720ms cubic-bezier(.2,.78,.22,1) both;
-}
-.home-focus.is-revealed .home-focus-card:nth-child(2){animation-delay:720ms}
-.home-focus.is-revealed .home-focus-card:nth-child(3){animation-delay:1440ms}
-@keyframes home-focus-card-enter{
-  from{opacity:0;transform:var(--card-enter-transform)}
-  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
-}
 .home-focus-card:focus-visible{outline:4px solid var(--magenta);outline-offset:7px}
 @media(hover:hover) and (pointer:fine){
   .home-focus-card:hover{translate:-5px -5px;box-shadow:14px 14px 0 var(--navy)}
@@ -1131,14 +1118,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   .home-focus-title{font-size:clamp(68px,14vw,92px);margin-bottom:38px}
   .home-focus-card{min-height:280px;box-shadow:7px 7px 0 var(--navy)}
 }
-@media(prefers-reduced-motion:reduce){
-  /* This section has an explicit requested slide cascade. Keep it animated
-     while the site's other motion continues to respect reduced-motion. */
-  .home-focus.is-revealed .home-focus-card{
-    animation-duration:720ms!important;
-    animation-iteration-count:1!important;
-  }
-}
+
 
 
 
@@ -1353,6 +1333,7 @@ body.reading #repository-library .book.on{visibility:hidden}
 <link rel="stylesheet" href="assets/css/liquid-glass-nav.css?v=20261205-sph-liquid-v1">
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/nav-illumination.css?v=20261205-label-only-v7">
+<link rel="stylesheet" href="assets/css/content-motion.css?v=20261205-content-motion-v1">
 </head><body>
 <header class="site-header">
 <a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
@@ -1383,28 +1364,28 @@ body.reading #repository-library .book.on{visibility:hidden}
 </div>
 </div>
 </section>
-<section class="home-intro" aria-labelledby="home-intro-title">
-<div><h2 id="home-intro-title">Computer<br>science.<br><span>In practice.</span></h2></div>
+<section class="home-intro" data-cm-reveal="home-intro" aria-labelledby="home-intro-title">
+<div><h2 id="home-intro-title"><span class="cm-line-clip"><span class="cm-line-inner" style="--cm-line-index:0">Computer</span></span><span class="cm-line-clip"><span class="cm-line-inner" style="--cm-line-index:1">science.</span></span><span class="cm-line-clip cm-accent-line"><span class="cm-line-inner" style="--cm-line-index:2">In practice.</span></span></h2></div>
 <div class="home-intro-copy">
 <p>I am a computer science student interested in building useful software, thoughtful interfaces and understanding the systems behind them.</p>
 </div>
 </section>
 
 
-<section class="home-focus" id="toolkit" aria-labelledby="home-focus-title">
-  <h2 class="home-focus-title" id="home-focus-title">What I<br>Work With.</h2>
+<section class="home-focus" id="toolkit" data-cm-reveal="home-focus" aria-labelledby="home-focus-title">
+  <h2 class="home-focus-title" id="home-focus-title"><span class="cm-line-clip"><span class="cm-line-inner" style="--cm-line-index:0">What I</span></span><span class="cm-line-clip"><span class="cm-line-inner" style="--cm-line-index:1">Work With.</span></span></h2>
   <div class="home-focus-grid">
-    <article class="home-focus-card">
+    <article class="home-focus-card" tabindex="0">
       <h3>Web Development</h3>
       <p>Responsive interfaces and frontend applications.</p>
       <div class="home-focus-card-tech">HTML / CSS / JavaScript / React</div>
     </article>
-    <article class="home-focus-card">
+    <article class="home-focus-card" tabindex="0">
       <h3>Application<br>Development</h3>
       <p>Mobile apps and connected application experiences.</p>
       <div class="home-focus-card-tech">Flutter / Dart / Firebase</div>
     </article>
-    <article class="home-focus-card">
+    <article class="home-focus-card" tabindex="0">
       <h3>Programming</h3>
       <p>Software fundamentals and problem solving.</p>
       <div class="home-focus-card-tech">Python / Java / C</div>
@@ -1413,7 +1394,7 @@ body.reading #repository-library .book.on{visibility:hidden}
 </section>
 
 
-<section id="repository-library" class="repository-library" aria-label="Selected Works">
+<section id="repository-library" class="repository-library" data-cm-reveal="home-projects" aria-label="Selected Works">
 <div class="wrap">
   <div class="top"><div><h1>Selected Works</h1>
 </div></div>
@@ -2117,51 +2098,6 @@ loadRepositories();
 
 
 
-<script>
-(() => {
-  const section = document.querySelector(".home-focus");
-  if (!section) return;
-
-  const grid = section.querySelector(".home-focus-grid");
-  if (!grid || grid.querySelectorAll(".home-focus-card").length !== 3) return;
-
-  let revealed = false;
-
-  const revealCards = () => {
-    if (revealed) return;
-    revealed = true;
-
-    window.removeEventListener("scroll", checkPosition);
-    window.removeEventListener("resize", checkPosition);
-    window.removeEventListener("pageshow", checkPosition);
-
-    section.classList.remove("is-pending");
-    section.classList.add("is-revealed");
-  };
-
-  const checkPosition = () => {
-    if (revealed) return;
-
-    const gridTop = grid.getBoundingClientRect().top;
-    const triggerLine = window.innerHeight * 0.88;
-
-    // Do not require the grid to remain visible. A fast scroll can pass it
-    // completely between events; it must still reveal rather than stay hidden.
-    if (gridTop <= triggerLine) revealCards();
-  };
-
-  try {
-    window.addEventListener("scroll", checkPosition, { passive:true });
-    window.addEventListener("resize", checkPosition, { passive:true });
-    window.addEventListener("pageshow", checkPosition);
-
-    section.classList.add("is-pending");
-    checkPosition();
-  } catch (_) {
-    revealCards();
-  }
-})();
-</script>
 
 
 
@@ -2207,4 +2143,5 @@ loadRepositories();
 })();
 </script>
 
+<script src="assets/js/content-motion.js?v=20261205-content-motion-v1"></script>
 </body></html>
