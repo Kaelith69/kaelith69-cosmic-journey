@@ -57,7 +57,7 @@
 .repo-card:hover .repo-card__shine,.repo-card:focus-visible .repo-card__shine{opacity:.9;transform:translate3d(310%,0,0) rotate(18deg)}
 .repo-card__description{transition:opacity 380ms ease 100ms,transform 420ms var(--cm-ease) 100ms}.repo-card-wrap.cm-pending .repo-card__description{opacity:0;transform:translate3d(0,8px,0)}.repo-card-wrap.cm-revealed .repo-card__description{opacity:1;transform:translate3d(0,0,0)}
 @supports(-webkit-background-clip:text){.repo-card__name{color:transparent;background-image:linear-gradient(100deg,#fff 0 70%,var(--card-back) 70% 100%);-webkit-background-clip:text;background-clip:text}}
-.train-showcase{opacity:1;clip-path:inset(0);transition:opacity 650ms ease,clip-path 700ms var(--cm-ease)}.train-showcase.cm-pending{opacity:0;clip-path:inset(4% 0 0 0)}.train-showcase.cm-revealed{opacity:1;clip-path:inset(0)}
+.train-showcase{opacity:1;transition:opacity 650ms ease}.train-showcase.cm-pending{opacity:0}.train-showcase.cm-revealed{opacity:1}
 .contact-heading>.contact-line-clip{display:block;overflow:hidden;padding:.12em .24em .18em .08em;margin:-.12em -.24em -.18em -.08em}.contact-heading .contact-line{display:block}
 .contact-motion-ready .contact-heading .contact-letter{display:inline-block;opacity:0;transform:translate3d(0,38%,0) rotate(3deg);transition:opacity 360ms ease,transform 540ms var(--cm-ease);transition-delay:var(--contact-letter-delay,0ms)}
 .contact-motion-ready .contact.is-visible .contact-heading .contact-letter{opacity:1;transform:translate3d(0,0,0) rotate(0)}
