@@ -116,23 +116,37 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
   paint-order: stroke fill;
   text-shadow: 5px 5px 0 var(--blue), 10px 10px 0 #030a18;
 }
-.contact-heading span {
+.contact-heading>span {
   display: block;
   margin: .08em 0 0 clamp(24px, 8vw, 128px);
   color: var(--cyan);
   text-shadow: 5px 5px 0 var(--blue), 10px 10px 0 #030a18;
 }
 .contact-copy {
+  position: relative;
   max-width: 390px;
   margin: clamp(34px, 5vh, 56px) 0 0 5px;
-  padding-left: 17px;
-  border-left: 4px solid var(--lime);
+  padding-left: 21px;
+  border-left: 0;
   color: #c5d3ed;
   font-size: clamp(16px, 1.45vw, 19px);
   font-weight: 600;
   line-height: 1.55;
   letter-spacing: -.015em;
 }
+.contact-copy::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  background: var(--lime);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 560ms cubic-bezier(.22,.72,.18,1) 120ms;
+}
+.contact.is-visible .contact-copy::before { transform: scaleY(1); }
 .contact-actions {
   position: relative;
   z-index: 2;
@@ -380,7 +394,7 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
   }
   .contact-inner { gap: 38px; }
   .contact-heading { font-size: clamp(82px, 19vw, 132px); }
-  .contact-heading span { margin-left: 6vw; }
+  .contact-heading>span { margin-left: 6vw; }
   .contact-copy { max-width: 330px; margin-top: 34px; font-size: 16px; }
   .contact::before { width: 104vw; top: 43%; right: -58%; }
   .contact::after { width: 82vw; top: 43%; right: -34%; }
@@ -429,4 +443,10 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
   }
   .contact-link, .contact-link > svg, .contact-link-arrow { transition: none; }
   .contact-link { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media(prefers-reduced-motion:reduce){
+ .contact-copy::before{transform:scaleY(1)!important;transition:none!important}
+ .contact-link,.contact-link:hover,.contact-link:focus-visible,.contact-link:active,
+ .contact-link>svg:first-of-type{transform:none!important;transition:none!important}
 }

@@ -17,6 +17,10 @@ on:
       - assets/css/repo-gallery.css
       - assets/js/nav-indicator.js
       - assets/js/repo-gallery.js
+      - assets/js/contact.js
+      - assets/js/content-motion.js
+      - assets/css/content-motion.css
+      - tests/content-motion-validation.mjs
       - assets/js/page-transition.js
       - tests/page-transition-validation.mjs
       - tests/home-hero-animation.mjs
@@ -57,11 +61,15 @@ jobs:
 
       - name: Run source and browser validation
         run: |
-          node tests/repo-gallery-validation.mjs
-          node tests/page-transition-validation.mjs
-          node tests/home-hero-animation.mjs
-          node tests/liquid-glass-nav-validation.mjs
-          node tests/train-animation-stability.mjs
+          set +e
+          failures=0
+          node tests/content-motion-validation.mjs || failures=1
+          node tests/repo-gallery-validation.mjs || failures=1
+          node tests/page-transition-validation.mjs || failures=1
+          node tests/home-hero-animation.mjs || failures=1
+          node tests/liquid-glass-nav-validation.mjs || failures=1
+          node tests/train-animation-stability.mjs || failures=1
+          exit "$failures"
 
       - name: Upload browser report and screenshots
         if: always()
