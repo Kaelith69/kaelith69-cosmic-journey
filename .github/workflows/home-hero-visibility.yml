@@ -10,6 +10,7 @@ on:
       - assets/js/progress-face.js
       - assets/css/page-transition.css
       - tests/home-hero-visibility.mjs
+      - tests/home-hero-animation.mjs
       - .github/workflows/home-hero-visibility.yml
   workflow_dispatch:
 
@@ -38,4 +39,6 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Inspect title visibility in Chromium
-        run: node tests/home-hero-visibility.mjs
+        run: |
+          node tests/home-hero-visibility.mjs
+          node tests/home-hero-animation.mjs
