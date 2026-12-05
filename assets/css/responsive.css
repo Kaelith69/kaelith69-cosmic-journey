@@ -817,13 +817,10 @@
 }
 
 
-/* Shared navigation active state: diffuse color, not a hard capsule.
-   A blurred radial highlight fades into the navigation surface with no edge. */
-.nav__pill,
-.nav__pill[data-ready="true"] {
-  opacity: 0;
-  filter: none;
-  -webkit-filter: none;
+/* Active navigation uses a diffuse color wash only.
+   Disable the old animated blob completely so it cannot leave a capsule edge. */
+.nav .nav__pill {
+  display: none;
 }
 
 .nav a[aria-current="page"] {
@@ -832,28 +829,31 @@
   border: 0;
   outline: 0;
   box-shadow: none;
-  text-shadow: none;
-  transition: color 180ms ease;
+  color: #fff;
+  text-shadow:
+    0 0 5px rgba(115, 164, 255, .82),
+    0 0 14px rgba(55, 112, 255, .62),
+    0 0 28px rgba(36, 85, 214, .42);
+  transition: color 180ms ease, text-shadow 180ms ease;
 }
 
 .nav a[aria-current="page"]::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -8px -12px;
-  border-radius: 50%;
+  inset: -22px -28px;
   pointer-events: none;
   background: radial-gradient(
     ellipse at center,
-    rgba(36, 85, 214, .76) 0%,
-    rgba(36, 85, 214, .48) 38%,
-    rgba(36, 85, 214, .20) 62%,
-    transparent 78%
+    rgba(65, 119, 255, .48) 0%,
+    rgba(52, 105, 239, .28) 30%,
+    rgba(36, 85, 214, .12) 58%,
+    rgba(36, 85, 214, .035) 78%,
+    transparent 100%
   );
-  filter: blur(9px);
-  opacity: .96;
-  transform: scale(1);
-  transition: opacity 180ms ease, transform 220ms ease;
+  filter: blur(18px);
+  opacity: .9;
+  transition: opacity 180ms ease;
 }
 
 .nav a[aria-current="page"]:hover,
@@ -864,5 +864,4 @@
 
 .nav a[aria-current="page"]:hover::before {
   opacity: 1;
-  transform: scale(1.08);
 }
