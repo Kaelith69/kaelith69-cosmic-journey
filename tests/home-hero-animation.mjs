@@ -121,12 +121,10 @@ try {
 
   await page.locator('a[href="index.html"]').first().click();
   await page.waitForURL("**/index.html", { timeout: 10000 });
-  await page.waitForFunction(() => {
-    const first = document.querySelector(".hero h1 .fall-object");
-    const match = first?.style.transform.match(/translate3d\(0,\s*(-?[\d.]+)px,\s*0\)/);
-    return match && Number(match[1]) < -100 &&
-      !document.documentElement.classList.contains("cj-loading-visible");
-  }, { timeout: 10000 });
+  await page.waitForFunction(() =>
+    document.querySelector(".hero h1")?.dataset.physicsFallStarted === "true" &&
+    !document.documentElement.classList.contains("cj-loading-visible"),
+  { timeout: 10000 });
   const returnHome = await page.evaluate(() => ({
     loaderPresent: Boolean(document.querySelector(".cj-progress-loader")),
     loaderVisible: document.documentElement.classList.contains("cj-loading-visible"),
