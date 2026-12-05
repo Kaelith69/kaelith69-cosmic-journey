@@ -10,44 +10,44 @@
   transition: color 180ms ease, text-shadow 180ms ease;
 }
 
-/* Current page: white letter core with clearly separated cyan and blue edges. */
+/* Current page: electric violet lettering with a soft purple and magenta edge. */
 .nav a[aria-current="page"] {
-  color: #ffffff;
+  color: #ead7ff;
   text-shadow:
-    -1px 0 0 #35eaff,
-     1px 0 0 #8295ff,
-    -2px 0 4px rgba(35, 224, 255, .95),
-     2px 0 5px rgba(105, 126, 255, .95),
-     0 0 9px rgba(69, 169, 255, .68);
+    -1px 0 0 #c084fc,
+     1px 0 0 #f0abfc,
+    -2px 0 4px rgba(168, 85, 247, .92),
+     2px 0 5px rgba(217, 70, 239, .78),
+     0 0 10px rgba(168, 85, 247, .62);
 }
 
-/* Hover illuminates only the hovered link text, never the glass surface. */
+/* Hover: rose pink highlight, distinct from the selected violet state. */
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover,
   .nav a:focus-visible {
-    color: #ffffff;
+    color: #ffd6e7;
     text-shadow:
-      -1px 0 0 #35eaff,
-       1px 0 0 #8295ff,
-      -2px 0 5px rgba(35, 224, 255, .98),
-       2px 0 6px rgba(105, 126, 255, .98),
-       0 0 10px rgba(69, 169, 255, .76);
+      -1px 0 0 #fb7185,
+       1px 0 0 #f9a8d4,
+      -2px 0 5px rgba(244, 63, 94, .94),
+       2px 0 6px rgba(236, 72, 153, .88),
+       0 0 10px rgba(244, 114, 182, .68);
   }
 }
 
 /* Press response remains confined to the glyphs. */
 .nav a:active {
-  color: #ffffff;
+  color: #fff0f6;
   text-shadow:
-    -1.2px 0 0 #6cf2ff,
-     1.2px 0 0 #a0adff,
-    -2.5px 0 6px rgba(35, 224, 255, 1),
-     2.5px 0 7px rgba(105, 126, 255, 1),
-     0 0 12px rgba(69, 169, 255, .86);
+    -1.2px 0 0 #fda4af,
+     1.2px 0 0 #f9a8d4,
+    -2.5px 0 6px rgba(244, 63, 94, 1),
+     2.5px 0 7px rgba(236, 72, 153, 1),
+     0 0 12px rgba(244, 114, 182, .82);
 }
 
 .nav a:focus-visible {
-  outline: 2px solid rgba(186, 218, 255, .96);
+  outline: 2px solid rgba(249, 168, 212, .96);
   outline-offset: 3px;
 }
 
@@ -59,13 +59,13 @@
   }
 
   .nav a[aria-current="page"]:hover:not(:active) {
-    color: #ffffff;
+    color: #ead7ff;
     text-shadow:
-      -1px 0 0 #35eaff,
-       1px 0 0 #8295ff,
-      -2px 0 4px rgba(35, 224, 255, .95),
-       2px 0 5px rgba(105, 126, 255, .95),
-       0 0 9px rgba(69, 169, 255, .68);
+      -1px 0 0 #c084fc,
+       1px 0 0 #f0abfc,
+      -2px 0 4px rgba(168, 85, 247, .92),
+       2px 0 5px rgba(217, 70, 239, .78),
+       0 0 10px rgba(168, 85, 247, .62);
   }
 }
 
