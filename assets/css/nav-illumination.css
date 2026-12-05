@@ -2,7 +2,6 @@
    The liquid glass surface, tint, specular layer and rim are intentionally
    untouched. All optical effects below are applied only to link lettering. */
 
-/* Neutral baseline. No illumination is painted onto the navigation pill. */
 .nav a,
 .nav .nav-contact {
   color: rgba(237, 244, 255, .9);
@@ -10,40 +9,51 @@
   transition: color 180ms ease, text-shadow 180ms ease;
 }
 
-/* Current page: electric violet lettering with a soft purple and magenta edge. */
+/* Persistent page selection: electric violet. */
 .nav a[aria-current="page"] {
   color: #ead7ff;
   text-shadow:
     -1px 0 0 #c084fc,
      1px 0 0 #f0abfc,
-    -2px 0 4px rgba(168, 85, 247, .92),
-     2px 0 5px rgba(217, 70, 239, .78),
-     0 0 10px rgba(168, 85, 247, .62);
+    -2px 0 4px rgba(168, 85, 247, .78),
+     2px 0 5px rgba(217, 70, 239, .62),
+     0 0 9px rgba(168, 85, 247, .48);
 }
 
-/* Hover: rose pink highlight, distinct from the selected violet state. */
+/* Hover and keyboard focus highlight only non selected links in rose pink. */
 @media (hover: hover) and (pointer: fine) {
-  .nav a:hover,
-  .nav a:focus-visible {
+  .nav a:not([aria-current="page"]):hover,
+  .nav a:not([aria-current="page"]):focus-visible {
     color: #ffd6e7;
     text-shadow:
       -1px 0 0 #fb7185,
        1px 0 0 #f9a8d4,
-      -2px 0 5px rgba(244, 63, 94, .94),
-       2px 0 6px rgba(236, 72, 153, .88),
-       0 0 10px rgba(244, 114, 182, .68);
+      -2px 0 4px rgba(244, 63, 94, .78),
+       2px 0 5px rgba(236, 72, 153, .68),
+       0 0 9px rgba(244, 114, 182, .52);
   }
 }
 
-/* Press response remains confined to the glyphs. */
+/* The selected page keeps its violet identity even while hovered or focused. */
+.nav a[aria-current="page"]:hover,
+.nav a[aria-current="page"]:focus-visible {
+  color: #ead7ff;
+  text-shadow:
+    -1px 0 0 #c084fc,
+     1px 0 0 #f0abfc,
+    -2px 0 4px rgba(168, 85, 247, .78),
+     2px 0 5px rgba(217, 70, 239, .62),
+     0 0 9px rgba(168, 85, 247, .48);
+}
+
 .nav a:active {
   color: #fff0f6;
   text-shadow:
     -1.2px 0 0 #fda4af,
      1.2px 0 0 #f9a8d4,
-    -2.5px 0 6px rgba(244, 63, 94, 1),
-     2.5px 0 7px rgba(236, 72, 153, 1),
-     0 0 12px rgba(244, 114, 182, .82);
+    -2px 0 5px rgba(244, 63, 94, .88),
+     2px 0 6px rgba(236, 72, 153, .82),
+     0 0 10px rgba(244, 114, 182, .66);
 }
 
 .nav a:focus-visible {
@@ -51,9 +61,8 @@
   outline-offset: 3px;
 }
 
-/* Touch devices do not retain hover styling after a tap. */
 @media (hover: none) and (pointer: coarse) {
-  .nav a:hover:not(:active) {
+  .nav a:hover:not(:active):not([aria-current="page"]) {
     color: rgba(237, 244, 255, .9);
     text-shadow: none;
   }
@@ -63,9 +72,9 @@
     text-shadow:
       -1px 0 0 #c084fc,
        1px 0 0 #f0abfc,
-      -2px 0 4px rgba(168, 85, 247, .92),
-       2px 0 5px rgba(217, 70, 239, .78),
-       0 0 10px rgba(168, 85, 247, .62);
+      -2px 0 4px rgba(168, 85, 247, .78),
+       2px 0 5px rgba(217, 70, 239, .62),
+       0 0 9px rgba(168, 85, 247, .48);
   }
 }
 
