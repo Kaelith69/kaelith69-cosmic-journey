@@ -871,3 +871,12 @@
     font-size: clamp(38px, 12vw, 44px);
   }
 }
+
+@media (max-width: 200px) {
+  .intro h1 {
+    font-size: 18px;
+  }
+  body .about-intro h1 {
+    font-size: 18px;
+  }
+}
