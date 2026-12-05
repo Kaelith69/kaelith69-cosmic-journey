@@ -1733,8 +1733,7 @@ loadRepositories();
       delay:index*0.055,
       grounded:false,
       settled:false,
-      squash:0,
-      squashVelocity:0
+      squash:0
     };
 
     body.style.transformOrigin="50% 100%";
@@ -1864,8 +1863,10 @@ loadRepositories();
             if(impactSpeed>22){
               // Convert collision speed into a short, visible compression impulse.
               // Faster impacts squash harder, while the cap prevents distortion.
-              const impactStrength=clamp(impactSpeed/2200,0.28,1.15);
-              state.squashVelocity+=impactStrength*22;
+              const impactStrength=clamp(impactSpeed/2200,0.34,1.05);
+              // Set a visible compression amount directly from this collision.
+              // A later, weaker bounce cannot cancel a stronger recent impact.
+              state.squash=Math.max(state.squash,impactStrength);
               state.verticalVelocity=impactSpeed*restitution;
               state.angularVelocity*=0.42;
             }else{
@@ -1874,15 +1875,11 @@ loadRepositories();
           }
         }
 
-        // A damped spring restores the letter after impact, with a tiny
-        // overshoot that gives the landing a physical, elastic finish.
-        const squashAcceleration=(-190*state.squash)-(25*state.squashVelocity);
-        state.squashVelocity+=squashAcceleration*dt;
-        state.squash+=state.squashVelocity*dt;
-        if(state.squash<0){
-          state.squash=0;
-          if(state.squashVelocity<0) state.squashVelocity=0;
-        }
+        // Exponential recovery is stable at every frame rate and guarantees
+        // the compression returns to the exact neutral scale after impact.
+        // Repeated bounces refresh the squash only when they are stronger.
+        state.squash*=Math.exp(-8.5*dt);
+        if(state.squash<0.002) state.squash=0;
 
         // Angular damping in flight and stronger torsional damping at contact.
         const angularStiffness=inContact?34:2.2;
@@ -1905,15 +1902,13 @@ loadRepositories();
           state.grounded&&
           Math.abs(state.angle)<0.008&&
           Math.abs(state.angularVelocity)<0.018&&
-          state.squash<0.008&&
-          Math.abs(state.squashVelocity)<0.025
+          state.squash<0.008
         ){
           state.altitude=0;
           state.verticalVelocity=0;
           state.angle=0;
           state.angularVelocity=0;
           state.squash=0;
-          state.squashVelocity=0;
           state.settled=true;
           renderGlyph(state);
         }
