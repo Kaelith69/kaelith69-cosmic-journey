@@ -19,7 +19,8 @@
   box-shadow: none;
 }
 
-.nav a {
+.nav a,
+.nav .nav-contact {
   color: rgba(234, 241, 255, .86);
   -webkit-text-stroke: .12px transparent;
   text-shadow: none;
@@ -39,7 +40,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover,
-  .nav a:focus-visible {
+  .nav a:focus-visible,
+  .nav .nav-contact:hover {
     color: #ffffff;
     -webkit-text-stroke-color: rgba(218, 235, 255, .58);
     text-shadow:
