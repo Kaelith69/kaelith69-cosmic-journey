@@ -60,6 +60,7 @@ const inspectHero = () => {
   return {
     text: heading?.innerText || "",
     headingText: heading?.textContent || "",
+    fallStarted: heading?.dataset.physicsFallStarted === "true",
     glyphCount: glyphs.length,
     headingRect: headingRect && { x: headingRect.x, y: headingRect.y, width: headingRect.width, height: headingRect.height },
     heroRect: heroRect && { x: heroRect.x, y: heroRect.y, width: heroRect.width, height: heroRect.height },
@@ -126,10 +127,12 @@ try {
   assert.ok(duringLoader.visibleStyle && duringLoader.intersectsViewport, "Title remains visible in layout during loader");
   assert.equal(afterReveal.glyphCount, 7, "All seven title glyphs remain after reveal");
   assert.ok(afterReveal.visibleStyle && afterReveal.intersectsViewport, "Title remains visible in layout after reveal");
+  assert.equal(afterReveal.fallStarted, true, "The physics animation starts after the page reveal");
   assert.equal(afterReveal.topElementAtGlyph?.insideHeading, true, "Title glyph is the top painted element at its center");
   assert.ok(revealCount >= 1, "The page reveal event is dispatched");
   assert.equal(mobileState.glyphCount, 7, "Mobile initializes all seven title glyphs");
   assert.ok(mobileState.visibleStyle && mobileState.intersectsViewport, "Title remains visible on mobile");
+  assert.equal(mobileState.fallStarted, true, "The mobile physics animation starts after page reveal");
   assert.deepEqual(pageErrors, [], "Hero initialization and animation have no uncaught errors");
 
   await context.close();
