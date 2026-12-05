@@ -881,36 +881,28 @@
 }
 
 
-/* Navigation illumination override v8
-   Explicit text fill and a compact high intensity halo make the state readable
-   over both dark artwork and brighter page content. No tab background is added. */
+/* Navigation illumination refinement v9
+   Restrained, close range glow. Keep the original typography and clean edges. */
 .nav a[data-nav-tab][aria-current="page"],
 .nav a.nav-contact[data-nav-tab][aria-current="page"] {
-  color: #f4fbff !important;
-  -webkit-text-fill-color: #f4fbff !important;
+  color: #eaf4ff !important;
+  -webkit-text-fill-color: #eaf4ff !important;
   text-shadow:
-    0 0 1px #ffffff,
-    0 0 4px rgba(255, 255, 255, 1),
-    0 0 8px rgba(111, 190, 255, 1),
-    0 0 15px rgba(52, 139, 255, .98),
-    0 0 26px rgba(31, 104, 255, .86),
-    0 0 42px rgba(20, 76, 220, .66) !important;
-  font-weight: 800 !important;
-  transition: color 160ms ease, text-shadow 160ms ease, -webkit-text-fill-color 160ms ease;
+    0 0 3px rgba(166, 205, 255, .72),
+    0 0 8px rgba(83, 151, 255, .48),
+    0 0 14px rgba(53, 119, 255, .24) !important;
+  transition: color 180ms ease, text-shadow 180ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .nav a[data-nav-tab]:hover,
   .nav a[data-nav-tab]:focus-visible {
-    color: #f4fbff !important;
-    -webkit-text-fill-color: #f4fbff !important;
+    color: #f2f7ff !important;
+    -webkit-text-fill-color: #f2f7ff !important;
     text-shadow:
-      0 0 1px #ffffff,
-      0 0 5px rgba(255, 255, 255, 1),
-      0 0 10px rgba(119, 199, 255, 1),
-      0 0 19px rgba(54, 145, 255, 1),
-      0 0 32px rgba(31, 104, 255, .92),
-      0 0 48px rgba(20, 76, 220, .72) !important;
+      0 0 3px rgba(190, 218, 255, .82),
+      0 0 9px rgba(91, 157, 255, .58),
+      0 0 16px rgba(53, 119, 255, .30) !important;
   }
 }
 
@@ -918,9 +910,6 @@
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   text-shadow:
-    0 0 2px #ffffff,
-    0 0 7px rgba(255, 255, 255, 1),
-    0 0 14px rgba(91, 177, 255, 1),
-    0 0 25px rgba(31, 104, 255, .96) !important;
+    0 0 4px rgba(205, 228, 255, .9),
+    0 0 10px rgba(83, 151, 255, .68) !important;
 }
-
