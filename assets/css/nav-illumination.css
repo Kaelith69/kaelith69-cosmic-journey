@@ -1,89 +1,49 @@
-/* Chromatic navigation illumination
-   The active letterforms retain a white core with visibly separated cyan and
-   blue edges. The glass reflection is brighter, but remains behind the text. */
+/* Text only chromatic navigation illumination.
+   The liquid glass surface, tint, specular layer and rim are intentionally
+   untouched. All optical effects below are applied only to link lettering. */
 
-.nav {
-  --cj-light-strength: .92;
-}
-
-/* Brighter, more concentrated glass reflection behind the navigation labels. */
-.nav__spec {
-  opacity: .92;
-  background:
-    radial-gradient(150px 54px at var(--cj-light-x) var(--cj-light-y),
-      rgba(255, 255, 255, .68) 0%,
-      rgba(105, 232, 255, .34) 25%,
-      rgba(105, 137, 255, .2) 49%,
-      transparent 78%),
-    linear-gradient(128deg,
-      rgba(255, 255, 255, .16) 0%,
-      transparent 32%,
-      transparent 72%,
-      rgba(113, 160, 255, .13) 100%);
-}
-
-/* Keep the links free of capsules, fills and individual button shadows. */
-.nav a,
-.nav a:hover,
-.nav a:active,
-.nav a[aria-current="page"],
-.nav .nav-contact,
-.nav .nav-contact:hover,
-.nav .nav-contact[aria-current="page"] {
-  background: transparent;
-  background-image: none;
-  border-color: transparent;
-  box-shadow: none;
-}
-
+/* Neutral baseline. No illumination is painted onto the navigation pill. */
 .nav a,
 .nav .nav-contact {
-  color: rgba(237, 244, 255, .94);
-  text-shadow:
-    -0.9px 0 0 rgba(48, 224, 255, .58),
-     0.9px 0 0 rgba(112, 132, 255, .62),
-    -1.8px 0 5px rgba(28, 208, 255, .3),
-     1.8px 0 5px rgba(88, 111, 255, .32),
-     0 0 8px rgba(78, 153, 255, .25);
+  color: rgba(237, 244, 255, .9);
+  text-shadow: none;
   transition: color 180ms ease, text-shadow 180ms ease;
 }
 
-/* Active label: a white core with unmistakable cyan and blue dispersion. */
+/* Current page: white letter core with clearly separated cyan and blue edges. */
 .nav a[aria-current="page"] {
   color: #ffffff;
   text-shadow:
-    -1.15px 0 0 rgba(48, 239, 255, 1),
-     1.15px 0 0 rgba(126, 145, 255, 1),
-    -2.25px 0 6px rgba(17, 211, 255, .92),
-     2.25px 0 7px rgba(77, 105, 255, .9),
-     0 0 10px rgba(70, 166, 255, .72),
-     0 0 20px rgba(42, 111, 255, .48);
+    -1px 0 0 #35eaff,
+     1px 0 0 #8295ff,
+    -2px 0 4px rgba(35, 224, 255, .95),
+     2px 0 5px rgba(105, 126, 255, .95),
+     0 0 9px rgba(69, 169, 255, .68);
 }
 
-/* Hover and keyboard focus add a brighter optical fringe to the chosen label. */
+/* Hover illuminates only the hovered link text, never the glass surface. */
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover,
-  .nav a:focus-visible,
-  .nav .nav-contact:hover {
+  .nav a:focus-visible {
     color: #ffffff;
     text-shadow:
-      -1.25px 0 0 rgba(58, 242, 255, 1),
-       1.25px 0 0 rgba(139, 155, 255, 1),
-      -2.5px 0 7px rgba(24, 218, 255, .96),
-       2.5px 0 8px rgba(82, 111, 255, .94),
-       0 0 12px rgba(77, 175, 255, .82),
-       0 0 22px rgba(45, 116, 255, .52);
+      -1px 0 0 #35eaff,
+       1px 0 0 #8295ff,
+      -2px 0 5px rgba(35, 224, 255, .98),
+       2px 0 6px rgba(105, 126, 255, .98),
+       0 0 10px rgba(69, 169, 255, .76);
   }
 }
 
+/* Press response remains confined to the glyphs. */
 .nav a:active {
   color: #ffffff;
   text-shadow:
-    -1.4px 0 0 rgba(89, 247, 255, 1),
-     1.4px 0 0 rgba(157, 169, 255, 1),
-    -2.8px 0 8px rgba(25, 224, 255, 1),
-     2.8px 0 8px rgba(91, 121, 255, .98),
-     0 0 14px rgba(91, 188, 255, .9);
+    -1.2px 0 0 #6cf2ff,
+     1.2px 0 0 #a0adff,
+    -2.5px 0 6px rgba(35, 224, 255, 1),
+     2.5px 0 7px rgba(105, 126, 255, 1),
+     0 0 12px rgba(69, 169, 255, .86);
 }
 
 .nav a:focus-visible {
@@ -91,33 +51,21 @@
   outline-offset: 3px;
 }
 
-/* Touch devices keep the active fringe without a stuck hover state. */
+/* Touch devices do not retain hover styling after a tap. */
 @media (hover: none) and (pointer: coarse) {
   .nav a:hover:not(:active) {
-    color: rgba(237, 244, 255, .94);
-    text-shadow:
-      -0.9px 0 0 rgba(48, 224, 255, .58),
-       0.9px 0 0 rgba(112, 132, 255, .62),
-      -1.8px 0 5px rgba(28, 208, 255, .3),
-       1.8px 0 5px rgba(88, 111, 255, .32),
-       0 0 8px rgba(78, 153, 255, .25);
+    color: rgba(237, 244, 255, .9);
+    text-shadow: none;
   }
 
   .nav a[aria-current="page"]:hover:not(:active) {
     color: #ffffff;
     text-shadow:
-      -1.15px 0 0 rgba(48, 239, 255, 1),
-       1.15px 0 0 rgba(126, 145, 255, 1),
-      -2.25px 0 6px rgba(17, 211, 255, .92),
-       2.25px 0 7px rgba(77, 105, 255, .9),
-       0 0 10px rgba(70, 166, 255, .72),
-       0 0 20px rgba(42, 111, 255, .48);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .nav__spec {
-    opacity: .48;
+      -1px 0 0 #35eaff,
+       1px 0 0 #8295ff,
+      -2px 0 4px rgba(35, 224, 255, .95),
+       2px 0 5px rgba(105, 126, 255, .95),
+       0 0 9px rgba(69, 169, 255, .68);
   }
 }
 
