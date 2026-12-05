@@ -1926,6 +1926,7 @@ loadRepositories();
   const startFall=()=>{
     if(started) return;
     started=true;
+    heading.dataset.physicsFallStarted="true";
 
     // Move the already visible glyphs above the hero only when the animation
     // is truly starting. If the reveal event is delayed or missed, KAELITH
