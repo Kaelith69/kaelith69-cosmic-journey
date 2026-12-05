@@ -838,10 +838,35 @@
 
 .nav a[aria-current="page"],
 .nav .nav-contact[aria-current="page"] {
-  color: #a9c8ff;
+  color: #c5dcff;
   text-shadow:
-    0 0 5px rgba(137, 180, 255, .88),
-    0 0 13px rgba(73, 130, 255, .58);
+    0 0 4px rgba(177, 207, 255, .98),
+    0 0 9px rgba(112, 164, 255, .88),
+    0 0 18px rgba(65, 125, 255, .72),
+    0 0 30px rgba(36, 85, 214, .42);
+}
+
+/* Hover and keyboard focus illuminate the label itself, never its hit area. */
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover,
+  .nav a:focus-visible,
+  .nav .nav-contact:hover {
+    color: #c5dcff;
+    text-shadow:
+      0 0 4px rgba(177, 207, 255, .98),
+      0 0 9px rgba(112, 164, 255, .88),
+      0 0 18px rgba(65, 125, 255, .72),
+      0 0 30px rgba(36, 85, 214, .42);
+  }
+}
+
+.nav a:active,
+.nav .nav-contact:active {
+  color: #c5dcff;
+  text-shadow:
+    0 0 4px rgba(177, 207, 255, .98),
+    0 0 9px rgba(112, 164, 255, .88),
+    0 0 18px rgba(65, 125, 255, .72);
 }
 
 .nav a[aria-current="page"]::before,
