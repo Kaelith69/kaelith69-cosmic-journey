@@ -1794,7 +1794,9 @@ loadRepositories();
       mask:makeGlyphMask(face,character,width,height),
       centerX:rect.left-heroRect.left+width/2,
       baselineY:rect.bottom-heroRect.top,
-      altitude:fallHeight,
+      // Keep the title in its normal visible position until the reveal
+      // event actually starts the fall. A missed event must never blank the hero.
+      altitude:0,
       verticalVelocity:0,
       angle:sign*(0.035+(index%3)*0.012),
       angularVelocity:-sign*(0.12+(index%4)*0.025),
@@ -1922,6 +1924,20 @@ loadRepositories();
   const startFall=()=>{
     if(started) return;
     started=true;
+
+    // Move the already visible glyphs above the hero only when the animation
+    // is truly starting. If the reveal event is delayed or missed, KAELITH
+    // remains readable in its original layout instead of staying off-screen.
+    states.forEach(state=>{
+      state.altitude=fallHeight;
+      state.verticalVelocity=0;
+      state.squash=0;
+      state.impactPeak=0;
+      state.impactAge=0;
+      renderGlyph(state);
+    });
+    drawShadows();
+
     let previousTime=0;
 
     const frame=time=>{
