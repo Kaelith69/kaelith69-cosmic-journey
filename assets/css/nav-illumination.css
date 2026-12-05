@@ -1,6 +1,6 @@
-/* Navigation illumination
-   One source of truth for active, hover, pressed and keyboard focus states.
-   The glass navigation surface remains independent from the text treatment. */
+/* Navigation illumination and chromatic refraction
+   Fine cyan and blue edge separation gives the lettering a restrained
+   glass dispersion effect. No filters, duplicated text or layout overlays. */
 
 .nav .nav__pill {
   display: none;
@@ -22,41 +22,39 @@
 .nav a,
 .nav .nav-contact {
   color: rgba(234, 241, 255, .86);
-  -webkit-text-stroke: .12px transparent;
   text-shadow: none;
-  transition:
-    color 180ms ease,
-    text-shadow 180ms ease,
-    -webkit-text-stroke-color 180ms ease;
+  transition: color 180ms ease, text-shadow 180ms ease;
 }
 
+/* Active text: white core with a fine cyan and blue chromatic fringe. */
 .nav a[aria-current="page"] {
   color: #f4f8ff;
-  -webkit-text-stroke-color: rgba(205, 226, 255, .42);
   text-shadow:
-    0 0 3px rgba(183, 213, 255, .62),
-    0 0 9px rgba(91, 151, 255, .38);
+    -0.45px 0 rgba(73, 231, 255, .72),
+     0.45px 0 rgba(105, 133, 255, .72),
+     0 0 5px rgba(84, 158, 255, .22);
 }
 
+/* Hover and keyboard focus increase the dispersion slightly, not the blur. */
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover,
   .nav a:focus-visible,
   .nav .nav-contact:hover {
     color: #ffffff;
-    -webkit-text-stroke-color: rgba(218, 235, 255, .58);
     text-shadow:
-      0 0 3px rgba(205, 227, 255, .82),
-      0 0 10px rgba(104, 169, 255, .58),
-      0 0 17px rgba(57, 117, 255, .24);
+      -0.65px 0 rgba(91, 241, 255, .88),
+       0.65px 0 rgba(123, 145, 255, .88),
+       0 0 6px rgba(89, 169, 255, .3);
   }
 }
 
+/* A short, brighter optical response while the link is pressed. */
 .nav a:active {
   color: #ffffff;
-  -webkit-text-stroke-color: rgba(224, 238, 255, .68);
   text-shadow:
-    0 0 4px rgba(214, 232, 255, .92),
-    0 0 11px rgba(104, 169, 255, .68);
+    -0.75px 0 rgba(112, 246, 255, .94),
+     0.75px 0 rgba(139, 158, 255, .94),
+     0 0 7px rgba(99, 177, 255, .36);
 }
 
 .nav a:focus-visible {
@@ -64,19 +62,19 @@
   outline-offset: 3px;
 }
 
+/* Touch devices do not retain a hover fringe after tapping. */
 @media (hover: none) and (pointer: coarse) {
   .nav a:hover:not(:active) {
     color: rgba(234, 241, 255, .86);
-    -webkit-text-stroke-color: transparent;
     text-shadow: none;
   }
 
   .nav a[aria-current="page"]:hover:not(:active) {
     color: #f4f8ff;
-    -webkit-text-stroke-color: rgba(205, 226, 255, .42);
     text-shadow:
-      0 0 3px rgba(183, 213, 255, .62),
-      0 0 9px rgba(91, 151, 255, .38);
+      -0.45px 0 rgba(73, 231, 255, .72),
+       0.45px 0 rgba(105, 133, 255, .72),
+       0 0 5px rgba(84, 158, 255, .22);
   }
 }
 
