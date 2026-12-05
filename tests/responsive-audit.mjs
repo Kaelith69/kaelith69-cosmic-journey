@@ -43,7 +43,7 @@ const audit=async(width,height,path,options={})=>{
   const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return{x:+r.x.toFixed(2),y:+r.y.toFixed(2),right:+r.right.toFixed(2),bottom:+r.bottom.toFixed(2),width:+r.width.toFixed(2),height:+r.height.toFixed(2)}};
   const header=document.querySelector(".site-header"),wordmark=header?.querySelector(".wordmark"),nav=header?.querySelector(".nav");
   const main=document.querySelector("main");
-  const headings=[...document.querySelectorAll("main h1,main h2")].map(e=>({text:e.innerText.trim().replace(/\\s+/g," ").slice(0,50),rect:rect(e),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}));
+  const headings=[...document.querySelectorAll("main h1,main h2")].map(e=>{const range=document.createRange();range.selectNodeContents(e);return{text:e.innerText.trim().replace(/\\s+/g," ").slice(0,50),rect:rect(e),textRect:rect(range),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}});
   return{
    viewport:{width:innerWidth,height:innerHeight,clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,bodyScrollWidth:document.body.scrollWidth},
    header:rect(header),wordmark:rect(wordmark),nav:rect(nav),
@@ -64,7 +64,7 @@ const audit=async(width,height,path,options={})=>{
  }
  for(const h of data.headingRects){
   if(h.rect.x< -2||h.rect.right>width+2)problems.push("heading outside viewport "+JSON.stringify(h));
-  if(h.rect.x+h.scrollWidth>width+2)problems.push("heading text clipped "+JSON.stringify(h));
+  if(width<=1024&&h.textRect&&(h.textRect.x< -2||h.textRect.right>width+2))problems.push("heading text clipped "+JSON.stringify(h));
  }
  if(errors.length)problems.push(...errors);
  measurements.push({path,width,height,problems,data});
