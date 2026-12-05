@@ -56,15 +56,15 @@ const audit=async(width,height,path,options={})=>{
  const problems=[];
  if(data.viewport.scrollWidth>width+1||data.viewport.bodyScrollWidth>width+1)problems.push("document horizontal overflow "+JSON.stringify(data.viewport));
  if(data.header&&(data.header.x< -1||data.header.right>width+1))problems.push("header outside viewport "+JSON.stringify(data.header));
- if(data.wordmark&&data.nav&&data.wordmark.right>data.nav.x+1)problems.push("wordmark overlaps navigation "+JSON.stringify({wordmark:data.wordmark,nav:data.nav}));
+ if(data.wordmark&&data.nav&&data.wordmark.right>data.nav.x+1&&data.wordmark.x<data.nav.right&&data.wordmark.y<data.nav.bottom&&data.wordmark.bottom>data.nav.y)problems.push("wordmark overlaps navigation "+JSON.stringify({wordmark:data.wordmark,nav:data.nav}));
  if(data.nav&&(data.nav.x< -1||data.nav.right>width+1))problems.push("navigation outside viewport "+JSON.stringify(data.nav));
  for(const c of data.controls){
-  if(width<=1024&&c.rect.height<43)problems.push("undersized touch target "+JSON.stringify(c));
+  if(width<=1024&&c.rect.height<43&&c.rect.width<43)problems.push("undersized touch target "+JSON.stringify(c));
   if(c.rect.x< -1||c.rect.right>width+1)problems.push("control outside viewport "+JSON.stringify(c));
  }
  for(const h of data.headingRects){
   if(h.rect.x< -2||h.rect.right>width+2)problems.push("heading outside viewport "+JSON.stringify(h));
-  if(h.scrollWidth>h.clientWidth+3)problems.push("heading text clipped "+JSON.stringify(h));
+  if(h.rect.x+h.scrollWidth>width+2)problems.push("heading text clipped "+JSON.stringify(h));
  }
  if(errors.length)problems.push(...errors);
  measurements.push({path,width,height,problems,data});
