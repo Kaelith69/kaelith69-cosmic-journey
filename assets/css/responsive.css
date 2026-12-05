@@ -817,51 +817,40 @@
 }
 
 
-/* Active navigation uses a diffuse color wash only.
-   Disable the old animated blob completely so it cannot leave a capsule edge. */
+/* Navigation active state: text illumination only.
+   The tab itself remains transparent so no capsule or geometric edge can appear. */
 .nav .nav__pill {
   display: none;
 }
 
-.nav a[aria-current="page"] {
-  isolation: isolate;
+.nav a,
+.nav a:hover,
+.nav a:active,
+.nav a[aria-current="page"],
+.nav .nav-contact,
+.nav .nav-contact:hover,
+.nav .nav-contact[aria-current="page"] {
   background: transparent;
-  border: 0;
-  outline: 0;
+  background-image: none;
+  border-color: transparent;
   box-shadow: none;
-  color: #fff;
+}
+
+.nav a[aria-current="page"],
+.nav .nav-contact[aria-current="page"] {
+  color: #a9c8ff;
   text-shadow:
-    0 0 5px rgba(115, 164, 255, .82),
-    0 0 14px rgba(55, 112, 255, .62),
-    0 0 28px rgba(36, 85, 214, .42);
-  transition: color 180ms ease, text-shadow 180ms ease;
+    0 0 5px rgba(137, 180, 255, .88),
+    0 0 13px rgba(73, 130, 255, .58);
 }
 
-.nav a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -22px -28px;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(65, 119, 255, .48) 0%,
-    rgba(52, 105, 239, .28) 30%,
-    rgba(36, 85, 214, .12) 58%,
-    rgba(36, 85, 214, .035) 78%,
-    transparent 100%
-  );
-  filter: blur(18px);
-  opacity: .9;
-  transition: opacity 180ms ease;
+.nav a[aria-current="page"]::before,
+.nav a[aria-current="page"]::after {
+  content: none;
+  display: none;
 }
 
-.nav a[aria-current="page"]:hover,
-.nav a[aria-current="page"]:active {
-  background: transparent;
-  box-shadow: none;
-}
-
-.nav a[aria-current="page"]:hover::before {
-  opacity: 1;
+.nav a:focus-visible {
+  outline: 2px solid rgba(186, 218, 255, .96);
+  outline-offset: 3px;
 }
