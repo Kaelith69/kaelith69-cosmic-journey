@@ -815,3 +815,30 @@
     scroll-behavior: auto;
   }
 }
+
+
+/* Mobile navigation active state: a clean color fill, without a liquid rim,
+   gradient, outline or drop shadow. Desktop gooey navigation is unchanged. */
+@media (max-width: 760px) {
+  .nav__pill,
+  .nav__pill[data-ready="true"] {
+    opacity: 0;
+    filter: none;
+    -webkit-filter: none;
+  }
+
+  .nav a[aria-current="page"] {
+    background: #2455d6;
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    text-shadow: none;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .nav a[aria-current="page"]:hover,
+  .nav a[aria-current="page"]:active {
+    background: #2455d6;
+    box-shadow: none;
+  }
+}
