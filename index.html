@@ -1152,6 +1152,59 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 @media(prefers-reduced-motion:reduce){
 }
 
+
+/* Hero description: restrained word-by-word editorial reveal.
+   The effect is scoped to this single paragraph, not the hero title or CTA. */
+.hero-bottom > .hero-description {
+  text-shadow: none;
+}
+
+.hero-description-word {
+  display: inline-block;
+  text-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, .24);
+  will-change: opacity, transform, filter;
+}
+
+.hero-description.is-primed .hero-description-word {
+  opacity: 0;
+  transform: translate3d(0, .48em, 0);
+  filter: blur(1.2px);
+}
+
+.hero-description.is-revealed .hero-description-word {
+  animation: hero-description-word-in 440ms cubic-bezier(.2, .72, .22, 1) both;
+  animation-delay: calc(var(--word-index, 0) * 64ms);
+}
+
+@keyframes hero-description-word-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, .48em, 0);
+    filter: blur(1.2px);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(0, -.035em, 0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-description.is-primed .hero-description-word,
+  .hero-description.is-revealed .hero-description-word {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
+    will-change: auto;
+  }
+}
+
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
 <script src="assets/js/progress-face.js?v=20261201-single-clock-smile"></script>
@@ -1325,7 +1378,7 @@ body.reading #repository-library .book.on{visibility:hidden}
 <div class="hero-content">
 <h1 id="hero-title">KAELITH<span>69</span></h1>
 <div class="hero-bottom">
-<p>Independent software, digital experiments and things built out of curiosity.</p>
+<p class="hero-description">Independent software, digital experiments and things built out of curiosity.</p>
 <a class="hero-link" href="work.html"><span class="hero-link-label">Explore selected work</span><span class="hero-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v16m-7-7 7 7 7-7" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/></svg></span></a>
 </div>
 </div>
@@ -2072,5 +2125,47 @@ loadRepositories();
 </script>
 
 
+
+
+<script>
+(() => {
+  const description = document.querySelector(".hero-bottom > .hero-description");
+  if (!description || description.dataset.wordRevealReady === "true") return;
+
+  const sentence = description.textContent.trim();
+  if (!sentence) return;
+
+  const words = sentence.split(/\s+/);
+  const fragment = document.createDocumentFragment();
+
+  words.forEach((word, index) => {
+    const label = document.createElement("span");
+    label.className = "hero-description-word";
+    label.textContent = word;
+    label.style.setProperty("--word-index", index);
+    fragment.appendChild(label);
+
+    if (index < words.length - 1) {
+      fragment.appendChild(document.createTextNode(" "));
+    }
+  });
+
+  description.replaceChildren(fragment);
+  description.dataset.wordRevealReady = "true";
+  description.classList.add("is-primed");
+
+  const reveal = () => {
+    description.classList.add("is-revealed");
+  };
+
+  // Match the existing home entry sequence. The sentence remains readable
+  // without JavaScript and is revealed only after the page entry is complete.
+  window.addEventListener("kaelith:page-revealed", reveal, { once: true });
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    reveal();
+  }
+})();
+</script>
 
 </body></html>
