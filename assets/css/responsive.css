@@ -815,3 +815,68 @@
     scroll-behavior: auto;
   }
 }
+
+/* Evidence based narrow viewport corrections */
+@media (max-width: 620px) {
+  .repo-showcase {
+    padding-block-start: calc(88px + env(safe-area-inset-top, 0px));
+  }
+  .home-intro h2 { font-size: clamp(44px, 10.5vw, 72px); }
+  .about-intro h1 { font-size: clamp(52px, 16vw, 108px); }
+  .about-story .section-title { font-size: clamp(48px, 10.5vw, 84px); }
+  .toolkit-title { font-size: clamp(48px, 10vw, 84px); }
+  .contact-heading { font-size: clamp(52px, 16.8vw, 118px); }
+}
+@media (max-width: 480px) {
+  .intro h1 { font-size: clamp(52px, 16.5vw, 78px); }
+  .about-intro h1 { font-size: clamp(48px, 15vw, 76px); }
+  .about-story .section-title { font-size: clamp(44px, 12vw, 64px); }
+  .toolkit-title { font-size: clamp(42px, 11vw, 60px); }
+  .contact-heading { font-size: clamp(52px, 16.8vw, 96px); }
+}
+@media (max-width: 300px) {
+  .hero h1 { font-size: clamp(22px, 14vw, 40px); }
+  .home-intro h2 { font-size: clamp(20px, 12vw, 36px); }
+  .home-focus-title { font-size: clamp(20px, 14vw, 38px); }
+  .intro h1 { font-size: clamp(28px, 22vw, 52px); }
+  .repo-title { font-size: clamp(26px, 16vw, 48px); }
+  .about-intro h1 { font-size: clamp(24px, 15vw, 52px); }
+  .about-story .section-title { font-size: clamp(24px, 15vw, 48px); }
+  .toolkit-title { font-size: clamp(22px, 14vw, 48px); }
+  .contact-heading { font-size: clamp(22px, 14vw, 52px); }
+}
+
+/* Large editorial headings must fit the viewport without changing desktop */
+@media (max-width: 1024px) {
+  .intro h1 {
+    font-size: clamp(40px, 10vw, 82px);
+  }
+  body .about-intro h1 {
+    font-size: clamp(52px, 12vw, 104px);
+  }
+}
+@media (max-width: 620px) {
+  .intro h1 {
+    font-size: clamp(40px, 10vw, 64px);
+  }
+  body .about-intro h1 {
+    font-size: clamp(42px, 13vw, 76px);
+  }
+}
+@media (max-width: 360px) {
+  .intro h1 {
+    font-size: clamp(34px, 11vw, 42px);
+  }
+  body .about-intro h1 {
+    font-size: clamp(38px, 12vw, 44px);
+  }
+}
+
+@media (max-width: 200px) {
+  .intro h1 {
+    font-size: 18px;
+  }
+  body .about-intro h1 {
+    font-size: 18px;
+  }
+}

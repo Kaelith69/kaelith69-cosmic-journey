@@ -1,0 +1,49 @@
+name: Responsive website audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - index.html
+      - work.html
+      - about.html
+      - contact.html
+      - assets/css/**
+      - assets/js/**
+      - tests/responsive-audit.mjs
+      - .github/workflows/responsive-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Select browser
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+            echo "PLAYWRIGHT_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Run responsive route and viewport audit
+        run: node tests/responsive-audit.mjs
+      - name: Upload responsive screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-audit-report
+          path: artifacts/
+          if-no-files-found: warn
