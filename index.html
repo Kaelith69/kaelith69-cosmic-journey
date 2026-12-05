@@ -1986,19 +1986,22 @@ loadRepositories();
           }
         }
 
-        // Every impact has a finite hold and recovery phase. The smoothstep
-        // envelope reaches exactly zero after 620 ms, so no residual scale can
-        // remain stuck on a glyph after the physics loop finishes.
+        // Keep the impact pose brief, then recover quickly with a decisive
+        // ease-out. The 300 ms envelope reads as contact without making the
+        // letters look stuck in compression.
+        const impactHold=0.045;
+        const impactRecovery=0.255;
+        const impactDuration=impactHold+impactRecovery;
         if(state.impactPeak>0){
-          state.impactAge=Math.min(0.62,state.impactAge+elapsed);
-          if(state.impactAge<=0.075){
+          state.impactAge=Math.min(impactDuration,state.impactAge+elapsed);
+          if(state.impactAge<=impactHold){
             state.squash=state.impactPeak;
           }else{
-            const progress=clamp((state.impactAge-0.075)/(0.62-0.075),0,1);
-            const eased=progress*progress*(3-2*progress);
+            const progress=clamp((state.impactAge-impactHold)/impactRecovery,0,1);
+            const eased=1-Math.pow(1-progress,3);
             state.squash=state.impactPeak*(1-eased);
           }
-          if(state.impactAge>=0.62){
+          if(state.impactAge>=impactDuration){
             state.squash=0;
             state.impactPeak=0;
             state.impactAge=0;
