@@ -444,3 +444,9 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
   .contact-link, .contact-link > svg, .contact-link-arrow { transition: none; }
   .contact-link { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+@media(prefers-reduced-motion:reduce){
+ .contact-copy::before{transform:scaleY(1)!important;transition:none!important}
+ .contact-link,.contact-link:hover,.contact-link:focus-visible,.contact-link:active,
+ .contact-link>svg:first-of-type{transform:none!important;transition:none!important}
+}

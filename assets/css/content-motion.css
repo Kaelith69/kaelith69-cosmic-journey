@@ -67,3 +67,10 @@
 @media(hover:hover) and (pointer:fine){.contact-link{--magnet-x:0px;--magnet-y:0px;--icon-x:0px;--icon-y:0px;transform:translate3d(var(--magnet-x),var(--magnet-y),0)}.contact-link:hover,.contact-link:focus-visible{transform:translate3d(var(--magnet-x),calc(var(--magnet-y) - 5px),0) scale(1.035)}.contact-link:active{transform:translate3d(var(--magnet-x),calc(var(--magnet-y) - 1px),0) scale(.965)}.contact-link>svg:first-of-type{transform:translate3d(var(--icon-x),var(--icon-y),0)}.contact-link:hover>svg:first-of-type,.contact-link:focus-visible>svg:first-of-type{transform:translate3d(var(--icon-x),var(--icon-y),0) scale(1.1)}}
 @media(hover:none),(pointer:coarse){.home-focus-card,.repo-card-wrap{transform:none!important}}
 @media(prefers-reduced-motion:reduce){.cm-line-clip,.cm-line-inner,.cm-word,.home-focus-card,.repository-library .top h1,.repository-library .case,.repo-title,.repo-toolbar>*,.repo-card-wrap,.repo-card__description,.train-showcase,.toolkit-item,.toolkit-copy,.intro-copy::before,.contact-heading .contact-letter,.contact-link-shine{clip-path:none!important;opacity:1!important;transform:none!important;scale:1!important;transition:none!important;animation:none!important}.cm-line-clip,.contact-heading>.contact-line-clip{overflow:visible!important}.home-focus.cm-pending .home-focus-card{visibility:visible;pointer-events:auto}.toolkit.cm-pending .toolkit-item,.toolkit.cm-pending .toolkit-list{opacity:1;border-color:rgba(143,184,255,.4)}.toolkit-item:hover,.toolkit-item:focus-visible{transform:none}}
+
+@media(prefers-reduced-motion:reduce){
+ .home-focus-card{translate:none!important}
+ .repo-card__shine,.contact-link-shine{opacity:0!important;transform:none!important;transition:none!important}
+ .contact-link,.contact-link:hover,.contact-link:focus-visible,.contact-link:active,
+ .contact-link>svg:first-of-type{transform:none!important;transition:none!important}
+}
