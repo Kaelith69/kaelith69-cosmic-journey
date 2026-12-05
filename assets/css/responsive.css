@@ -817,8 +817,8 @@
 }
 
 
-/* Shared navigation active state: a clean color fill at every viewport.
-   No visible pill edge, liquid boundary, gradient, outline or drop shadow. */
+/* Shared navigation active state: diffuse color, not a hard capsule.
+   A blurred radial highlight fades into the navigation surface with no edge. */
 .nav__pill,
 .nav__pill[data-ready="true"] {
   opacity: 0;
@@ -827,16 +827,42 @@
 }
 
 .nav a[aria-current="page"] {
-  background: #2455d6;
+  isolation: isolate;
+  background: transparent;
   border: 0;
   outline: 0;
   box-shadow: none;
   text-shadow: none;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition: color 180ms ease;
+}
+
+.nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8px -12px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(36, 85, 214, .76) 0%,
+    rgba(36, 85, 214, .48) 38%,
+    rgba(36, 85, 214, .20) 62%,
+    transparent 78%
+  );
+  filter: blur(9px);
+  opacity: .96;
+  transform: scale(1);
+  transition: opacity 180ms ease, transform 220ms ease;
 }
 
 .nav a[aria-current="page"]:hover,
 .nav a[aria-current="page"]:active {
-  background: #2455d6;
+  background: transparent;
   box-shadow: none;
+}
+
+.nav a[aria-current="page"]:hover::before {
+  opacity: 1;
+  transform: scale(1.08);
 }
