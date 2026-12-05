@@ -1732,7 +1732,9 @@ loadRepositories();
       angularVelocity:-sign*(0.12+(index%4)*0.025),
       delay:index*0.055,
       grounded:false,
-      settled:false
+      settled:false,
+      squash:0,
+      squashVelocity:0
     };
 
     body.style.transformOrigin="50% 100%";
@@ -1815,8 +1817,13 @@ loadRepositories();
   };
 
   const renderGlyph=(state)=>{
+    // Squash is applied to the glyph body itself, so its face and extruded
+    // comic shadow deform together at the exact point of ground contact.
+    const squash=clamp(state.squash,0,1.25);
+    const scaleX=1+(0.14*squash);
+    const scaleY=1-(0.24*squash);
     state.body.style.transform=
-      `translate3d(0,${(-state.altitude).toFixed(2)}px,0) rotate(${(state.angle*180/Math.PI).toFixed(3)}deg)`;
+      `translate3d(0,${(-state.altitude).toFixed(2)}px,0) rotate(${(state.angle*180/Math.PI).toFixed(3)}deg) scale(${scaleX.toFixed(4)},${scaleY.toFixed(4)})`;
   };
 
   // The letters and their floor shadows are already in their starting positions
@@ -1855,12 +1862,26 @@ loadRepositories();
           if(state.verticalVelocity<0){
             const impactSpeed=-state.verticalVelocity;
             if(impactSpeed>22){
+              // Convert collision speed into a short, visible compression impulse.
+              // Faster impacts squash harder, while the cap prevents distortion.
+              const impactStrength=clamp(impactSpeed/2200,0.28,1.15);
+              state.squashVelocity+=impactStrength*22;
               state.verticalVelocity=impactSpeed*restitution;
               state.angularVelocity*=0.42;
             }else{
               state.verticalVelocity=0;
             }
           }
+        }
+
+        // A damped spring restores the letter after impact, with a tiny
+        // overshoot that gives the landing a physical, elastic finish.
+        const squashAcceleration=(-190*state.squash)-(25*state.squashVelocity);
+        state.squashVelocity+=squashAcceleration*dt;
+        state.squash+=state.squashVelocity*dt;
+        if(state.squash<0){
+          state.squash=0;
+          if(state.squashVelocity<0) state.squashVelocity=0;
         }
 
         // Angular damping in flight and stronger torsional damping at contact.
@@ -1883,12 +1904,16 @@ loadRepositories();
         if(
           state.grounded&&
           Math.abs(state.angle)<0.008&&
-          Math.abs(state.angularVelocity)<0.018
+          Math.abs(state.angularVelocity)<0.018&&
+          state.squash<0.008&&
+          Math.abs(state.squashVelocity)<0.025
         ){
           state.altitude=0;
           state.verticalVelocity=0;
           state.angle=0;
           state.angularVelocity=0;
+          state.squash=0;
+          state.squashVelocity=0;
           state.settled=true;
           renderGlyph(state);
         }
