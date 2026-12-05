@@ -61,12 +61,22 @@ try {
     { timeout: 15000 }
   );
 
-  const initial = await page.evaluate(() => ({
-    transform: document.querySelector(".hero h1 .fall-object")?.style.transform,
-    revealCount: window.__pageRevealedCount,
-    loaderVisible: document.documentElement.classList.contains("cj-loading-visible")
-  }));
-  assert.ok(initial.transform?.includes("translate3d(0px, -"), "Home hero letters are staged above their resting position");
+  const initial = await page.evaluate(() => {
+    const body = document.querySelector(".hero h1 .fall-object");
+    const glyph = document.querySelector(".hero h1 .fall-letter");
+    const rect = glyph?.getBoundingClientRect();
+    return {
+      transform: body?.style.transform,
+      glyphRect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+      revealCount: window.__pageRevealedCount,
+      loaderVisible: document.documentElement.classList.contains("cj-loading-visible")
+    };
+  });
+  assert.ok(
+    initial.glyphRect && initial.glyphRect.width > 0 && initial.glyphRect.height > 0 &&
+    initial.glyphRect.y >= 0 && initial.glyphRect.y < 900,
+    "Home hero letters stay in their visible starting position while the entry loader runs"
+  );
   assert.equal(initial.revealCount, 0, "Home hero waits for the first entry loader");
 
   await page.waitForFunction(() =>
@@ -113,7 +123,8 @@ try {
   await page.waitForURL("**/index.html", { timeout: 10000 });
   await page.waitForFunction(() => {
     const first = document.querySelector(".hero h1 .fall-object");
-    return first && first.style.transform.includes("translate3d(0px, -") &&
+    const match = first?.style.transform.match(/translate3d\(0,\s*(-?[\d.]+)px,\s*0\)/);
+    return match && Number(match[1]) < -100 &&
       !document.documentElement.classList.contains("cj-loading-visible");
   }, { timeout: 10000 });
   const returnHome = await page.evaluate(() => ({
