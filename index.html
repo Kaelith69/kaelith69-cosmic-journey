@@ -62,7 +62,16 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 .hero h1 .fall-object{
   isolation:isolate;
 }
-.hero h1 .fall-object::before{
+.hero h1 .fall-shape{
+  position:relative;
+  display:inline-block;
+  margin:0;
+  padding:0;
+  isolation:isolate;
+  transform-origin:50% 100%;
+  will-change:transform;
+}
+.hero h1 .fall-shape::before{
   content:attr(data-glyph);
   position:absolute;
   z-index:-1;
@@ -1623,16 +1632,22 @@ loadRepositories();
 
     const body=document.createElement("span");
     body.className="fall-object";
-    body.dataset.glyph=character;
+
+    // Keep rigid body motion and glyph deformation on separate elements.
+    // This prevents translation or rotation updates from overwriting squash.
+    const shape=document.createElement("span");
+    shape.className="fall-shape";
+    shape.dataset.glyph=character;
 
     const face=document.createElement("span");
     face.className="fall-letter";
     face.textContent=character;
 
-    body.appendChild(face);
+    shape.appendChild(face);
+    body.appendChild(shape);
     unit.appendChild(body);
     word.appendChild(unit);
-    return {body,face,character};
+    return {body,shape,face,character};
   });
 
   sourceText.replaceWith(word);
@@ -1713,7 +1728,7 @@ loadRepositories();
     return mask;
   };
 
-  const states=glyphs.map(({body,face,character},index)=>{
+  const states=glyphs.map(({body,shape,face,character},index)=>{
     const rect=face.getBoundingClientRect();
     const width=Math.max(1,rect.width);
     const height=Math.max(1,rect.height);
@@ -1733,11 +1748,15 @@ loadRepositories();
       delay:index*0.055,
       grounded:false,
       settled:false,
-      squash:0
+      squash:0,
+      impactPeak:0,
+      impactAge:0
     };
 
     body.style.transformOrigin="50% 100%";
+    shape.style.transformOrigin="50% 100%";
     body.style.transform=`translate3d(0,${-state.altitude}px,0) rotate(${(state.angle*180/Math.PI).toFixed(3)}deg)`;
+    shape.style.transform="scale(1,1)";
     return state;
   });
 
@@ -1768,11 +1787,23 @@ loadRepositories();
   };
 
   const drawGlyphShadow=(target,state,source,alpha)=>{
+    // Apply the same baseline anchored squash to the projected shadow as the
+    // visible glyph, keeping the impact deformation visually coherent.
+    const scaleX=1+(0.24*state.squash);
+    const scaleY=1-(0.40*state.squash);
+    const deform=(x,y)=>({
+      x:state.width/2+(x-state.width/2)*scaleX,
+      y:state.height+(y-state.height)*scaleY
+    });
+    const topLeftPoint=deform(0,0);
+    const topRightPoint=deform(state.width,0);
+    const bottomLeftPoint=deform(0,state.height);
+
     // A single affine projection renders the complete glyph mask in one pass.
     // This avoids the internal triangle boundaries that produced visible seams.
-    const topLeft=projectPointToFloor(state,0,0,source);
-    const topRight=projectPointToFloor(state,state.width,0,source);
-    const bottomLeft=projectPointToFloor(state,0,state.height,source);
+    const topLeft=projectPointToFloor(state,topLeftPoint.x,topLeftPoint.y,source);
+    const topRight=projectPointToFloor(state,topRightPoint.x,topRightPoint.y,source);
+    const bottomLeft=projectPointToFloor(state,bottomLeftPoint.x,bottomLeftPoint.y,source);
     if(!topLeft||!topRight||!bottomLeft) return;
 
     const a=(topRight.x-topLeft.x)/state.width;
@@ -1816,13 +1847,17 @@ loadRepositories();
   };
 
   const renderGlyph=(state)=>{
-    // Squash is applied to the glyph body itself, so its face and extruded
-    // comic shadow deform together at the exact point of ground contact.
-    const squash=clamp(state.squash,0,1.25);
-    const scaleX=1+(0.14*squash);
-    const scaleY=1-(0.24*squash);
+    // The outer body owns only rigid translation and rotation.
     state.body.style.transform=
-      `translate3d(0,${(-state.altitude).toFixed(2)}px,0) rotate(${(state.angle*180/Math.PI).toFixed(3)}deg) scale(${scaleX.toFixed(4)},${scaleY.toFixed(4)})`;
+      `translate3d(0,${(-state.altitude).toFixed(2)}px,0) rotate(${(state.angle*180/Math.PI).toFixed(3)}deg)`;
+
+    // The inner shape owns only impact deformation. A strong landing visibly
+    // widens the glyph by up to 24% and compresses its height by up to 40%.
+    const squash=clamp(state.squash,0,1);
+    const scaleX=1+(0.24*squash);
+    const scaleY=1-(0.40*squash);
+    state.shape.style.transform=
+      `scale(${scaleX.toFixed(4)},${scaleY.toFixed(4)})`;
   };
 
   // The letters and their floor shadows are already in their starting positions
@@ -1861,12 +1896,14 @@ loadRepositories();
           if(state.verticalVelocity<0){
             const impactSpeed=-state.verticalVelocity;
             if(impactSpeed>22){
-              // Convert collision speed into a short, visible compression impulse.
-              // Faster impacts squash harder, while the cap prevents distortion.
-              const impactStrength=clamp(impactSpeed/2200,0.34,1.05);
-              // Set a visible compression amount directly from this collision.
-              // A later, weaker bounce cannot cancel a stronger recent impact.
-              state.squash=Math.max(state.squash,impactStrength);
+              // Convert actual collision speed into a visible impact pulse.
+              // Only a stronger new collision may replace a pulse already underway.
+              const impactStrength=clamp(impactSpeed/2500,0.12,1);
+              if(impactStrength>state.squash){
+                state.impactPeak=impactStrength;
+                state.impactAge=0;
+                state.squash=impactStrength;
+              }
               state.verticalVelocity=impactSpeed*restitution;
               state.angularVelocity*=0.42;
             }else{
@@ -1875,11 +1912,26 @@ loadRepositories();
           }
         }
 
-        // Exponential recovery is stable at every frame rate and guarantees
-        // the compression returns to the exact neutral scale after impact.
-        // Repeated bounces refresh the squash only when they are stronger.
-        state.squash*=Math.exp(-8.5*dt);
-        if(state.squash<0.002) state.squash=0;
+        // Every impact has a finite hold and recovery phase. The smoothstep
+        // envelope reaches exactly zero after 620 ms, so no residual scale can
+        // remain stuck on a glyph after the physics loop finishes.
+        if(state.impactPeak>0){
+          state.impactAge=Math.min(0.62,state.impactAge+dt);
+          if(state.impactAge<=0.075){
+            state.squash=state.impactPeak;
+          }else{
+            const progress=clamp((state.impactAge-0.075)/(0.62-0.075),0,1);
+            const eased=progress*progress*(3-2*progress);
+            state.squash=state.impactPeak*(1-eased);
+          }
+          if(state.impactAge>=0.62){
+            state.squash=0;
+            state.impactPeak=0;
+            state.impactAge=0;
+          }
+        }else{
+          state.squash=0;
+        }
 
         // Angular damping in flight and stronger torsional damping at contact.
         const angularStiffness=inContact?34:2.2;
@@ -1902,13 +1954,16 @@ loadRepositories();
           state.grounded&&
           Math.abs(state.angle)<0.008&&
           Math.abs(state.angularVelocity)<0.018&&
-          state.squash<0.008
+          state.squash===0&&
+          state.impactPeak===0
         ){
           state.altitude=0;
           state.verticalVelocity=0;
           state.angle=0;
           state.angularVelocity=0;
           state.squash=0;
+          state.impactPeak=0;
+          state.impactAge=0;
           state.settled=true;
           renderGlyph(state);
         }
