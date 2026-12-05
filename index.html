@@ -1675,6 +1675,8 @@ loadRepositories();
   );
   if(!sourceText) return;
 
+  // Preserve the original heading until the physics setup is ready.
+  const originalHeadingText=sourceText.textContent;
   const word=document.createElement("span");
   word.className="hero-word";
   word.setAttribute("aria-hidden","true");
@@ -1703,10 +1705,6 @@ loadRepositories();
     return {body,shape,face,character};
   });
 
-  sourceText.replaceWith(word);
-  heading.setAttribute("aria-label","KAELITH 69");
-  heading.dataset.physicsFallReady="true";
-
   const shadowCanvas=document.createElement("canvas");
   shadowCanvas.className="hero-physics-shadow";
   shadowCanvas.setAttribute("aria-hidden","true");
@@ -1719,6 +1717,11 @@ loadRepositories();
     shadowCanvas.remove();
     return;
   }
+
+  // Commit the animated markup only after canvas prerequisites succeed.
+  sourceText.replaceWith(word);
+  heading.setAttribute("aria-label","KAELITH 69");
+  heading.dataset.physicsFallReady="true";
 
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const gravity=2700;
@@ -2050,7 +2053,24 @@ loadRepositories();
 
   // Start only after the entry overlay has cleared, so the entire fall and
   // its moving floor shadows are visible instead of playing behind the loader.
-  window.addEventListener("kaelith:page-revealed", startFall, {once:true});
+  let revealFallbackTimer=0;
+  const beginFall=()=>{
+    if(revealFallbackTimer){
+      window.clearTimeout(revealFallbackTimer);
+      revealFallbackTimer=0;
+    }
+    startFall();
+  };
+
+  // Wait for the normal loader event, but never leave the title stranded if
+  // another script fails to dispatch it.
+  window.addEventListener("kaelith:page-revealed", beginFall, {once:true});
+  revealFallbackTimer=window.setTimeout(beginFall, 5200);
+
+  // A back/forward cache restore can bypass the normal entry loader.
+  window.addEventListener("pageshow", event=>{
+    if(event.persisted) beginFall();
+  }, {once:true});
 })();
 </script>
 
