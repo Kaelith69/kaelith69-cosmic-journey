@@ -1872,8 +1872,10 @@ loadRepositories();
     let previousTime=0;
 
     const frame=time=>{
-      if(!previousTime) previousTime=time;
-      const dt=Math.min((time-previousTime)/1000,0.016);
+      const elapsed=previousTime?Math.max(0,(time-previousTime)/1000):1/60;
+      // Keep rigid-body integration conservative, but advance the visible impact
+      // timeline by real elapsed time so low frame rates cannot prolong squash.
+      const dt=Math.min(elapsed,0.016);
       previousTime=time;
       let active=false;
 
@@ -1916,7 +1918,7 @@ loadRepositories();
         // envelope reaches exactly zero after 620 ms, so no residual scale can
         // remain stuck on a glyph after the physics loop finishes.
         if(state.impactPeak>0){
-          state.impactAge=Math.min(0.62,state.impactAge+dt);
+          state.impactAge=Math.min(0.62,state.impactAge+elapsed);
           if(state.impactAge<=0.075){
             state.squash=state.impactPeak;
           }else{
