@@ -50,7 +50,25 @@ const audit=async(width,height,path,options={})=>{
    headingRects:headings,
    main:rect(main),
    controls:[...document.querySelectorAll("button,input,select,.nav a,.contact-link,.hero-link")].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height}).map(e=>({name:e.getAttribute("aria-label")||e.innerText||e.tagName,rect:rect(e),minHeight:getComputedStyle(e).minHeight})),
-   repo:{count:document.querySelectorAll("#repo-grid [data-repo-card]").length,toolbar:rect(document.querySelector(".repo-toolbar"))}
+   repo:{count:document.querySelectorAll("#repo-grid [data-repo-card]").length,toolbar:rect(document.querySelector(".repo-toolbar"))},
+   fullStopLeaks:(()=>{
+    const leaks=[];
+    const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+     const node=walker.currentNode;
+     if(node.parentElement?.closest("script,style,noscript,code,pre"))continue;
+     if(node.nodeValue?.includes("."))leaks.push({kind:"text",value:node.nodeValue.trim().slice(0,100)});
+    }
+    for(const element of document.querySelectorAll("[aria-label],[title],[placeholder],[alt]")){
+     for(const attribute of ["aria-label","title","placeholder","alt"]){
+      const value=element.getAttribute(attribute);
+      if(value?.includes("."))leaks.push({kind:attribute,value:value.slice(0,100)});
+     }
+    }
+    const description=document.querySelector('meta[name="description"]');
+    if(description?.content.includes("."))leaks.push({kind:"meta description",value:description.content});
+    return leaks;
+   })()
   };
  });
  const problems=[];
@@ -66,6 +84,7 @@ const audit=async(width,height,path,options={})=>{
   if(h.rect.x< -2||h.rect.right>width+2)problems.push("heading outside viewport "+JSON.stringify(h));
   if(width<=1024&&h.textRect&&(h.textRect.x< -2||h.textRect.right>width+2))problems.push("heading text clipped "+JSON.stringify(h));
  }
+ if(data.fullStopLeaks.length)problems.push("visible full stops remain "+JSON.stringify(data.fullStopLeaks));
  if(errors.length)problems.push(...errors);
  measurements.push({path,width,height,problems,data});
  if(problems.length)failures.push({path,width,height,problems});
