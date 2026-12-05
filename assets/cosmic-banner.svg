@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
 <title id="title">KAELITH69</title>
-<desc id="desc">An experimental cobalt blue composition with oversized white and acid green typography, a cropped electric blue disc and cyan circular geometry.</desc>
+<desc id="desc">An experimental cobalt blue composition with oversized white and acid green typography, a cropped electric blue disc and cyan circular geometry</desc>
 <rect width="1200" height="420" fill="#071329"/>
 <circle cx="1030" cy="205" r="310" fill="#123B78"/>
 <circle cx="1010" cy="205" r="205" fill="none" stroke="#00D5E8" stroke-width="3"/>
@@ -11,5 +11,5 @@
 <path d="M760 0L950 0L1200 250V420H1120Z" fill="#00D5E8" opacity=".9"/>
 <path d="M0 350H470" stroke="#E8F542" stroke-width="12"/>
 <text x="68" y="178" fill="#FAFAF5" font-family="Arial,Helvetica,sans-serif" font-size="132" font-weight="900" letter-spacing="-9">KAELITH</text>
-<text x="155" y="330" fill="#E8F542" font-family="Arial,Helvetica,sans-serif" font-size="142" font-weight="900" letter-spacing="-10">69.</text>
+<text x="155" y="330" fill="#E8F542" font-family="Arial,Helvetica,sans-serif" font-size="142" font-weight="900" letter-spacing="-10">69</text>
 </svg>
