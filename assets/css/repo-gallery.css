@@ -40,3 +40,58 @@
 @media(max-width:700px){.repo-grid{grid-template-columns:1fr;gap:30px}.repo-card-wrap{min-height:245px}.repo-card{padding:21px 17px 16px}.repo-card__name{font-size:31px}}
 @media(hover:none){.repo-card-wrap::before{transform:rotate(1.5deg)}.repo-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.repo-card,.repo-card-wrap::before{transition:none}.repo-card:hover{transform:none}}
+
+
+/* Editorial project index and README detail sheets. */
+.repo-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.repo-count-line{margin:0;color:#a9c4ee;font:800 11px/1.5 "Comic Neue",cursive;letter-spacing:.16em}
+.repo-count-line span{color:#d7ff36;font:400 34px/1 "Bangers",Impact,sans-serif;letter-spacing:.04em}
+.repo-count-line i{display:inline-block;width:5px;height:5px;margin:0 8px 2px;border-radius:50%;background:#00c8ff}
+.repo-filters{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 34px}
+.repo-filter{min-height:38px;padding:8px 13px;border:1px solid #42669e;border-radius:4px;background:#081a38;color:#c9dcff;font:800 12px "Comic Neue",cursive;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.repo-filter:hover{transform:translateY(-2px);border-color:#00c8ff;color:#fff}
+.repo-filter.is-active{background:#d7ff36;border-color:#020817;color:#071329;box-shadow:3px 3px 0 #020817}
+.repo-card-wrap{min-height:340px}
+.repo-card{min-height:330px;padding:25px 21px 18px}
+.repo-card__index{position:absolute;right:17px;top:18px;color:rgba(255,255,255,.55);font:400 25px/1 "Bangers",Impact,sans-serif}
+.repo-card__group{position:relative;z-index:1;display:inline-block;margin:8px 0 7px;color:var(--card-back);font:800 10px "Comic Neue",cursive;letter-spacing:.13em;text-transform:uppercase}
+.repo-card__name{max-width:calc(100% - 30px);margin-top:4px}
+.repo-card__tagline{position:relative;z-index:1;margin:12px 0 7px;color:#fff;font:800 15px/1.35 "Comic Neue",cursive}
+.repo-card__description{min-height:58px;margin:5px 0 12px;font-size:12px;line-height:1.5;color:#e5edff;-webkit-line-clamp:4;line-clamp:4}
+.repo-card__topics{margin-top:auto;padding-top:8px}
+.repo-card__actions{position:relative;z-index:2;display:flex;align-items:center;gap:17px;margin-top:17px;padding-top:12px;border-top:2px dashed rgba(255,255,255,.65)}
+.repo-detail-button{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:2px solid #020817;border-radius:4px;background:#d7ff36;color:#071329;font:900 12px "Comic Neue",cursive;box-shadow:3px 3px 0 #020817;cursor:pointer}
+.repo-detail-button:hover{background:#fff}
+.repo-source-link{color:#fff;font:800 12px "Comic Neue",cursive;text-decoration:underline;text-underline-offset:3px}
+.repo-featured{position:absolute;right:12px;top:48px;z-index:3;padding:5px 8px;border:2px solid #020817;background:#d7ff36;color:#071329;font:900 9px "Comic Neue",cursive;letter-spacing:.1em;transform:rotate(3deg);box-shadow:2px 2px 0 #020817}
+.repo-card-wrap.is-featured .repo-card{background:linear-gradient(145deg,#174a9e,#0a1c40)}
+.repo-detail-dialog{width:min(760px,calc(100vw - 28px));max-width:none;max-height:min(86vh,900px);padding:0;border:2px solid #5b83c4;border-radius:12px;background:#071329;color:#edf3ff;box-shadow:0 28px 100px rgba(0,0,0,.65)}
+.repo-detail-dialog::backdrop{background:rgba(1,6,18,.78);backdrop-filter:blur(8px)}
+.repo-detail-shell{position:relative;max-height:min(86vh,900px);overflow:auto;padding:clamp(24px,5vw,48px)}
+.repo-detail-close{position:sticky;top:0;float:right;z-index:5;width:40px;height:40px;border:2px solid #7195d1;border-radius:50%;background:#102650;color:#fff;font:400 28px/1 Arial;cursor:pointer}
+.repo-detail-eyebrow{margin:2px 54px 12px 0;color:#d7ff36;font:900 11px "Comic Neue",cursive;letter-spacing:.15em;text-transform:uppercase}
+.repo-detail-content h2{margin:0 48px 12px 0;color:#fff;font:400 clamp(42px,8vw,68px)/.95 "Bangers",Impact,sans-serif;letter-spacing:.025em;text-shadow:3px 3px 0 #1458cf}
+.repo-detail-tagline{margin:0 0 18px;color:#8fdfff;font:800 19px/1.35 "Comic Neue",cursive}
+.repo-detail-description{color:#d9e6ff;font:600 15px/1.75 Arial,Helvetica,sans-serif}
+.repo-detail-content h3{margin:28px 0 12px;color:#d7ff36;font:400 25px "Bangers",Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.repo-detail-content ul{display:grid;gap:10px;padding-left:21px;color:#e7efff;font:600 14px/1.55 Arial,Helvetica,sans-serif}
+.repo-detail-content li::marker{color:#00c8ff}
+.repo-detail-stack{display:flex;flex-wrap:wrap;gap:8px}
+.repo-detail-stack span{padding:7px 10px;border:1px solid #42669e;border-radius:4px;background:#102650;color:#e7efff;font:800 12px "Comic Neue",cursive}
+.repo-detail-note{margin:26px 0 0;padding:15px 17px;border-left:3px solid #ff642e;background:#0d2042;color:#c8d9f7;font:600 13px/1.6 Arial,Helvetica,sans-serif}
+.repo-detail-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:25px}
+.repo-detail-links a{display:inline-flex;padding:11px 14px;border:2px solid #020817;border-radius:4px;background:#d7ff36;color:#071329;font:900 12px "Comic Neue",cursive;box-shadow:3px 3px 0 #020817}
+.repo-detail-links a+a{background:#245bff;color:#fff}
+body.repo-dialog-open{overflow:hidden}
+@media(max-width:700px){.repo-head{align-items:flex-start}.repo-count-line{width:100%}.repo-filters{flex-wrap:nowrap;overflow-x:auto;padding:3px 2px 12px;margin-right:calc(-1 * var(--gutter));scrollbar-width:thin}.repo-filter{flex:none}.repo-card-wrap{min-height:330px}.repo-card{min-height:320px}.repo-detail-shell{padding:22px 19px}.repo-detail-links{display:grid}.repo-detail-links a{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.repo-filter{transition:none}.repo-filter:hover{transform:none}}
+
+.repo-intro-copy{max-width:660px;margin:17px 0 0;color:#c6d9f7;font:600 clamp(14px,1.5vw,17px)/1.65 Arial,Helvetica,sans-serif}
+
+@media(max-width:700px){
+  .repo-filters{flex-wrap:wrap;overflow:visible;margin-right:0;padding:0}
+  .repo-filter{flex:0 1 auto;min-width:0;max-width:100%;padding:7px 9px;font-size:11px;white-space:normal}
+}
+@media(max-width:380px){
+  .repo-filter{padding:6px 7px;font-size:10px}
+}
