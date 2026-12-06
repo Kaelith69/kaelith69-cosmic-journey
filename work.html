@@ -149,7 +149,7 @@
 </div>
 </section>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
-<div class="train-showcase-controls"><button id="train-motion-toggle" class="train-motion-toggle" type="button" aria-label="Train animation" aria-pressed="false">Pause train</button></div>
+<div class="train-showcase-controls"><button id="train-motion-toggle" class="train-motion-toggle" type="button" aria-controls="s">Pause train</button></div>
 <section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
   <div class="scroll" tabindex="0" role="region" aria-label="Scrollable Indian Railways train illustration. Use horizontal scrolling to inspect the coaches.">
     <svg id="s" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
@@ -1029,7 +1029,6 @@ const motionToggle=$('train-motion-toggle');
 if(motionToggle){
  const updateMotionToggle=()=>{
   motionToggle.textContent=userPaused?'Play train':'Pause train';
-  motionToggle.setAttribute('aria-pressed',String(userPaused));
  };
  motionToggle.addEventListener('click',()=>{
   userPaused=!userPaused;
@@ -1194,6 +1193,11 @@ function frame(ts){
 <script>
 /* Compatibility binding for repo-gallery.js: its filter setup uses filtersHost. */
 const filtersHost = document.getElementById("repo-filters");
+const projectIndexClose = document.querySelector("[data-index-close]");
+projectIndexClose?.addEventListener("click", () => {
+  const projectIndexDialog = document.getElementById("project-index");
+  if (projectIndexDialog?.open) projectIndexDialog.close();
+});
 </script>
 <script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v1"></script>
 </body>
