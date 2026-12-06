@@ -46,8 +46,12 @@ const trainSectionStart = html.indexOf('<section class="melody train-showcase"')
 const trainSectionEnd = html.indexOf('<script src="assets/js/repo-gallery.js', trainSectionStart);
 assert.ok(trainSectionStart >= 0 && trainSectionEnd > trainSectionStart, "Train showcase section boundaries are present");
 const trainSection = html.slice(trainSectionStart, trainSectionEnd);
-assert.doesNotMatch(trainSection, /prefers-reduced-motion|reducedMotion|motionPreference/,
-  "Train animation has no motion preference branches or preference detection");
+assert.match(trainSection, /trainMotionPreference=window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)/,
+  "Train animation reads the system reduced motion preference");
+assert.match(trainSection, /if\(started\|\|trainMotionPreference\.matches\)return/,
+  "Train animation does not start when reduced motion is requested");
+assert.match(trainSection, /trainMotionPreference\.addEventListener\?\.\('change'/,
+  "Train animation responds when the motion preference changes");
 assert.match(html, /mastLayer\.setAttribute\('transform'/, "Overhead mast array moves through one parent transform");
 assert.doesNotMatch(html, /filter="url\(#mb\)"|id="mbv"/, "The oversized track layer has no per frame Gaussian blur filter");
 assert.doesNotMatch(html, /trainTwinkle|class="st"|animation-delay:/, "The 650 starfield points are static rather than independent CSS animations");
