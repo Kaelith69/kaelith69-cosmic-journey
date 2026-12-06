@@ -189,7 +189,7 @@ try {
     document.documentElement.style.scrollBehavior="auto";
     document.body.style.paddingBottom="1200px";
     const section=document.getElementById("work");
-    const target=window.scrollY+section.getBoundingClientRect().top-window.innerHeight*.4;
+    const target=window.scrollY+section.getBoundingClientRect().top;
     window.scrollTo({top:Math.max(0,Math.round(target)),behavior:"instant"});
   });
   await page.waitForFunction(()=>{
