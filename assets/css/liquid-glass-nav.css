@@ -1,6 +1,6 @@
 /* Shared Liquid Glass navigation.
    One functional material layer: live backdrop refraction, adaptive tint,
-   a refractive convex lens and a particle simulated liquid active surface. */
+   a refractive convex lens and a particle simulated liquid active surface, without specular highlights. */
 
 .nav {
   position: relative;
@@ -13,10 +13,8 @@
   color: #edf4ff;
   background: rgba(5, 15, 34, .18);
   box-shadow:
-    0 1px 1px rgba(255,255,255,.22),
     0 6px 18px rgba(0,0,0,.22),
     0 18px 42px -18px rgba(0,14,54,.62),
-    inset 0 1px 0 rgba(255,255,255,.16),
     inset 0 -1px 0 rgba(0,0,0,.24);
   font-size: 12px;
   font-weight: 700;
@@ -26,8 +24,7 @@
 }
 
 .nav__glass,
-.nav__tint,
-.nav__rim {
+.nav__tint {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -48,26 +45,7 @@
       rgba(125, 164, 231, .16) 0%,
       rgba(26, 55, 103, .18) 46%,
       rgba(3, 13, 32, .34) 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.25),
-    inset 0 -1px 2px rgba(0,0,0,.24),
-    inset 0 0 18px rgba(88,139,233,.08);
-}
-
-.nav__rim {
-  z-index: 3;
-  padding: 1.15px;
-  background: conic-gradient(from 135deg,
-    rgba(236,246,255,.88) 0deg,
-    rgba(117,166,255,.26) 54deg,
-    rgba(38,82,165,.12) 132deg,
-    rgba(255,255,255,.16) 204deg,
-    rgba(177,211,255,.74) 270deg,
-    rgba(236,246,255,.88) 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
+  box-shadow: inset 0 -1px 2px rgba(0,0,0,.24);
 }
 
 .nav__pill {
@@ -111,7 +89,6 @@
   background: transparent;
   text-decoration: none;
   white-space: nowrap;
-  text-shadow: 0 1px 8px rgba(0,0,0,.16);
   transition: color 180ms ease, transform 260ms cubic-bezier(.2,.8,.2,1);
 }
 
@@ -121,7 +98,6 @@
 }
 
 .nav a[aria-current="page"] {
-  text-shadow: 0 1px 10px rgba(0,0,0,.26);
 }
 
 .nav a:active {
@@ -246,8 +222,7 @@
   }
 
   .nav__glass,
-  .nav__tint,
-  .nav__rim {
+  .nav__tint {
     display: none;
   }
 
