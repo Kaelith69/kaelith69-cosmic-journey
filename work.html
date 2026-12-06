@@ -923,7 +923,8 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  $('sk').appendChild(circle);
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
-let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=false;
+const trainMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=trainMotionPreference.matches;
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
@@ -946,9 +947,8 @@ function updateSceneVisibility(){
  if(sceneInView)resumeAnimation();else pauseAnimation();
 }
 let introResizeObserver=null;
-const trainMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 function startWhenVisible(){
- if(started||trainMotionPreference.matches)return;
+ if(started||(trainMotionPreference.matches&&userPaused))return;
  const rect=$('work').getBoundingClientRect();
  const topLimit=window.innerHeight*.88,bottomLimit=window.innerHeight*.16;
  if(rect.top>=topLimit||rect.bottom<=bottomLimit)return;
@@ -980,27 +980,31 @@ requestAnimationFrame(startWhenVisible);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)pauseAnimation();else resumeAnimation();
 });
-trainMotionPreference.addEventListener?.('change',event=>{
- if(event.matches)pauseAnimation();
- else if(started)resumeAnimation();
- else startWhenVisible();
- updateMotionToggle();
-});
+
 const motionToggle=$('train-motion-toggle');
 const updateMotionToggle=()=>{
  if(!motionToggle)return;
- const systemReduced=trainMotionPreference.matches;
- motionToggle.disabled=systemReduced;
- motionToggle.textContent=systemReduced?'Motion reduced':userPaused?'Resume train':'Pause train';
- motionToggle.setAttribute('aria-pressed',String(systemReduced||userPaused));
+ motionToggle.textContent=userPaused?'Play train':'Pause train';
+ motionToggle.setAttribute('aria-pressed',String(userPaused));
 };
 if(motionToggle){
  motionToggle.addEventListener('click',()=>{
   userPaused=!userPaused;
-  if(userPaused)pauseAnimation();else resumeAnimation();
+  if(userPaused)pauseAnimation();
+  else if(started)resumeAnimation();
+  else startWhenVisible();
   updateMotionToggle();
  });
  updateMotionToggle();
+}
+const handleMotionPreference=event=>{
+ if(event.matches){userPaused=true;pauseAnimation();}
+ updateMotionToggle();
+};
+if(typeof trainMotionPreference.addEventListener==='function'){
+ trainMotionPreference.addEventListener('change',handleMotionPreference);
+}else if(typeof trainMotionPreference.addListener==='function'){
+ trainMotionPreference.addListener(handleMotionPreference);
 }
 
 function frame(ts){
@@ -1181,7 +1185,7 @@ function frame(ts){
     <input id="repo-search" type="search" placeholder="Search projects or technologies…" autocomplete="off">
     <div class="project-filters" id="repo-filters" role="group" aria-label="Filter projects by category"></div>
   </div>
-  <p class="project-index-count" aria-live="polite" aria-atomic="true"><span id="repo-count">36</span> PROJECTS</p>
+  <p class="project-index-count" role="status" aria-live="polite" aria-atomic="true"><span id="repo-count">36</span> PROJECTS</p>
   <div class="project-index-list" id="repo-index-list"></div>
 </div>
 </dialog>
