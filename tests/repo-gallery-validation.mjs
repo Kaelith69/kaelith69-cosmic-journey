@@ -19,11 +19,22 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolveListen=>server.listen(0,"127.0.0.1",resolveListen));
 const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"],...(process.env.PLAYWRIGHT_BROWSER_CHANNEL?{channel:process.env.PLAYWRIGHT_BROWSER_CHANNEL}:{})});
 const page=await browser.newPage({viewport:{width:1440,height:900}});
-const errors=[];page.on("pageerror",error=>errors.push(String(error)));
+const errors=[];page.on("pageerror",error=>{errors.push(String(error));console.log("WORK PAGE ERROR",String(error));});
 const base="http://127.0.0.1:"+server.address().port;
 try{
   await page.goto(base+"/work.html",{waitUntil:"domcontentloaded"});
-  await page.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-project-panel]").length===36);
+  await page.waitForTimeout(300);
+  const bootstrap=await page.evaluate(()=>({
+    panelCount:document.querySelectorAll("#repo-grid [data-project-panel]").length,
+    hasSection:Boolean(document.getElementById("project-experience")),
+    hasField:Boolean(document.getElementById("repo-grid")),
+    hasIndex:Boolean(document.getElementById("project-index")),
+    hasFilters:Boolean(document.getElementById("repo-filters")),
+    scriptLoaded:[...document.scripts].some(script=>script.src.includes("repo-gallery.js")),
+    introState:document.querySelector("#work-intro")?.dataset.workIntroState
+  }));
+  console.log("GALLERY BOOTSTRAP",JSON.stringify(bootstrap),"errors",JSON.stringify(errors));
+  assert.equal(bootstrap.panelCount,36,"all 36 project planes must bootstrap");
   await page.evaluate(()=>window.scrollTo(0,document.querySelector("#project-experience").getBoundingClientRect().top+scrollY));
   await page.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="expanded");
   assert.ok(await page.locator("#work-intro").evaluate(el=>el.getBoundingClientRect().height>500),"Scrolling into the gallery keeps the intro layout stable");
