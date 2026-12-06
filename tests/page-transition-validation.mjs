@@ -5,7 +5,7 @@ import { extname, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
 const root = process.cwd();
-const version = "20261204-unified-page-transitions";
+const version = "20261206-history-direction-v6";
 const routes = [
   { path: "index.html", hero: "home" },
   { path: "work.html", hero: "work-intro" },
@@ -98,9 +98,15 @@ try {
         try {
           if (transition && transition.types) types = Array.from(transition.types);
         } catch (_) {}
+        const marker = sessionStorage.getItem("cj-test-transition-marker") || "";
+        const activation = event.activation || window.navigation?.activation || null;
         window.__cjTransitionEvents.push({
           active: Boolean(transition),
-          types
+          types,
+          marker,
+          navigationType: activation?.navigationType || null,
+          fromIndex: activation?.from?.index ?? null,
+          entryIndex: activation?.entry?.index ?? null
         });
       };
       queueMicrotask(record);
@@ -191,25 +197,35 @@ try {
   await page.waitForURL("**/about.html");
   await page.waitForFunction(() => window.__cjTransitionEvents?.some(event => event.active), null, { timeout: 10000 });
 
+  await page.evaluate(() => sessionStorage.setItem("cj-test-transition-marker","back"));
   await page.goBack();
   await page.waitForURL("**/work.html");
-  await page.waitForFunction(() =>
-    window.__cjTransitionEvents?.some(event => event.types.includes("cj-history-back")),
-  null, { timeout: 10000 });
-  const backTransition = await page.evaluate(() =>
-    window.__cjTransitionEvents.find(event => event.types.includes("cj-history-back"))
-  );
-  assert.ok(backTransition, "Browser back navigation receives the back transition type");
+  const backMetadata = await page.evaluate(() => {
+    const activation = window.navigation?.activation;
+    return activation ? {
+      navigationType: activation.navigationType,
+      fromIndex: activation.from?.index,
+      entryIndex: activation.entry?.index
+    } : null;
+  });
+  assert.equal(backMetadata?.navigationType,"traverse","Back navigation is identified as a history traversal");
+  assert.ok(Number.isFinite(backMetadata?.fromIndex)&&Number.isFinite(backMetadata?.entryIndex),"Back navigation exposes source and destination history entries");
+  assert.ok(backMetadata.entryIndex<backMetadata.fromIndex,"Back navigation moves to an earlier history entry");
 
+  await page.evaluate(() => sessionStorage.setItem("cj-test-transition-marker","forward"));
   await page.goForward();
   await page.waitForURL("**/about.html");
-  await page.waitForFunction(() =>
-    window.__cjTransitionEvents?.some(event => event.types.includes("cj-history-forward")),
-  null, { timeout: 10000 });
-  const forwardTransition = await page.evaluate(() =>
-    window.__cjTransitionEvents.find(event => event.types.includes("cj-history-forward"))
-  );
-  assert.ok(forwardTransition, "Browser forward navigation receives the forward transition type");
+  const forwardMetadata = await page.evaluate(() => {
+    const activation = window.navigation?.activation;
+    return activation ? {
+      navigationType: activation.navigationType,
+      fromIndex: activation.from?.index,
+      entryIndex: activation.entry?.index
+    } : null;
+  });
+  assert.equal(forwardMetadata?.navigationType,"traverse","Forward navigation is identified as a history traversal");
+  assert.ok(Number.isFinite(forwardMetadata?.fromIndex)&&Number.isFinite(forwardMetadata?.entryIndex),"Forward navigation exposes source and destination history entries");
+  assert.ok(forwardMetadata.entryIndex>forwardMetadata.fromIndex,"Forward navigation moves to a later history entry");
   assert.deepEqual(pageErrors, [], "Navigation has no uncaught JavaScript errors");
   await context.close();
 

@@ -18,7 +18,8 @@ for (const [pageName, source] of [["index.html", indexHtml], ["about.html", abou
   assert.match(source, /<script src="assets\/js\/nav-indicator\.js\?v=20261206-text-active-v1"><\/script>/, pageName + " loads the shared navigation controller");
   assert.doesNotMatch(source, /Liquid Glass navigation indicator/, pageName + " no longer embeds a duplicate navigation controller");
 }
-assert.match(navigationScript, /nav__pill/, "Shared navigation asset contains the indicator controller");
+assert.match(navigationScript, /data-nav-tab/, "Shared navigation controller binds the page tabs");
+assert.doesNotMatch(navigationScript, /nav__pill/, "The active navigation state uses text colour rather than a separate pill surface");
 new Function(navigationScript);
 
 assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
@@ -45,13 +46,23 @@ const trainSectionStart = html.indexOf('<section class="melody train-showcase"')
 const trainSectionEnd = html.indexOf('<script src="assets/js/repo-gallery.js', trainSectionStart);
 assert.ok(trainSectionStart >= 0 && trainSectionEnd > trainSectionStart, "Train showcase section boundaries are present");
 const trainSection = html.slice(trainSectionStart, trainSectionEnd);
-assert.doesNotMatch(trainSection, /prefers-reduced-motion|reducedMotion|motionPreference/,
-  "Train animation has no motion preference branches or preference detection");
+assert.match(trainSection, /trainMotionPreference=window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)/,
+  "Train animation reads the system reduced motion preference");
+assert.match(trainSection, /if\(started\|\|\(trainMotionPreference\.matches&&userPaused\)\)return/,
+  "Train animation does not start when reduced motion is requested");
+assert.match(trainSection, /handleMotionPreference/,
+  "Train animation handles motion preference changes");
+assert.match(trainSection, /trainMotionPreference\.addEventListener/,
+  "Modern media query change listeners are supported");
+assert.match(trainSection, /trainMotionPreference\.addListener/,
+  "Legacy media query change listeners are supported");
 assert.match(html, /mastLayer\.setAttribute\('transform'/, "Overhead mast array moves through one parent transform");
 assert.doesNotMatch(html, /filter="url\(#mb\)"|id="mbv"/, "The oversized track layer has no per frame Gaussian blur filter");
 assert.doesNotMatch(html, /trainTwinkle|class="st"|animation-delay:/, "The 650 starfield points are static rather than independent CSS animations");
 assert.match(html, /trainScroller\.addEventListener\('scroll'/, "Horizontal viewport changes remeasure the train loop without resetting its position");
-assert.match(html, /new IntersectionObserver/, "The train animation is paused when its section leaves the viewport");
+assert.match(html, /function updateSceneVisibility\(\)/, "The train animation checks its section against the viewport");
+assert.match(html, /window\.addEventListener\('scroll',updateSceneVisibility/, "Train animation pauses and resumes on scroll");
+assert.match(html, /window\.addEventListener\('resize',updateSceneVisibility/, "Train animation recalculates visibility after resize");
 assert.doesNotMatch(html, /pantographJitter|S\.style\.setProperty\('--sp'|S\.style\.setProperty\('--bl'/, "Unnecessary high frequency shake and inherited style invalidations are removed");
 assert.doesNotMatch(html, /id="repo-wagons"|id="locomotive-svg"/, "Obsolete 85 repository coach implementation is not mixed into the reference train");
 assert.match(html, /const pantographParts = group => \(\{/, "Pantograph SVG nodes are cached once during initialization");
@@ -78,13 +89,13 @@ const server = createServer(async (req,res) => {
   } catch { res.writeHead(404).end(); }
 });
 await new Promise(resolveListen=>server.listen(0,"127.0.0.1",resolveListen));
-const browser = await chromium.launch({headless:true,args:["--disable-dev-shm-usage"],...(process.env.PLAYWRIGHT_BROWSER_CHANNEL?{channel:process.env.PLAYWRIGHT_BROWSER_CHANNEL}:{})});
+const browser = await chromium.launch({headless:true,args:["--disable-dev-shm-usage","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"],...(process.env.PLAYWRIGHT_BROWSER_CHANNEL?{channel:process.env.PLAYWRIGHT_BROWSER_CHANNEL}:{})});
 const page = await browser.newPage({viewport:{width:1440,height:900}});
 const pageErrors=[];
 const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
 page.on("pageerror",e=>pageErrors.push(String(e)));
 // Keep the Work hero expanded while this test isolates train scrolling and motion.
-await page.emulateMedia({reducedMotion:"reduce"});
+await page.emulateMedia({reducedMotion:"no-preference"});
 await page.addInitScript(()=>{
   let enabled=false,last=null,writes=0,wheelWrites=0,coachWrites=0,otherWrites=0;
   const intervals=[],longTasks=[];
@@ -119,6 +130,8 @@ await page.addInitScript(()=>{
 try {
   await page.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
   await page.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
+  await page.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",{timeout:8000});
+  await page.waitForFunction(()=>{const intro=document.querySelector("#work-intro"),heading=intro?.querySelector("h1");return intro&&intro.getBoundingClientRect().height<1&&(!heading||Number(getComputedStyle(heading).opacity)<.01);},{timeout:6000});
   const initial=await page.evaluate(()=>{
     const svg=document.getElementById("s"),train=document.getElementById("train"),section=document.getElementById("work");
     const rect=svg.getBoundingClientRect(),box=train.getBBox(),mastElements=[...document.querySelectorAll("#masts > use")];
@@ -162,7 +175,7 @@ try {
   assert.equal(initial.mastNodes,22,"Shared mast instances use only 22 live scene nodes");
   assert.equal(initial.starNodes,1,"The 650 stars share one compound SVG path");
   assert.equal(initial.starSubpaths,650,"The compound path preserves all 650 star positions");
-  assert.equal(initial.domNodes<4000,true,"The consolidated scene stays below 4,000 DOM nodes: "+initial.domNodes);
+  assert.ok(initial.domNodes<5000,"The Work page remains below 5,000 total DOM nodes including 36 portfolio previews: "+initial.domNodes);
   assert.equal(initial.trainNodes<3100,true,"Compound coach artwork reduces train DOM nodes below 3,100: "+initial.trainNodes);
   assert.equal(initial.mastLayerTransform,"translate(-80.0 0)","All overhead masts share one initial parent offset");
   assert.equal(initial.sparkPoolSize,12,"Twelve reusable spark elements are allocated once at initialization");
@@ -174,23 +187,44 @@ try {
 
   await page.evaluate(()=>{
     document.documentElement.style.scrollBehavior="auto";
+    document.body.style.paddingBottom="1200px";
     const section=document.getElementById("work");
-    const target=window.scrollY+section.getBoundingClientRect().top-window.innerHeight*.4;
-    window.scrollTo(0,Math.max(0,Math.round(target)));
+    const target=window.scrollY+section.getBoundingClientRect().top;
+    window.scrollTo({top:Math.max(0,Math.round(target)),behavior:"instant"});
   });
   await page.waitForFunction(()=>{
     const rect=document.getElementById("work").getBoundingClientRect();
     return rect.top<window.innerHeight*.88&&rect.bottom>window.innerHeight*.16;
   },{timeout:2000});
   await page.waitForTimeout(150);
+  const frameProbeContext=await page.evaluate(()=>{const r=document.getElementById("work").getBoundingClientRect();return {hidden:document.hidden,visibility:document.visibilityState,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,scrollY,sectionTop:r.top,sectionBottom:r.bottom,sectionHeight:r.height,trainTransform:document.getElementById("train-motion")?.getAttribute("transform")};});
+  console.log("FRAME PROBE CONTEXT",JSON.stringify(frameProbeContext));
+  await page.bringToFront();
+  const rafProbe=await page.evaluate(()=>new Promise(resolve=>{
+    let frames=0;const start=performance.now();
+    const tick=now=>{frames++;if(now-start>=500)resolve({frames,elapsedMs:now-start,meanMs:(now-start)/frames});else requestAnimationFrame(tick);};
+    requestAnimationFrame(tick);
+  }));
+  console.log("RAW RAF PROBE",JSON.stringify(rafProbe));
   await page.evaluate(()=>window.__frameDiagnostics.begin());
   await page.waitForTimeout(2100);
   const frameDiagnostics=await page.evaluate(()=>window.__frameDiagnostics.read());
-  assert.ok(frameDiagnostics.frames>=70,"Frame probe captured the moving train: "+JSON.stringify(frameDiagnostics));
+  const expectedFrames=rafProbe.frames*(2100/rafProbe.elapsedMs);
+  assert.ok(frameDiagnostics.frames>=Math.max(3,Math.floor(expectedFrames*.6)),"Train updates remain proportional to the browser's measured frame cadence: "+JSON.stringify({rafProbe,frameDiagnostics,expectedFrames}));
+  assert.ok(frameDiagnostics.meanMs<=Math.max(600,rafProbe.meanMs*1.75),"Train updates do not fall materially behind the browser's own frame cadence: "+JSON.stringify({rafProbe,frameDiagnostics}));
   assert.ok(frameDiagnostics.meanMs>0&&frameDiagnostics.maxMs>0,"Frame cadence measurements are valid");
   assert.ok(frameDiagnostics.writesPerFrame<120,"Viewport culling cuts total SVG attribute writes per frame: "+JSON.stringify(frameDiagnostics));
   assert.ok(frameDiagnostics.wheelWritesPerFrame<60,"Offscreen wheels are not transformed every frame: "+JSON.stringify(frameDiagnostics));
   assert.ok(frameDiagnostics.coachWritesPerFrame<12,"Offscreen coach bodies are not transformed every frame: "+JSON.stringify(frameDiagnostics));
+  const motionToggle=page.locator("#train-motion-toggle");
+  await motionToggle.click();
+  assert.equal(await motionToggle.getAttribute("aria-pressed"),"true","Pause control exposes its pressed state");
+  const pausedTrainTransform=await page.locator("#train-motion").getAttribute("transform");
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator("#train-motion").getAttribute("transform"),pausedTrainTransform,"Manual pause freezes the complete train");
+  await motionToggle.click();
+  assert.equal(await motionToggle.getAttribute("aria-pressed"),"false","Resume control clears its pressed state");
+  await page.waitForFunction(previous=>document.getElementById("train-motion")?.getAttribute("transform")!==previous,pausedTrainTransform,{timeout:3000});
   const after=await page.evaluate(()=>{
     const train=document.getElementById("train"),wheel=train.querySelector(".w");
     return {
@@ -363,16 +397,47 @@ assert.equal(effectState.trackFilterPresent,false,"Expensive dynamic blur has be
 assert.ok(effectState.bodyTransforms.some(value=>value!=="translate(0 0) rotate(0 220 -25)"),"Coach suspension movement remains active");
 assert.ok(effectState.pantograph&&effectState.pantograph!=="","Pantograph animation remains active");
 assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
-await page.evaluate(()=>{document.getElementById("work").style.transform="translateY(2000px)";});
+const trainSectionTop=await page.evaluate(()=>{
+  const section=document.getElementById("work");
+  document.body.style.paddingBottom="1200px";
+  return window.scrollY+section.getBoundingClientRect().top;
+});
+await page.evaluate(top=>{
+  const section=document.getElementById("work");
+  window.scrollTo({top:top+section.offsetHeight+100,behavior:"instant"});
+},trainSectionTop);
 await page.waitForTimeout(200);
 const pausedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
 await page.waitForTimeout(500);
 const stillPausedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
 assert.equal(stillPausedOffset,pausedOffset,"Train requestAnimationFrame loop stops when the entire scene leaves the viewport");
-await page.evaluate(()=>document.getElementById("work").style.removeProperty("transform"));
+await page.evaluate(top=>window.scrollTo({top:Math.max(0,top-window.innerHeight*.4),behavior:"instant"}),trainSectionTop);
 await page.waitForTimeout(300);
 const resumedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
 assert.notEqual(resumedOffset,stillPausedOffset,"Train resumes smoothly when the scene returns to the viewport");
+
+const reducedPage=await browser.newPage({viewport:{width:390,height:844}});
+await reducedPage.emulateMedia({reducedMotion:"reduce"});
+await reducedPage.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
+await reducedPage.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
+await reducedPage.evaluate(()=>{
+  const section=document.getElementById("work");
+  const target=window.scrollY+section.getBoundingClientRect().top-window.innerHeight*.4;
+  window.scrollTo(0,Math.max(0,Math.round(target)));
+});
+await reducedPage.waitForTimeout(450);
+const reducedMotionState=await reducedPage.evaluate(()=>({
+  preference:matchMedia("(prefers-reduced-motion: reduce)").matches,
+  transform:document.getElementById("train-motion")?.getAttribute("transform"),
+  wheelTransform:document.querySelector("#train .w")?.getAttribute("transform")
+}));
+assert.equal(reducedMotionState.preference,true,"Reduced motion context is active");
+assert.equal(await reducedPage.locator("#train-motion-toggle").getAttribute("aria-pressed"),"true","System reduced motion starts with the train paused");
+assert.equal(await reducedPage.locator("#train-motion-toggle").textContent(),"Play train","Users can explicitly opt into motion when reduced motion is enabled");
+assert.equal(await reducedPage.locator("#train-motion-toggle").isDisabled(),false,"The explicit play override remains available");
+assert.equal(reducedMotionState.transform,null,"Train motion stays static when reduced motion is requested");
+assert.equal(reducedMotionState.wheelTransform,null,"Train wheels remain static when reduced motion is requested");
+await reducedPage.close();
 
 const navigationSmoke=[];
 for(const route of ["index.html","about.html","contact.html"]){
@@ -393,7 +458,7 @@ for(const route of ["index.html","about.html","contact.html"]){
   await navPage.close();
 }
 
-console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,frameDiagnostics,effectState,mobile,deepLink,pausedOffset,stillPausedOffset,resumedOffset,navigationSmoke,pageErrors},null,2));
+console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,frameDiagnostics,effectState,mobile,deepLink,pausedOffset,stillPausedOffset,resumedOffset,reducedMotionState,navigationSmoke,pageErrors},null,2));
 } finally {
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));

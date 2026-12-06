@@ -43,13 +43,13 @@ const audit=async(width,height,path,options={})=>{
   const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return{x:+r.x.toFixed(2),y:+r.y.toFixed(2),right:+r.right.toFixed(2),bottom:+r.bottom.toFixed(2),width:+r.width.toFixed(2),height:+r.height.toFixed(2)}};
   const header=document.querySelector(".site-header"),wordmark=header?.querySelector(".wordmark"),nav=header?.querySelector(".nav");
   const main=document.querySelector("main");
-  const headings=[...document.querySelectorAll("main h1,main h2")].map(e=>{const range=document.createRange();range.selectNodeContents(e);return{text:e.innerText.trim().replace(/\\s+/g," ").slice(0,50),rect:rect(e),textRect:rect(range),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}});
+  const headings=[...document.querySelectorAll("main h1,main h2")].filter(e=>!e.classList.contains("visually-hidden")&&!e.closest("[aria-hidden=true]")&&(!e.closest(".project-plane")||e.closest(".project-plane.is-current"))).map(e=>{const range=document.createRange();range.selectNodeContents(e);return{text:e.innerText.trim().replace(/\\s+/g," ").slice(0,50),rect:rect(e),textRect:rect(range),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}});
   return{
    viewport:{width:innerWidth,height:innerHeight,clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,bodyScrollWidth:document.body.scrollWidth},
    header:rect(header),wordmark:rect(wordmark),nav:rect(nav),
    headingRects:headings,
    main:rect(main),
-   controls:[...document.querySelectorAll("button,input,select,.nav a,.contact-link,.hero-link")].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height}).map(e=>({name:e.getAttribute("aria-label")||e.innerText||e.tagName,rect:rect(e),minHeight:getComputedStyle(e).minHeight})),
+   controls:[...document.querySelectorAll("button,input,select,.nav a,.contact-link,.hero-link")].filter(e=>{const r=e.getBoundingClientRect();const inViewport=r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;return r.width&&r.height&&inViewport&&!e.closest("[aria-hidden=true]")&&(!e.matches("[data-detail]")||e.closest(".project-plane.is-current"))&&!e.disabled}).map(e=>({name:e.getAttribute("aria-label")||e.innerText||e.tagName,rect:rect(e),minHeight:getComputedStyle(e).minHeight})),
    repo:{count:document.querySelectorAll("#repo-grid [data-repo-card]").length,toolbar:rect(document.querySelector(".repo-toolbar"))},
    fullStopLeaks:(()=>{
     const leaks=[];
@@ -105,21 +105,27 @@ try{
  await work.addInitScript(()=>{try{sessionStorage.setItem("cj-home-entry-loader-shown","1")}catch{}});
  await work.goto(base+"/work.html",{waitUntil:"domcontentloaded"});
  await work.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",{timeout:8000});
- const collapsed=await work.evaluate(()=>{const h=document.querySelector(".site-header").getBoundingClientRect(),t=document.querySelector("#repo-title").getBoundingClientRect();return{headerBottom:h.bottom,titleTop:t.top,scrollY:scrollY,sectionTop:document.querySelector(".repo-showcase").getBoundingClientRect().top,paddingTop:getComputedStyle(document.querySelector(".repo-showcase")).paddingTop}});
+ const collapsed=await work.evaluate(()=>({introHeight:document.querySelector("#work-intro").getBoundingClientRect().height,sectionTop:document.querySelector(".repo-showcase").getBoundingClientRect().top,scrollY:scrollY}));
  measurements.push({test:"work collapsed intro",collapsed});
- if(collapsed.titleTop<collapsed.headerBottom+8)failures.push({test:"work collapsed intro",problem:"Repository heading intersects fixed navigation",collapsed});
- await work.locator("#repo-grid").scrollIntoViewIfNeeded();
- await work.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-repo-card]").length===36,{timeout:8000});
- await work.locator("#repo-search").fill("TypeScript");
- assert.equal(await work.locator("#repo-grid [data-repo-card]").count(),2,"project search filters the curated catalogue");
+ if(collapsed.introHeight>1||Math.abs(collapsed.sectionTop)>1)failures.push({test:"work collapsed intro",problem:"Intro did not collapse cleanly into the project showcase",collapsed});
+ await work.locator("#project-experience").scrollIntoViewIfNeeded();
+ await work.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-project-panel]").length===36,{timeout:8000});
+ await work.locator('[data-view="index"]').click();
+ await work.waitForFunction(()=>document.querySelector("#project-index")?.open);
+ await work.locator("#repo-search").fill("Python");
+ const pythonMatches=await work.locator(".project-index-row").count();
+ if(!(pythonMatches>0&&pythonMatches<36))failures.push({test:"work gallery search",problem:"Search did not filter the curated project index",pythonMatches});
  await work.locator("#repo-search").fill("");
- await work.locator("#repo-sort").selectOption("name");
- const sortedNames=await work.locator(".repo-card__name").allTextContents();
-  assert.equal(sortedNames.length,36,"name sort retains the complete curated catalogue");
-  assert.equal(new Set(sortedNames).size,36,"project names remain unique after sorting");
-  await work.locator(".repo-detail-button").first().click();
-  await work.locator("#repo-detail-dialog[open]").waitFor();
-  assert.ok((await work.locator("#repo-detail-title").textContent()).trim().length>0,"project detail dialog opens with a title");
+ await work.locator('[data-filter="Developer Tools"]').click();
+ const filteredGroups=await work.locator(".project-index-row .project-index-group").allTextContents();
+ if(!filteredGroups.length||filteredGroups.some(group=>group!=="Developer Tools"))failures.push({test:"work gallery category filter",problem:"Category filter returned unexpected groups",filteredGroups});
+ await work.locator('[data-filter="All work"]').click();
+ await work.locator(".project-index-row").first().click();
+ await work.waitForFunction(()=>!document.querySelector("#project-index")?.open);
+ await work.locator("#repo-grid .project-plane.is-current [data-detail]").click();
+ await work.locator("#repo-detail-dialog[open]").waitFor();
+ assert.ok((await work.locator("#repo-detail-title").textContent()).trim().length>0,"project detail dialog opens with a title");
+ await work.locator("[data-dialog-close]").click();
  await work.close();
  // Orientation and history/navigation smoke tests.
  const navPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});

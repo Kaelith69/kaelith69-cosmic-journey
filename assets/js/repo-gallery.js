@@ -50,10 +50,10 @@
     return !excluded.some(term=>key.includes(term.replace(/[-_]+/g," ")));
   });
   const section=document.getElementById("project-experience"),stage=document.getElementById("project-stage"),field=document.getElementById("repo-grid");
-  const indexDialog=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count");
-  const currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),progress=document.getElementById("project-progress"),announcement=document.getElementById("project-announcement"),detailDialog=document.getElementById("repo-detail-dialog");
+  const indexDialog=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filtersHost=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count");
+  const currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),currentNameNode=document.getElementById("project-current-name"),projectTotalNode=document.getElementById("project-total"),progress=document.getElementById("project-progress"),announcement=document.getElementById("project-announcement"),detailDialog=document.getElementById("repo-detail-dialog");
   const viewButtons=[...document.querySelectorAll("[data-view]")];
-  if(!section||!stage||!field||!indexDialog||!indexList)return;
+  if(!section||!stage||!field||!indexDialog||!indexList||!filtersHost)return;
   const groups=["All work","Featured",...new Set(projects.map(p=>p.group))];
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const repoUrl=p=>"https://github.com/Kaelith69/"+encodeURIComponent(p.repo);
@@ -75,9 +75,9 @@
   }
   function renderPlane(p,i){
     const name=esc(p.name),visual=kind(p);
-    return '<article class="project-plane" data-project-panel data-project="'+esc(p.repo)+'" data-index="'+i+'" style="--plane-accent:'+accent(p)+'">'+
+    return '<article class="project-plane" data-project-panel data-project="'+esc(p.repo)+'" data-index="'+i+'" role="group" aria-roledescription="slide" aria-label="'+(i+1)+' of '+projects.length+': '+name+'" style="--plane-accent:'+accent(p)+'">'+
       '<button class="plane-hitarea" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open '+name+' project details">'+
-      '<div class="plane-screen" data-visual="'+visual+'"><div class="plane-composition"><div class="plane-copy"><h2>'+name+'</h2><p>'+esc(p.tagline)+'</p></div><div class="plane-art">'+art(p,i)+'</div></div></div>'+
+      '<div class="plane-screen" data-visual="'+visual+'"><div class="plane-composition"><div class="plane-copy"><h2>'+name+'</h2><p>'+esc(p.tagline)+'</p></div><div class="plane-art" aria-hidden="true">'+art(p,i)+'</div></div></div>'+
       '<span class="plane-caption"><b>'+name+'</b><span>View project</span></span></button></article>';
   }
 
@@ -112,14 +112,19 @@
     field.querySelectorAll("[data-project-panel]").forEach(plane=>{
       const relative=wrappedRelative(Number(plane.dataset.index)),visible=relative>=-half-.55&&relative<=half+.55,trigger=plane.querySelector(".plane-hitarea");
       plane.hidden=!visible;
-      if(!visible){trigger.disabled=true;plane.setAttribute("aria-hidden","true");return;}
+      if(!visible){trigger.disabled=true;trigger.removeAttribute("aria-current");plane.setAttribute("aria-hidden","true");return;}
       const v=getSlot(Math.max(-half,Math.min(half,relative)),slots);
       plane.style.setProperty("--plane-x",v.x+"%");plane.style.setProperty("--plane-y",v.y+"%");
       plane.style.setProperty("--plane-z",v.z+"px");plane.style.setProperty("--plane-rx",v.rx+"deg");
       plane.style.setProperty("--plane-ry",v.ry+"deg");plane.style.setProperty("--plane-rz",v.rz+"deg");
       plane.style.setProperty("--plane-scale",v.s);plane.style.setProperty("--plane-opacity",v.o);
       plane.style.zIndex=String(1600+Math.round(v.z)+Math.round(v.o*100));
-      trigger.disabled=false;plane.setAttribute("aria-hidden","false");
+      plane.style.transform="translate3d(-50%, -50%, "+v.z+"px) rotateX("+v.rx+"deg) rotateY("+v.ry+"deg) rotateZ("+v.rz+"deg) scale("+v.s+")";
+      const accessible=mobileMode?Math.abs(relative)<.5:v.o >= .34;
+      trigger.disabled=!accessible;
+      plane.setAttribute("aria-hidden",String(!accessible));
+      if(Math.abs(relative)<.5)trigger.setAttribute("aria-current","true");
+      else trigger.removeAttribute("aria-current");
       plane.classList.toggle("is-current",Math.abs(relative)<.5);
       plane.classList.toggle("is-near",Math.abs(relative)<1.6);
     });
@@ -127,9 +132,18 @@
     if(current){
       if(currentNode)currentNode.textContent=String(Math.round(activeIndex)+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");
       if(groupNode)groupNode.textContent=current.group.toUpperCase();
+      if(currentNameNode)currentNameNode.textContent=current.name;
+      if(projectTotalNode)projectTotalNode.textContent=String(projects.length).padStart(2,"0");
+      if(progress){
+        progress.style.transform="scaleX("+((activeIndex+1)/projects.length)+")";
+        const track=document.querySelector(".project-progress-track");
+        track?.setAttribute("aria-valuemax",String(projects.length));
+        track?.setAttribute("aria-valuenow",String(Math.round(activeIndex)+1));
+        track?.setAttribute("aria-valuetext","Project "+(Math.round(activeIndex)+1)+" of "+projects.length);
+      }
       if(announcement&&Math.round(activeIndex)!==lastAnnounced){announcement.textContent=current.name;lastAnnounced=Math.round(activeIndex);}
     }
-    if(progress)progress.style.transform="scaleX("+((activeIndex+1)/projects.length)+")";
+
   }
   function buildIndex(){
     const term=(search?.value||"").trim().toLowerCase();
@@ -151,11 +165,15 @@
   }
   function closeIndex(){
     if(!indexOpen)return;
-    indexOpen=false;indexDialog.close();setView("overview");restoreFocus?.focus?.({preventScroll:true});
+    indexOpen=false;
+    indexDialog.close();
+    setView("overview");
   }
   function jump(index){
     const target=Math.max(0,Math.min(projects.length-1,index));
     if(mobileMode){activeIndex=target;positionPlanes();return;}
+    activeIndex=target;
+    positionPlanes();
     const top=section.getBoundingClientRect().top+window.scrollY;
     window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   }
@@ -171,7 +189,13 @@
   }
   function schedule(){
     if(frame)return;
-    frame=requestAnimationFrame(()=>{frame=0;if(!mobileMode&&!indexOpen)updateFromScroll();});
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(mobileMode||indexOpen)return;
+      const bounds=section.getBoundingClientRect();
+      if(bounds.bottom<=0||bounds.top>=innerHeight)return;
+      updateFromScroll();
+    });
   }
   function stepProject(delta){
     if(indexOpen)return;
@@ -191,24 +215,47 @@
     const button=e.target.closest("[data-jump]");if(!button)return;
     const target=Number(button.dataset.jump);
     if(mobileMode){activeIndex=target;positionPlanes();}
-    else{const top=section.getBoundingClientRect().top+scrollY;window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+    else{activeIndex=target;positionPlanes();const top=section.getBoundingClientRect().top+scrollY;window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
     closeIndex();
   });
   viewButtons.forEach(button=>button.addEventListener("click",()=>button.dataset.view==="index"?openIndex():closeIndex()));
+  document.querySelector("[data-index-close]")?.addEventListener("click",closeIndex);
+  indexDialog.addEventListener("click",event=>{if(event.target===indexDialog)closeIndex();});
   document.querySelectorAll("[data-step]").forEach(button=>button.addEventListener("click",()=>stepProject(Number(button.dataset.step))));
   indexDialog.addEventListener("cancel",()=>{indexOpen=false;setView("overview");});
-  indexDialog.addEventListener("close",()=>{if(indexOpen){indexOpen=false;setView("overview");}restoreFocus?.focus?.({preventScroll:true});});
+  indexDialog.addEventListener("close",()=>{
+    if(indexOpen){indexOpen=false;setView("overview");}
+    const target=restoreFocus;
+    restoreFocus=null;
+    target?.focus?.({preventScroll:true});
+  });
   window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",measureScene,{passive:true});
 
-  let touchStart=null;
-  stage.addEventListener("pointerdown",e=>{if(!mobileMode||e.pointerType==="mouse"||e.target.closest("button"))return;touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};},{passive:true});
+  let detailRestoreFocus=null;
+  let touchStart=null,swipeConsumed=false;
+  stage.addEventListener("pointerdown",e=>{
+    if(!mobileMode||e.pointerType==="mouse"||e.target.closest("[data-view], [data-step]"))return;
+    swipeConsumed=false;
+    touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};
+  },{passive:true});
   stage.addEventListener("pointerup",e=>{
     if(!touchStart||e.pointerId!==touchStart.id)return;
     const dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;
-    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15)stepProject(dx<0?1:-1);
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15){
+      swipeConsumed=true;
+      stepProject(dx<0?1:-1);
+    }
     touchStart=null;
   },{passive:true});
-  stage.addEventListener("pointercancel",()=>{touchStart=null;});
+  stage.addEventListener("pointercancel",()=>{touchStart=null;swipeConsumed=false;});
+  stage.addEventListener("click",e=>{
+    if(!swipeConsumed)return;
+    swipeConsumed=false;
+    if(e.detail>0&&e.target.closest("[data-detail]")){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  },true);
   stage.addEventListener("pointermove",e=>{
     if(mobileMode||e.pointerType!=="mouse")return;
     const r=stage.getBoundingClientRect();
@@ -216,18 +263,25 @@
     stage.style.setProperty("--pointer-y",(((e.clientY-r.top)/r.height)-.5)*5+"%");
   },{passive:true});
   stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--pointer-x","0%");stage.style.setProperty("--pointer-y","0%");});
-  document.addEventListener("keydown",e=>{
+  window.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&indexOpen){closeIndex();return;}
     if(indexOpen||detailDialog?.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(!section.contains(e.target)&&e.target!==document.body&&e.target!==document.documentElement)return;
+    if(e.target.closest("[data-view], [data-step]"))return;
     if(e.key==="ArrowRight"){e.preventDefault();stepProject(1);}
     if(e.key==="ArrowLeft"){e.preventDefault();stepProject(-1);}
-  });
+  },true);
   if(detailDialog){
     detailDialog.querySelector("[data-dialog-close]")?.addEventListener("click",()=>detailDialog.close());
     detailDialog.addEventListener("click",e=>{if(e.target===detailDialog)detailDialog.close();});
+    detailDialog.addEventListener("close",()=>{
+      const target=detailRestoreFocus;detailRestoreFocus=null;
+      if(target?.isConnected)requestAnimationFrame(()=>target.focus({preventScroll:true}));
+    });
     field.addEventListener("click",e=>{
       const trigger=e.target.closest("[data-detail]");if(!trigger)return;
       const project=projects.find(p=>p.repo===trigger.dataset.detail);if(!project)return;
+      detailRestoreFocus=trigger;
       detailDialog.querySelector(".repo-detail-content").innerHTML=
         '<p class="repo-detail-eyebrow">'+esc(project.group)+(project.featured?' · FEATURED':'')+'</p>'+
         '<h2 id="repo-detail-title">'+esc(project.name)+'</h2>'+
