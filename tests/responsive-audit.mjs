@@ -109,9 +109,9 @@ try{
  measurements.push({test:"work collapsed intro",collapsed});
  if(collapsed.titleTop<collapsed.headerBottom+8)failures.push({test:"work collapsed intro",problem:"Repository heading intersects fixed navigation",collapsed});
  await work.locator("#repo-grid").scrollIntoViewIfNeeded();
- await work.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-repo-card]").length===2,{timeout:8000});
+ await work.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-repo-card]").length===41,{timeout:8000});
  await work.locator("#repo-search").fill("TypeScript");
- assert.equal(await work.locator("#repo-grid [data-repo-card]").count(),1,"repository search works");
+ assert.equal(await work.locator("#repo-grid [data-repo-card]").count(),2,"project search filters the curated catalogue");
  await work.locator("#repo-search").fill("");
  await work.locator("#repo-sort").selectOption("name");
  assert.deepEqual(await work.locator(".repo-card__name").allTextContents(),["alpha","beta"]);
