@@ -37,7 +37,7 @@
     <span class="cm-line-clip cm-accent-line"><span class="cm-line-inner" style="--cm-line-index:1">WORK.</span></span>
   </h1>
 </section>
-<section class="repo-showcase" id="repositories" aria-labelledby="repo-title">
+<section class="repo-showcase" id="repositories" data-cm-reveal="work-showcase" aria-labelledby="repo-title">
 <h2 class="visually-hidden" id="repo-title">Selected work, project gallery</h2>
 <section class="project-experience" id="project-experience" role="region" tabindex="0" aria-roledescription="carousel" aria-label="Project gallery. Use the arrow keys to browse projects or open the project index.">
 <div class="project-stage" id="project-stage">
@@ -1136,7 +1136,7 @@ function frame(ts){
         layoutAnimation.cancel();
         headingAnimation.cancel();
       };
-    }, 850);
+    }, 1600);
   };
 
   window.addEventListener('kaelith:page-revealed', start, { once: true });
