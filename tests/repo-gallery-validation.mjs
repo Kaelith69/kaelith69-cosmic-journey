@@ -82,6 +82,7 @@ try{
   await mobile.locator('[data-view="index"]').click();
   const filterTargets=await mobile.locator(".project-filter").evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));
   assert.ok(filterTargets.length>0&&filterTargets.every(height=>height>=44), "visible project filters meet the 44px touch target baseline: "+JSON.stringify(filterTargets));
+  await mobile.locator("[data-index-close]").click();
   const mobileCurrent=mobile.locator("#repo-grid [data-project-panel].is-current");
   await mobileCurrent.locator("[data-detail]").evaluate(el=>{
     const r=el.getBoundingClientRect(),pointer=(type,x)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:9,pointerType:"touch",clientX:x,clientY:r.top+r.height/2}));
@@ -91,6 +92,8 @@ try{
   await mobile.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("02 /"));
   assert.equal(await mobile.locator("#repo-detail-dialog").evaluate(el=>el.open),false,"swiping a plane advances it without accidentally opening its details");
   assert.equal(await mobile.locator(".project-index-row").count(),36,"mobile Index remains complete");
+  await mobile.locator('[data-view="index"]').click();
+  assert.equal(await mobile.locator("#project-index").evaluate(el=>el.open),true,"mobile Index can be reopened after swipe navigation");
   await mobile.locator("[data-index-close]").click();
   await mobile.locator('[data-step="1"]').click();
   await mobile.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("03 /"));
