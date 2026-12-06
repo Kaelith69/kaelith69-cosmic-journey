@@ -120,7 +120,7 @@
       plane.style.setProperty("--plane-scale",v.s);plane.style.setProperty("--plane-opacity",v.o);
       plane.style.zIndex=String(1600+Math.round(v.z)+Math.round(v.o*100));
       plane.style.transform="translate3d(-50%, -50%, "+v.z+"px) rotateX("+v.rx+"deg) rotateY("+v.ry+"deg) rotateZ("+v.rz+"deg) scale("+v.s+")";
-      const accessible=v.o >= (mobileMode ? .3 : .34);
+      const accessible=mobileMode?Math.abs(relative)<.5:v.o >= .34;
       trigger.disabled=!accessible;
       plane.setAttribute("aria-hidden",String(!accessible));
       if(Math.abs(relative)<.5)trigger.setAttribute("aria-current","true");
