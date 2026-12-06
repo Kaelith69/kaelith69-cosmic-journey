@@ -450,3 +450,115 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
  .contact-link,.contact-link:hover,.contact-link:focus-visible,.contact-link:active,
  .contact-link>svg:first-of-type{transform:none!important;transition:none!important}
 }
+
+
+/* Contact links: quiet, high contrast controls with tactile feedback. */
+.contact-actions .contact-link {
+  --contact-accent: #70eaff;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 58px;
+  width: 58px;
+  min-width: 58px;
+  aspect-ratio: 1;
+  overflow: visible;
+  isolation: isolate;
+  border: 1px solid rgba(185, 218, 255, .62);
+  border-radius: 15px;
+  color: #f4f8ff;
+  background: rgba(4, 18, 43, .94);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 4px 4px 0 rgba(2, 8, 24, .72), 0 0 0 1px rgba(36, 91, 255, .14);
+  transform: translate3d(0,0,0);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), border-color 180ms ease, color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+.contact-actions .contact-link::before,
+.contact-actions .contact-link::after,
+.contact-actions .contact-link-shine,
+.contact-actions .contact-link-arrow {
+  display: none;
+}
+.contact-actions .contact-link-github,
+.contact-actions .contact-link-instagram,
+.contact-actions .contact-link-email {
+  --glass-tint: 36, 91, 255;
+  --glass-light: 112, 234, 255;
+}
+.contact-actions .contact-link > svg:first-of-type {
+  position: relative;
+  z-index: 1;
+  width: 25px;
+  height: 25px;
+  filter: none;
+  transform: none;
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1);
+}
+.contact-actions .contact-link-label {
+  position: absolute;
+  z-index: 5;
+  inset: auto auto calc(100% + 9px) 50%;
+  padding: 5px 9px 6px;
+  border: 1px solid rgba(112, 234, 255, .55);
+  border-radius: 5px;
+  background: #06152e;
+  color: #eaf8ff;
+  font: 700 10px/1 Arial, Helvetica, sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+  box-shadow: 2px 2px 0 rgba(2,8,24,.7);
+}
+.contact-actions .contact-link:hover,
+.contact-actions .contact-link:focus-visible {
+  color: #ffffff;
+  border-color: #8ceeff;
+  background: #102b59;
+  box-shadow: 4px 4px 0 #020817, 0 0 0 1px rgba(112,234,255,.24), 0 0 18px rgba(55,190,255,.22);
+  transform: translateY(-4px);
+}
+.contact-actions .contact-link:hover > svg:first-of-type,
+.contact-actions .contact-link:focus-visible > svg:first-of-type {
+  transform: scale(1.12);
+}
+.contact-actions .contact-link:hover .contact-link-label,
+.contact-actions .contact-link:focus-visible .contact-link-label {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+.contact-actions .contact-link:focus-visible {
+  outline: 2px solid #d7ff36;
+  outline-offset: 4px;
+}
+.contact-actions .contact-link:active {
+  background: #071a38;
+  box-shadow: 1px 1px 0 #020817, inset 0 2px 5px rgba(0,0,0,.38);
+  transform: translate(2px, 2px);
+  transition-duration: 70ms;
+}
+.contact-actions .contact-link:active .contact-link-label {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-actions .contact-link,
+  .contact-actions .contact-link > svg:first-of-type,
+  .contact-actions .contact-link-label {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .contact-actions .contact-link {
+    background: #071a38;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
