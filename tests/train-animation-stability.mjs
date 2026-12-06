@@ -185,7 +185,7 @@ try {
     document.documentElement.style.scrollBehavior="auto";
     const section=document.getElementById("work");
     const target=window.scrollY+section.getBoundingClientRect().top-window.innerHeight*.4;
-    window.scrollTo(0,Math.max(0,Math.round(target)));
+    window.scrollTo({top:Math.max(0,Math.round(target)),behavior:"instant"});
   });
   await page.waitForFunction(()=>{
     const rect=document.getElementById("work").getBoundingClientRect();
