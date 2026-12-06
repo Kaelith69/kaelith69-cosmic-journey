@@ -13,13 +13,16 @@ const [liquidCss, navScript, ...pages] = await Promise.all([
 ]);
 
 assert.match(liquidCss, /\.nav__glass[\s\S]*?backdrop-filter:\s*blur\(/, "Unsupported engines retain translucent backdrop material");
-assert.match(liquidCss, /\.nav__rim[\s\S]*?conic-gradient/, "The capsule has directional edge lighting");
+assert.match(liquidCss, /--nav-ambient-rgb/, "Ambient tint responds to sampled backdrop colour");
+assert.match(liquidCss, /--nav-shadow-alpha/, "Shadow strength responds to background text density");
 assert.match(liquidCss, /prefers-reduced-transparency/, "Reduced transparency is respected");
 assert.match(liquidCss, /prefers-reduced-motion/, "Reduced motion is respected");
 assert.match(navScript, /feDisplacementMap/, "Chromium uses a real SVG backdrop displacement map");
 assert.match(navScript, /feImage/, "The displacement map is embedded as an SVG image");
 assert.match(navScript, /ResizeObserver/, "The optical map is regenerated when capsule geometry changes");
 assert.match(navScript, /const ior = 1\\.50/, "The lens uses an explicit optical refractive index");
+assert.match(navScript, /apparentDepthFactor/, "The lens shift includes apparent depth");
+assert.match(navScript, /updateAdaptiveMaterial/, "The material adapts to the underlying scene");
 assert.match(navScript, /Paraxial Snell refraction/, "The displacement field is derived from a refraction model");
 assert.match(navScript, /centreThickness/, "The full capsule uses a convex thickness profile");
 assert.doesNotMatch(navScript, /refractionContext|refractionFrame/, "The active fluid renderer does not overwrite the optical map");
@@ -29,8 +32,8 @@ new Function(navScript);
 for (let index = 0; index < routes.length; index++) {
   const route = routes[index];
   const html = pages[index];
-  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261206-convex-refraction-v1/, route + " loads the shared Liquid Glass stylesheet");
-  assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261204-liquid-glass/, route + " loads the shared Liquid Glass controller");
+  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261206-liquid-glass-adaptive-v2/, route + " loads the shared Liquid Glass stylesheet");
+  assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261206-liquid-glass-adaptive-v2/, route + " loads the shared Liquid Glass controller");
   assert.equal((html.match(/class="nav"/g) || []).length, 1, route + " has exactly one navigation component");
   const styles = Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).map(match => match[1]).join("\n");
   assert.doesNotMatch(styles, /(^|[}\s])\.nav(?:__|-)?[\w-]*(?=[\s.#:[>+~,{]|$)/m, route + " has no duplicated legacy navigation rules");
