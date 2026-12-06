@@ -1,7 +1,6 @@
 /* Dynamic Liquid Glass navigation.
-   The full capsule uses a convex-lens displacement field; the active tab
-   retains an independent SPH fluid animation. SVG backdrop refraction is
-   enabled only in Chromium engines that implement reference filters there. */
+   The full capsule retains its convex-lens displacement and adaptive scene response.
+   Active navigation state is communicated through label colour only. */
 (() => {
   const nav = document.querySelector(".nav");
   if (!nav) return;
