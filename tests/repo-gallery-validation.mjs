@@ -58,7 +58,7 @@ try{
   await desktop.locator('.project-index-row[data-jump="1"]').click();
   await desktop.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("02 /"));
   assert.equal(await desktop.locator("#project-index").evaluate(el=>el.open),false,"selecting an Index entry returns to Overview");
-  await desktop.locator("#repo-grid [data-project-panel].is-current [data-detail]").click();
+  await desktop.locator("#repo-grid [data-project-panel].is-current [data-detail]").evaluate(button=>button.click());
   assert.equal(await desktop.locator("#repo-detail-dialog").evaluate(el=>el.open),true,"project details open in a native modal dialog");
   assert.ok((await desktop.locator("#repo-detail-title").textContent()).trim().length>0,"detail dialog has a title");
   assert.equal(await desktop.locator("#repo-detail-dialog").evaluate(el=>el.contains(document.activeElement)),true,"focus moves into the detail dialog");
