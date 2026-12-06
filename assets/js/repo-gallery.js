@@ -1,7 +1,7 @@
 /* Curated portfolio gallery. Summaries and feature lists are derived from project documentation. */
 (() => {
   'use strict';
-  const projects = [
+  const allProjects = [
     {name:"Swarm 2.0",repo:"Swarm2.0",group:"AI & Systems",featured:true,stack:["Python","FastAPI","llama.cpp","SQLite","HNSW"],tagline:"A local first hybrid AI assistant with a four tier routing cascade.",description:"Swarm 2.0 is a privacy first hybrid assistant built to run on Raspberry Pi 5, Windows and Linux. Each message passes through length checks, keyword routing, an on device Gemma classifier and optional cloud fallback. Local RAG retrieves passages from your own documents, while SQLite keeps per user conversation memory.",features:["Four tier routing with an explainable route and reason on every response","Local Gemma 2 2B inference through llama.cpp","Document RAG using sentence transformers, HNSW and SQLite","Optional Groq, Gemini Flash and Kimi routing","Telegram and Discord adapters with polling and webhook modes","Raspberry Pi and Windows deployment scripts"],note:"Cloud providers are optional. With cloud keys unset, the AI pipeline can operate locally."},
     {name:"AnatroC",repo:"AnatroC",group:"AI & Systems",featured:true,stack:["Python","FastAPI","Groq","Telegram","Docker"],tagline:"An event driven agentic assistant with Telegram control and persistent context.",description:"AnatroC is a production oriented agentic assistant built around an event driven Python runtime. It combines Telegram control, retrieval augmented memory, web search, LLM powered file generation and a REST API. Docker deployment and a setup wizard make the system straightforward to configure and run.",features:["Telegram bot control and interactive CLI","RAG memory and web search","LLM powered file generation","FastAPI endpoints and health checks","Docker deployment with non root container execution","Admin chat verification and configurable file retention"],note:"The README warns that the API has no authentication by default. Do not expose it publicly without adding authentication middleware."},
     {name:"Emo",repo:"Emo",group:"Apps & Platforms",featured:true,stack:["Flutter","Dart","Gemini API","Shared Preferences"],tagline:"A pocket sized AI companion for putting feelings into words.",description:"Emo is a cross platform Flutter app that offers a private feeling focused chat interface. Users describe how they feel and receive warm, empathetic responses from the Gemini API. Saved responses are stored locally, and recent conversation context is included automatically.",features:["Single screen chat interface with Gemini responses","Persistent saved responses using shared_preferences","Conversation context carried into subsequent exchanges","AMOLED friendly dark visual design","Drawer for browsing and deleting saved messages"],note:"Messages and conversation context are sent directly to Google's Generative AI API. The README states there is no analytics or telemetry."},
@@ -44,6 +44,11 @@
     {name:"Flirty",repo:"flirty",group:"Apps & Platforms",stack:["Flutter","Dart","Gemini 1.5 Flash"],tagline:"A two persona AI reply generator for charm and wit.",description:"Flirty, documented in the README as Pluto, is a single screen Flutter app that wraps Gemini 1.5 Flash with two distinct response personas. Cupid mode generates romantic pickup lines, while G Man mode produces a more intellectual, wit forward reply. Both use the same model with different system prompts.",features:["Cupid romantic reply mode","G Man witty and intellectual response mode","Persona toggle changes the visual identity","Gemini REST API integration","Local widget state with no chat history or onboarding","Environment based API key configuration"],note:"The README calls the application Pluto. The repository name is Flirty."},
     {name:"Simple Obstacle Avoidance Robot",repo:"simple-obstacle-avoidance-robot",group:"Hardware & Robotics",stack:["Arduino","C++","Ultrasonic Sensor"],tagline:"An Arduino robot that detects obstacles and steers around them.",description:"Super Ultra 1 is an autonomous obstacle avoidance robot. An ultrasonic sensor measures distance ahead and an Arduino controls two DC motors through a motor driver. When an obstacle is detected, the robot performs predefined turns to avoid collision.",features:["Arduino based control","Ultrasonic distance measurement","Two DC motor drive","Motor driver direction control","Documented pin mapping and circuit connections","Predefined obstacle avoidance movement algorithm"],note:"The README documents the hardware components, pin configuration and power supply requirements."}
   ];
+  const excludedProjectTerms = ["cheat sheet","cheat_sheet","coco scheduler","widget templates","pyloan","companion"];
+  const projects = allProjects.filter(project => {
+    const identity = (project.name + " " + project.repo).toLowerCase().replace(/[-_]+/g," ");
+    return !excludedProjectTerms.some(term => identity.includes(term.replace(/[-_]+/g," ")));
+  });
 
   const grid=document.getElementById('repo-grid'),search=document.getElementById('repo-search'),sort=document.getElementById('repo-sort');
   if(!grid||!search||!sort)return;
@@ -53,15 +58,45 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const repoURL=p=>'https://github.com/Kaelith69/'+encodeURIComponent(p.repo);
   const docsURL=p=>repoURL(p)+(p.repo==="Sonnet"?"/blob/main/readme.md":p.repo==="ADHD"||p.repo==="Cheat_Sheet"?"":"/blob/main/README.md");
-  const card=(p,i)=>'<article class="repo-card-wrap '+(p.featured?'is-featured':'')+'" data-repo-card><div class="repo-card"><span class="repo-card__index">'+String(i+1).padStart(2,'0')+'</span>'+(p.featured?'<span class="repo-featured">FEATURED</span>':'')+'<span class="repo-card__group">'+esc(p.group)+'</span><h3 class="repo-card__name">'+esc(p.name)+'</h3><p class="repo-card__tagline">'+esc(p.tagline)+'</p><p class="repo-card__description">'+esc(p.description)+'</p><div class="repo-card__topics">'+p.stack.slice(0,4).map(s=>'<span class="repo-topic">'+esc(s)+'</span>').join('')+'</div><div class="repo-card__actions"><button type="button" class="repo-detail-button" data-detail="'+esc(p.repo)+'">Explore project <span aria-hidden="true">↗</span></button><a class="repo-source-link" href="'+docsURL(p)+'" target="_blank" rel="noopener noreferrer">'+(p.repo==="ADHD"||p.repo==="Cheat_Sheet"?"Files":"README")+' ↗</a></div></div></article>';
+  const card=(p,i)=>{
+    const tilt=[-5,3,-2,4,-3,2,5,-4][i%8];
+    const shift=[-18,24,8,-26,16,-8,30,-14][i%8];
+    const depth=[24,8,34,14,28,4,20,12][i%8];
+    const tone=["signal","paper","violet","acid","ember","blue"][i%6];
+    const shortStack=p.stack.slice(0,3).map(esc).join(" / ");
+    return '<article class="repo-card-wrap '+(p.featured?'is-featured':'')+'" data-repo-card style="--card-tilt:'+tilt+'deg;--card-shift:'+shift+'px;--card-depth:'+depth+'px;--card-order:'+i+'">'+
+      '<div class="repo-card">'+
+        '<div class="repo-preview tone-'+tone+'" aria-hidden="true">'+
+          '<div class="repo-preview__chrome"><span class="repo-preview__dots"><i></i><i></i><i></i></span><span>'+esc(p.group.toUpperCase())+'</span><span class="repo-preview__window">↗</span></div>'+
+          '<div class="repo-preview__canvas">'+
+            '<span class="repo-preview__eyebrow">PROJECT / '+String(i+1).padStart(2,'0')+'</span>'+
+            '<strong>'+esc(p.name)+'</strong>'+
+            '<span class="repo-preview__rule"></span>'+
+            '<span class="repo-preview__sub">'+esc(p.tagline)+'</span>'+
+            '<span class="repo-preview__orb"></span>'+
+            '<span class="repo-preview__blocks"><i></i><i></i><i></i></span>'+
+          '</div>'+
+          '<span class="repo-preview__edge"></span>'+
+        '</div>'+
+        '<div class="repo-card__body">'+
+          '<div class="repo-card__meta"><span>'+String(i+1).padStart(2,'0')+' / '+esc(p.group)+'</span>'+(p.featured?'<span class="repo-featured">SELECTED</span>':'')+'</div>'+
+          '<h3 class="repo-card__name">'+esc(p.name)+'</h3>'+
+          '<p class="repo-card__tagline">'+esc(p.tagline)+'</p>'+
+          '<div class="repo-card__footer"><span>'+shortStack+'</span><button type="button" class="repo-detail-button" data-detail="'+esc(p.repo)+'" aria-label="Explore '+esc(p.name)+'">Explore <b>↗</b></button></div>'+
+        '</div>'+
+      '</div>'+
+    '</article>';
+  }
   const filters=document.createElement('div');filters.className='repo-filters';filters.id='repo-filters';filters.setAttribute('aria-label','Filter projects by category');
   filters.innerHTML=groups.map((g,i)=>'<button type="button" class="repo-filter '+(!i?'is-active':'')+'" data-filter="'+esc(g)+'" aria-pressed="'+(!i)+'">'+esc(g)+'</button>').join('');
   toolbar.insertAdjacentElement('afterend',filters);
   filters.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeGroup=b.dataset.filter;filters.querySelectorAll('.repo-filter').forEach(x=>{const on=x===b;x.classList.toggle('is-active',on);x.setAttribute('aria-pressed',String(on));});render();});
-  const count=document.createElement('p');count.className='repo-count-line';count.innerHTML='<span id="repo-count">36</span> SELECTED PROJECTS <i aria-hidden="true"></i> 6 CATEGORIES';document.querySelector('.repo-head')?.appendChild(count);
+  const count=document.createElement('p');count.className='repo-count-line';count.innerHTML='<span id="repo-count">'+String(projects.length).padStart(2,'0')+'</span> PROJECTS <i aria-hidden="true"></i> '+(groups.length-2)+' COLLECTIONS';document.querySelector('.repo-head')?.appendChild(count);
+  const viewToggle=document.createElement('div');viewToggle.className='repo-view-toggle';viewToggle.innerHTML='<button type="button" class="is-active" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="index" aria-pressed="false">Index</button>';count.insertAdjacentElement('afterend',viewToggle);
+  viewToggle.addEventListener('click',event=>{const button=event.target.closest('[data-view]');if(!button)return;const index=button.dataset.view==="index";grid.classList.toggle('is-index',index);viewToggle.querySelectorAll('button').forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});});
   const dialog=document.createElement('dialog');dialog.className='repo-detail-dialog';dialog.id='repo-detail-dialog';dialog.setAttribute('aria-labelledby','repo-detail-title');dialog.innerHTML='<div class="repo-detail-shell"><button class="repo-detail-close" type="button" aria-label="Close project details">×</button><div class="repo-detail-content"></div></div>';document.body.appendChild(dialog);
   const close=dialog.querySelector('.repo-detail-close');close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('close',()=>document.body.classList.remove('repo-dialog-open'));
   grid.addEventListener('click',e=>{const b=e.target.closest('[data-detail]');if(!b)return;const p=projects.find(x=>x.repo===b.dataset.detail);if(!p)return;dialog.querySelector('.repo-detail-content').innerHTML='<p class="repo-detail-eyebrow">'+esc(p.group)+' / '+(p.featured?'FEATURED':'PROJECT')+'</p><h2 id="repo-detail-title">'+esc(p.name)+'</h2><p class="repo-detail-tagline">'+esc(p.tagline)+'</p><p class="repo-detail-description">'+esc(p.description)+'</p><h3>What it includes</h3><ul>'+p.features.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><h3>Built with</h3><div class="repo-detail-stack">'+p.stack.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div><p class="repo-detail-note">'+esc(p.note)+'</p><div class="repo-detail-links"><a href="'+repoURL(p)+'" target="_blank" rel="noopener noreferrer">Open repository ↗</a><a href="'+docsURL(p)+'" target="_blank" rel="noopener noreferrer">'+(p.repo==="ADHD"||p.repo==="Cheat_Sheet"?"Browse project files ↗":"Read full README ↗")+'</a></div>';dialog.showModal();document.body.classList.add('repo-dialog-open');close.focus();});
   function render(){const term=search.value.trim().toLowerCase(),mode=sort.value;let visible=projects.filter(p=>{const all=[p.name,p.group,p.tagline,p.description,p.stack.join(' '),p.features.join(' ')].join(' ').toLowerCase();const groupOK=activeGroup==="All work"||(activeGroup==="Featured"?p.featured:p.group===activeGroup);return groupOK&&all.includes(term);});if(mode==="name")visible.sort((a,b)=>a.name.localeCompare(b.name));else visible.sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured))||projects.indexOf(a)-projects.indexOf(b));if(!visible.length){grid.innerHTML='<div class="repo-state">No projects match that search. Try another term or category.</div>';return;}grid.innerHTML=visible.map(card).join('');const n=document.getElementById('repo-count');if(n)n.textContent=String(visible.length).padStart(2,'0');if(window.KaelithContentMotion&&typeof window.KaelithContentMotion.observeRepositoryCards==="function")window.KaelithContentMotion.observeRepositoryCards(grid,!firstRender);firstRender=false;}
-  sort.innerHTML='<option value="featured">Featured first</option><option value="name">Name A to Z</option>';sort.value='featured';search.placeholder='Search projects, stacks, features or ideas...';search.addEventListener('input',render);sort.addEventListener('change',render);render();
+  sort.innerHTML='<option value="featured">Featured first</option><option value="name">Name A to Z</option>';sort.value='featured';search.placeholder='Find a project, tool or technology...';search.addEventListener('input',render);sort.addEventListener('change',render);render();
 })();
