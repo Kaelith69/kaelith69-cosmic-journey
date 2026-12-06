@@ -112,3 +112,17 @@ body.work-page{background:#F1EBDD;color:#171717}
 .mini-game-board .tile-1,.mini-game-board .tile-4{background:rgba(217,240,74,.7)}
 .mini-game-board .tile-2{border-color:#FF4D00}
 @media(max-width:760px){.work-brand{font-size:20px}}
+
+
+/* Original Indian Railways train showcase styling, restored from its source. */
+.train-showcase{color-scheme:dark;--bg:#071329;--ink:#e8eefc;--line:#2a3d66;box-sizing:border-box;margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font:600 14px 'Noto Sans Devanagari',Arial,sans-serif}
+.train-showcase .train{border-block:1px solid var(--line);background:#050d20}
+.train-showcase .scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#2a3d66 #050d20;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.train-showcase .scroll:focus-visible{outline:2px solid #d7ff36;outline-offset:-2px}
+.train-showcase .scroll::-webkit-scrollbar{height:7px}
+.train-showcase .scroll::-webkit-scrollbar-track{background:#050d20}
+.train-showcase .scroll::-webkit-scrollbar-thumb{background:#2a3d66;border-radius:999px}
+.train-showcase .scroll svg{display:block;width:100%;min-width:8800px;height:auto}
+.train-showcase svg text{font-family:'Noto Sans Devanagari',Arial,sans-serif;font-weight:500}
+.train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
+.train-showcase #train-motion{will-change:transform}
