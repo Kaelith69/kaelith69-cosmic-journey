@@ -380,6 +380,26 @@ await page.waitForTimeout(300);
 const resumedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
 assert.notEqual(resumedOffset,stillPausedOffset,"Train resumes smoothly when the scene returns to the viewport");
 
+const reducedPage=await browser.newPage({viewport:{width:390,height:844}});
+await reducedPage.emulateMedia({reducedMotion:"reduce"});
+await reducedPage.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
+await reducedPage.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
+await reducedPage.evaluate(()=>{
+  const section=document.getElementById("work");
+  const target=window.scrollY+section.getBoundingClientRect().top-window.innerHeight*.4;
+  window.scrollTo(0,Math.max(0,Math.round(target)));
+});
+await reducedPage.waitForTimeout(450);
+const reducedMotionState=await reducedPage.evaluate(()=>({
+  preference:matchMedia("(prefers-reduced-motion: reduce)").matches,
+  transform:document.getElementById("train-motion")?.getAttribute("transform"),
+  wheelTransform:document.querySelector("#train .w")?.getAttribute("transform")
+}));
+assert.equal(reducedMotionState.preference,true,"Reduced motion context is active");
+assert.equal(reducedMotionState.transform,null,"Train motion stays static when reduced motion is requested");
+assert.equal(reducedMotionState.wheelTransform,null,"Train wheels remain static when reduced motion is requested");
+await reducedPage.close();
+
 const navigationSmoke=[];
 for(const route of ["index.html","about.html","contact.html"]){
   const navPage=await browser.newPage({viewport:{width:1440,height:900}});
@@ -399,7 +419,7 @@ for(const route of ["index.html","about.html","contact.html"]){
   await navPage.close();
 }
 
-console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,frameDiagnostics,effectState,mobile,deepLink,pausedOffset,stillPausedOffset,resumedOffset,navigationSmoke,pageErrors},null,2));
+console.log(JSON.stringify({result:"passed",browser:await browser.version(),initial,after,frameDiagnostics,effectState,mobile,deepLink,pausedOffset,stillPausedOffset,resumedOffset,reducedMotionState,navigationSmoke,pageErrors},null,2));
 } finally {
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
