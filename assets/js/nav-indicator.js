@@ -487,6 +487,24 @@
       if (p.y < 2) { p.y = 2; p.vy = Math.abs(p.vy) * .22; p.vx *= .985; }
       if (p.y > navHeight - 2) { p.y = navHeight - 2; p.vy = -Math.abs(p.vy) * .22; p.vx *= .985; }
     }
+
+    // Couple the fluid body's centre of mass to the active tab with a damped
+    // positional spring. Internal SPH forces still control the liquid shape.
+    let bodyX = 0;
+    let bodyY = 0;
+    for (const particle of particles) {
+      bodyX += particle.x;
+      bodyY += particle.y;
+    }
+    bodyX /= particles.length;
+    bodyY /= particles.length;
+    const follow = 1 - Math.exp(-dt * 10);
+    const shiftX = (centerX - bodyX) * follow;
+    const shiftY = (centerY - bodyY) * follow;
+    for (const particle of particles) {
+      particle.x += shiftX;
+      particle.y += shiftY;
+    }
   };
 
   const seedFluid = destination => {
