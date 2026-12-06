@@ -909,7 +909,8 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  $('sk').appendChild(circle);
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
-let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=false;
+const reducedMotionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=reducedMotionQuery.matches;
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
@@ -929,7 +930,7 @@ function resumeAnimation(){
 const motionToggle=$('train-motion-toggle');
 if(motionToggle){
  const updateMotionToggle=()=>{
-  motionToggle.textContent=userPaused?'Resume train':'Pause train';
+  motionToggle.textContent=userPaused?'Play train':'Pause train';
   motionToggle.setAttribute('aria-pressed',String(userPaused));
  };
  motionToggle.addEventListener('click',()=>{
@@ -938,6 +939,17 @@ if(motionToggle){
   updateMotionToggle();
  });
  updateMotionToggle();
+ const handleMotionPreference=event=>{
+  if(!event.matches)return;
+  userPaused=true;
+  pauseAnimation();
+  updateMotionToggle();
+ };
+ if(typeof reducedMotionQuery.addEventListener==='function'){
+  reducedMotionQuery.addEventListener('change',handleMotionPreference);
+ }else if(typeof reducedMotionQuery.addListener==='function'){
+  reducedMotionQuery.addListener(handleMotionPreference);
+ }
 }
 const sceneObserver='IntersectionObserver' in window
  ? new IntersectionObserver(entries=>{
@@ -1069,7 +1081,7 @@ function frame(ts){
   <div class="project-index-tools">
     <label class="visually-hidden" for="repo-search">Search projects and technologies</label>
     <input id="repo-search" type="search" placeholder="Search projects or technologies…" autocomplete="off">
-    <div class="project-filters" id="repo-filters" aria-label="Filter projects by category"></div>
+    <div class="project-filters" id="repo-filters" role="group" aria-label="Filter projects by category"></div>
   </div>
   <p class="project-index-count" role="status" aria-live="polite" aria-atomic="true"><span id="repo-count">36</span> PROJECTS</p>
   <div class="project-index-list" id="repo-index-list"></div>
