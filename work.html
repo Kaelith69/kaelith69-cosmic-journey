@@ -66,7 +66,7 @@
 </section>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
 <section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
-  <div class="scroll">
+  <div class="scroll" tabindex="0" role="region" aria-label="Scroll horizontally to explore the full Indian Railways train">
     <svg id="s" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
       <defs>
         <!-- Sky & Scenery Gradients -->
@@ -1155,7 +1155,7 @@ function frame(ts){
     <input id="repo-search" type="search" placeholder="Search projects or technologies…" autocomplete="off">
     <div class="project-filters" id="repo-filters" role="group" aria-label="Filter projects by category"></div>
   </div>
-  <p class="project-index-count"><span id="repo-count">36</span> PROJECTS</p>
+  <p class="project-index-count" aria-live="polite" aria-atomic="true"><span id="repo-count">36</span> PROJECTS</p>
   <div class="project-index-list" id="repo-index-list"></div>
 </div>
 </dialog>
