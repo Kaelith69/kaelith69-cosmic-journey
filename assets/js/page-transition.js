@@ -83,14 +83,14 @@
     const type = historyTransitionType(activation);
     applyHistoryTransitionType(event, activation);
     rememberHistoryTransitionType(type);
-  });
+  }, { capture: true });
 
   window.addEventListener("pagereveal", event => {
     const activation = event.activation ||
       (window.navigation && window.navigation.activation);
     applyHistoryTransitionType(event, activation);
     restoreHistoryTransitionType(event);
-  });
+  }, { capture: true });
 
   const loader = document.createElement("div");
   loader.className = "cj-progress-loader";
