@@ -102,6 +102,7 @@
  .repo-detail-dialog{width:calc(100vw - 20px);max-height:calc(100svh - 24px)}.repo-detail-shell{max-height:calc(100svh - 24px);padding:22px 18px}
 }
 @media(max-width:360px){.site-header .wordmark{display:none}.site-header{justify-content:flex-end}.site-header .nav{max-width:100%;overflow-x:auto;scrollbar-width:none}}
+@media(max-width:200px){.intro h1{font-size:18px}.intro h1>.cm-accent-line{margin-left:0}}
 @media(max-width:420px){.site-header{padding-inline:12px}.site-header .wordmark{font-size:19px}.site-header .nav a{min-width:44px;padding-inline:5px;font-size:9px}.project-plane{width:82vw}.plane-composition{padding:12px;gap:6px}.plane-copy h2{font-size:clamp(22px,7vw,32px)}.plane-copy p{font-size:10px}.project-stage-controls button{min-width:67px;padding-inline:10px}.project-step-controls{bottom:53px}}
 
 @media(max-height:520px) and (max-width:1024px){
