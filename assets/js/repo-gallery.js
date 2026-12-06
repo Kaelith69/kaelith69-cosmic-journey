@@ -259,7 +259,8 @@
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&indexOpen){closeIndex();return;}
     if(indexOpen||detailDialog?.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-    if(!stage.contains(e.target)&&e.target!==document.body&&e.target!==document.documentElement)return;
+    if(!section.contains(e.target)&&e.target!==document.body&&e.target!==document.documentElement)return;
+    if(e.target.closest("[data-view], [data-step]"))return;
     if(e.key==="ArrowRight"){e.preventDefault();stepProject(1);}
     if(e.key==="ArrowLeft"){e.preventDefault();stepProject(-1);}
   });
