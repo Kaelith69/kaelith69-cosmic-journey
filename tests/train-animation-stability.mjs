@@ -18,7 +18,10 @@ for (const [pageName, source] of [["index.html", indexHtml], ["about.html", abou
   assert.match(source, /<script src="assets\/js\/nav-indicator\.js\?v=20261206-text-active-v1"><\/script>/, pageName + " loads the shared navigation controller");
   assert.doesNotMatch(source, /Liquid Glass navigation indicator/, pageName + " no longer embeds a duplicate navigation controller");
 }
-assert.match(navigationScript, /nav__pill/, "Shared navigation asset contains the indicator controller");
+assert.match(navigationScript, /bakeRefractionMap/, "Shared navigation controller retains the convex glass refraction map");
+assert.match(navigationScript, /updateAdaptiveMaterial/, "Shared navigation controller adapts the lens to the underlying page");
+assert.match(navigationScript, /elementsFromPoint/, "Shared navigation controller samples the rendered page behind the lens");
+assert.doesNotMatch(navigationScript, /nav__pill/, "The retired liquid-drop active tab is not reintroduced");
 new Function(navigationScript);
 
 assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
