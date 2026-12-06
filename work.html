@@ -959,6 +959,7 @@ function startWhenVisible(){
  startTime=performance.now();
  lastFrame=0;
  running=false;
+ if(userPaused)pausedAt=startTime;
  updateSceneVisibility();
  if(introResizeObserver){introResizeObserver.disconnect();introResizeObserver=null;}
  window.removeEventListener('scroll',startWhenVisible);
