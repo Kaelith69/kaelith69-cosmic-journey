@@ -53,10 +53,12 @@
 
   const applyHistoryTransitionType = (event, activation) => {
     const transition = event && event.viewTransition;
-    if (!transition || !transition.types || typeof transition.types.add !== "function") return;
-
-    const type = historyTransitionType(activation);
-    if (type) transition.types.add(type);
+    const type = historyTransitionType(activation) ||
+      historyTransitionType(window.navigation && window.navigation.activation);
+    if (transition && transition.types && typeof transition.types.add === "function" && type) {
+      transition.types.add(type);
+    }
+    return type;
   };
 
   // These handlers run in the head before the browser's first destination render.
@@ -81,8 +83,7 @@
     const apply = () => {
       const activation = event.activation ||
         (window.navigation && window.navigation.activation);
-      const type = historyTransitionType(activation);
-      applyHistoryTransitionType(event, activation);
+      const type = applyHistoryTransitionType(event, activation);
       rememberHistoryTransitionType(type);
     };
     apply();
