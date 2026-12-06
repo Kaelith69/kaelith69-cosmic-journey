@@ -51,7 +51,7 @@
   });
   const section=document.getElementById("project-experience"),stage=document.getElementById("project-stage"),field=document.getElementById("repo-grid");
   const indexDialog=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filtersHost=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count");
-  const currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),currentNameNode=document.getElementById("project-current-name"),projectTotalNode=document.getElementById("project-total"),progress=document.getElementById("project-progress"),announcement=document.getElementById("project-announcement"),detailDialog=document.getElementById("repo-detail-dialog");
+  const currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),currentNameNode=document.getElementById("project-current-name"),progress=document.getElementById("project-progress"),announcement=document.getElementById("project-announcement"),detailDialog=document.getElementById("repo-detail-dialog");
   const viewButtons=[...document.querySelectorAll("[data-view]")];
   if(!section||!stage||!field||!indexDialog||!indexList||!filtersHost)return;
   const groups=["All work","Featured",...new Set(projects.map(p=>p.group))];
@@ -112,7 +112,7 @@
     field.querySelectorAll("[data-project-panel]").forEach(plane=>{
       const relative=wrappedRelative(Number(plane.dataset.index)),visible=relative>=-half-.55&&relative<=half+.55,trigger=plane.querySelector(".plane-hitarea");
       plane.hidden=!visible;
-      if(!visible){trigger.disabled=true;plane.setAttribute("aria-hidden","true");return;}
+      if(!visible){trigger.disabled=true;trigger.removeAttribute("aria-current");plane.setAttribute("aria-hidden","true");return;}
       const v=getSlot(Math.max(-half,Math.min(half,relative)),slots);
       plane.style.setProperty("--plane-x",v.x+"%");plane.style.setProperty("--plane-y",v.y+"%");
       plane.style.setProperty("--plane-z",v.z+"px");plane.style.setProperty("--plane-rx",v.rx+"deg");
@@ -132,12 +132,12 @@
       if(currentNode)currentNode.textContent=String(Math.round(activeIndex)+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");
       if(groupNode)groupNode.textContent=current.group.toUpperCase();
       if(currentNameNode)currentNameNode.textContent=current.name;
-      if(projectTotalNode)projectTotalNode.textContent=String(projects.length).padStart(2,"0");
       if(progress){
         progress.style.transform="scaleX("+((activeIndex+1)/projects.length)+")";
         const track=progress.parentElement;
         track?.setAttribute("aria-valuemax",String(projects.length));
         track?.setAttribute("aria-valuenow",String(Math.round(activeIndex)+1));
+        track?.setAttribute("aria-valuetext","Project "+(Math.round(activeIndex)+1)+" of "+projects.length);
       }
       if(announcement&&Math.round(activeIndex)!==lastAnnounced){announcement.textContent=current.name;lastAnnounced=Math.round(activeIndex);}
     }
