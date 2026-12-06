@@ -50,8 +50,12 @@ assert.match(trainSection, /trainMotionPreference=window\.matchMedia\('\(prefers
   "Train animation reads the system reduced motion preference");
 assert.match(trainSection, /if\(started\|\|\(trainMotionPreference\.matches&&userPaused\)\)return/,
   "Train animation does not start when reduced motion is requested");
-assert.match(trainSection, /trainMotionPreference\.addEventListener\?\.\('change'/,
-  "Train animation responds when the motion preference changes");
+assert.match(trainSection, /handleMotionPreference/,
+  "Train animation handles motion preference changes");
+assert.match(trainSection, /trainMotionPreference\.addEventListener/,
+  "Modern media query change listeners are supported");
+assert.match(trainSection, /trainMotionPreference\.addListener/,
+  "Legacy media query change listeners are supported");
 assert.match(html, /mastLayer\.setAttribute\('transform'/, "Overhead mast array moves through one parent transform");
 assert.doesNotMatch(html, /filter="url\(#mb\)"|id="mbv"/, "The oversized track layer has no per frame Gaussian blur filter");
 assert.doesNotMatch(html, /trainTwinkle|class="st"|animation-delay:/, "The 650 starfield points are static rather than independent CSS animations");
