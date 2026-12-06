@@ -175,6 +175,7 @@ try {
   assert.ok(initial.section.height>=120,"Train section occupies visible layout space");
   assert.equal(initial.initialWheelTransform,null,"Train waits until its scene enters the active viewport");
   assert.equal(initial.initialMotionTransform,null,"Train motion waits until the scene enters the active viewport");
+  await page.emulateMedia({reducedMotion:"no-preference"});
   assert.equal(initial.headlightSharesMotionParent,true,"Headlight remains attached to the moving locomotive");
   assert.equal(initial.sparksShareMotionParent,true,"Pantograph sparks remain attached to the moving locomotive");
 
