@@ -110,8 +110,24 @@
   }
   function positionPlanes(){
     const slots=mobileMode?mobileSlots:desktopSlots,half=Math.floor(slots.length/2);
+    const mobileControls=document.querySelector(".project-mobile-controls");
+    if(mobileControls){
+      mobileControls.style.display=mobileMode?"flex":"none";
+      if(mobileMode){
+        Object.assign(mobileControls.style,{position:"absolute",left:"14px",bottom:"54px",zIndex:"10",alignItems:"center",gap:"8px"});
+        mobileControls.querySelectorAll("button").forEach(button=>Object.assign(button.style,{display:"grid",placeItems:"center",width:"44px",height:"44px",minWidth:"44px",minHeight:"44px",padding:"0"}));
+        filtersHost.querySelectorAll("[data-filter]").forEach(button=>button.style.minHeight="44px");
+        viewButtons.forEach(button=>button.style.minHeight="44px");
+      }else{
+        mobileControls.removeAttribute("style");
+        mobileControls.querySelectorAll("button").forEach(button=>button.removeAttribute("style"));
+        filtersHost.querySelectorAll("[data-filter]").forEach(button=>button.style.removeProperty("min-height"));
+        viewButtons.forEach(button=>button.style.removeProperty("min-height"));
+      }
+    }
     field.querySelectorAll("[data-project-panel]").forEach(plane=>{
       const relative=wrappedRelative(Number(plane.dataset.index)),visible=relative>=-half-.55&&relative<=half+.55,trigger=plane.querySelector(".plane-hitarea");
+      plane.style.width=mobileMode?"60vw":"";
       plane.hidden=!visible;
       if(!visible){trigger.disabled=true;plane.setAttribute("aria-hidden","true");return;}
       const v=getSlot(Math.max(-half,Math.min(half,relative)),slots);
