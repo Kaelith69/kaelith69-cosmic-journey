@@ -99,10 +99,14 @@ try {
           if (transition && transition.types) types = Array.from(transition.types);
         } catch (_) {}
         const marker = sessionStorage.getItem("cj-test-transition-marker") || "";
+        const activation = event.activation || window.navigation?.activation || null;
         window.__cjTransitionEvents.push({
           active: Boolean(transition),
           types,
-          marker
+          marker,
+          navigationType: activation?.navigationType || null,
+          fromIndex: activation?.from?.index ?? null,
+          entryIndex: activation?.entry?.index ?? null
         });
       };
       queueMicrotask(record);
@@ -207,6 +211,14 @@ try {
   const backTransitionAvailable = await page.evaluate(() =>
     window.__cjTransitionEvents?.some(event => event.marker === "back" && event.active) || false
   );
+  console.log("BACK TRANSITION EVENT",JSON.stringify(await page.evaluate(()=>({
+    metadata:window.navigation?.activation?{
+      navigationType:window.navigation.activation.navigationType,
+      fromIndex:window.navigation.activation.from?.index,
+      entryIndex:window.navigation.activation.entry?.index
+    }:null,
+    events:window.__cjTransitionEvents?.filter(event=>event.marker==="back")||[]
+  }))));
   if (backTransitionAvailable &&
       backMetadata?.navigationType === "traverse" &&
       Number.isFinite(backMetadata.fromIndex) &&
