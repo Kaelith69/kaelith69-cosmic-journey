@@ -50,7 +50,7 @@
     return !excluded.some(term=>key.includes(term.replace(/[-_]+/g," ")));
   });
   const section=document.getElementById("project-experience"),stage=document.getElementById("project-stage"),field=document.getElementById("repo-grid");
-  const indexDialog=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count");
+  const indexDialog=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filtersHost=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count");
   const currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),progress=document.getElementById("project-progress"),announcement=document.getElementById("project-announcement"),detailDialog=document.getElementById("repo-detail-dialog");
   const viewButtons=[...document.querySelectorAll("[data-view]")];
   if(!section||!stage||!field||!indexDialog||!indexList)return;
@@ -74,11 +74,12 @@
     return '<div class="plane-art-editorial"><i></i><b></b><em></em><span></span></div>';
   }
   function renderPlane(p,i){
-    const name=esc(p.name),visual=kind(p);
-    return '<article class="project-plane" data-project-panel data-project="'+esc(p.repo)+'" data-index="'+i+'" style="--plane-accent:'+accent(p)+'">'+
-      '<button class="plane-hitarea" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open '+name+' project details">'+
-      '<div class="plane-screen" data-visual="'+visual+'"><div class="plane-composition"><div class="plane-copy"><h2>'+name+'</h2><p>'+esc(p.tagline)+'</p></div><div class="plane-art">'+art(p,i)+'</div></div></div>'+
-      '<span class="plane-caption"><b>'+name+'</b><span>View project</span></span></button></article>';
+    const name=esc(p.name),tagline=esc(p.tagline),visual=kind(p),headingId="project-heading-"+i;
+    return '<article class="project-plane" data-project-panel data-project="'+esc(p.repo)+'" data-index="'+i+'" aria-labelledby="'+headingId+'" style="--plane-accent:'+accent(p)+'">'+
+      '<h2 class="visually-hidden" id="'+headingId+'">'+name+'</h2>'+
+      '<button class="plane-hitarea" type="button" data-detail="'+esc(p.repo)+'" aria-label="View '+name+'. '+tagline+' Open project details."></button>'+
+      '<div class="plane-screen" data-visual="'+visual+'" aria-hidden="true"><div class="plane-composition"><div class="plane-copy"><h2>'+name+'</h2><p>'+tagline+'</p></div><div class="plane-art">'+art(p,i)+'</div></div></div>'+
+      '<span class="plane-caption" aria-hidden="true"><b>'+name+'</b><span>View project</span></span></article>';
   }
 
   let activeGroup="All work",visibleProjects=projects.slice(),activeIndex=0,scrollStep=0,frame=0,mobileMode=false,indexOpen=false,restoreFocus=null,lastAnnounced=-1;
@@ -151,7 +152,10 @@
   }
   function closeIndex(){
     if(!indexOpen)return;
-    indexOpen=false;indexDialog.close();setView("overview");restoreFocus?.focus?.({preventScroll:true});
+    indexOpen=false;
+    if(indexDialog.open)indexDialog.close();
+    setView("overview");
+    restoreFocus?.focus?.({preventScroll:true});
   }
   function jump(index){
     const target=Math.max(0,Math.min(projects.length-1,index));
@@ -196,19 +200,38 @@
   });
   viewButtons.forEach(button=>button.addEventListener("click",()=>button.dataset.view==="index"?openIndex():closeIndex()));
   document.querySelectorAll("[data-step]").forEach(button=>button.addEventListener("click",()=>stepProject(Number(button.dataset.step))));
+  document.querySelector("[data-index-close]")?.addEventListener("click",closeIndex);
   indexDialog.addEventListener("cancel",()=>{indexOpen=false;setView("overview");});
-  indexDialog.addEventListener("close",()=>{if(indexOpen){indexOpen=false;setView("overview");}restoreFocus?.focus?.({preventScroll:true});});
+  indexDialog.addEventListener("close",()=>{
+    if(indexOpen){indexOpen=false;setView("overview");}
+    restoreFocus?.focus?.({preventScroll:true});
+  });
   window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",measureScene,{passive:true});
 
-  let touchStart=null;
-  stage.addEventListener("pointerdown",e=>{if(!mobileMode||e.pointerType==="mouse"||e.target.closest("button"))return;touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};},{passive:true});
+  let touchStart=null,suppressPlaneClick=false;
+  stage.addEventListener("pointerdown",e=>{
+    if(!mobileMode||e.pointerType==="mouse"||e.target.closest("[data-step], [data-view]"))return;
+    suppressPlaneClick=false;
+    touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};
+  },{passive:true});
   stage.addEventListener("pointerup",e=>{
     if(!touchStart||e.pointerId!==touchStart.id)return;
     const dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;
-    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15)stepProject(dx<0?1:-1);
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15){
+      suppressPlaneClick=true;
+      stepProject(dx<0?1:-1);
+    }
     touchStart=null;
   },{passive:true});
-  stage.addEventListener("pointercancel",()=>{touchStart=null;});
+  stage.addEventListener("pointercancel",()=>{touchStart=null;suppressPlaneClick=false;});
+  stage.addEventListener("click",e=>{
+    if(!suppressPlaneClick)return;
+    const trigger=e.target.closest("[data-detail]");
+    if(!trigger)return;
+    suppressPlaneClick=false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  },true);
   stage.addEventListener("pointermove",e=>{
     if(mobileMode||e.pointerType!=="mouse")return;
     const r=stage.getBoundingClientRect();
@@ -232,7 +255,7 @@
         '<p class="repo-detail-eyebrow">'+esc(project.group)+(project.featured?' · FEATURED':'')+'</p>'+
         '<h2 id="repo-detail-title">'+esc(project.name)+'</h2>'+
         '<p class="repo-detail-tagline">'+esc(project.tagline)+'</p>'+
-        '<p class="repo-detail-description">'+esc(project.description)+'</p>'+
+        '<p class="repo-detail-description" id="repo-detail-description">'+esc(project.description)+'</p>'+
         '<h3>What it includes</h3><ul>'+project.features.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'+
         '<h3>Built with</h3><div class="repo-detail-stack">'+project.stack.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>'+
         '<p class="repo-detail-note">'+esc(project.note)+'</p>'+

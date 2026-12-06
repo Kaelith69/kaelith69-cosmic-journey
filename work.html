@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="assets/css/wordmark-interaction.css?v=20261206-wordmark-hover-v1">
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
-<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261207-work-gallery-recovery-v1">
+<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261207-spatial-a11y-v2">
 <style>
 .train-showcase-controls{display:flex;justify-content:flex-end;padding:12px clamp(16px,5vw,72px);background:#071329}
 .train-motion-toggle{min-width:132px;min-height:44px;padding:0 16px;border:1px solid #8fa4c9;border-radius:999px;background:#0c1a33;color:#e8eefc;font:600 13px Arial,Helvetica,sans-serif;cursor:pointer}
@@ -22,6 +22,8 @@
 @media(forced-colors:active){.train-motion-toggle{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}}
 </style>
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
+<link rel="stylesheet" href="assets/css/content-motion.css?v=20261205-content-motion-v1">
+<link rel="expect" href="#work-intro" blocking="render">
 </head>
 <body class="work-page">
 <header class="site-header">
@@ -35,20 +37,26 @@
 </nav>
 </header>
 <script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script><main>
+<section class="intro work-intro" id="work-intro" data-cm-entry="work-heading" aria-label="Work" data-work-intro-state="expanded">
+  <h1><span class="cm-line-clip"><span class="cm-line-inner" style="--cm-line-index:0">SELECTED</span></span><span class="cm-line-clip cm-accent-line"><span class="cm-line-inner" style="--cm-line-index:1">WORK.</span></span></h1>
+</section>
+<section class="repo-showcase repositories" id="repositories" data-cm-reveal="repositories" aria-labelledby="repo-title">
+<h2 class="visually-hidden" id="repo-title">Selected software and experiments</h2>
 <section class="project-experience" id="project-experience" aria-label="Selected projects">
 <div class="project-stage" id="project-stage">
-  <div class="project-field" id="repo-grid" role="group" aria-label="Floating project previews"></div>
+  <div class="project-field" id="repo-grid" aria-label="Floating project previews"></div>
   <div class="project-stage-status"><span>36 PROJECTS</span><span id="project-current" class="visually-hidden">01 / 36</span><span id="project-current-group" class="visually-hidden">SELECTED WORK</span><span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span></div>
   <div class="project-progress-track" aria-hidden="true"><span id="project-progress"></span></div>
-  <div class="project-stage-controls" role="group" aria-label="Project gallery views">
+  <div class="project-stage-controls" aria-label="Project gallery views">
     <button type="button" class="is-active" data-view="overview" aria-pressed="true" aria-controls="project-index">Overview</button>
     <button type="button" data-view="index" aria-pressed="false" aria-controls="project-index">Index</button>
   </div>
-  <div class="project-mobile-controls" role="group" aria-label="Browse projects">
+  <div class="project-mobile-controls" aria-label="Browse projects">
     <button type="button" data-step="-1" aria-label="Previous project"><span aria-hidden="true">←</span></button>
     <button type="button" data-step="1" aria-label="Next project"><span aria-hidden="true">→</span></button>
   </div>
 </div>
+</section>
 </section>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
 <div class="train-showcase-controls"><button id="train-motion-toggle" class="train-motion-toggle" type="button" aria-label="Train animation" aria-pressed="false">Pause train</button></div>
@@ -1072,10 +1080,10 @@ function frame(ts){
 </script>
 </section>
 </main>
-<dialog class="project-index" id="project-index" aria-labelledby="project-index-title">
+<dialog class="project-index" id="project-index" aria-labelledby="project-index-title" aria-describedby="project-index-description">
 <div class="project-index-shell">
   <div class="project-index-head">
-    <div><p class="project-index-eyebrow">KAELITH69 / WORK</p><h2 id="project-index-title">Project Index</h2></div>
+    <div><p class="project-index-eyebrow">KAELITH69 / WORK</p><h2 id="project-index-title">Project Index</h2><p class="visually-hidden" id="project-index-description">Search and filter the complete project archive, then select a project to open its details.</p></div>
     <button class="project-index-close" type="button" data-index-close aria-label="Close project index">×</button>
   </div>
   <div class="project-index-tools">
@@ -1087,16 +1095,54 @@ function frame(ts){
   <div class="project-index-list" id="repo-index-list"></div>
 </div>
 </dialog>
-<dialog class="repo-detail-dialog" id="repo-detail-dialog" aria-labelledby="repo-detail-title">
+<dialog class="repo-detail-dialog" id="repo-detail-dialog" aria-labelledby="repo-detail-title" aria-describedby="repo-detail-description">
 <div class="repo-detail-shell">
   <button class="repo-detail-close" type="button" data-dialog-close aria-label="Close project details">×</button>
   <div class="repo-detail-content"></div>
 </div>
 </dialog>
+<script src="assets/js/repo-gallery.js?v=20261207-spatial-a11y-v2"></script>
+<script src="assets/js/content-motion.js?v=20261205-content-motion-v1"></script>
+<script src="assets/js/periodless-text.js?v=20261205-periodless-v1"></script>
 <script>
-/* Compatibility binding for repo-gallery.js: its filter setup uses filtersHost. */
-const filtersHost = document.getElementById("repo-filters");
-</script>
-<script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v1"></script>
+(() => {
+  const intro=document.getElementById("work-intro");
+  const heading=intro?.querySelector("h1");
+  if(!intro||!heading)return;
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  let started=false,timer=0;
+  const collapse=()=>{
+    intro.classList.add("work-intro-collapsing");
+    intro.style.height="0px";intro.style.minHeight="0px";
+    intro.style.paddingTop="0px";intro.style.paddingBottom="0px";
+    heading.style.opacity="0";heading.style.transform="translate3d(0,-34px,0)";
+    intro.dataset.workIntroState="collapsed";
+  };
+  const start=()=>{
+    if(started)return;started=true;
+    if(reducedMotion.matches){intro.dataset.workIntroState="expanded";return;}
+    if(window.scrollY>0){collapse();return;}
+    timer=window.setTimeout(()=>{
+      if(window.scrollY>0){collapse();return;}
+      const height=intro.getBoundingClientRect().height,style=getComputedStyle(intro);
+      const paddingTop=style.paddingTop,paddingBottom=style.paddingBottom;
+      intro.style.height=height+"px";intro.style.minHeight="0px";
+      intro.style.paddingTop=paddingTop;intro.style.paddingBottom=paddingBottom;
+      intro.classList.add("work-intro-collapsing");intro.dataset.workIntroState="collapsing";
+      const layoutAnimation=intro.animate([
+        {height:height+"px",paddingTop,paddingBottom},
+        {height:"0px",paddingTop:"0px",paddingBottom:"0px"}
+      ],{duration:1200,easing:"cubic-bezier(.22,.72,.18,1)",fill:"forwards"});
+      const headingAnimation=heading.animate([
+        {opacity:1,transform:"translate3d(0,0,0)"},
+        {opacity:0,transform:"translate3d(0,-34px,0)"}
+      ],{duration:850,easing:"cubic-bezier(.22,.72,.18,1)",fill:"forwards"});
+      layoutAnimation.onfinish=()=>{collapse();layoutAnimation.cancel();headingAnimation.cancel();};
+    },850);
+  };
+  window.addEventListener("kaelith:page-revealed",start,{once:true});
+  window.addEventListener("pagehide",()=>window.clearTimeout(timer),{once:true});
+})();
+</script><noscript><section class="no-script-projects" aria-label="Project archive fallback"><h2>Project archive</h2><p>The interactive spatial gallery needs JavaScript. The source code remains available on GitHub.</p><a href="https://github.com/Kaelith69" rel="noopener noreferrer">Browse all repositories</a></section></noscript>
 </body>
 </html>
