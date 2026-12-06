@@ -5,7 +5,7 @@ import { extname, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
 const root = process.cwd();
-const version = "20261206-history-direction-v3";
+const version = "20261206-history-direction-v4";
 const routes = [
   { path: "index.html", hero: "home" },
   { path: "work.html", hero: "work-intro" },
