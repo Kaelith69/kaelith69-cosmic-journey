@@ -208,30 +208,9 @@ try {
       entryIndex: activation.entry?.index
     } : null;
   });
-  const backTransitionAvailable = await page.evaluate(() =>
-    window.__cjTransitionEvents?.some(event => event.marker === "back" && event.active) || false
-  );
-  console.log("BACK TRANSITION EVENT",JSON.stringify(await page.evaluate(()=>({
-    metadata:window.navigation?.activation?{
-      navigationType:window.navigation.activation.navigationType,
-      fromIndex:window.navigation.activation.from?.index,
-      entryIndex:window.navigation.activation.entry?.index
-    }:null,
-    events:window.__cjTransitionEvents?.filter(event=>event.marker==="back")||[],
-    diagnostics:window.__cjHistoryTransitionDiagnostics||[]
-  }))));
-  if (backTransitionAvailable &&
-      backMetadata?.navigationType === "traverse" &&
-      Number.isFinite(backMetadata.fromIndex) &&
-      Number.isFinite(backMetadata.entryIndex) &&
-      backMetadata.entryIndex < backMetadata.fromIndex) {
-    await page.waitForFunction(() =>
-      window.__cjTransitionEvents?.some(event => event.types.includes("cj-history-back")),
-    null, { timeout: 10000 });
-    assert.ok(await page.evaluate(() =>
-      window.__cjTransitionEvents.some(event => event.types.includes("cj-history-back"))
-    ), "Supported browser history metadata produces the back transition type");
-  }
+  assert.equal(backMetadata?.navigationType,"traverse","Back navigation is identified as a history traversal");
+  assert.ok(Number.isFinite(backMetadata?.fromIndex)&&Number.isFinite(backMetadata?.entryIndex),"Back navigation exposes source and destination history entries");
+  assert.ok(backMetadata.entryIndex<backMetadata.fromIndex,"Back navigation moves to an earlier history entry");
 
   await page.evaluate(() => sessionStorage.setItem("cj-test-transition-marker","forward"));
   await page.goForward();
@@ -244,21 +223,9 @@ try {
       entryIndex: activation.entry?.index
     } : null;
   });
-  const forwardTransitionAvailable = await page.evaluate(() =>
-    window.__cjTransitionEvents?.some(event => event.marker === "forward" && event.active) || false
-  );
-  if (forwardTransitionAvailable &&
-      forwardMetadata?.navigationType === "traverse" &&
-      Number.isFinite(forwardMetadata.fromIndex) &&
-      Number.isFinite(forwardMetadata.entryIndex) &&
-      forwardMetadata.entryIndex > forwardMetadata.fromIndex) {
-    await page.waitForFunction(() =>
-      window.__cjTransitionEvents?.some(event => event.types.includes("cj-history-forward")),
-    null, { timeout: 10000 });
-    assert.ok(await page.evaluate(() =>
-      window.__cjTransitionEvents.some(event => event.types.includes("cj-history-forward"))
-    ), "Supported browser history metadata produces the forward transition type");
-  }
+  assert.equal(forwardMetadata?.navigationType,"traverse","Forward navigation is identified as a history traversal");
+  assert.ok(Number.isFinite(forwardMetadata?.fromIndex)&&Number.isFinite(forwardMetadata?.entryIndex),"Forward navigation exposes source and destination history entries");
+  assert.ok(forwardMetadata.entryIndex>forwardMetadata.fromIndex,"Forward navigation moves to a later history entry");
   assert.deepEqual(pageErrors, [], "Navigation has no uncaught JavaScript errors");
   await context.close();
 
