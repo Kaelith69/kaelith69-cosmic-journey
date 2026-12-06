@@ -87,3 +87,11 @@ body.repo-dialog-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.repo-filter{transition:none}.repo-filter:hover{transform:none}}
 
 .repo-intro-copy{max-width:660px;margin:17px 0 0;color:#c6d9f7;font:600 clamp(14px,1.5vw,17px)/1.65 Arial,Helvetica,sans-serif}
+
+@media(max-width:700px){
+  .repo-filters{flex-wrap:wrap;overflow:visible;margin-right:0;padding:0}
+  .repo-filter{flex:0 1 auto;min-width:0;max-width:100%;padding:7px 9px;font-size:11px;white-space:normal}
+}
+@media(max-width:380px){
+  .repo-filter{padding:6px 7px;font-size:10px}
+}
