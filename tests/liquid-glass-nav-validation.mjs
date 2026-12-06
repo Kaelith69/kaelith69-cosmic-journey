@@ -20,9 +20,11 @@ assert.match(liquidCss, /prefers-reduced-motion/, "Reduced motion is respected")
 assert.match(navScript, /feDisplacementMap/, "Chromium uses a real SVG backdrop displacement map");
 assert.match(navScript, /feImage/, "The displacement map is embedded as an SVG image");
 assert.match(navScript, /ResizeObserver/, "The optical map is regenerated when capsule geometry changes");
-assert.match(navScript, /const ior = 1\\.50/, "The lens uses an explicit optical refractive index");
+assert.match(navScript, /const ior = 1\.50/, "The lens uses an explicit optical refractive index");
 assert.match(navScript, /apparentDepthFactor/, "The lens shift includes apparent depth");
 assert.match(navScript, /updateAdaptiveMaterial/, "The material adapts to the underlying scene");
+assert.match(navScript, /elementsFromPoint/, "The controller samples the DOM scene beneath the capsule");
+assert.doesNotMatch(navScript, /gradientScale/, "The dimensionally incomplete refraction calculation is removed");
 assert.match(navScript, /Paraxial Snell refraction/, "The displacement field is derived from a refraction model");
 assert.match(navScript, /centreThickness/, "The full capsule uses a convex thickness profile");
 assert.doesNotMatch(navScript, /refractionContext|refractionFrame/, "The active fluid renderer does not overwrite the optical map");
@@ -34,6 +36,7 @@ for (let index = 0; index < routes.length; index++) {
   const html = pages[index];
   assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261206-liquid-glass-adaptive-v2/, route + " loads the shared Liquid Glass stylesheet");
   assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261206-liquid-glass-adaptive-v2/, route + " loads the shared Liquid Glass controller");
+  assert.doesNotMatch(html, /nav-illumination\.css/, route + " does not load the obsolete neon label illumination layer");
   assert.equal((html.match(/class="nav"/g) || []).length, 1, route + " has exactly one navigation component");
   const styles = Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).map(match => match[1]).join("\n");
   assert.doesNotMatch(styles, /(^|[}\s])\.nav(?:__|-)?[\w-]*(?=[\s.#:[>+~,{]|$)/m, route + " has no duplicated legacy navigation rules");
