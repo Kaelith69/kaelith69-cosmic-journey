@@ -939,12 +939,11 @@ function resumeAnimation(){
  running=true;
  frameId=requestAnimationFrame(frame);
 }
-const sceneObserver='IntersectionObserver' in window
- ? new IntersectionObserver(entries=>{
-     sceneInView=entries.some(entry=>entry.isIntersecting);
-     if(sceneInView)resumeAnimation();else pauseAnimation();
-   },{rootMargin:'0px'})
- : null;
+function updateSceneVisibility(){
+ const rect=$('work').getBoundingClientRect();
+ sceneInView=rect.bottom>window.innerHeight*.16&&rect.top<window.innerHeight*.88;
+ if(sceneInView)resumeAnimation();else pauseAnimation();
+}
 let introResizeObserver=null;
 const trainMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 function startWhenVisible(){
@@ -953,16 +952,17 @@ function startWhenVisible(){
  const topLimit=window.innerHeight*.88,bottomLimit=window.innerHeight*.16;
  if(rect.top>=topLimit||rect.bottom<=bottomLimit)return;
  started=true;
- sceneInView=true;
+ sceneInView=false;
  trainLoop=measureTrainLoop();
  trainDistanceOrigin=trainLoop.startOffset;
  startTime=performance.now();
  lastFrame=0;
- running=true;
- frameId=requestAnimationFrame(frame);
- if(sceneObserver)sceneObserver.observe($('work'));
+ running=false;
+ updateSceneVisibility();
  if(introResizeObserver){introResizeObserver.disconnect();introResizeObserver=null;}
  window.removeEventListener('scroll',startWhenVisible);
+ window.addEventListener('scroll',updateSceneVisibility,{passive:true});
+ window.addEventListener('resize',updateSceneVisibility,{passive:true});
  window.removeEventListener('pageshow',startWhenVisible);
 }
 window.addEventListener('scroll',startWhenVisible,{passive:true});
