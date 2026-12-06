@@ -61,16 +61,6 @@
 .repo-detail-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:25px}
 .repo-detail-links a{display:inline-flex;padding:10px 12px;border:1px solid var(--work-accent);border-radius:0;background:var(--work-accent);color:#111;font:10px "Courier New",monospace;box-shadow:none}
 .repo-detail-links a+a{background:transparent;color:var(--work-ink);border-color:var(--work-line)}
-/* Keep the requested exclusions out of the rendered archive. */
-.repo-card-wrap:has([data-detail="Cheat_Sheet"]),
-.repo-card-wrap:has([data-detail="Coco-Scheduler"]),
-.repo-card-wrap:has([data-detail="coco-scheduler"]),
-.repo-card-wrap:has([data-detail="Widget-Templates"]),
-.repo-card-wrap:has([data-detail="widget-templates"]),
-.repo-card-wrap:has([data-detail="PyLoan"]),
-.repo-card-wrap:has([data-detail="pyloan"]),
-.repo-card-wrap:has([data-detail="Companion"]),
-.repo-card-wrap:has([data-detail="companion"]){display:none!important}
 @media(max-width:760px){
  .repo-head{grid-template-columns:1fr;gap:12px}
  .repo-intro-copy{max-width:520px}
@@ -93,3 +83,7 @@
  .repo-filters{gap:4px 12px}
 }
 @media(prefers-reduced-motion:reduce){.repo-card,.repo-filter{transition:none}.repo-card:hover,.repo-filter:hover{transform:none}}
+
+/* Match the restrained project archive without changing the shared navigation structure. */
+.site-header .wordmark{font:700 13px/1 "Courier New",monospace;letter-spacing:.12em;color:#ecebe5;-webkit-text-stroke:0;text-shadow:none;transform:none}
+@media(max-width:420px){.site-header .wordmark{font-size:11px}}
