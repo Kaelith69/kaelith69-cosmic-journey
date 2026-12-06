@@ -13,14 +13,19 @@ const [liquidCss, navScript, ...pages] = await Promise.all([
 ]);
 
 assert.match(liquidCss, /\.nav__glass[\s\S]*?backdrop-filter:\s*blur\(/, "Unsupported engines retain translucent backdrop material");
-assert.match(liquidCss, /\.nav__rim[\s\S]*?conic-gradient/, "The capsule has directional edge lighting");
+assert.match(liquidCss, /--nav-ambient-rgb/, "Ambient tint responds to sampled backdrop colour");
+assert.match(liquidCss, /--nav-shadow-alpha/, "Shadow strength responds to background text density");
 assert.match(liquidCss, /prefers-reduced-transparency/, "Reduced transparency is respected");
 assert.match(liquidCss, /prefers-reduced-motion/, "Reduced motion is respected");
 assert.match(navScript, /feDisplacementMap/, "Chromium uses a real SVG backdrop displacement map");
 assert.match(navScript, /feImage/, "The displacement map is embedded as an SVG image");
 assert.match(navScript, /ResizeObserver/, "The optical map is regenerated when capsule geometry changes");
-assert.match(navScript, /const ior = 1\\.50/, "The lens uses an explicit optical refractive index");
-assert.match(navScript, /Paraxial Snell refraction/, "The displacement field is derived from a refraction model");
+assert.match(navScript, /const ior = 1\.50/, "The lens uses an explicit optical refractive index");
+assert.match(navScript, /apparentDepthFactor/, "The lens shift includes apparent depth");
+assert.match(navScript, /updateAdaptiveMaterial/, "The material adapts to the underlying scene");
+assert.match(navScript, /elementsFromPoint/, "The controller samples the DOM scene beneath the capsule");
+assert.doesNotMatch(navScript, /gradientScale/, "The dimensionally incomplete refraction calculation is removed");
+assert.match(navScript, /apparentDepthFactor/, "The displacement field is derived from apparent depth and surface slope");
 assert.match(navScript, /centreThickness/, "The full capsule uses a convex thickness profile");
 assert.doesNotMatch(navScript, /refractionContext|refractionFrame/, "The active fluid renderer does not overwrite the optical map");
 assert.doesNotMatch(navScript, /pointermove|cj-light-strength|specular/, "The glass has no pointer driven decorative highlight");
@@ -29,8 +34,9 @@ new Function(navScript);
 for (let index = 0; index < routes.length; index++) {
   const route = routes[index];
   const html = pages[index];
-  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261206-convex-refraction-v1/, route + " loads the shared Liquid Glass stylesheet");
-  assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261204-liquid-glass/, route + " loads the shared Liquid Glass controller");
+  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261206-liquid-glass-adaptive-v2/, route + " loads the shared Liquid Glass stylesheet");
+  assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261206-liquid-glass-adaptive-v2/, route + " loads the shared Liquid Glass controller");
+  assert.doesNotMatch(html, /nav-illumination\.css/, route + " does not load the obsolete neon label illumination layer");
   assert.equal((html.match(/class="nav"/g) || []).length, 1, route + " has exactly one navigation component");
   const styles = Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).map(match => match[1]).join("\n");
   assert.doesNotMatch(styles, /(^|[}\s])\.nav(?:__|-)?[\w-]*(?=[\s.#:[>+~,{]|$)/m, route + " has no duplicated legacy navigation rules");
@@ -138,11 +144,12 @@ try {
   await page.waitForTimeout(420);
   const pointerState = await page.evaluate(() => {
     const nav = document.querySelector(".nav");
-    const pill = nav.querySelector(".nav__pill").getBoundingClientRect();
+    const pill = nav.querySelector(".nav__pill");
+    const navRect = nav.getBoundingClientRect();
     const tab = nav.querySelector('a[href="about.html"]').getBoundingClientRect();
     const map = document.querySelector("#cj-liquid-glass-nav-filter feImage");
     return {
-      centerError: Math.abs((pill.left + pill.width / 2) - (tab.left + tab.width / 2)),
+      centerError: Math.abs(Number(pill.dataset.fluidCenterX) - (tab.left + tab.width / 2 - navRect.left)),
       mapData: map?.getAttribute("href") || ""
     };
   });
@@ -159,11 +166,11 @@ try {
       viewportWidth: window.innerWidth,
       navWidth: nav.width,
       pillHeight: pill.height,
-      tabHeight: document.querySelector(".nav a").getBoundingClientRect().height
+      capsuleHeight: nav.height
     };
   });
   assert.ok(mobile.navWidth <= mobile.viewportWidth, "The capsule stays within a narrow viewport");
-  assert.ok(Math.abs(mobile.pillHeight - mobile.tabHeight) < 1, "The mobile lens matches the compact tab height");
+  assert.ok(mobile.pillHeight > 30 && mobile.pillHeight <= mobile.capsuleHeight, "The fluid canvas remains inside the mobile capsule");
 
   assert.ok(navScript.includes("reducedMotion.matches"), "The controller bypasses spring motion when reduced motion is requested");
   const reducedContext = await browser.newContext({
