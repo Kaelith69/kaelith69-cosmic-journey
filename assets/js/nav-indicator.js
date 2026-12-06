@@ -505,10 +505,9 @@
     fieldContext.globalCompositeOperation = "lighter";
     fieldContext.fillStyle = "rgba(255,255,255,.16)";
     const blobRadius = smoothingLength * .57 * scale;
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
+    for (const particle of particles) {
       fieldContext.beginPath();
-      fieldContext.arc(p.x * scale, p.y * scale, blobRadius, 0, Math.PI * 2);
+      fieldContext.arc(particle.x * scale, particle.y * scale, blobRadius, 0, Math.PI * 2);
       fieldContext.fill();
     }
 
@@ -517,28 +516,37 @@
     blurContext.drawImage(fieldCanvas, 0, 0);
     blurContext.filter = "none";
 
-    const field = blurContext.getImageData(0, 0, renderWidth, renderHeight);
-    const source = field.data;
+    const source = blurContext.getImageData(0, 0, renderWidth, renderHeight).data;
     const output = context.createImageData(renderWidth, renderHeight);
     const pixels = output.data;
+    const threshold = 62;
+
+    for (let y = 1; y < renderHeight - 1; y++) {
+      const row = y * renderWidth;
+      for (let x = 1; x < renderWidth - 1; x++) {
+        const index = (row + x) * 4;
+        const alpha = source[index + 3];
+        if (alpha <= threshold) continue;
+        const t = clamp((alpha - threshold) / 62, 0, 1);
+        const coverage = t * t * (3 - 2 * t);
         const vertical = y / renderHeight;
         const top = [150, 197, 255];
+        const middle = [53, 112, 207];
         const bottom = [14, 43, 111];
-        const mid = [53, 112, 207];
-        const blend = vertical < .52 ? smoothstep(0, .52, vertical) : smoothstep(.52, 1, vertical);
-        const from = vertical < .52 ? top : mid;
-        const to = vertical < .52 ? mid : bottom;
+        const blend = vertical < .52
+          ? smoothstep(0, .52, vertical)
+          : smoothstep(.52, 1, vertical);
+        const from = vertical < .52 ? top : middle;
+        const to = vertical < .52 ? middle : bottom;
         for (let channel = 0; channel < 3; channel++) {
-          const base = from[channel] + (to[channel] - from[channel]) * blend;
-          pixels[index + channel] = clamp(Math.round(base), 0, 255);
+          pixels[index + channel] = Math.round(from[channel] + (to[channel] - from[channel]) * blend);
         }
         pixels[index + 3] = Math.round(coverage * 210);
       }
     }
+
     context.clearRect(0, 0, renderWidth, renderHeight);
     context.putImageData(output, 0, 0);
-
-
   };
 
   const fluidFrame = timestamp => {
