@@ -170,10 +170,10 @@
   adaptiveCanvas.width = adaptiveCanvas.height = 1;
   const adaptiveContext = adaptiveCanvas.getContext("2d", { willReadFrequently: true });
   const parseRgb = value => {
-    const match = String(value).match("rgba?\\\\(([^)]+)\\\\)");
+    const match = String(value).match(/rgba?\(([^)]+)\)/);
     if (!match) return null;
     const values = match[1].split(/[ ,/]+/).map(Number);
-    return values.length >= 3 && values.slice(0, 3).every(Number.isFinite) ? values.slice(0, 3) : null;
+    return values.length >= 3 && values.slice(0, 3).every(Number.isFinite) && (values.length < 4 || values[3] > .03) ? values.slice(0, 3) : null;
   };
   const luminance = rgb => {
     const linear = rgb.map(channel => { const value = channel / 255; return value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4); });
