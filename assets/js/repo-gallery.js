@@ -57,7 +57,7 @@
   const repoURL=p=>"https://github.com/Kaelith69/"+encodeURIComponent(p.repo);
   const docsURL=p=>repoURL(p)+(p.repo==="Sonnet"?"/blob/main/readme.md":p.repo==="ADHD"?"":"/blob/main/README.md");
   const layout=p=>({"AI & Systems":"ai","Apps & Platforms":"app","Developer Tools":"code","Desktop Utilities":"desktop","Games & Experiments":"game","Hardware & Robotics":"hardware"}[p.group]||"editorial");
-  const accent=p=>({"AI & Systems":"#b8ed79","Apps & Platforms":"#a9c9ff","Developer Tools":"#d5b4ff","Desktop Utilities":"#ffc28c","Games & Experiments":"#ff9bb5","Hardware & Robotics":"#91e2dc"}[p.group]||"#e8e8e2");
+  const accent=p=>({"AI & Systems":"#D9F04A","Apps & Platforms":"#244BFF","Developer Tools":"#E83F78","Desktop Utilities":"#FF4D00","Games & Experiments":"#E83F78","Hardware & Robotics":"#244BFF"}[p.group]||"#e8e8e2");
   function ui(p,i){
     const type=layout(p);
     const bars='<div class="mini-bars">'+[44,72,58,92,66,82,52,100].map(n=>'<i style="--bar:'+n+'%"></i>').join("")+'</div>';
@@ -73,7 +73,7 @@
   }
   function panel(p,i){
     const stack=p.stack.slice(0,4).map(esc).join(" · "),type=layout(p);
-    return '<article class="project-panel" data-project-panel data-index="'+i+'" style="--panel-accent:'+accent(p)+'">'+
+    return '<article class="project-panel" data-project-panel data-project="'+esc(p.repo)+'" data-index="'+i+'" style="--panel-accent:'+accent(p)+'">'+
       '<button class="project-screen" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open details for '+esc(p.name)+'">'+
       '<div class="project-window" data-layout="'+type+'"><div class="project-window-content">'+
       '<div class="project-window-copy"><h2>'+esc(p.name)+'</h2><p>'+esc(p.tagline)+'</p></div>'+
