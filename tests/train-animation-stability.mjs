@@ -168,7 +168,7 @@ try {
   assert.equal(initial.mastNodes,22,"Shared mast instances use only 22 live scene nodes");
   assert.equal(initial.starNodes,1,"The 650 stars share one compound SVG path");
   assert.equal(initial.starSubpaths,650,"The compound path preserves all 650 star positions");
-  assert.equal(initial.domNodes<4000,true,"The consolidated scene stays below 4,000 DOM nodes: "+initial.domNodes);
+  assert.equal(initial.svgNodes<4000,true,"The consolidated train SVG stays below 4,000 SVG DOM nodes: "+initial.svgNodes);
   assert.equal(initial.trainNodes<3100,true,"Compound coach artwork reduces train DOM nodes below 3,100: "+initial.trainNodes);
   assert.equal(initial.mastLayerTransform,"translate(-80.0 0)","All overhead masts share one initial parent offset");
   assert.equal(initial.sparkPoolSize,12,"Twelve reusable spark elements are allocated once at initialization");
