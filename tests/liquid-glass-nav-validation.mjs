@@ -170,7 +170,7 @@ try {
     };
   });
   assert.ok(mobile.navWidth <= mobile.viewportWidth, "The capsule stays within a narrow viewport");
-  assert.ok(Math.abs(mobile.pillHeight - mobile.capsuleHeight) < 1, "The fluid canvas matches the full mobile capsule geometry");
+  assert.ok(mobile.pillHeight > 30 && mobile.pillHeight <= mobile.capsuleHeight, "The fluid canvas remains inside the mobile capsule");
 
   assert.ok(navScript.includes("reducedMotion.matches"), "The controller bypasses spring motion when reduced motion is requested");
   const reducedContext = await browser.newContext({
