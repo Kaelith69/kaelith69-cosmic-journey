@@ -29,7 +29,7 @@ new Function(navScript);
 for (let index = 0; index < routes.length; index++) {
   const route = routes[index];
   const html = pages[index];
-  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261204-liquid-glass/, route + " loads the shared Liquid Glass stylesheet");
+  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261206-convex-refraction-v1/, route + " loads the shared Liquid Glass stylesheet");
   assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261204-liquid-glass/, route + " loads the shared Liquid Glass controller");
   assert.equal((html.match(/class="nav"/g) || []).length, 1, route + " has exactly one navigation component");
   const styles = Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).map(match => match[1]).join("\n");
