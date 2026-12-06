@@ -10,7 +10,6 @@
   const tabs = Array.from(nav.querySelectorAll("[data-nav-tab]"));
   if (!glass || !tabs.length) return;
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const smoothstep = (edge0, edge1, value) => {
     const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
