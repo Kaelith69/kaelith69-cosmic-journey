@@ -60,14 +60,36 @@
   };
 
   // These handlers run in the head before the browser's first destination render.
+  const rememberHistoryTransitionType = type => {
+    if (!type) return;
+    try { sessionStorage.setItem("cj-history-transition-type", type); } catch (_) {}
+  };
+
+  const restoreHistoryTransitionType = event => {
+    const transition = event && event.viewTransition;
+    if (!transition || !transition.types || typeof transition.types.add !== "function") return;
+    try {
+      const type = sessionStorage.getItem("cj-history-transition-type");
+      if (type === "cj-history-back" || type === "cj-history-forward") {
+        transition.types.add(type);
+        sessionStorage.removeItem("cj-history-transition-type");
+      }
+    } catch (_) {}
+  };
+
   window.addEventListener("pageswap", event => {
-    applyHistoryTransitionType(event, event.activation);
+    const activation = event.activation ||
+      (window.navigation && window.navigation.activation);
+    const type = historyTransitionType(activation);
+    applyHistoryTransitionType(event, activation);
+    rememberHistoryTransitionType(type);
   });
 
   window.addEventListener("pagereveal", event => {
     const activation = event.activation ||
       (window.navigation && window.navigation.activation);
     applyHistoryTransitionType(event, activation);
+    restoreHistoryTransitionType(event);
   });
 
   const loader = document.createElement("div");
