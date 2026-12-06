@@ -189,7 +189,13 @@
   }
   function schedule(){
     if(frame)return;
-    frame=requestAnimationFrame(()=>{frame=0;if(!mobileMode&&!indexOpen)updateFromScroll();});
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(mobileMode||indexOpen)return;
+      const bounds=section.getBoundingClientRect();
+      if(bounds.bottom<=0||bounds.top>=innerHeight)return;
+      updateFromScroll();
+    });
   }
   function stepProject(delta){
     if(indexOpen)return;
