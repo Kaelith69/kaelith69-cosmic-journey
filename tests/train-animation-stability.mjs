@@ -15,7 +15,7 @@ const [indexHtml, aboutHtml, contactHtml, navigationScript] = await Promise.all(
   readFile(resolve(root, "assets/js/nav-indicator.js"), "utf8")
 ]);
 for (const [pageName, source] of [["index.html", indexHtml], ["about.html", aboutHtml], ["contact.html", contactHtml]]) {
-  assert.match(source, /<script src="assets\/js\/nav-indicator\.js\?v=20261206-liquid-glass-adaptive-v2"><\/script>/, pageName + " loads the shared navigation controller");
+  assert.match(source, /<script src="assets\/js\/nav-indicator\.js\?v=20261206-text-active-v1"><\/script>/, pageName + " loads the shared navigation controller");
   assert.doesNotMatch(source, /Liquid Glass navigation indicator/, pageName + " no longer embeds a duplicate navigation controller");
 }
 assert.match(navigationScript, /nav__pill/, "Shared navigation asset contains the indicator controller");
