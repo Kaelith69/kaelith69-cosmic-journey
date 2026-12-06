@@ -78,18 +78,26 @@
   };
 
   window.addEventListener("pageswap", event => {
-    const activation = event.activation ||
-      (window.navigation && window.navigation.activation);
-    const type = historyTransitionType(activation);
-    applyHistoryTransitionType(event, activation);
-    rememberHistoryTransitionType(type);
+    const apply = () => {
+      const activation = event.activation ||
+        (window.navigation && window.navigation.activation);
+      const type = historyTransitionType(activation);
+      applyHistoryTransitionType(event, activation);
+      rememberHistoryTransitionType(type);
+    };
+    apply();
+    queueMicrotask(apply);
   }, { capture: true });
 
   window.addEventListener("pagereveal", event => {
-    const activation = event.activation ||
-      (window.navigation && window.navigation.activation);
-    applyHistoryTransitionType(event, activation);
-    restoreHistoryTransitionType(event);
+    const apply = () => {
+      const activation = event.activation ||
+        (window.navigation && window.navigation.activation);
+      applyHistoryTransitionType(event, activation);
+      restoreHistoryTransitionType(event);
+    };
+    apply();
+    queueMicrotask(apply);
   }, { capture: true });
 
   const loader = document.createElement("div");
