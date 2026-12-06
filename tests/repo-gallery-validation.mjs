@@ -55,11 +55,13 @@ try{
   await page.locator('.project-index-row[data-jump="1"]').click();
   await page.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("02 /"));
   assert.equal(await page.locator("#project-index").isVisible(),false,"choosing an index item returns to Overview");
+  assert.equal(await page.locator(".project-progress-track").getAttribute("aria-valuenow"),"2","Index selection updates progress immediately");
   await page.locator("#repo-grid [data-project-panel].is-current [data-detail]").click();
   assert.equal(await page.locator("#repo-detail-dialog").evaluate(el=>el.open),true,"project detail dialog opens");
   assert.ok((await page.locator(".repo-detail-content h2").textContent()).length>0,"project details contain a title");
   await page.locator("[data-dialog-close]").click();
   assert.equal(await page.locator("#project-index").isVisible(),false,"detail dialog is independently dismissible");
+  assert.equal(await page.locator(".project-progress-track").getAttribute("aria-valuenow"),"2","Closing project details preserves the selected project position");
   assert.equal(await page.locator("#project-experience").getAttribute("role"),"region","gallery has a named landmark");
   assert.equal(await page.locator(".project-progress-track").getAttribute("role"),"progressbar","project position is exposed as progress");
   assert.equal(await page.locator(".project-progress-track").getAttribute("aria-valuenow"),"2","desktop progress matches the selected project");
