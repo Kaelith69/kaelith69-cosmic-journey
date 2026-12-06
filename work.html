@@ -111,8 +111,8 @@
 </script>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
 <section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
-  <div class="scroll">
-    <svg id="s" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
+  <div class="scroll" tabindex="0" role="region" aria-label="Scroll horizontally to explore the full Indian Railways train" style="max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch">
+    <svg id="s" style="display:block;width:100%;min-width:8800px;height:auto" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
       <defs>
         <!-- Sky & Scenery Gradients -->
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -967,6 +967,8 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  $('sk').appendChild(circle);
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
+const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
+let prefersReducedMotion=motionPreference.matches;
 let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false;
 function pauseAnimation(){
  if(!running)return;
@@ -977,7 +979,7 @@ function pauseAnimation(){
  lastFrame=0;
 }
 function resumeAnimation(){
- if(!started||running||document.hidden||!sceneInView)return;
+ if(prefersReducedMotion||!started||running||document.hidden||!sceneInView)return;
  const now=performance.now();
  if(pausedAt){startTime+=now-pausedAt;pausedAt=0;}
  lastFrame=0;
@@ -991,6 +993,17 @@ const sceneObserver='IntersectionObserver' in window
    },{rootMargin:'0px'})
  : null;
 let introResizeObserver=null;
+function renderStaticTrain(){
+ G=0;v=0;acc=0;
+ updateTrainPosition();
+ for(const pattern of pats)pattern.element.setAttribute('patternTransform','translate(0)');
+ const base=positiveModulo(MAST_PHASE,MAST)-160;
+ mastLayer.setAttribute('transform','translate('+base.toFixed(1)+' 0)');
+ for(const wheel of ws)wheel.g.setAttribute('transform','translate('+wheel.x+' '+wheel.y+')');
+ for(const coach of vs)coach.b.setAttribute('transform','translate(0 0) rotate(0 220 -25)');
+ for(const spark of sparkPool){spark.active=false;spark.circle.setAttribute('opacity','0');}
+ pan(P1,0,0);pan(P2,0,0);
+}
 function startWhenVisible(){
  if(started)return;
  const rect=$('work').getBoundingClientRect();
@@ -1001,14 +1014,27 @@ function startWhenVisible(){
  trainLoop=measureTrainLoop();
  trainDistanceOrigin=trainLoop.startOffset;
  startTime=performance.now();
- lastFrame=0;
- running=true;
- frameId=requestAnimationFrame(frame);
  if(sceneObserver)sceneObserver.observe($('work'));
  if(introResizeObserver){introResizeObserver.disconnect();introResizeObserver=null;}
  window.removeEventListener('scroll',startWhenVisible);
  window.removeEventListener('pageshow',startWhenVisible);
+ if(prefersReducedMotion){renderStaticTrain();return;}
+ lastFrame=0;
+ running=true;
+ frameId=requestAnimationFrame(frame);
 }
+const handleMotionPreference=event=>{
+ prefersReducedMotion=event.matches;
+ if(prefersReducedMotion){
+  pauseAnimation();
+  if(started)renderStaticTrain();
+ }else if(started&&sceneInView){
+  startTime=performance.now();pausedAt=0;lastFrame=0;
+  resumeAnimation();
+ }
+};
+if(typeof motionPreference.addEventListener==="function")motionPreference.addEventListener("change",handleMotionPreference);
+else if(typeof motionPreference.addListener==="function")motionPreference.addListener(handleMotionPreference);
 window.addEventListener('scroll',startWhenVisible,{passive:true});
 window.addEventListener('pageshow',startWhenVisible);
 if('ResizeObserver' in window){
