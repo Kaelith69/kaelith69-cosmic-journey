@@ -946,8 +946,9 @@ const sceneObserver='IntersectionObserver' in window
    },{rootMargin:'0px'})
  : null;
 let introResizeObserver=null;
+const trainMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 function startWhenVisible(){
- if(started)return;
+ if(started||trainMotionPreference.matches)return;
  const rect=$('work').getBoundingClientRect();
  const topLimit=window.innerHeight*.88,bottomLimit=window.innerHeight*.16;
  if(rect.top>=topLimit||rect.bottom<=bottomLimit)return;
@@ -976,6 +977,11 @@ if('ResizeObserver' in window){
 requestAnimationFrame(startWhenVisible);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)pauseAnimation();else resumeAnimation();
+});
+trainMotionPreference.addEventListener?.('change',event=>{
+ if(event.matches)pauseAnimation();
+ else if(started)resumeAnimation();
+ else startWhenVisible();
 });
 function frame(ts){
  if(document.hidden){pauseAnimation();return;}
