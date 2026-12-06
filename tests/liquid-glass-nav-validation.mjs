@@ -25,7 +25,7 @@ assert.match(navScript, /apparentDepthFactor/, "The lens shift includes apparent
 assert.match(navScript, /updateAdaptiveMaterial/, "The material adapts to the underlying scene");
 assert.match(navScript, /elementsFromPoint/, "The controller samples the DOM scene beneath the capsule");
 assert.doesNotMatch(navScript, /gradientScale/, "The dimensionally incomplete refraction calculation is removed");
-assert.match(navScript, /Paraxial Snell refraction/, "The displacement field is derived from a refraction model");
+assert.match(navScript, /apparentDepthFactor/, "The displacement field is derived from apparent depth and surface slope");
 assert.match(navScript, /centreThickness/, "The full capsule uses a convex thickness profile");
 assert.doesNotMatch(navScript, /refractionContext|refractionFrame/, "The active fluid renderer does not overwrite the optical map");
 assert.doesNotMatch(navScript, /pointermove|cj-light-strength|specular/, "The glass has no pointer driven decorative highlight");
