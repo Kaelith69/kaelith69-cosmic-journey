@@ -134,7 +134,7 @@
 </header>
 <script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script><main>
 <section class="project-experience" id="project-experience" aria-label="Selected projects">
-<div class="project-stage" id="project-stage">
+<div class="project-stage" id="project-stage" role="region" tabindex="0" aria-label="Project gallery. Use the left and right arrow keys to browse projects.">
   <div class="project-field" id="repo-grid" role="group" aria-label="Floating project previews"></div>
   <div class="project-stage-status"><span>36 PROJECTS</span><span id="project-current" class="visually-hidden">01 / 36</span><span id="project-current-group" class="visually-hidden">SELECTED WORK</span><span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span></div>
   <div class="project-progress-track" aria-hidden="true"><span id="project-progress"></span></div>
@@ -1193,6 +1193,12 @@ function frame(ts){
 <script>
 /* Compatibility binding for repo-gallery.js: its filter setup uses filtersHost. */
 const filtersHost = document.getElementById("repo-filters");
+const projectStage = document.getElementById("project-stage");
+document.addEventListener("keydown", event => {
+  if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && event.target !== projectStage) {
+    event.stopPropagation();
+  }
+}, true);
 const projectIndexClose = document.querySelector("[data-index-close]");
 projectIndexClose?.addEventListener("click", () => {
   const projectIndexDialog = document.getElementById("project-index");
