@@ -1,12 +1,8 @@
 /* Shared Liquid Glass navigation.
    One functional material layer: live backdrop refraction, adaptive tint,
-   pointer driven specular light, a polished rim and a particle simulated liquid active surface. */
+   a refractive convex lens and a particle simulated liquid active surface. */
 
 .nav {
-  --cj-light-x: 50%;
-  --cj-light-y: 18%;
-  --cj-light-strength: .52;
-  --cj-rim-angle: 135deg;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -31,7 +27,6 @@
 
 .nav__glass,
 .nav__tint,
-.nav__spec,
 .nav__rim {
   position: absolute;
   inset: 0;
@@ -59,26 +54,10 @@
     inset 0 0 18px rgba(88,139,233,.08);
 }
 
-.nav__spec {
-  z-index: 2;
-  opacity: var(--cj-light-strength);
-  background:
-    radial-gradient(118px 48px at var(--cj-light-x) var(--cj-light-y),
-      rgba(255,255,255,.55) 0%,
-      rgba(191,219,255,.22) 30%,
-      rgba(103,157,255,.08) 51%,
-      transparent 76%),
-    linear-gradient(128deg,
-      rgba(255,255,255,.12) 0%,
-      transparent 32%,
-      transparent 72%,
-      rgba(119,166,255,.08) 100%);
-}
-
 .nav__rim {
   z-index: 3;
   padding: 1.15px;
-  background: conic-gradient(from var(--cj-rim-angle),
+  background: conic-gradient(from 135deg,
     rgba(236,246,255,.88) 0deg,
     rgba(117,166,255,.26) 54deg,
     rgba(38,82,165,.12) 132deg,
@@ -250,9 +229,6 @@
     background: linear-gradient(180deg,rgba(38,65,112,.96),rgba(5,16,37,.98));
   }
 
-  .nav__spec {
-    opacity: .28;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -271,7 +247,6 @@
 
   .nav__glass,
   .nav__tint,
-  .nav__spec,
   .nav__rim {
     display: none;
   }

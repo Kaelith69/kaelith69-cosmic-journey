@@ -18,13 +18,18 @@ assert.match(liquidCss, /prefers-reduced-transparency/, "Reduced transparency is
 assert.match(liquidCss, /prefers-reduced-motion/, "Reduced motion is respected");
 assert.match(navScript, /feDisplacementMap/, "Chromium uses a real SVG backdrop displacement map");
 assert.match(navScript, /feImage/, "The displacement map is embedded as an SVG image");
-assert.match(navScript, /ResizeObserver/, "The map is regenerated when capsule geometry changes");
+assert.match(navScript, /ResizeObserver/, "The optical map is regenerated when capsule geometry changes");
+assert.match(navScript, /const ior = 1\\.50/, "The lens uses an explicit optical refractive index");
+assert.match(navScript, /Paraxial Snell refraction/, "The displacement field is derived from a refraction model");
+assert.match(navScript, /centreThickness/, "The full capsule uses a convex thickness profile");
+assert.doesNotMatch(navScript, /refractionContext|refractionFrame/, "The active fluid renderer does not overwrite the optical map");
+assert.doesNotMatch(navScript, /pointermove|cj-light-strength|specular/, "The glass has no pointer driven decorative highlight");
 new Function(navScript);
 
 for (let index = 0; index < routes.length; index++) {
   const route = routes[index];
   const html = pages[index];
-  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261204-liquid-glass/, route + " loads the shared Liquid Glass stylesheet");
+  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261206-convex-refraction-v1/, route + " loads the shared Liquid Glass stylesheet");
   assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261204-liquid-glass/, route + " loads the shared Liquid Glass controller");
   assert.equal((html.match(/class="nav"/g) || []).length, 1, route + " has exactly one navigation component");
   const styles = Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).map(match => match[1]).join("\n");
@@ -118,7 +123,7 @@ try {
         };
       });
       assert.equal(filterState.filterPresent, true, route + " installs the SVG refraction filter");
-      assert.equal(filterState.scale, "18", route + " applies edge focused displacement");
+      assert.ok(Number(filterState.scale) >= 12 && Number(filterState.scale) <= 30, route + " applies bounded optical displacement");
       assert.equal(filterState.mapData, true, route + " bakes the capsule displacement map");
       assert.match(state.backdropFilter, /url\(/, route + " applies the SVG filter to the live backdrop");
     }
@@ -135,13 +140,14 @@ try {
     const nav = document.querySelector(".nav");
     const pill = nav.querySelector(".nav__pill").getBoundingClientRect();
     const tab = nav.querySelector('a[href="about.html"]').getBoundingClientRect();
+    const map = document.querySelector("#cj-liquid-glass-nav-filter feImage");
     return {
       centerError: Math.abs((pill.left + pill.width / 2) - (tab.left + tab.width / 2)),
-      lightStrength: getComputedStyle(nav).getPropertyValue("--cj-light-strength").trim()
+      mapData: map?.getAttribute("href") || ""
     };
   });
-  assert.ok(pointerState.centerError < 2, "The spring driven lens follows the hovered tab");
-  assert.equal(pointerState.lightStrength, ".92", "The specular highlight follows the pointer");
+  assert.ok(pointerState.centerError < 2, "The spring driven active surface follows the hovered tab");
+  assert.ok(pointerState.mapData.startsWith("data:image/png"), "The full capsule optical map remains installed during tab motion");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseUrl + "/about.html", { waitUntil: "domcontentloaded" });
