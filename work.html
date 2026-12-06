@@ -14,6 +14,13 @@
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
 <link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-spatial-planes-v1">
+<style>
+.train-showcase-controls{display:flex;justify-content:flex-end;padding:12px clamp(16px,5vw,72px);background:#071329}
+.train-motion-toggle{min-width:132px;min-height:44px;padding:0 16px;border:1px solid #8fa4c9;border-radius:999px;background:#0c1a33;color:#e8eefc;font:600 13px Arial,Helvetica,sans-serif;cursor:pointer}
+.train-motion-toggle:hover{border-color:#d7ff36;color:#d7ff36}
+.train-motion-toggle:focus-visible{outline:3px solid #d7ff36;outline-offset:4px}
+@media(forced-colors:active){.train-motion-toggle{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}}
+</style>
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 </head>
 <body class="work-page">
@@ -30,22 +37,23 @@
 <script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script><main>
 <section class="project-experience" id="project-experience" aria-label="Selected projects">
 <div class="project-stage" id="project-stage">
-  <div class="project-field" id="repo-grid" aria-label="Floating project previews"></div>
+  <div class="project-field" id="repo-grid" role="group" aria-label="Floating project previews"></div>
   <div class="project-stage-status"><span>36 PROJECTS</span><span id="project-current" class="visually-hidden">01 / 36</span><span id="project-current-group" class="visually-hidden">SELECTED WORK</span><span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span></div>
   <div class="project-progress-track" aria-hidden="true"><span id="project-progress"></span></div>
-  <div class="project-stage-controls" aria-label="Project gallery views">
+  <div class="project-stage-controls" role="group" aria-label="Project gallery views">
     <button type="button" class="is-active" data-view="overview" aria-pressed="true" aria-controls="project-index">Overview</button>
     <button type="button" data-view="index" aria-pressed="false" aria-controls="project-index">Index</button>
   </div>
-  <div class="project-mobile-controls" aria-label="Browse projects">
+  <div class="project-mobile-controls" role="group" aria-label="Browse projects">
     <button type="button" data-step="-1" aria-label="Previous project"><span aria-hidden="true">←</span></button>
     <button type="button" data-step="1" aria-label="Next project"><span aria-hidden="true">→</span></button>
   </div>
 </div>
 </section>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
+<div class="train-showcase-controls"><button id="train-motion-toggle" class="train-motion-toggle" type="button" aria-label="Train animation" aria-pressed="false">Pause train</button></div>
 <section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
-  <div class="scroll">
+  <div class="scroll" tabindex="0" role="region" aria-label="Scrollable Indian Railways train illustration. Use horizontal scrolling to inspect the coaches.">
     <svg id="s" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
       <defs>
         <!-- Sky & Scenery Gradients -->
@@ -901,7 +909,7 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  $('sk').appendChild(circle);
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
-let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false;
+let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=false;
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
@@ -911,12 +919,25 @@ function pauseAnimation(){
  lastFrame=0;
 }
 function resumeAnimation(){
- if(!started||running||document.hidden||!sceneInView)return;
+ if(!started||running||document.hidden||!sceneInView||userPaused)return;
  const now=performance.now();
  if(pausedAt){startTime+=now-pausedAt;pausedAt=0;}
  lastFrame=0;
  running=true;
  frameId=requestAnimationFrame(frame);
+}
+const motionToggle=$('train-motion-toggle');
+if(motionToggle){
+ const updateMotionToggle=()=>{
+  motionToggle.textContent=userPaused?'Resume train':'Pause train';
+  motionToggle.setAttribute('aria-pressed',String(userPaused));
+ };
+ motionToggle.addEventListener('click',()=>{
+  userPaused=!userPaused;
+  if(userPaused)pauseAnimation();else resumeAnimation();
+  updateMotionToggle();
+ });
+ updateMotionToggle();
 }
 const sceneObserver='IntersectionObserver' in window
  ? new IntersectionObserver(entries=>{
@@ -935,9 +956,11 @@ function startWhenVisible(){
  trainLoop=measureTrainLoop();
  trainDistanceOrigin=trainLoop.startOffset;
  startTime=performance.now();
- lastFrame=0;
- running=true;
- frameId=requestAnimationFrame(frame);
+ if(userPaused){pausedAt=startTime;}else{
+  lastFrame=0;
+  running=true;
+  frameId=requestAnimationFrame(frame);
+ }
  if(sceneObserver)sceneObserver.observe($('work'));
  if(introResizeObserver){introResizeObserver.disconnect();introResizeObserver=null;}
  window.removeEventListener('scroll',startWhenVisible);
@@ -1048,7 +1071,7 @@ function frame(ts){
     <input id="repo-search" type="search" placeholder="Search projects or technologies…" autocomplete="off">
     <div class="project-filters" id="repo-filters" aria-label="Filter projects by category"></div>
   </div>
-  <p class="project-index-count"><span id="repo-count">36</span> PROJECTS</p>
+  <p class="project-index-count" role="status" aria-live="polite" aria-atomic="true"><span id="repo-count">36</span> PROJECTS</p>
   <div class="project-index-list" id="repo-index-list"></div>
 </div>
 </dialog>
