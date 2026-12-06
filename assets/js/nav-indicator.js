@@ -123,13 +123,11 @@
           const profile = Math.sqrt(Math.max(.0001, 1 - radialSquared));
           // Thickness t(r) = t0 * sqrt(1 - r^2). Its gradient is
           // dt/dr = -t0*r/(R*sqrt(1-r^2)).
-          const gradientScale = -centreThickness /
-            (radius * profile) * (ior - 1) / ior;
-          // Paraxial Snell refraction: lateral ray shift is proportional
-          // to the optical-path gradient. Clamp near the silhouette where
-          // the ideal spherical-cap slope tends toward infinity.
-          offsetX = clamp(gradientScale * (dx / radius), -maxOffset, maxOffset);
-          offsetY = clamp(gradientScale * (dy / radius), -maxOffset, maxOffset);
+          // Apparent depth and local slope determine lateral image shift.
+          // Thickness is in CSS pixels; slope and index terms are dimensionless.
+          const apparentDepthFactor = (ior - 1) / ior;
+          offsetX = clamp(-centreThickness * apparentDepthFactor * (dx / radius) / profile, -maxOffset, maxOffset);
+          offsetY = clamp(-centreThickness * apparentDepthFactor * (dy / radius) / profile, -maxOffset, maxOffset);
           const edgeFade = smoothstep(1, 1 - edgeSoftness, radial);
           offsetX *= edgeFade;
           offsetY *= edgeFade;
@@ -166,6 +164,77 @@
     );
   }
   nav.dataset.liquidGlass = refractionAvailable ? "refraction" : "frosted";
+  // The browser does not expose arbitrary composited backdrop pixels to JavaScript.
+  // This samples rendered DOM colors and same-origin image pixels as a safe approximation.
+  const adaptiveCanvas = document.createElement("canvas");
+  adaptiveCanvas.width = adaptiveCanvas.height = 1;
+  const adaptiveContext = adaptiveCanvas.getContext("2d", { willReadFrequently: true });
+  const parseRgb = value => {
+    const match = String(value).match("rgba?\\\\(([^)]+)\\\\)");
+    if (!match) return null;
+    const values = match[1].split(/[ ,/]+/).map(Number);
+    return values.length >= 3 && values.slice(0, 3).every(Number.isFinite) ? values.slice(0, 3) : null;
+  };
+  const luminance = rgb => {
+    const linear = rgb.map(channel => { const value = channel / 255; return value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4); });
+    return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+  };
+  const sceneColor = element => {
+    let node = element;
+    while (node && node !== document.documentElement) {
+      const value = getComputedStyle(node).backgroundColor;
+      const color = parseRgb(value);
+      if (color) return color;
+      node = node.parentElement;
+    }
+    return parseRgb(getComputedStyle(document.body).backgroundColor) || [7, 19, 41];
+  };
+  const imageColor = element => {
+    if (!adaptiveContext || element?.tagName !== "IMG" || !element.complete || !element.naturalWidth) return null;
+    try { adaptiveContext.clearRect(0, 0, 1, 1); adaptiveContext.drawImage(element, element.naturalWidth / 2, element.naturalHeight / 2, 1, 1, 0, 0, 1, 1); const p = adaptiveContext.getImageData(0, 0, 1, 1).data; return [p[0], p[1], p[2]]; } catch { return null; }
+  };
+  let adaptiveFrame = 0;
+  const updateAdaptiveMaterial = () => {
+    adaptiveFrame = 0;
+    if (!nav.isConnected) return;
+    const visibility = nav.style.visibility;
+    nav.style.visibility = "hidden";
+    const rect = nav.getBoundingClientRect();
+    const colors = [];
+    let textSamples = 0;
+    for (let i = 0; i < 9; i++) {
+      const element = document.elementsFromPoint(rect.left + rect.width * ((i + .5) / 9), rect.top + rect.height / 2).find(item => !nav.contains(item));
+      if (!element) continue;
+      if (/^(P|H[1-6]|SPAN|A|BUTTON|LI|LABEL|SMALL|STRONG|EM)$/.test(element.tagName) && element.textContent?.trim()) textSamples++;
+      colors.push(imageColor(element) || sceneColor(element));
+    }
+    nav.style.visibility = visibility;
+    if (!colors.length) return;
+    const ambient = [0,1,2].map(k => Math.round(colors.reduce((sum, rgb) => sum + rgb[k], 0) / colors.length));
+    const light = luminance(ambient) > .42;
+    const busy = textSamples >= 2;
+    const foreground = light ? "13, 22, 39" : "245, 248, 255";
+    nav.dataset.tone = light ? "light" : "dark";
+    nav.dataset.backdropText = busy ? "true" : "false";
+    nav.style.setProperty("--nav-ambient-rgb", ambient.join(", "));
+    nav.style.setProperty("--nav-surface-rgb", light ? "255, 255, 255" : "225, 236, 255");
+    nav.style.setProperty("--nav-shadow-rgb", light ? "15, 25, 42" : "0, 5, 18");
+    nav.style.setProperty("--nav-foreground", `rgb(${foreground})`);
+    nav.style.setProperty("--nav-label", `rgba(${foreground}, .94)`);
+    nav.style.setProperty("--nav-label-active", `rgb(${foreground})`);
+    nav.style.setProperty("--nav-border-alpha", light ? ".34" : ".25");
+    nav.style.setProperty("--nav-ambient-strength", light ? ".15" : ".24");
+    nav.style.setProperty("--nav-surface-alpha", light ? ".24" : ".13");
+    nav.style.setProperty("--nav-lower-alpha", light ? ".17" : ".30");
+    nav.style.setProperty("--nav-shadow-alpha", busy ? ".34" : ".20");
+    nav.style.setProperty("--nav-shadow-depth", busy ? "5" : "2");
+  };
+  const scheduleAdaptiveMaterial = () => { if (!adaptiveFrame) adaptiveFrame = requestAnimationFrame(updateAdaptiveMaterial); };
+  window.addEventListener("scroll", scheduleAdaptiveMaterial, { passive: true });
+  window.addEventListener("resize", scheduleAdaptiveMaterial, { passive: true });
+  window.addEventListener("pageshow", scheduleAdaptiveMaterial);
+  document.addEventListener("load", scheduleAdaptiveMaterial, true);
+  scheduleAdaptiveMaterial();
 
   let hoverTab = null;
   let focusTab = null;
