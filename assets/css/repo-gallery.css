@@ -83,11 +83,11 @@
 .intro.work-intro-collapsing{min-height:0!important;overflow:hidden}
 .intro.work-intro-collapsing h1{will-change:opacity,transform}
 @media(max-width:900px){.intro{min-height:590px}.intro::after{width:60vw;right:-13%}}
-@media(max-width:620px){.intro{min-height:620px;padding-top:120px}.intro::after{width:86vw;right:-30%;top:12%}.intro h1{font-size:clamp(86px,21vw,150px)}.intro h1>.cm-accent-line{margin-left:7vw}}
+@media(max-width:620px){.intro{min-height:620px;padding-top:120px}.intro::after{width:86vw;right:-30%;top:12%}.intro h1{font-size:clamp(22px,13vw,88px)}.intro h1>.cm-accent-line{margin-left:7vw}}
 
 @media(max-width:900px){.project-plane{width:clamp(320px,50vw,540px)}.plane-composition{grid-template-columns:.82fr 1.18fr;padding:clamp(15px,2.5vw,25px)}.plane-copy h2{font-size:clamp(27px,4.6vw,48px)}}
 @media(max-width:760px){
- .site-header{height:64px;padding-inline:16px;gap:10px}.site-header .wordmark{font-size:22px}.site-header .nav{gap:1px;padding:3px}.site-header .nav a{height:38px;min-height:38px;padding-inline:10px;font-size:10px}
+ .site-header{height:64px;padding-inline:16px;gap:10px}.site-header .wordmark{font-size:22px}.site-header .nav{gap:1px;padding:3px}.site-header .nav a{height:44px;min-height:44px;min-width:44px;padding-inline:9px;font-size:10px}
  .project-experience{height:100svh!important;min-height:100svh}.project-stage{height:100svh;min-height:100svh;perspective:1150px;perspective-origin:50% 46%;touch-action:pan-y}.project-stage:before{background-size:30px 30px;opacity:.12}.project-field{inset:4% 0 11%}
  .project-plane{width:min(78vw,410px);aspect-ratio:1.12}.plane-composition{grid-template-columns:.9fr 1.1fr;gap:9px;padding:15px}.plane-copy h2{font-size:clamp(25px,7vw,42px);margin-bottom:8px}.plane-copy p{font-size:10px;line-height:1.42;-webkit-line-clamp:4;line-clamp:4}.plane-art{height:90%}
  .project-stage-status{left:16px;bottom:20px;font-size:9px;gap:7px;max-width:calc(100% - 32px)}
@@ -100,7 +100,7 @@
  .project-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.project-filter{flex:none}.project-index-row{grid-template-columns:minmax(0,1fr) 18px;gap:5px;padding:13px 3px}.project-index-stack,.project-index-group{display:none}.project-index-copy b{font-size:14px}.project-index-copy small{font-size:11px;max-width:52ch}
  .repo-detail-dialog{width:calc(100vw - 20px);max-height:calc(100svh - 24px)}.repo-detail-shell{max-height:calc(100svh - 24px);padding:22px 18px}
 }
-@media(max-width:420px){.site-header{padding-inline:12px}.site-header .wordmark{font-size:19px}.site-header .nav a{padding-inline:7px;font-size:9px}.project-plane{width:82vw}.plane-composition{padding:12px;gap:6px}.plane-copy h2{font-size:clamp(22px,7vw,32px)}.plane-copy p{font-size:10px}.project-stage-controls button{min-width:67px;padding-inline:10px}.project-step-controls{bottom:53px}}
+@media(max-width:420px){.site-header{padding-inline:12px}.site-header .wordmark{font-size:19px}.site-header .nav a{min-width:44px;padding-inline:5px;font-size:9px}.project-plane{width:82vw}.plane-composition{padding:12px;gap:6px}.plane-copy h2{font-size:clamp(22px,7vw,32px)}.plane-copy p{font-size:10px}.project-stage-controls button{min-width:67px;padding-inline:10px}.project-step-controls{bottom:53px}}
 
 @media(max-height:520px) and (max-width:1024px){
  .site-header{height:54px}
@@ -111,7 +111,7 @@
  .project-stage-controls{bottom:10px}
  .project-stage-controls button{min-height:36px}
  .project-step-controls{bottom:46px}
- .project-step-controls button{width:38px;height:38px}
+ .project-step-controls button{width:44px;height:44px}
  .project-stage-status{bottom:9px}
  .project-progress-track{bottom:4px}
 }
