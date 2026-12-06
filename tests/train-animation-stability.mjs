@@ -24,7 +24,9 @@ assert.match(navigationScript, /elementsFromPoint/, "Shared navigation controlle
 assert.doesNotMatch(navigationScript, /nav__pill/, "The retired liquid-drop active tab is not reintroduced");
 new Function(navigationScript);
 
-assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
+assert.match(html, /<svg id="s"[^>]*viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
+assert.match(html, /class="scroll" tabindex="0" role="region"/, "The wide train scroller is keyboard accessible and named");
+assert.match(html, /min-width:8800px/, "The SVG canvas retains a horizontally scrollable width");
 assert.match(html, /<g id="train"><\/g>/, "Train drawing target exists");
 assert.match(html, /<g id="train-motion">[\s\S]*?<path id="headlight-beam"/, "Headlight, train and effects share a moving parent");
 assert.match(html, /const trainBounds = \$\('train'\)\.getBBox\(\)/, "Full train bounds are measured for offscreen loop boundaries");
@@ -48,8 +50,9 @@ const trainSectionStart = html.indexOf('<section class="melody train-showcase"')
 const trainSectionEnd = html.indexOf('<script src="assets/js/repo-gallery.js', trainSectionStart);
 assert.ok(trainSectionStart >= 0 && trainSectionEnd > trainSectionStart, "Train showcase section boundaries are present");
 const trainSection = html.slice(trainSectionStart, trainSectionEnd);
-assert.doesNotMatch(trainSection, /prefers-reduced-motion|reducedMotion|motionPreference/,
-  "Train animation has no motion preference branches or preference detection");
+assert.match(trainSection, /motionPreference/, "Train animation detects the operating system motion preference");
+assert.match(trainSection, /renderStaticTrain/, "Reduced motion renders a static train instead of starting a continuous animation");
+assert.match(trainSection, /handleMotionPreference/, "Train animation responds to runtime motion preference changes");
 assert.match(html, /mastLayer\.setAttribute\('transform'/, "Overhead mast array moves through one parent transform");
 assert.doesNotMatch(html, /filter="url\(#mb\)"|id="mbv"/, "The oversized track layer has no per frame Gaussian blur filter");
 assert.doesNotMatch(html, /trainTwinkle|class="st"|animation-delay:/, "The 650 starfield points are static rather than independent CSS animations");
