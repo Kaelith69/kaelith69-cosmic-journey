@@ -48,7 +48,7 @@ assert.ok(trainSectionStart >= 0 && trainSectionEnd > trainSectionStart, "Train 
 const trainSection = html.slice(trainSectionStart, trainSectionEnd);
 assert.match(trainSection, /trainMotionPreference=window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)/,
   "Train animation reads the system reduced motion preference");
-assert.match(trainSection, /if\(started\|\|trainMotionPreference\.matches\)return/,
+assert.match(trainSection, /if\(started\|\|\(trainMotionPreference\.matches&&userPaused\)\)return/,
   "Train animation does not start when reduced motion is requested");
 assert.match(trainSection, /trainMotionPreference\.addEventListener\?\.\('change'/,
   "Train animation responds when the motion preference changes");
@@ -410,6 +410,9 @@ const reducedMotionState=await reducedPage.evaluate(()=>({
   wheelTransform:document.querySelector("#train .w")?.getAttribute("transform")
 }));
 assert.equal(reducedMotionState.preference,true,"Reduced motion context is active");
+assert.equal(await reducedPage.locator("#train-motion-toggle").getAttribute("aria-pressed"),"true","System reduced motion starts with the train paused");
+assert.equal(await reducedPage.locator("#train-motion-toggle").textContent(),"Play train","Users can explicitly opt into motion when reduced motion is enabled");
+assert.equal(await reducedPage.locator("#train-motion-toggle").isDisabled(),false,"The explicit play override remains available");
 assert.equal(reducedMotionState.transform,null,"Train motion stays static when reduced motion is requested");
 assert.equal(reducedMotionState.wheelTransform,null,"Train wheels remain static when reduced motion is requested");
 await reducedPage.close();
