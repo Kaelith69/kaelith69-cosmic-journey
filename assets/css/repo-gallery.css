@@ -85,3 +85,5 @@
 body.repo-dialog-open{overflow:hidden}
 @media(max-width:700px){.repo-head{align-items:flex-start}.repo-count-line{width:100%}.repo-filters{flex-wrap:nowrap;overflow-x:auto;padding:3px 2px 12px;margin-right:calc(-1 * var(--gutter));scrollbar-width:thin}.repo-filter{flex:none}.repo-card-wrap{min-height:330px}.repo-card{min-height:320px}.repo-detail-shell{padding:22px 19px}.repo-detail-links{display:grid}.repo-detail-links a{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.repo-filter{transition:none}.repo-filter:hover{transform:none}}
+
+.repo-intro-copy{max-width:660px;margin:17px 0 0;color:#c6d9f7;font:600 clamp(14px,1.5vw,17px)/1.65 Arial,Helvetica,sans-serif}
