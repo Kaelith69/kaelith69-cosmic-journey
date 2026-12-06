@@ -172,7 +172,6 @@
   background:#245bff;
   color:#fff;
 }
-.work-page .project-index-count{aria-live:polite}
 .work-page .project-filter{min-height:44px}
 .work-page .project-stage-controls button{min-height:44px}
 .work-page .plane-caption{pointer-events:none}
@@ -218,4 +217,37 @@
 @media(forced-colors:active){
  .work-page .intro::after{border-color:CanvasText}
  .work-page .project-navigation-hint{color:CanvasText}
+}
+
+/* Keyboard users can bypass the fixed header and jump straight into the gallery. */
+.work-page .skip-link{
+  position:fixed;z-index:2000;left:12px;top:12px;
+  padding:12px 16px;background:var(--cj-lime);color:#071329;
+  font:700 12px var(--cj-body);transform:translateY(-160%);
+  border:2px solid #071329;
+}
+.work-page .skip-link:focus{transform:translateY(0);outline:3px solid var(--cj-cream);outline-offset:3px}
+@media(max-width:760px), (pointer:coarse) and (max-width:1024px){
+ .work-page .site-header{height:64px;padding-inline:12px;gap:8px}
+ .work-page .site-header .wordmark{font-size:21px}
+ .work-page .site-header .nav{gap:1px;padding:3px}
+ .work-page .site-header .nav a{height:44px;min-height:44px;padding-inline:9px;font-size:10px}
+ .work-page .project-stage{height:100svh;min-height:100svh}
+ .work-page .project-plane{width:min(78vw,410px);aspect-ratio:1.12}
+ .work-page .project-index-tools{grid-template-columns:1fr}
+ .work-page .project-index-row{min-height:48px}
+}
+@media(max-width:420px){
+ .work-page .site-header{padding-inline:8px;gap:5px}
+ .work-page .site-header .wordmark{font-size:17px}
+ .work-page .site-header .nav{gap:0;padding:2px}
+ .work-page .site-header .nav a{height:44px;min-height:44px;padding-inline:5px;font-size:8px}
+}
+@media(max-width:220px){
+ .work-page .site-header .wordmark{font-size:14px;letter-spacing:0}
+ .work-page .site-header .nav a{padding-inline:2px;font-size:7px}
+ .work-page .site-header{gap:2px;padding-inline:4px}
+ .work-page .project-stage-controls{right:4px}
+ .work-page .project-stage-controls button{min-width:0;padding-inline:6px}
+ .work-page .project-navigation-hint{left:6px}
 }
