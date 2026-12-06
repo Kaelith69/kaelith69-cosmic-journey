@@ -96,3 +96,126 @@
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
 .train-showcase #train-motion{will-change:transform}
 .train-showcase{display:block!important}
+
+
+/* Work route shell and original editorial hero. */
+.work-page .intro{
+  position:relative;
+  display:flex;
+  min-height:max(90svh,620px);
+  padding:clamp(130px,17vh,190px) clamp(20px,5.8vw,92px) 54px;
+  flex-direction:column;
+  justify-content:flex-end;
+  overflow:hidden;
+  isolation:isolate;
+  background:#071329;
+}
+.work-page .intro::before{display:none}
+.work-page .intro::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  width:min(46vw,590px);
+  aspect-ratio:1;
+  border:2px solid #8fb8ff;
+  border-radius:50%;
+  right:-4%;
+  top:16%;
+  box-shadow:0 0 0 24px rgba(112,157,255,.2);
+  pointer-events:none;
+}
+.work-page .intro h1{
+  position:relative;
+  z-index:1;
+  max-width:100%;
+  margin:0;
+  color:#edf3ff;
+  font:900 clamp(84px,18vw,260px)/.72 var(--cj-display);
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+}
+.work-page .intro h1>.cm-accent-line{
+  display:block;
+  margin-left:clamp(28px,11vw,170px);
+  color:#ff642e;
+}
+.work-page .intro.work-intro-collapsing{min-height:0!important;overflow:hidden}
+.work-page .intro.work-intro-collapsing h1{will-change:opacity,transform}
+.work-page .repo-showcase.project-experience{
+  display:block;
+  min-height:100svh;
+  padding:0;
+  background:var(--cj-bg);
+}
+.work-page .project-navigation-hint{
+  position:absolute;
+  z-index:6;
+  left:clamp(20px,5.8vw,92px);
+  bottom:52px;
+  margin:0;
+  color:rgba(234,241,255,.6);
+  font:10px var(--cj-mono);
+  letter-spacing:.04em;
+}
+.work-page .mobile-hint{display:none}
+.work-page .noscript-project-list{
+  padding:28px clamp(20px,5.8vw,92px);
+  background:#071329;
+  color:#eaf1ff;
+}
+.work-page .noscript-project-list a{
+  display:inline-flex;
+  min-height:44px;
+  align-items:center;
+  padding:0 16px;
+  border:1px solid #245bff;
+  background:#245bff;
+  color:#fff;
+}
+.work-page .project-index-count{aria-live:polite}
+.work-page .project-filter{min-height:44px}
+.work-page .project-stage-controls button{min-height:44px}
+.work-page .plane-caption{pointer-events:none}
+.work-page .plane-hitarea{min-height:44px}
+.work-page .project-field{touch-action:pan-y}
+@media(max-width:900px){
+ .work-page .intro{min-height:590px}
+ .work-page .intro::after{width:60vw;right:-13%}
+}
+@media(max-width:760px){
+ .work-page .intro{min-height:max(90svh,620px);padding-top:120px}
+ .work-page .intro::after{width:86vw;right:-30%;top:12%}
+ .work-page .intro h1{font-size:clamp(58px,18vw,142px)}
+ .work-page .intro h1>.cm-accent-line{margin-left:7vw}
+ .work-page .project-stage{min-height:100svh}
+ .work-page .project-navigation-hint{left:16px;bottom:104px;font-size:9px}
+ .work-page .desktop-hint{display:none}
+ .work-page .mobile-hint{display:inline}
+ .work-page .project-stage-controls button{min-height:44px}
+ .work-page .project-filter{min-height:44px}
+}
+@media(max-width:420px){
+ .work-page .site-header{padding-inline:8px;gap:5px}
+ .work-page .site-header .wordmark{font-size:17px}
+ .work-page .site-header .nav{gap:0;padding:2px}
+ .work-page .site-header .nav a{height:38px;min-height:38px;padding-inline:5px;font-size:8px}
+}
+@media(max-width:220px){
+ .work-page .site-header .wordmark{font-size:14px;letter-spacing:0}
+ .work-page .site-header .nav a{padding-inline:2px;font-size:7px}
+ .work-page .site-header{gap:2px;padding-inline:4px}
+ .work-page .project-stage-controls{right:4px}
+ .work-page .project-stage-controls button{min-width:0;padding-inline:6px}
+ .work-page .project-navigation-hint{left:6px}
+}
+@media(hover:none){
+ .work-page .project-plane.is-current .plane-caption{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .work-page .intro h1{transform:none!important}
+ .work-page .intro.work-intro-collapsing{min-height:max(90svh,620px)!important}
+}
+@media(forced-colors:active){
+ .work-page .intro::after{border-color:CanvasText}
+ .work-page .project-navigation-hint{color:CanvasText}
+}
