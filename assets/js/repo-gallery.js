@@ -136,7 +136,7 @@
       if(projectTotalNode)projectTotalNode.textContent=String(projects.length).padStart(2,"0");
       if(progress){
         progress.style.transform="scaleX("+((activeIndex+1)/projects.length)+")";
-        const track=progress.parentElement;
+        const track=document.querySelector(".project-progress-track");
         track?.setAttribute("aria-valuemax",String(projects.length));
         track?.setAttribute("aria-valuenow",String(Math.round(activeIndex)+1));
         track?.setAttribute("aria-valuetext","Project "+(Math.round(activeIndex)+1)+" of "+projects.length);
