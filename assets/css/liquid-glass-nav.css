@@ -1,6 +1,6 @@
 /* Shared Liquid Glass navigation.
    One functional material layer: live backdrop refraction, adaptive tint,
-   pointer driven specular light, a polished rim and a particle simulated liquid active surface. */
+   a refractive convex lens and a particle simulated liquid active surface. */
 
 .nav {
   position: relative;
@@ -57,7 +57,7 @@
 .nav__rim {
   z-index: 3;
   padding: 1.15px;
-  background: conic-gradient(from var(--cj-rim-angle),
+  background: conic-gradient(from 135deg,
     rgba(236,246,255,.88) 0deg,
     rgba(117,166,255,.26) 54deg,
     rgba(38,82,165,.12) 132deg,
