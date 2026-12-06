@@ -299,3 +299,8 @@
 @media(max-width:760px){
  .work-page .train-showcase{min-height:62svh;padding-block:24px}
 }
+
+/* Keep the sticky project interaction plane above the following train section until its scroll span ends. */
+.work-page .repo-showcase.project-experience{position:relative;z-index:2}
+.work-page .project-stage{z-index:1}
+.work-page .train-showcase{position:relative;z-index:0}
