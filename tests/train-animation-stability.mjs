@@ -18,7 +18,8 @@ for (const [pageName, source] of [["index.html", indexHtml], ["about.html", abou
   assert.match(source, /<script src="assets\/js\/nav-indicator\.js\?v=20261206-text-active-v1"><\/script>/, pageName + " loads the shared navigation controller");
   assert.doesNotMatch(source, /Liquid Glass navigation indicator/, pageName + " no longer embeds a duplicate navigation controller");
 }
-assert.match(navigationScript, /nav__pill/, "Shared navigation asset contains the indicator controller");
+assert.match(navigationScript, /data-nav-tab/, "Shared navigation controller binds the page tabs");
+assert.doesNotMatch(navigationScript, /nav__pill/, "The active navigation state uses text colour rather than a separate pill surface");
 new Function(navigationScript);
 
 assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");

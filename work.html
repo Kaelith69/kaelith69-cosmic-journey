@@ -13,7 +13,9 @@
 <link rel="stylesheet" href="assets/css/wordmark-interaction.css?v=20261206-wordmark-hover-v1">
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
-<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-spatial-planes-v1">
+<link rel="stylesheet" href="assets/css/content-motion.css?v=20261205-content-motion-v1">
+<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-spatial-planes-v2">
+<link rel="expect" href="#work-intro" blocking="render">
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 </head>
 <body class="work-page">
@@ -27,25 +29,44 @@
 <a class="nav-contact" href="contact.html" data-nav-tab><span class="nav__label">Contact</span></a>
 </nav>
 </header>
-<script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script><main>
-<section class="project-experience" id="project-experience" aria-label="Selected projects">
+<script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script>
+<main>
+<section class="intro" id="work-intro" data-cm-entry="work-heading" aria-label="Work" data-work-intro-state="expanded">
+  <h1>
+    <span class="cm-line-clip"><span class="cm-line-inner" style="--cm-line-index:0">SELECTED</span></span>
+    <span class="cm-line-clip cm-accent-line"><span class="cm-line-inner" style="--cm-line-index:1">WORK.</span></span>
+  </h1>
+</section>
+<section class="repo-showcase" id="repositories" aria-labelledby="repo-title">
+<h2 class="visually-hidden" id="repo-title">Selected work, project gallery</h2>
+<section class="project-experience" id="project-experience" role="region" tabindex="0" aria-roledescription="carousel" aria-label="Project gallery. Use the arrow keys to browse projects or open the project index.">
 <div class="project-stage" id="project-stage">
   <div class="project-field" id="repo-grid" aria-label="Floating project previews"></div>
-  <div class="project-stage-status"><span>36 PROJECTS</span><span id="project-current" class="visually-hidden">01 / 36</span><span id="project-current-group" class="visually-hidden">SELECTED WORK</span><span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span></div>
-  <div class="project-progress-track" aria-hidden="true"><span id="project-progress"></span></div>
-  <div class="project-stage-controls" aria-label="Project gallery views">
-    <button type="button" class="is-active" data-view="overview" aria-pressed="true" aria-controls="project-index">Overview</button>
-    <button type="button" data-view="index" aria-pressed="false" aria-controls="project-index">Index</button>
+  <div class="project-stage-status" aria-label="Current project">
+    <span id="project-current">01 / 36</span>
+    <span aria-hidden="true">·</span>
+    <span id="project-current-group">SELECTED WORK</span>
+    <span id="project-current-name">Project overview</span>
+    <span class="project-total-label"><span id="project-total">36</span> PROJECTS</span>
+    <span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
   </div>
-  <div class="project-mobile-controls" aria-label="Browse projects">
+  <div class="project-progress-track" role="progressbar" aria-label="Project position" aria-valuemin="1" aria-valuemax="36" aria-valuenow="1" aria-valuetext="Project 1 of 36">
+    <span id="project-progress"></span>
+  </div>
+  <div class="project-step-controls" aria-label="Browse projects">
     <button type="button" data-step="-1" aria-label="Previous project"><span aria-hidden="true">←</span></button>
     <button type="button" data-step="1" aria-label="Next project"><span aria-hidden="true">→</span></button>
   </div>
+  <div class="project-stage-controls" role="group" aria-label="Project gallery views">
+    <button type="button" class="is-active" data-view="overview" aria-pressed="true" aria-controls="project-index">Overview</button>
+    <button type="button" data-view="index" aria-pressed="false" aria-controls="project-index">Index</button>
+  </div>
 </div>
+</section>
 </section>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
 <section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
-  <div class="scroll">
+  <div class="scroll" tabindex="0" role="region" aria-label="Scroll horizontally to explore the full Indian Railways train">
     <svg id="s" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
       <defs>
         <!-- Sky & Scenery Gradients -->
@@ -1037,18 +1058,104 @@ function frame(ts){
 </script>
 </section>
 </main>
-<dialog class="project-index" id="project-index" aria-labelledby="project-index-title">
+<script>
+/* Start only after the shared page transition has revealed the page.
+   Collapse the intro's real layout box so the repository section follows it. */
+(() => {
+  const intro = document.getElementById('work-intro');
+  const heading = intro && intro.querySelector('h1');
+  if (!intro || !heading) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let started = false;
+  let delayTimer = 0;
+
+  const setCollapsedState = () => {
+    intro.classList.add('work-intro-collapsing');
+    intro.style.height = '0px';
+    intro.style.minHeight = '0px';
+    intro.style.paddingTop = '0px';
+    intro.style.paddingBottom = '0px';
+    heading.style.opacity = '0';
+    heading.style.transform = 'translate3d(0, -34px, 0)';
+    intro.dataset.workIntroState = 'collapsed';
+  };
+
+  const start = () => {
+    if (started) return;
+    started = true;
+
+    if (reducedMotion.matches) {
+      intro.dataset.workIntroState = 'expanded';
+      return;
+    }
+
+    if (window.scrollY > 0) {
+      setCollapsedState();
+      return;
+    }
+
+    delayTimer = window.setTimeout(() => {
+      if (window.scrollY > 0) {
+        setCollapsedState();
+        return;
+      }
+
+      const initialHeight = intro.getBoundingClientRect().height;
+      const initialStyle = getComputedStyle(intro);
+      const initialPaddingTop = initialStyle.paddingTop;
+      const initialPaddingBottom = initialStyle.paddingBottom;
+
+      intro.style.height = initialHeight + 'px';
+      intro.style.minHeight = '0px';
+      intro.style.paddingTop = initialPaddingTop;
+      intro.style.paddingBottom = initialPaddingBottom;
+      intro.classList.add('work-intro-collapsing');
+      intro.dataset.workIntroState = 'collapsing';
+
+      const layoutAnimation = intro.animate([
+        { height: initialHeight + 'px', paddingTop: initialPaddingTop, paddingBottom: initialPaddingBottom },
+        { height: '0px', paddingTop: '0px', paddingBottom: '0px' }
+      ], {
+        duration: 1200,
+        easing: 'cubic-bezier(.22,.72,.18,1)',
+        fill: 'forwards'
+      });
+
+      const headingAnimation = heading.animate([
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        { opacity: 0, transform: 'translate3d(0, -34px, 0)' }
+      ], {
+        duration: 850,
+        easing: 'cubic-bezier(.22,.72,.18,1)',
+        fill: 'forwards'
+      });
+
+      layoutAnimation.onfinish = () => {
+        setCollapsedState();
+        layoutAnimation.cancel();
+        headingAnimation.cancel();
+      };
+    }, 850);
+  };
+
+  window.addEventListener('kaelith:page-revealed', start, { once: true });
+  window.addEventListener('pagehide', () => window.clearTimeout(delayTimer), { once: true });
+})();
+</script>
+<dialog class="project-index" id="project-index" aria-labelledby="project-index-title" aria-describedby="project-index-help">
 <div class="project-index-shell">
   <div class="project-index-head">
     <div><p class="project-index-eyebrow">KAELITH69 / WORK</p><h2 id="project-index-title">Project Index</h2></div>
     <button class="project-index-close" type="button" data-index-close aria-label="Close project index">×</button>
   </div>
+  <p id="project-index-help" class="visually-hidden">Search the project collection or filter it by category. Select a project to return to its place in the Overview.</p>
   <div class="project-index-tools">
     <label class="visually-hidden" for="repo-search">Search projects and technologies</label>
     <input id="repo-search" type="search" placeholder="Search projects or technologies…" autocomplete="off">
-    <div class="project-filters" id="repo-filters" aria-label="Filter projects by category"></div>
+    <div class="project-filters" id="repo-filters" role="group" aria-label="Filter projects by category"></div>
   </div>
-  <p class="project-index-count"><span id="repo-count">36</span> PROJECTS</p>
+  <p class="project-index-count" aria-live="polite" aria-atomic="true"><span id="repo-count">36</span> PROJECTS</p>
   <div class="project-index-list" id="repo-index-list"></div>
 </div>
 </dialog>
@@ -1058,6 +1165,8 @@ function frame(ts){
   <div class="repo-detail-content"></div>
 </div>
 </dialog>
-<script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v1"></script>
+<script src="assets/js/content-motion.js?v=20261205-content-motion-v1"></script>
+<script src="assets/js/periodless-text.js?v=20261205-periodless-v1"></script>
+<script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v2"></script>
 </body>
 </html>

@@ -50,10 +50,10 @@
     return !excluded.some(term=>key.includes(term.replace(/[-_]+/g," ")));
   });
   const section=document.getElementById("project-experience"),stage=document.getElementById("project-stage"),field=document.getElementById("repo-grid");
-  const indexDialog=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count");
-  const currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),progress=document.getElementById("project-progress"),announcement=document.getElementById("project-announcement"),detailDialog=document.getElementById("repo-detail-dialog");
+  const indexDialog=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filtersHost=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count");
+  const currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),currentNameNode=document.getElementById("project-current-name"),projectTotalNode=document.getElementById("project-total"),progress=document.getElementById("project-progress"),announcement=document.getElementById("project-announcement"),detailDialog=document.getElementById("repo-detail-dialog");
   const viewButtons=[...document.querySelectorAll("[data-view]")];
-  if(!section||!stage||!field||!indexDialog||!indexList)return;
+  if(!section||!stage||!field||!indexDialog||!indexList||!filtersHost)return;
   const groups=["All work","Featured",...new Set(projects.map(p=>p.group))];
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const repoUrl=p=>"https://github.com/Kaelith69/"+encodeURIComponent(p.repo);
@@ -77,7 +77,7 @@
     const name=esc(p.name),visual=kind(p);
     return '<article class="project-plane" data-project-panel data-project="'+esc(p.repo)+'" data-index="'+i+'" style="--plane-accent:'+accent(p)+'">'+
       '<button class="plane-hitarea" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open '+name+' project details">'+
-      '<div class="plane-screen" data-visual="'+visual+'"><div class="plane-composition"><div class="plane-copy"><h2>'+name+'</h2><p>'+esc(p.tagline)+'</p></div><div class="plane-art">'+art(p,i)+'</div></div></div>'+
+      '<div class="plane-screen" data-visual="'+visual+'"><div class="plane-composition"><div class="plane-copy"><h2>'+name+'</h2><p>'+esc(p.tagline)+'</p></div><div class="plane-art" aria-hidden="true">'+art(p,i)+'</div></div></div>'+
       '<span class="plane-caption"><b>'+name+'</b><span>View project</span></span></button></article>';
   }
 
@@ -112,14 +112,18 @@
     field.querySelectorAll("[data-project-panel]").forEach(plane=>{
       const relative=wrappedRelative(Number(plane.dataset.index)),visible=relative>=-half-.55&&relative<=half+.55,trigger=plane.querySelector(".plane-hitarea");
       plane.hidden=!visible;
-      if(!visible){trigger.disabled=true;plane.setAttribute("aria-hidden","true");return;}
+      if(!visible){trigger.disabled=true;trigger.removeAttribute("aria-current");plane.setAttribute("aria-hidden","true");return;}
       const v=getSlot(Math.max(-half,Math.min(half,relative)),slots);
       plane.style.setProperty("--plane-x",v.x+"%");plane.style.setProperty("--plane-y",v.y+"%");
       plane.style.setProperty("--plane-z",v.z+"px");plane.style.setProperty("--plane-rx",v.rx+"deg");
       plane.style.setProperty("--plane-ry",v.ry+"deg");plane.style.setProperty("--plane-rz",v.rz+"deg");
       plane.style.setProperty("--plane-scale",v.s);plane.style.setProperty("--plane-opacity",v.o);
       plane.style.zIndex=String(1600+Math.round(v.z)+Math.round(v.o*100));
-      trigger.disabled=false;plane.setAttribute("aria-hidden","false");
+      const accessible=v.o >= (mobileMode ? .3 : .34);
+      trigger.disabled=!accessible;
+      plane.setAttribute("aria-hidden",String(!accessible));
+      if(Math.abs(relative)<.5)trigger.setAttribute("aria-current","true");
+      else trigger.removeAttribute("aria-current");
       plane.classList.toggle("is-current",Math.abs(relative)<.5);
       plane.classList.toggle("is-near",Math.abs(relative)<1.6);
     });
@@ -127,9 +131,18 @@
     if(current){
       if(currentNode)currentNode.textContent=String(Math.round(activeIndex)+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");
       if(groupNode)groupNode.textContent=current.group.toUpperCase();
+      if(currentNameNode)currentNameNode.textContent=current.name;
+      if(projectTotalNode)projectTotalNode.textContent=String(projects.length).padStart(2,"0");
+      if(progress){
+        progress.style.transform="scaleX("+((activeIndex+1)/projects.length)+")";
+        const track=progress.parentElement;
+        track?.setAttribute("aria-valuemax",String(projects.length));
+        track?.setAttribute("aria-valuenow",String(Math.round(activeIndex)+1));
+        track?.setAttribute("aria-valuetext","Project "+(Math.round(activeIndex)+1)+" of "+projects.length);
+      }
       if(announcement&&Math.round(activeIndex)!==lastAnnounced){announcement.textContent=current.name;lastAnnounced=Math.round(activeIndex);}
     }
-    if(progress)progress.style.transform="scaleX("+((activeIndex+1)/projects.length)+")";
+
   }
   function buildIndex(){
     const term=(search?.value||"").trim().toLowerCase();
@@ -151,7 +164,9 @@
   }
   function closeIndex(){
     if(!indexOpen)return;
-    indexOpen=false;indexDialog.close();setView("overview");restoreFocus?.focus?.({preventScroll:true});
+    indexOpen=false;
+    indexDialog.close();
+    setView("overview");
   }
   function jump(index){
     const target=Math.max(0,Math.min(projects.length-1,index));
@@ -195,20 +210,42 @@
     closeIndex();
   });
   viewButtons.forEach(button=>button.addEventListener("click",()=>button.dataset.view==="index"?openIndex():closeIndex()));
+  document.querySelector("[data-index-close]")?.addEventListener("click",closeIndex);
+  indexDialog.addEventListener("click",event=>{if(event.target===indexDialog)closeIndex();});
   document.querySelectorAll("[data-step]").forEach(button=>button.addEventListener("click",()=>stepProject(Number(button.dataset.step))));
   indexDialog.addEventListener("cancel",()=>{indexOpen=false;setView("overview");});
-  indexDialog.addEventListener("close",()=>{if(indexOpen){indexOpen=false;setView("overview");}restoreFocus?.focus?.({preventScroll:true});});
+  indexDialog.addEventListener("close",()=>{
+    if(indexOpen){indexOpen=false;setView("overview");}
+    const target=restoreFocus;
+    restoreFocus=null;
+    target?.focus?.({preventScroll:true});
+  });
   window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",measureScene,{passive:true});
 
-  let touchStart=null;
-  stage.addEventListener("pointerdown",e=>{if(!mobileMode||e.pointerType==="mouse"||e.target.closest("button"))return;touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};},{passive:true});
+  let touchStart=null,swipeConsumed=false;
+  stage.addEventListener("pointerdown",e=>{
+    if(!mobileMode||e.pointerType==="mouse"||e.target.closest("[data-view], [data-step]"))return;
+    swipeConsumed=false;
+    touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};
+  },{passive:true});
   stage.addEventListener("pointerup",e=>{
     if(!touchStart||e.pointerId!==touchStart.id)return;
     const dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;
-    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15)stepProject(dx<0?1:-1);
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15){
+      swipeConsumed=true;
+      stepProject(dx<0?1:-1);
+    }
     touchStart=null;
   },{passive:true});
-  stage.addEventListener("pointercancel",()=>{touchStart=null;});
+  stage.addEventListener("pointercancel",()=>{touchStart=null;swipeConsumed=false;});
+  stage.addEventListener("click",e=>{
+    if(!swipeConsumed)return;
+    swipeConsumed=false;
+    if(e.detail>0&&e.target.closest("[data-detail]")){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  },true);
   stage.addEventListener("pointermove",e=>{
     if(mobileMode||e.pointerType!=="mouse")return;
     const r=stage.getBoundingClientRect();
@@ -219,6 +256,7 @@
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&indexOpen){closeIndex();return;}
     if(indexOpen||detailDialog?.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(!stage.contains(e.target)&&e.target!==document.body&&e.target!==document.documentElement)return;
     if(e.key==="ArrowRight"){e.preventDefault();stepProject(1);}
     if(e.key==="ArrowLeft"){e.preventDefault();stepProject(-1);}
   });
