@@ -199,6 +199,15 @@ try {
   assert.ok(frameDiagnostics.writesPerFrame<120,"Viewport culling cuts total SVG attribute writes per frame: "+JSON.stringify(frameDiagnostics));
   assert.ok(frameDiagnostics.wheelWritesPerFrame<60,"Offscreen wheels are not transformed every frame: "+JSON.stringify(frameDiagnostics));
   assert.ok(frameDiagnostics.coachWritesPerFrame<12,"Offscreen coach bodies are not transformed every frame: "+JSON.stringify(frameDiagnostics));
+  const motionToggle=page.locator("#train-motion-toggle");
+  await motionToggle.click();
+  assert.equal(await motionToggle.getAttribute("aria-pressed"),"true","Pause control exposes its pressed state");
+  const pausedTrainTransform=await page.locator("#train-motion").getAttribute("transform");
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator("#train-motion").getAttribute("transform"),pausedTrainTransform,"Manual pause freezes the complete train");
+  await motionToggle.click();
+  assert.equal(await motionToggle.getAttribute("aria-pressed"),"false","Resume control clears its pressed state");
+  await page.waitForFunction(previous=>document.getElementById("train-motion")?.getAttribute("transform")!==previous,pausedTrainTransform,{timeout:3000});
   const after=await page.evaluate(()=>{
     const train=document.getElementById("train"),wheel=train.querySelector(".w");
     return {
