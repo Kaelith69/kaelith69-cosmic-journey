@@ -45,58 +45,113 @@
     {name:"Simple Obstacle Avoidance Robot",repo:"simple-obstacle-avoidance-robot",group:"Hardware & Robotics",stack:["Arduino","C++","Ultrasonic Sensor"],tagline:"An Arduino robot that detects obstacles and steers around them.",description:"Super Ultra 1 is an autonomous obstacle avoidance robot. An ultrasonic sensor measures distance ahead and an Arduino controls two DC motors through a motor driver. When an obstacle is detected, the robot performs predefined turns to avoid collision.",features:["Arduino based control","Ultrasonic distance measurement","Two DC motor drive","Motor driver direction control","Documented pin mapping and circuit connections","Predefined obstacle avoidance movement algorithm"],note:"The README documents the hardware components, pin configuration and power supply requirements."}
   ];
   const excludedProjectTerms = ["cheat sheet","cheat_sheet","coco scheduler","widget templates","pyloan","companion"];
+  const excludedProjectTerms = ["cheat sheet","cheat_sheet","coco scheduler","widget templates","pyloan","companion"];
   const projects = allProjects.filter(project => {
     const identity = (project.name + " " + project.repo).toLowerCase().replace(/[-_]+/g," ");
     return !excludedProjectTerms.some(term => identity.includes(term.replace(/[-_]+/g," ")));
   });
-
-  const grid=document.getElementById('repo-grid'),search=document.getElementById('repo-search'),sort=document.getElementById('repo-sort');
-  if(!grid||!search||!sort)return;
-  const toolbar=document.querySelector('.repo-toolbar');
-  const groups=["All work","Featured","AI & Systems","Apps & Platforms","Developer Tools","Desktop Utilities","Games & Experiments","Hardware & Robotics"];
-  let activeGroup="All work",firstRender=true;
-  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const repoURL=p=>'https://github.com/Kaelith69/'+encodeURIComponent(p.repo);
-  const docsURL=p=>repoURL(p)+(p.repo==="Sonnet"?"/blob/main/readme.md":p.repo==="ADHD"||p.repo==="Cheat_Sheet"?"":"/blob/main/README.md");
-  const card=(p,i)=>{
-    const tilt=[-5,3,-2,4,-3,2,5,-4][i%8];
-    const shift=[-18,24,8,-26,16,-8,30,-14][i%8];
-    const depth=[24,8,34,14,28,4,20,12][i%8];
-    const tone=["signal","paper","violet","acid","ember","blue"][i%6];
-    const shortStack=p.stack.slice(0,3).map(esc).join(" / ");
-    return '<article class="repo-card-wrap '+(p.featured?'is-featured':'')+'" data-repo-card style="--card-tilt:'+tilt+'deg;--card-shift:'+shift+'px;--card-depth:'+depth+'px;--card-order:'+i+'">'+
-      '<div class="repo-card">'+
-        '<div class="repo-preview tone-'+tone+'" aria-hidden="true">'+
-          '<div class="repo-preview__chrome"><span class="repo-preview__dots"><i></i><i></i><i></i></span><span>'+esc(p.group.toUpperCase())+'</span><span class="repo-preview__window">↗</span></div>'+
-          '<div class="repo-preview__canvas">'+
-            '<span class="repo-preview__eyebrow">PROJECT / '+String(i+1).padStart(2,'0')+'</span>'+
-            '<strong>'+esc(p.name)+'</strong>'+
-            '<span class="repo-preview__rule"></span>'+
-            '<span class="repo-preview__sub">'+esc(p.tagline)+'</span>'+
-            '<span class="repo-preview__orb"></span>'+
-            '<span class="repo-preview__blocks"><i></i><i></i><i></i></span>'+
-          '</div>'+
-          '<span class="repo-preview__edge"></span>'+
-        '</div>'+
-        '<div class="repo-card__body">'+
-          '<div class="repo-card__meta"><span>'+String(i+1).padStart(2,'0')+' / '+esc(p.group)+'</span>'+(p.featured?'<span class="repo-featured">SELECTED</span>':'')+'</div>'+
-          '<h3 class="repo-card__name">'+esc(p.name)+'</h3>'+
-          '<p class="repo-card__tagline">'+esc(p.tagline)+'</p>'+
-          '<div class="repo-card__footer"><span>'+shortStack+'</span><button type="button" class="repo-detail-button" data-detail="'+esc(p.repo)+'" aria-label="Explore '+esc(p.name)+'">Explore <b>↗</b></button></div>'+
-        '</div>'+
-      '</div>'+
-    '</article>';
+  const section=document.getElementById("project-experience"),stage=document.getElementById("project-stage"),grid=document.getElementById("repo-grid"),indexPanel=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filtersHost=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count"),currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),progressNode=document.getElementById("project-progress"),dialog=document.getElementById("repo-detail-dialog");
+  if(!section||!stage||!grid||!indexPanel||!indexList)return;
+  const groups=["All work","Featured",...new Set(projects.map(p=>p.group))];
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const repoURL=p=>"https://github.com/Kaelith69/"+encodeURIComponent(p.repo);
+  const docsURL=p=>repoURL(p)+(p.repo==="Sonnet"?"/blob/main/readme.md":p.repo==="ADHD"?"":"/blob/main/README.md");
+  const layout=p=>({"AI & Systems":"ai","Apps & Platforms":"app","Developer Tools":"code","Desktop Utilities":"desktop","Games & Experiments":"game","Hardware & Robotics":"hardware"}[p.group]||"editorial");
+  const accent=p=>({"AI & Systems":"#b8ed79","Apps & Platforms":"#a9c9ff","Developer Tools":"#d5b4ff","Desktop Utilities":"#ffc28c","Games & Experiments":"#ff9bb5","Hardware & Robotics":"#91e2dc"}[p.group]||"#e8e8e2");
+  function ui(p,i){
+    const type=layout(p),name=esc(p.name),tag=esc(p.tagline);
+    const bars='<div class="mini-bars">'+[44,72,58,92,66,82,52,100].map((n,k)=>'<i style="--bar:'+n+'%;--bar-i:'+k+'"></i>').join("")+'</div>';
+    const rows='<div class="mini-rows"><i></i><i></i><i></i><i></i></div>';
+    if(type==="ai")return '<div class="mini-sidebar"><i></i><i></i><i></i><i></i></div><div class="mini-main"><div class="mini-stats"><i></i><i></i><i></i></div>'+bars+rows+'</div>';
+    if(type==="app")return '<div class="mini-app-copy"><span>PRODUCT / '+String(i+1).padStart(2,"0")+'</span><strong>'+name+'</strong><p>'+tag+'</p><div class="mini-tiles"><i></i><i></i><i></i><i></i></div></div><div class="mini-phone"><i></i><b></b><span></span><span></span><span></span><em></em></div>';
+    if(type==="code")return '<div class="mini-editor"><div class="mini-editor-top"><i></i><i></i><i></i><span>main.js</span></div><div class="mini-code"><i>01</i><span>const</span> project = <b>"'+name+'"</b>;<i>02</i><span>build</span>(project);<i>03</i><span>return</span> <em>experience</em>;</div>'+rows+'</div>';
+    if(type==="desktop")return '<div class="mini-sidebar"><i></i><i></i><i></i><i></i></div><div class="mini-main mini-desktop-main"><b>'+name+'</b><p>'+tag+'</p>'+rows+'<div class="mini-tiles"><i></i><i></i><i></i><i></i></div></div>';
+    if(type==="game")return '<div class="mini-game"><div class="mini-game-head"><b>'+name+'</b><span>LEVEL '+String(i+1).padStart(2,"0")+'</span></div><div class="mini-game-board">'+Array.from({length:16},(_,k)=>'<i class="tile-'+((k+i)%5)+'">'+((k*7+i)%9===0?"A":"")+'</i>').join("")+'</div><div class="mini-game-foot">PLAY / EXPLORE <b>↗</b></div></div>';
+    if(type==="hardware")return '<div class="mini-radar"><i></i><i></i><i></i></div><div class="mini-hardware-data">'+bars+rows+'</div>';
+    return '<div class="mini-editorial"><span>INDEPENDENT PROJECT / '+String(i+1).padStart(2,"0")+'</span><strong>'+name+'</strong><p>'+tag+'</p><div class="mini-tiles"><i></i><i></i><i></i><i></i></div></div>';
   }
-  const filters=document.createElement('div');filters.className='repo-filters';filters.id='repo-filters';filters.setAttribute('aria-label','Filter projects by category');
-  filters.innerHTML=groups.map((g,i)=>'<button type="button" class="repo-filter '+(!i?'is-active':'')+'" data-filter="'+esc(g)+'" aria-pressed="'+(!i)+'">'+esc(g)+'</button>').join('');
-  toolbar.insertAdjacentElement('afterend',filters);
-  filters.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeGroup=b.dataset.filter;filters.querySelectorAll('.repo-filter').forEach(x=>{const on=x===b;x.classList.toggle('is-active',on);x.setAttribute('aria-pressed',String(on));});render();});
-  const count=document.createElement('p');count.className='repo-count-line';count.innerHTML='<span id="repo-count">'+String(projects.length).padStart(2,'0')+'</span> PROJECTS <i aria-hidden="true"></i> '+(groups.length-2)+' COLLECTIONS';document.querySelector('.repo-head')?.appendChild(count);
-  const viewToggle=document.createElement('div');viewToggle.className='repo-view-toggle';viewToggle.innerHTML='<button type="button" class="is-active" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="index" aria-pressed="false">Index</button>';count.insertAdjacentElement('afterend',viewToggle);
-  viewToggle.addEventListener('click',event=>{const button=event.target.closest('[data-view]');if(!button)return;const index=button.dataset.view==="index";grid.classList.toggle('is-index',index);viewToggle.querySelectorAll('button').forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});});
-  const dialog=document.createElement('dialog');dialog.className='repo-detail-dialog';dialog.id='repo-detail-dialog';dialog.setAttribute('aria-labelledby','repo-detail-title');dialog.innerHTML='<div class="repo-detail-shell"><button class="repo-detail-close" type="button" aria-label="Close project details">×</button><div class="repo-detail-content"></div></div>';document.body.appendChild(dialog);
-  const close=dialog.querySelector('.repo-detail-close');close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('close',()=>document.body.classList.remove('repo-dialog-open'));
-  grid.addEventListener('click',e=>{const b=e.target.closest('[data-detail]');if(!b)return;const p=projects.find(x=>x.repo===b.dataset.detail);if(!p)return;dialog.querySelector('.repo-detail-content').innerHTML='<p class="repo-detail-eyebrow">'+esc(p.group)+' / '+(p.featured?'FEATURED':'PROJECT')+'</p><h2 id="repo-detail-title">'+esc(p.name)+'</h2><p class="repo-detail-tagline">'+esc(p.tagline)+'</p><p class="repo-detail-description">'+esc(p.description)+'</p><h3>What it includes</h3><ul>'+p.features.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><h3>Built with</h3><div class="repo-detail-stack">'+p.stack.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div><p class="repo-detail-note">'+esc(p.note)+'</p><div class="repo-detail-links"><a href="'+repoURL(p)+'" target="_blank" rel="noopener noreferrer">Open repository ↗</a><a href="'+docsURL(p)+'" target="_blank" rel="noopener noreferrer">'+(p.repo==="ADHD"||p.repo==="Cheat_Sheet"?"Browse project files ↗":"Read full README ↗")+'</a></div>';dialog.showModal();document.body.classList.add('repo-dialog-open');close.focus();});
-  function render(){const term=search.value.trim().toLowerCase(),mode=sort.value;let visible=projects.filter(p=>{const all=[p.name,p.group,p.tagline,p.description,p.stack.join(' '),p.features.join(' ')].join(' ').toLowerCase();const groupOK=activeGroup==="All work"||(activeGroup==="Featured"?p.featured:p.group===activeGroup);return groupOK&&all.includes(term);});if(mode==="name")visible.sort((a,b)=>a.name.localeCompare(b.name));else visible.sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured))||projects.indexOf(a)-projects.indexOf(b));const n=document.getElementById('repo-count');if(n)n.textContent=String(visible.length).padStart(2,'0');if(!visible.length){grid.innerHTML='<div class="repo-state">No projects match that search. Try another term or category.</div>';return;}grid.innerHTML=visible.map(card).join('');if(window.KaelithContentMotion&&typeof window.KaelithContentMotion.observeRepositoryCards==="function")window.KaelithContentMotion.observeRepositoryCards(grid,!firstRender);firstRender=false;}
-  sort.innerHTML='<option value="featured">Featured first</option><option value="name">Name A to Z</option>';sort.value='featured';search.placeholder='Find a project, tool or technology...';search.addEventListener('input',render);sort.addEventListener('change',render);render();
+  function panel(p,i){
+    const stack=p.stack.slice(0,4).map(esc).join(" · "),type=layout(p);
+    return '<article class="project-panel" data-project-panel data-index="'+i+'" style="--panel-accent:'+accent(p)+'">'+
+      '<button class="project-screen" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open '+esc(p.name)+' project details">'+
+      '<div class="project-window" data-layout="'+type+'"><div class="project-window-top"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-address">'+esc(p.group.toUpperCase())+' / PROJECT '+String(i+1).padStart(2,"0")+'</span><span class="window-open">↗</span></div>'+
+      '<div class="project-window-content"><div class="project-window-copy"><span class="project-kicker">'+esc(p.group.toUpperCase())+' · '+String(i+1).padStart(2,"0")+'</span><h2>'+esc(p.name)+'</h2><p>'+esc(p.tagline)+'</p></div><div class="project-window-ui">'+ui(p,i)+'</div></div></div>'+
+      '<span class="project-screen-caption"><b>'+esc(p.name)+'</b><span>'+stack+'</span><i>OPEN PROJECT ↗</i></span></button><span class="project-depth-label">'+String(i+1).padStart(2,"0")+' / '+esc(p.group.toUpperCase())+'</span></article>';
+  }
+  filtersHost.innerHTML=groups.map((g,i)=>'<button type="button" class="project-filter'+(!i?' is-active':'')+'" data-filter="'+esc(g)+'" aria-pressed="'+(!i)+'">'+esc(g)+'</button>').join("");
+  let activeGroup="All work",visible=projects.slice(),activeIndex=0,scrollStep=0,frame=0,indexOpen=false;
+  function buildIndex(){
+    const term=(search?.value||"").trim().toLowerCase();
+    visible=projects.filter(p=>{
+      const text=[p.name,p.group,p.tagline,p.description,p.stack.join(" "),p.features.join(" ")].join(" ").toLowerCase();
+      return (activeGroup==="All work"||(activeGroup==="Featured"?p.featured:p.group===activeGroup))&&text.includes(term);
+    });
+    if(countNode)countNode.textContent=String(visible.length).padStart(2,"0");
+    indexList.innerHTML=visible.map(p=>{
+      const i=projects.indexOf(p);
+      return '<button class="project-index-row" type="button" data-jump="'+i+'"><span class="project-index-number">'+String(i+1).padStart(2,"0")+'</span><span class="project-index-copy"><b>'+esc(p.name)+'</b><small>'+esc(p.tagline)+'</small></span><span class="project-index-stack">'+p.stack.slice(0,3).map(esc).join(" · ")+'</span><span class="project-index-group">'+esc(p.group)+'</span><i>↗</i></button>';
+    }).join("")||'<p class="project-index-empty">No projects match this search.</p>';
+  }
+  function positionPanels(){
+    const poses=[
+      [-38,25,-980,5,24,-13,.62,.08],[-28,18,-720,4,19,-9,.72,.2],[-17,10,-420,3,13,-5,.84,.43],
+      [0,0,0,0,0,0,1,1],[16,-10,-390,-3,-15,6,.86,.42],[29,-18,-700,-5,-20,11,.74,.18],[40,-25,-980,-7,-25,15,.63,.06]
+    ];
+    [...grid.children].forEach(el=>{
+      const rel=Number(el.dataset.index)-activeIndex,near=Math.max(-3,Math.min(3,Math.round(rel))),fraction=rel-near,a=poses[near+3],b=poses[Math.max(0,Math.min(6,near+3+(fraction>0?1:-1)))],t=Math.min(1,Math.abs(fraction)),mix=(x,y)=>x+(y-x)*t;
+      const v=a.map((n,k)=>mix(n,b[k]));
+      ["--px","--py","--pz","--rx","--ry","--rz","--ps","--po"].forEach((key,k)=>el.style.setProperty(key,[v[0]+"vw",v[1]+"vh",v[2]+"px",v[3]+"deg",v[4]+"deg",v[5]+"deg",v[6],v[7]][k]));
+      el.style.zIndex=String(1000-Math.round(Math.abs(rel)*100));el.style.pointerEvents=Math.abs(rel)<.72?"auto":"none";el.classList.toggle("is-current",Math.abs(rel)<.5);el.setAttribute("aria-hidden",String(Math.abs(rel)>3.15));
+    });
+    const p=projects[Math.max(0,Math.min(projects.length-1,Math.round(activeIndex)))];
+    if(p){currentNode.textContent=String(Math.round(activeIndex)+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");groupNode.textContent=p.group.toUpperCase();}
+    progressNode.style.transform="scaleX("+((activeIndex+1)/projects.length)+")";
+  }
+  function measure(){
+    scrollStep=Math.max(360,innerHeight*.56);
+    section.style.height=(innerHeight+Math.max(0,projects.length-1)*scrollStep)+"px";
+    updateScroll();
+  }
+  function updateScroll(){
+    const top=section.getBoundingClientRect().top+scrollY;
+    activeIndex=Math.max(0,Math.min(projects.length-1,(scrollY-top)/scrollStep));
+    positionPanels();
+  }
+  function schedule(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;updateScroll();});}
+  function closeIndex(){indexOpen=false;indexPanel.hidden=true;stage.classList.remove("is-index-open");}
+  function openIndex(){indexOpen=true;indexPanel.hidden=false;stage.classList.add("is-index-open");buildIndex();search?.focus({preventScroll:true});}
+  function jump(index){
+    const safe=Math.max(0,Math.min(projects.length-1,index)),top=section.getBoundingClientRect().top+scrollY;
+    scrollTo({top:top+safe*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});closeIndex();
+  }
+  grid.innerHTML=projects.map(panel).join("");
+  buildIndex();measure();
+  filtersHost.addEventListener("click",e=>{
+    const b=e.target.closest("[data-filter]");if(!b)return;activeGroup=b.dataset.filter;
+    filtersHost.querySelectorAll("[data-filter]").forEach(x=>{const on=x===b;x.classList.toggle("is-active",on);x.setAttribute("aria-pressed",String(on));});buildIndex();
+  });
+  search?.addEventListener("input",buildIndex);
+  indexList.addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b)jump(Number(b.dataset.jump));});
+  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>b.dataset.view==="index"?openIndex():closeIndex()));
+  document.querySelector("[data-index-close]")?.addEventListener("click",closeIndex);
+  addEventListener("scroll",schedule,{passive:true});addEventListener("resize",measure,{passive:true});
+  stage.addEventListener("pointermove",e=>{const r=stage.getBoundingClientRect();stage.style.setProperty("--pointer-x",((e.clientX-r.left)/r.width-.5).toFixed(3));stage.style.setProperty("--pointer-y",((e.clientY-r.top)/r.height-.5).toFixed(3));},{passive:true});
+  stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--pointer-x","0");stage.style.setProperty("--pointer-y","0");});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&indexOpen)closeIndex();
+    if(indexOpen||dialog?.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(e.key==="ArrowRight")jump(Math.round(activeIndex)+1);
+    if(e.key==="ArrowLeft")jump(Math.round(activeIndex)-1);
+  });
+  if(dialog){
+    dialog.querySelector("[data-dialog-close]")?.addEventListener("click",()=>dialog.close());
+    dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+    grid.addEventListener("click",e=>{
+      const trigger=e.target.closest("[data-detail]");if(!trigger)return;
+      const p=projects.find(x=>x.repo===trigger.dataset.detail);if(!p)return;
+      dialog.querySelector(".repo-detail-content").innerHTML='<p class="repo-detail-eyebrow">'+esc(p.group)+' / '+(p.featured?"FEATURED":"PROJECT")+'</p><h2 id="repo-detail-title">'+esc(p.name)+'</h2><p class="repo-detail-tagline">'+esc(p.tagline)+'</p><p class="repo-detail-description">'+esc(p.description)+'</p><h3>What it includes</h3><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><h3>Built with</h3><div class="repo-detail-stack">'+p.stack.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div><p class="repo-detail-note">'+esc(p.note)+'</p><div class="repo-detail-links"><a href="'+repoURL(p)+'" target="_blank" rel="noopener noreferrer">Repository ↗</a><a href="'+docsURL(p)+'" target="_blank" rel="noopener noreferrer">'+(p.repo==="ADHD"?"Browse project files ↗":"Read README ↗")+'</a></div>';
+      dialog.showModal();
+    });
+  }
+  addEventListener("load",measure,{once:true});
 })();
