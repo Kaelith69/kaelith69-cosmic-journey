@@ -44,116 +44,201 @@
     {name:"Flirty",repo:"flirty",group:"Apps & Platforms",stack:["Flutter","Dart","Gemini 1.5 Flash"],tagline:"A two persona AI reply generator for charm and wit.",description:"Flirty, documented in the README as Pluto, is a single screen Flutter app that wraps Gemini 1.5 Flash with two distinct response personas. Cupid mode generates romantic pickup lines, while G Man mode produces a more intellectual, wit forward reply. Both use the same model with different system prompts.",features:["Cupid romantic reply mode","G Man witty and intellectual response mode","Persona toggle changes the visual identity","Gemini REST API integration","Local widget state with no chat history or onboarding","Environment based API key configuration"],note:"The README calls the application Pluto. The repository name is Flirty."},
     {name:"Simple Obstacle Avoidance Robot",repo:"simple-obstacle-avoidance-robot",group:"Hardware & Robotics",stack:["Arduino","C++","Ultrasonic Sensor"],tagline:"An Arduino robot that detects obstacles and steers around them.",description:"Super Ultra 1 is an autonomous obstacle avoidance robot. An ultrasonic sensor measures distance ahead and an Arduino controls two DC motors through a motor driver. When an obstacle is detected, the robot performs predefined turns to avoid collision.",features:["Arduino based control","Ultrasonic distance measurement","Two DC motor drive","Motor driver direction control","Documented pin mapping and circuit connections","Predefined obstacle avoidance movement algorithm"],note:"The README documents the hardware components, pin configuration and power supply requirements."}
   ];
-  const excludedProjectTerms = ["cheat sheet","cheat_sheet","coco scheduler","widget templates","pyloan","companion"];
-
-  const projects = allProjects.filter(project => {
-    const identity = (project.name + " " + project.repo).toLowerCase().replace(/[-_]+/g," ");
-    return !excludedProjectTerms.some(term => identity.includes(term.replace(/[-_]+/g," ")));
+  const excluded=["cheat sheet","cheat_sheet","coco scheduler","widget templates","pyloan","companion"];
+  const projects=allProjects.filter(p=>{
+    const key=(p.name+" "+p.repo).toLowerCase().replace(/[-_]+/g," ");
+    return !excluded.some(term=>key.includes(term.replace(/[-_]+/g," ")));
   });
-  const section=document.getElementById("project-experience"),stage=document.getElementById("project-stage"),grid=document.getElementById("repo-grid"),indexPanel=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filtersHost=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count"),currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),progressNode=document.getElementById("project-progress"),dialog=document.getElementById("repo-detail-dialog");
-  if(!section||!stage||!grid||!indexPanel||!indexList)return;
+  const section=document.getElementById("project-experience"),stage=document.getElementById("project-stage"),field=document.getElementById("repo-grid");
+  const indexDialog=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),countNode=document.getElementById("repo-count");
+  const currentNode=document.getElementById("project-current"),groupNode=document.getElementById("project-current-group"),progress=document.getElementById("project-progress"),announcement=document.getElementById("project-announcement"),detailDialog=document.getElementById("repo-detail-dialog");
+  const viewButtons=[...document.querySelectorAll("[data-view]")];
+  if(!section||!stage||!field||!indexDialog||!indexList)return;
   const groups=["All work","Featured",...new Set(projects.map(p=>p.group))];
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const repoURL=p=>"https://github.com/Kaelith69/"+encodeURIComponent(p.repo);
-  const docsURL=p=>repoURL(p)+(p.repo==="Sonnet"?"/blob/main/readme.md":p.repo==="ADHD"?"":"/blob/main/README.md");
-  const layout=p=>({"AI & Systems":"ai","Apps & Platforms":"app","Developer Tools":"code","Desktop Utilities":"desktop","Games & Experiments":"game","Hardware & Robotics":"hardware"}[p.group]||"editorial");
-  const accent=p=>({"AI & Systems":"#D9F04A","Apps & Platforms":"#244BFF","Developer Tools":"#E83F78","Desktop Utilities":"#FF4D00","Games & Experiments":"#E83F78","Hardware & Robotics":"#244BFF"}[p.group]||"#e8e8e2");
-  function ui(p,i){
-    const type=layout(p);
-    const bars='<div class="mini-bars">'+[44,72,58,92,66,82,52,100].map(n=>'<i style="--bar:'+n+'%"></i>').join("")+'</div>';
-    const rows='<div class="mini-rows"><i></i><i></i><i></i><i></i></div>';
-    const tiles='<div class="mini-tiles"><i></i><i></i><i></i><i></i></div>';
-    if(type==="ai")return '<div class="mini-dashboard"><div class="mini-stats"><i></i><i></i><i></i></div>'+bars+rows+'</div>';
-    if(type==="app")return '<div class="mini-app"><div class="mini-phone"><i></i><b></b><span></span><span></span><span></span><em></em></div>'+tiles+'</div>';
-    if(type==="code")return '<div class="mini-editor"><div class="mini-editor-top"><i></i><i></i><i></i></div><div class="mini-code-lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>';
-    if(type==="desktop")return '<div class="mini-desktop"><div class="mini-sidebar"><i></i><i></i><i></i><i></i></div><div class="mini-desktop-main">'+tiles+rows+'</div></div>';
-    if(type==="game")return '<div class="mini-game-board">'+Array.from({length:16},(_,k)=>'<i class="tile-'+((k+i)%5)+'"></i>').join("")+'</div>';
-    if(type==="hardware")return '<div class="mini-radar"><i></i><i></i><i></i></div><div class="mini-hardware-data">'+bars+rows+'</div>';
-    return '<div class="mini-editorial-art">'+tiles+'</div>';
+  const repoUrl=p=>"https://github.com/Kaelith69/"+encodeURIComponent(p.repo);
+  const readmeUrl=p=>repoUrl(p)+((p.repo==="Sonnet"||p.repo==="ADHD")?"/blob/main/readme.md":"/blob/main/README.md");
+  const kind=p=>({"AI & Systems":"ai","Apps & Platforms":"app","Developer Tools":"code","Desktop Utilities":"desktop","Games & Experiments":"game","Hardware & Robotics":"hardware"}[p.group]||"editorial");
+  const accent=p=>({"AI & Systems":"#D7FF36","Apps & Platforms":"#245BFF","Developer Tools":"#FF3D86","Desktop Utilities":"#FF5A24","Games & Experiments":"#FF3D86","Hardware & Robotics":"#D7FF36"}[p.group]||"#245BFF");
+
+  function art(p,i){
+    const type=kind(p),name=esc(p.name),desc=esc(p.tagline);
+    const code=Array.from({length:8},(_,n)=>'<i style="--line:'+([88,61,76,44,93,55,70,37][(n+i)%8])+'%"></i>').join("");
+    const tiles=Array.from({length:16},(_,n)=>'<i class="tile tile-'+((n+i)%5)+'"></i>').join("");
+    if(type==="ai")return '<div class="plane-art-ai"><div class="ai-rail"><i></i><i></i><i></i><i></i></div><div class="ai-center"><div class="ai-orb"></div><div class="ai-message"><i></i><i></i><b></b><i></i></div><div class="ai-result"><i></i><i></i><i></i></div></div><div class="ai-side"><i></i><i></i><i></i></div></div>';
+    if(type==="app")return '<div class="plane-art-app"><div class="app-copy"><h3>'+name+'</h3><p>'+desc+'</p><div class="app-action"></div><div class="app-lines"><i></i><i></i><i></i></div></div><div class="app-phone"><i class="phone-camera"></i><i class="phone-hero"></i><i></i><i></i><i></i><b></b></div><div class="app-orbit"></div></div>';
+    if(type==="code")return '<div class="plane-art-code"><div class="code-rail"><i></i><i></i><i></i><i></i><i></i></div><div class="code-editor"><div class="code-tabs"><i></i><i></i><i></i></div><div class="code-lines">'+code+'</div></div><div class="code-console"><b></b><i></i><i></i><div></div></div></div>';
+    if(type==="desktop")return '<div class="plane-art-desktop"><div class="desktop-side"><b></b><i></i><i></i><i></i><i></i></div><div class="desktop-main"><div class="desktop-tools"><i></i><i></i><i></i></div><div class="desktop-tiles"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="desktop-footer"></div></div></div>';
+    if(type==="game")return '<div class="plane-art-game"><div class="game-copy"><h3>'+name+'</h3><p>'+desc+'</p></div><div class="game-board">'+tiles+'</div></div>';
+    if(type==="hardware")return '<div class="plane-art-hardware"><div class="hardware-board"><div class="hardware-chip"></div><i></i><i></i><i></i><i></i><span></span></div><div class="hardware-radar"><i></i><i></i><i></i></div></div>';
+    return '<div class="plane-art-editorial"><i></i><b></b><em></em><span></span></div>';
   }
-  function panel(p,i){
-    const stack=p.stack.slice(0,4).map(esc).join(" · "),type=layout(p);
-    return '<article class="project-panel" data-project-panel data-project="'+esc(p.repo)+'" data-index="'+i+'" style="--panel-accent:'+accent(p)+'">'+
-      '<button class="project-screen" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open details for '+esc(p.name)+'">'+
-      '<div class="project-window" data-layout="'+type+'"><div class="project-window-content">'+
-      '<div class="project-window-copy"><h2>'+esc(p.name)+'</h2><p>'+esc(p.tagline)+'</p></div>'+
-      '<div class="project-window-ui">'+ui(p,i)+'</div></div></div>'+
-      '<span class="project-screen-caption"><b>'+esc(p.name)+'</b><span>'+stack+'</span></span></button></article>';
+  function renderPlane(p,i){
+    const name=esc(p.name),visual=kind(p);
+    return '<article class="project-plane" data-project-panel data-project="'+esc(p.repo)+'" data-index="'+i+'" style="--plane-accent:'+accent(p)+'">'+
+      '<button class="plane-hitarea" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open '+name+' project details">'+
+      '<div class="plane-screen" data-visual="'+visual+'"><div class="plane-composition"><div class="plane-copy"><h2>'+name+'</h2><p>'+esc(p.tagline)+'</p></div><div class="plane-art">'+art(p,i)+'</div></div></div>'+
+      '<span class="plane-caption"><b>'+name+'</b><span>View project</span></span></button></article>';
   }
-  filtersHost.innerHTML=groups.map((g,i)=>'<button type="button" class="project-filter'+(!i?' is-active':'')+'" data-filter="'+esc(g)+'" aria-pressed="'+(!i)+'">'+esc(g)+'</button>').join("");
-  let activeGroup="All work",visible=projects.slice(),activeIndex=0,scrollStep=0,frame=0,indexOpen=false;
+
+  let activeGroup="All work",visibleProjects=projects.slice(),activeIndex=0,scrollStep=0,frame=0,mobileMode=false,indexOpen=false,restoreFocus=null,lastAnnounced=-1;
+  const desktopSlots=[
+    {x:17,y:79,z:-1420,rx:3,ry:27,rz:11,s:.42,o:.12},{x:34,y:71,z:-1220,rx:4,ry:20,rz:8,s:.49,o:.20},
+    {x:18,y:47,z:-1040,rx:1,ry:26,rz:-8,s:.56,o:.31},{x:43,y:67,z:-850,rx:2,ry:16,rz:8,s:.63,o:.42},
+    {x:64,y:36,z:-650,rx:-3,ry:-17,rz:-6,s:.71,o:.56},{x:81,y:18,z:-440,rx:-4,ry:-22,rz:-8,s:.80,o:.72},
+    {x:65,y:48,z:-180,rx:0,ry:-7,rz:2,s:.93,o:.94},{x:48,y:27,z:-410,rx:-2,ry:13,rz:-5,s:.82,o:.78},
+    {x:82,y:53,z:-650,rx:3,ry:-17,rz:7,s:.72,o:.57},{x:63,y:75,z:-880,rx:4,ry:-13,rz:7,s:.61,o:.40},
+    {x:37,y:85,z:-1110,rx:4,ry:14,rz:10,s:.52,o:.25},{x:88,y:80,z:-1320,rx:4,ry:-22,rz:9,s:.45,o:.15},
+    {x:44,y:10,z:-1510,rx:-3,ry:18,rz:-8,s:.38,o:.08}
+  ];
+  const mobileSlots=[
+    {x:-23,y:49,z:-290,rx:0,ry:8,rz:-3,s:.68,o:.32},{x:8,y:49,z:-125,rx:0,ry:4,rz:-2,s:.84,o:.68},
+    {x:50,y:48,z:0,rx:0,ry:0,rz:0,s:1,o:1},{x:92,y:47,z:-125,rx:0,ry:-4,rz:2,s:.84,o:.68},
+    {x:123,y:46,z:-290,rx:0,ry:-8,rz:3,s:.68,o:.32}
+  ];
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function getSlot(relative,slots){
+    const min=-Math.floor(slots.length/2),rounded=Math.max(min,Math.min(Math.floor(slots.length/2),Math.round(relative)));
+    const a=slots[rounded-min],direction=relative-rounded,next=Math.max(0,Math.min(slots.length-1,rounded-min+(direction>=0?1:-1))),b=slots[next],t=Math.min(1,Math.abs(direction));
+    const result={};for(const key of Object.keys(a))result[key]=lerp(a[key],b[key],t);return result;
+  }
+  function wrappedRelative(index){
+    const total=projects.length;
+    let r=index-activeIndex;
+    return ((r+total/2)%total+total)%total-total/2;
+  }
+  function positionPlanes(){
+    const slots=mobileMode?mobileSlots:desktopSlots,half=Math.floor(slots.length/2);
+    field.querySelectorAll("[data-project-panel]").forEach(plane=>{
+      const relative=wrappedRelative(Number(plane.dataset.index)),visible=relative>=-half-.55&&relative<=half+.55,trigger=plane.querySelector(".plane-hitarea");
+      plane.hidden=!visible;
+      if(!visible){trigger.disabled=true;plane.setAttribute("aria-hidden","true");return;}
+      const v=getSlot(Math.max(-half,Math.min(half,relative)),slots);
+      plane.style.setProperty("--plane-x",v.x+"%");plane.style.setProperty("--plane-y",v.y+"%");
+      plane.style.setProperty("--plane-z",v.z+"px");plane.style.setProperty("--plane-rx",v.rx+"deg");
+      plane.style.setProperty("--plane-ry",v.ry+"deg");plane.style.setProperty("--plane-rz",v.rz+"deg");
+      plane.style.setProperty("--plane-scale",v.s);plane.style.setProperty("--plane-opacity",v.o);
+      plane.style.zIndex=String(1600+Math.round(v.z)+Math.round(v.o*100));
+      trigger.disabled=false;plane.setAttribute("aria-hidden","false");
+      plane.classList.toggle("is-current",Math.abs(relative)<.5);
+      plane.classList.toggle("is-near",Math.abs(relative)<1.6);
+    });
+    const current=projects[Math.max(0,Math.min(projects.length-1,Math.round(activeIndex)))];
+    if(current){
+      if(currentNode)currentNode.textContent=String(Math.round(activeIndex)+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");
+      if(groupNode)groupNode.textContent=current.group.toUpperCase();
+      if(announcement&&Math.round(activeIndex)!==lastAnnounced){announcement.textContent=current.name;lastAnnounced=Math.round(activeIndex);}
+    }
+    if(progress)progress.style.transform="scaleX("+((activeIndex+1)/projects.length)+")";
+  }
   function buildIndex(){
     const term=(search?.value||"").trim().toLowerCase();
-    visible=projects.filter(p=>{
-      const text=[p.name,p.group,p.tagline,p.description,p.stack.join(" "),p.features.join(" ")].join(" ").toLowerCase();
-      return (activeGroup==="All work"||(activeGroup==="Featured"?p.featured:p.group===activeGroup))&&text.includes(term);
+    visibleProjects=projects.filter(p=>{
+      const data=[p.name,p.group,p.tagline,p.description,p.stack.join(" "),p.features.join(" ")].join(" ").toLowerCase();
+      return (activeGroup==="All work"||(activeGroup==="Featured"?p.featured:p.group===activeGroup))&&data.includes(term);
     });
-    if(countNode)countNode.textContent=String(visible.length).padStart(2,"0");
-    indexList.innerHTML=visible.map(p=>{
+    if(countNode)countNode.textContent=String(visibleProjects.length).padStart(2,"0");
+    indexList.innerHTML=visibleProjects.map(p=>{
       const i=projects.indexOf(p);
-      return '<button class="project-index-row" type="button" data-jump="'+i+'"><span class="project-index-number">'+String(i+1).padStart(2,"0")+'</span><span class="project-index-copy"><b>'+esc(p.name)+'</b><small>'+esc(p.tagline)+'</small></span><span class="project-index-stack">'+p.stack.slice(0,3).map(esc).join(" · ")+'</span><span class="project-index-group">'+esc(p.group)+'</span><i>↗</i></button>';
+      return '<button class="project-index-row" type="button" data-jump="'+i+'"><span class="project-index-copy"><b>'+esc(p.name)+'</b><small>'+esc(p.tagline)+'</small></span><span class="project-index-stack">'+p.stack.slice(0,3).map(esc).join(" · ")+'</span><span class="project-index-group">'+esc(p.group)+'</span><i aria-hidden="true">↗</i></button>';
     }).join("")||'<p class="project-index-empty">No projects match this search.</p>';
   }
-  function positionPanels(){
-    const poses=[
-      [-38,25,-980,5,24,-13,.62,.08],[-28,18,-720,4,19,-9,.72,.2],[-17,10,-420,3,13,-5,.84,.43],
-      [0,0,0,0,0,0,1,1],[16,-10,-390,-3,-15,6,.86,.42],[29,-18,-700,-5,-20,11,.74,.18],[40,-25,-980,-7,-25,15,.63,.06]
-    ];
-    [...grid.children].forEach(el=>{
-      const rel=Number(el.dataset.index)-activeIndex,near=Math.max(-3,Math.min(3,Math.round(rel))),fraction=rel-near,a=poses[near+3],b=poses[Math.max(0,Math.min(6,near+3+(fraction>0?1:-1)))],t=Math.min(1,Math.abs(fraction)),mix=(x,y)=>x+(y-x)*t;
-      const v=a.map((n,k)=>mix(n,b[k]));
-      ["--px","--py","--pz","--rx","--ry","--rz","--ps","--po"].forEach((key,k)=>el.style.setProperty(key,[v[0]+"vw",v[1]+"vh",v[2]+"px",v[3]+"deg",v[4]+"deg",v[5]+"deg",v[6],v[7]][k]));
-      el.style.zIndex=String(1000-Math.round(Math.abs(rel)*100));el.style.pointerEvents=Math.abs(rel)<.72?"auto":"none";el.classList.toggle("is-current",Math.abs(rel)<.5);el.setAttribute("aria-hidden",String(Math.abs(rel)>3.15));
-    });
-    const p=projects[Math.max(0,Math.min(projects.length-1,Math.round(activeIndex)))];
-    if(p){currentNode.textContent=String(Math.round(activeIndex)+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");groupNode.textContent=p.group.toUpperCase();}
-    progressNode.style.transform="scaleX("+((activeIndex+1)/projects.length)+")";
+  function setView(view){viewButtons.forEach(b=>{const active=b.dataset.view===view;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",String(active));});}
+  function openIndex(){
+    if(indexOpen)return;
+    restoreFocus=document.activeElement;indexOpen=true;buildIndex();setView("index");indexDialog.showModal();
+    requestAnimationFrame(()=>search?.focus({preventScroll:true}));
   }
-  function measure(){
-    scrollStep=Math.max(360,innerHeight*.56);
-    section.style.height=(innerHeight+Math.max(0,projects.length-1)*scrollStep)+"px";
-    updateScroll();
+  function closeIndex(){
+    if(!indexOpen)return;
+    indexOpen=false;indexDialog.close();setView("overview");restoreFocus?.focus?.({preventScroll:true});
   }
-  function updateScroll(){
-    const top=section.getBoundingClientRect().top+scrollY;
-    activeIndex=Math.max(0,Math.min(projects.length-1,(scrollY-top)/scrollStep));
-    positionPanels();
-  }
-  function schedule(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;updateScroll();});}
-  function closeIndex(){indexOpen=false;indexPanel.hidden=true;stage.classList.remove("is-index-open");}
-  function openIndex(){indexOpen=true;indexPanel.hidden=false;stage.classList.add("is-index-open");buildIndex();search?.focus({preventScroll:true});}
   function jump(index){
-    const safe=Math.max(0,Math.min(projects.length-1,index)),top=section.getBoundingClientRect().top+scrollY;
-    scrollTo({top:top+safe*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});closeIndex();
+    const target=Math.max(0,Math.min(projects.length-1,index));
+    if(mobileMode){activeIndex=target;positionPlanes();return;}
+    const top=section.getBoundingClientRect().top+window.scrollY;
+    window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   }
-  grid.innerHTML=projects.map(panel).join("");
-  buildIndex();measure();
+  function measureScene(){
+    mobileMode=matchMedia("(max-width: 760px), (pointer: coarse) and (max-width: 1024px)").matches;
+    if(mobileMode)section.style.height="100svh";
+    else{scrollStep=Math.max(440,innerHeight*.62);section.style.height=(innerHeight+Math.max(0,projects.length-1)*scrollStep)+"px";updateFromScroll();}
+    stage.classList.toggle("is-mobile-scene",mobileMode);positionPlanes();
+  }
+  function updateFromScroll(){
+    const top=section.getBoundingClientRect().top+scrollY;
+    activeIndex=Math.max(0,Math.min(projects.length-1,(scrollY-top)/scrollStep));positionPlanes();
+  }
+  function schedule(){
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{frame=0;if(!mobileMode&&!indexOpen)updateFromScroll();});
+  }
+  function stepProject(delta){
+    if(indexOpen)return;
+    if(mobileMode){activeIndex=Math.max(0,Math.min(projects.length-1,Math.round(activeIndex)+delta));positionPlanes();}
+    else jump(Math.round(activeIndex)+delta);
+  }
+
+  filtersHost.innerHTML=groups.map((g,i)=>'<button type="button" class="project-filter'+(!i?' is-active':'')+'" data-filter="'+esc(g)+'" aria-pressed="'+(!i)+'">'+esc(g)+'</button>').join("");
+  field.innerHTML=projects.map(renderPlane).join("");buildIndex();measureScene();
   filtersHost.addEventListener("click",e=>{
-    const b=e.target.closest("[data-filter]");if(!b)return;activeGroup=b.dataset.filter;
-    filtersHost.querySelectorAll("[data-filter]").forEach(x=>{const on=x===b;x.classList.toggle("is-active",on);x.setAttribute("aria-pressed",String(on));});buildIndex();
+    const button=e.target.closest("[data-filter]");if(!button)return;
+    activeGroup=button.dataset.filter;
+    filtersHost.querySelectorAll("[data-filter]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active));});buildIndex();
   });
   search?.addEventListener("input",buildIndex);
-  indexList.addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b)jump(Number(b.dataset.jump));});
-  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>b.dataset.view==="index"?openIndex():closeIndex()));
-  document.querySelector("[data-index-close]")?.addEventListener("click",closeIndex);
-  addEventListener("scroll",schedule,{passive:true});addEventListener("resize",measure,{passive:true});
-  stage.addEventListener("pointermove",e=>{const r=stage.getBoundingClientRect();stage.style.setProperty("--pointer-x",((e.clientX-r.left)/r.width-.5).toFixed(3));stage.style.setProperty("--pointer-y",((e.clientY-r.top)/r.height-.5).toFixed(3));},{passive:true});
-  stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--pointer-x","0");stage.style.setProperty("--pointer-y","0");});
-  document.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&indexOpen)closeIndex();
-    if(indexOpen||dialog?.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-    if(e.key==="ArrowRight")jump(Math.round(activeIndex)+1);
-    if(e.key==="ArrowLeft")jump(Math.round(activeIndex)-1);
+  indexList.addEventListener("click",e=>{
+    const button=e.target.closest("[data-jump]");if(!button)return;
+    const target=Number(button.dataset.jump);
+    if(mobileMode){activeIndex=target;positionPlanes();}
+    else{const top=section.getBoundingClientRect().top+scrollY;window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+    closeIndex();
   });
-  if(dialog){
-    dialog.querySelector("[data-dialog-close]")?.addEventListener("click",()=>dialog.close());
-    dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
-    grid.addEventListener("click",e=>{
+  viewButtons.forEach(button=>button.addEventListener("click",()=>button.dataset.view==="index"?openIndex():closeIndex()));
+  document.querySelectorAll("[data-step]").forEach(button=>button.addEventListener("click",()=>stepProject(Number(button.dataset.step))));
+  indexDialog.addEventListener("cancel",()=>{indexOpen=false;setView("overview");});
+  indexDialog.addEventListener("close",()=>{if(indexOpen){indexOpen=false;setView("overview");}restoreFocus?.focus?.({preventScroll:true});});
+  window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",measureScene,{passive:true});
+
+  let touchStart=null;
+  stage.addEventListener("pointerdown",e=>{if(!mobileMode||e.pointerType==="mouse"||e.target.closest("button"))return;touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};},{passive:true});
+  stage.addEventListener("pointerup",e=>{
+    if(!touchStart||e.pointerId!==touchStart.id)return;
+    const dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15)stepProject(dx<0?1:-1);
+    touchStart=null;
+  },{passive:true});
+  stage.addEventListener("pointercancel",()=>{touchStart=null;});
+  stage.addEventListener("pointermove",e=>{
+    if(mobileMode||e.pointerType!=="mouse")return;
+    const r=stage.getBoundingClientRect();
+    stage.style.setProperty("--pointer-x",(((e.clientX-r.left)/r.width)-.5)*7+"%");
+    stage.style.setProperty("--pointer-y",(((e.clientY-r.top)/r.height)-.5)*5+"%");
+  },{passive:true});
+  stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--pointer-x","0%");stage.style.setProperty("--pointer-y","0%");});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&indexOpen){closeIndex();return;}
+    if(indexOpen||detailDialog?.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(e.key==="ArrowRight"){e.preventDefault();stepProject(1);}
+    if(e.key==="ArrowLeft"){e.preventDefault();stepProject(-1);}
+  });
+  if(detailDialog){
+    detailDialog.querySelector("[data-dialog-close]")?.addEventListener("click",()=>detailDialog.close());
+    detailDialog.addEventListener("click",e=>{if(e.target===detailDialog)detailDialog.close();});
+    field.addEventListener("click",e=>{
       const trigger=e.target.closest("[data-detail]");if(!trigger)return;
-      const p=projects.find(x=>x.repo===trigger.dataset.detail);if(!p)return;
-      dialog.querySelector(".repo-detail-content").innerHTML='<p class="repo-detail-eyebrow">'+esc(p.group)+' / '+(p.featured?"FEATURED":"PROJECT")+'</p><h2 id="repo-detail-title">'+esc(p.name)+'</h2><p class="repo-detail-tagline">'+esc(p.tagline)+'</p><p class="repo-detail-description">'+esc(p.description)+'</p><h3>What it includes</h3><ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><h3>Built with</h3><div class="repo-detail-stack">'+p.stack.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div><p class="repo-detail-note">'+esc(p.note)+'</p><div class="repo-detail-links"><a href="'+repoURL(p)+'" target="_blank" rel="noopener noreferrer">Repository ↗</a><a href="'+docsURL(p)+'" target="_blank" rel="noopener noreferrer">'+(p.repo==="ADHD"?"Browse project files ↗":"Read README ↗")+'</a></div>';
-      dialog.showModal();
+      const project=projects.find(p=>p.repo===trigger.dataset.detail);if(!project)return;
+      detailDialog.querySelector(".repo-detail-content").innerHTML=
+        '<p class="repo-detail-eyebrow">'+esc(project.group)+(project.featured?' · FEATURED':'')+'</p>'+
+        '<h2 id="repo-detail-title">'+esc(project.name)+'</h2>'+
+        '<p class="repo-detail-tagline">'+esc(project.tagline)+'</p>'+
+        '<p class="repo-detail-description">'+esc(project.description)+'</p>'+
+        '<h3>What it includes</h3><ul>'+project.features.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'+
+        '<h3>Built with</h3><div class="repo-detail-stack">'+project.stack.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>'+
+        '<p class="repo-detail-note">'+esc(project.note)+'</p>'+
+        '<div class="repo-detail-links"><a href="'+repoUrl(project)+'" target="_blank" rel="noopener noreferrer">Repository ↗</a><a href="'+readmeUrl(project)+'" target="_blank" rel="noopener noreferrer">Read README ↗</a></div>';
+      detailDialog.showModal();
     });
   }
-  addEventListener("load",measure,{once:true});
+  window.addEventListener("load",measureScene,{once:true});
 })();
