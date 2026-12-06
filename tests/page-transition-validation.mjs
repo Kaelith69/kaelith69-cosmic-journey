@@ -5,7 +5,7 @@ import { extname, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
 const root = process.cwd();
-const version = "20261206-history-direction-v4";
+const version = "20261206-history-direction-v5";
 const routes = [
   { path: "index.html", hero: "home" },
   { path: "work.html", hero: "work-intro" },
@@ -217,7 +217,8 @@ try {
       fromIndex:window.navigation.activation.from?.index,
       entryIndex:window.navigation.activation.entry?.index
     }:null,
-    events:window.__cjTransitionEvents?.filter(event=>event.marker==="back")||[]
+    events:window.__cjTransitionEvents?.filter(event=>event.marker==="back")||[],
+    diagnostics:window.__cjHistoryTransitionDiagnostics||[]
   }))));
   if (backTransitionAvailable &&
       backMetadata?.navigationType === "traverse" &&
