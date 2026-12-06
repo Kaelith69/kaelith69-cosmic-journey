@@ -26,7 +26,7 @@ await train.evaluate(el=>{
 try{
  await p.waitForFunction(()=>document.querySelector(".train-showcase")?.classList.contains("cm-revealed"),null,{timeout:12000});
 }catch(error){
- console.error("TRAIN REVEAL DEBUG",await train.evaluate(el=>({classes:el.className,observed:el.dataset.cmObserved,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,scrollY:window.scrollY,viewport:innerHeight,scrollHeight:document.scrollingElement.scrollHeight,scrollTop:document.scrollingElement.scrollTop,scroller:document.scrollingElement.tagName,htmlOverflow:getComputedStyle(document.documentElement).overflowY,bodyOverflow:getComputedStyle(document.body).overflowY,io:"IntersectionObserver"in window})));
+ console.error("TRAIN REVEAL DEBUG",await train.evaluate(el=>({classes:el.className,observed:el.dataset.cmObserved,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,height:el.getBoundingClientRect().height,scrollY:window.scrollY,viewport:innerHeight,scrollHeight:document.scrollingElement.scrollHeight,scrollTop:document.scrollingElement.scrollTop,scroller:document.scrollingElement.tagName,htmlOverflow:getComputedStyle(document.documentElement).overflowY,bodyOverflow:getComputedStyle(document.body).overflowY,sectionMinHeight:getComputedStyle(el).minHeight,sectionDisplay:getComputedStyle(el).display,observerMargin:"IntersectionObserver"in window})));
  throw error;
 }
 assert.equal(await p.locator("#s").count(),1);
