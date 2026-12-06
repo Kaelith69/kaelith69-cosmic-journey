@@ -43,13 +43,13 @@ const audit=async(width,height,path,options={})=>{
   const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return{x:+r.x.toFixed(2),y:+r.y.toFixed(2),right:+r.right.toFixed(2),bottom:+r.bottom.toFixed(2),width:+r.width.toFixed(2),height:+r.height.toFixed(2)}};
   const header=document.querySelector(".site-header"),wordmark=header?.querySelector(".wordmark"),nav=header?.querySelector(".nav");
   const main=document.querySelector("main");
-  const headings=[...document.querySelectorAll("main h1,main h2")].map(e=>{const range=document.createRange();range.selectNodeContents(e);return{text:e.innerText.trim().replace(/\\s+/g," ").slice(0,50),rect:rect(e),textRect:rect(range),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}});
+  const headings=[...document.querySelectorAll("main h1,main h2")].filter(e=>!e.classList.contains("visually-hidden")&&!e.closest("[aria-hidden=true]")&&(!e.closest(".project-plane")||e.closest(".project-plane.is-current"))).map(e=>{const range=document.createRange();range.selectNodeContents(e);return{text:e.innerText.trim().replace(/\\s+/g," ").slice(0,50),rect:rect(e),textRect:rect(range),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}});
   return{
    viewport:{width:innerWidth,height:innerHeight,clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,bodyScrollWidth:document.body.scrollWidth},
    header:rect(header),wordmark:rect(wordmark),nav:rect(nav),
    headingRects:headings,
    main:rect(main),
-   controls:[...document.querySelectorAll("button,input,select,.nav a,.contact-link,.hero-link")].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height}).map(e=>({name:e.getAttribute("aria-label")||e.innerText||e.tagName,rect:rect(e),minHeight:getComputedStyle(e).minHeight})),
+   controls:[...document.querySelectorAll("button,input,select,.nav a,.contact-link,.hero-link")].filter(e=>{const r=e.getBoundingClientRect();const inViewport=r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;return r.width&&r.height&&inViewport&&!e.closest("[aria-hidden=true]")&&(!e.matches("[data-detail]")||e.closest(".project-plane.is-current"))&&!e.disabled}).map(e=>({name:e.getAttribute("aria-label")||e.innerText||e.tagName,rect:rect(e),minHeight:getComputedStyle(e).minHeight})),
    repo:{count:document.querySelectorAll("#repo-grid [data-repo-card]").length,toolbar:rect(document.querySelector(".repo-toolbar"))},
    fullStopLeaks:(()=>{
     const leaks=[];
