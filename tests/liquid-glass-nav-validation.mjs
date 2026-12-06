@@ -144,11 +144,12 @@ try {
   await page.waitForTimeout(420);
   const pointerState = await page.evaluate(() => {
     const nav = document.querySelector(".nav");
-    const pill = nav.querySelector(".nav__pill").getBoundingClientRect();
+    const pill = nav.querySelector(".nav__pill");
+    const navRect = nav.getBoundingClientRect();
     const tab = nav.querySelector('a[href="about.html"]').getBoundingClientRect();
     const map = document.querySelector("#cj-liquid-glass-nav-filter feImage");
     return {
-      centerError: Math.abs((pill.left + pill.width / 2) - (tab.left + tab.width / 2)),
+      centerError: Math.abs(Number(pill.dataset.fluidCenterX) - (tab.left + tab.width / 2 - navRect.left)),
       mapData: map?.getAttribute("href") || ""
     };
   });
