@@ -26,6 +26,7 @@ on:
       - tests/home-hero-animation.mjs
       - tests/liquid-glass-nav-validation.mjs
       - tests/repo-gallery-validation.mjs
+      - tests/train-animation-stability.mjs
 
 permissions:
   contents: read
@@ -63,6 +64,7 @@ jobs:
           failures=0
           node tests/content-motion-validation.mjs || failures=1
           node tests/repo-gallery-validation.mjs || failures=1
+          node tests/train-animation-stability.mjs || failures=1
           node tests/page-transition-validation.mjs || failures=1
           node tests/home-hero-animation.mjs || failures=1
           node tests/liquid-glass-nav-validation.mjs || failures=1
