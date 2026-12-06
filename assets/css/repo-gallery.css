@@ -138,3 +138,12 @@
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
 .train-showcase #train-motion{will-change:transform}
 .train-showcase{display:block!important}
+
+/* Train motion control follows the site's charcoal, ivory and lime palette. */
+.train-showcase-controls{display:flex;justify-content:flex-end;padding:12px var(--gutter);background:var(--navy)}
+.train-motion-toggle{min-width:132px;min-height:44px;padding:0 16px;border:1px solid var(--pale);border-radius:999px;background:var(--navy);color:var(--white);font:600 13px var(--body);cursor:pointer}
+.train-motion-toggle:hover:not(:disabled){border-color:var(--lime);color:var(--lime)}
+.train-motion-toggle:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+.train-motion-toggle:disabled{opacity:.8;cursor:not-allowed}
+@media(forced-colors:active){.train-motion-toggle{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}}
+@media(max-width:420px){.train-showcase-controls{padding-inline:16px}.train-motion-toggle{min-height:44px}}
