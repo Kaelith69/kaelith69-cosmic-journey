@@ -98,9 +98,11 @@ try {
         try {
           if (transition && transition.types) types = Array.from(transition.types);
         } catch (_) {}
+        const marker = sessionStorage.getItem("cj-test-transition-marker") || "";
         window.__cjTransitionEvents.push({
           active: Boolean(transition),
-          types
+          types,
+          marker
         });
       };
       queueMicrotask(record);
@@ -191,7 +193,7 @@ try {
   await page.waitForURL("**/about.html");
   await page.waitForFunction(() => window.__cjTransitionEvents?.some(event => event.active), null, { timeout: 10000 });
 
-  const backEventStart = await page.evaluate(() => window.__cjTransitionEvents?.length || 0);
+  await page.evaluate(() => sessionStorage.setItem("cj-test-transition-marker","back"));
   await page.goBack();
   await page.waitForURL("**/work.html");
   const backMetadata = await page.evaluate(() => {
@@ -202,11 +204,9 @@ try {
       entryIndex: activation.entry?.index
     } : null;
   });
-  const backTransitionAvailable = await page.evaluate(start => {
-    const events = window.__cjTransitionEvents || [];
-    const current = events.length > start ? events.slice(start) : events;
-    return current.some(event => event.active);
-  }, backEventStart);
+  const backTransitionAvailable = await page.evaluate(() =>
+    window.__cjTransitionEvents?.some(event => event.marker === "back" && event.active) || false
+  );
   if (backTransitionAvailable &&
       backMetadata?.navigationType === "traverse" &&
       Number.isFinite(backMetadata.fromIndex) &&
@@ -220,7 +220,7 @@ try {
     ), "Supported browser history metadata produces the back transition type");
   }
 
-  const forwardEventStart = await page.evaluate(() => window.__cjTransitionEvents?.length || 0);
+  await page.evaluate(() => sessionStorage.setItem("cj-test-transition-marker","forward"));
   await page.goForward();
   await page.waitForURL("**/about.html");
   const forwardMetadata = await page.evaluate(() => {
@@ -231,11 +231,9 @@ try {
       entryIndex: activation.entry?.index
     } : null;
   });
-  const forwardTransitionAvailable = await page.evaluate(start => {
-    const events = window.__cjTransitionEvents || [];
-    const current = events.length > start ? events.slice(start) : events;
-    return current.some(event => event.active);
-  }, forwardEventStart);
+  const forwardTransitionAvailable = await page.evaluate(() =>
+    window.__cjTransitionEvents?.some(event => event.marker === "forward" && event.active) || false
+  );
   if (forwardTransitionAvailable &&
       forwardMetadata?.navigationType === "traverse" &&
       Number.isFinite(forwardMetadata.fromIndex) &&
