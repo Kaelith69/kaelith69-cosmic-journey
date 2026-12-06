@@ -209,6 +209,8 @@
     closeIndex();
   });
   viewButtons.forEach(button=>button.addEventListener("click",()=>button.dataset.view==="index"?openIndex():closeIndex()));
+  document.querySelector("[data-index-close]")?.addEventListener("click",closeIndex);
+  indexDialog.addEventListener("click",e=>{if(e.target===indexDialog)closeIndex();});
   document.querySelectorAll("[data-step]").forEach(button=>button.addEventListener("click",()=>stepProject(Number(button.dataset.step))));
   indexDialog.addEventListener("cancel",()=>{indexOpen=false;setView("overview");});
   indexDialog.addEventListener("close",()=>{if(indexOpen){indexOpen=false;setView("overview");}restoreFocus?.focus?.({preventScroll:true});});
