@@ -23,8 +23,8 @@ const errors=[];page.on("pageerror",error=>errors.push(String(error)));
 const base="http://127.0.0.1:"+server.address().port;
 try{
   await page.goto(base+"/work.html",{waitUntil:"domcontentloaded"});
-  await page.evaluate(()=>window.scrollTo(0,document.querySelector("#project-experience").offsetTop));
   await page.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-project-panel]").length===36);
+  await page.evaluate(()=>window.scrollTo(0,document.querySelector("#project-experience").getBoundingClientRect().top+scrollY));
   await page.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",null,{timeout:7000});
   assert.equal(await page.locator("#repo-grid [data-project-panel]").count(),36,"all curated projects render as individual 3D planes");
   assert.equal(await page.locator(".project-progress-track").getAttribute("role"),"progressbar","Project position is exposed as a progress bar");
