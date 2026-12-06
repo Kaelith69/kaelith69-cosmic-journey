@@ -1,0 +1,36 @@
+/* Brand wordmark interaction: retain the cobalt offset, shift the face to acid lime. */
+.wordmark {
+  transition:
+    color 180ms ease,
+    text-shadow 180ms ease,
+    -webkit-text-stroke-color 180ms ease,
+    transform 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wordmark:hover {
+    color: #e8f542;
+    -webkit-text-stroke-color: #06112b;
+    text-shadow:
+      3px 3px 0 #3a63ff,
+      0 0 16px rgba(232, 245, 66, .24);
+    transform: rotate(-1.5deg) translateY(-1px);
+  }
+}
+
+.wordmark:focus-visible {
+  color: #e8f542;
+  -webkit-text-stroke-color: #06112b;
+  text-shadow:
+    3px 3px 0 #3a63ff,
+    0 0 16px rgba(232, 245, 66, .24);
+  outline: 2px solid #e8f542;
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark {
+    transition: none;
+  }
+}
