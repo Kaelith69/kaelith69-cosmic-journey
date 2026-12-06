@@ -95,7 +95,7 @@
 
 .nav a:hover,
 .nav a[aria-current="page"] {
-  color: #fff;
+  color: var(--nav-label-active, #fff);
 }
 
 .nav a:active {
@@ -109,12 +109,12 @@
 
 .nav .nav-contact {
   margin-left: 2px;
-  color: #fff;
+  color: var(--nav-label, #fff);
 }
 
 .nav .nav-contact:hover,
 .nav .nav-contact[aria-current="page"] {
-  color: #fff;
+  color: var(--nav-label-active, #fff);
 }
 
 .nav-contact-icon {
