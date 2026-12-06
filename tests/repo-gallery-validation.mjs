@@ -25,7 +25,8 @@ try{
   await page.goto(base+"/work.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-project-panel]").length===36);
   await page.evaluate(()=>window.scrollTo(0,document.querySelector("#project-experience").getBoundingClientRect().top+scrollY));
-  await page.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",null,{timeout:7000});
+  await page.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="expanded");
+  assert.ok(await page.locator("#work-intro").evaluate(el=>el.getBoundingClientRect().height>500),"Scrolling into the gallery keeps the intro layout stable");
   assert.equal(await page.locator("#repo-grid [data-project-panel]").count(),36,"all curated projects render as individual 3D planes");
   assert.equal(await page.locator(".project-progress-track").getAttribute("role"),"progressbar","Project position is exposed as a progress bar");
   assert.equal(await page.locator(".project-progress-track").getAttribute("aria-hidden"),null,"Project progress is not hidden from screen readers");
