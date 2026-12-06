@@ -90,7 +90,8 @@ try{
     window.scrollTo({top:region.getBoundingClientRect().top+window.scrollY,behavior:"instant"});
   });
   await page.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("01 /"));
-  await page.locator("#project-experience").focus();
+  await page.locator("#project-experience").evaluate(el=>el.focus({preventScroll:true}));
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"project-experience","Keyboard focus moves to the project carousel landmark");
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("02 /"),null,{timeout:4000});
   await page.locator('[data-step="1"]').click();
