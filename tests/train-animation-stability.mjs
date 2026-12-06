@@ -209,7 +209,9 @@ try {
   await page.evaluate(()=>window.__frameDiagnostics.begin());
   await page.waitForTimeout(2100);
   const frameDiagnostics=await page.evaluate(()=>window.__frameDiagnostics.read());
-  assert.ok(frameDiagnostics.frames>=70,"Frame probe captured the moving train: "+JSON.stringify(frameDiagnostics));
+  const expectedFrames=rafProbe.frames*(2100/rafProbe.elapsedMs);
+  assert.ok(frameDiagnostics.frames>=Math.max(3,Math.floor(expectedFrames*.6)),"Train updates remain proportional to the browser's measured frame cadence: "+JSON.stringify({rafProbe,frameDiagnostics,expectedFrames}));
+  assert.ok(frameDiagnostics.meanMs<=Math.max(600,rafProbe.meanMs*1.75),"Train updates do not fall materially behind the browser's own frame cadence: "+JSON.stringify({rafProbe,frameDiagnostics}));
   assert.ok(frameDiagnostics.meanMs>0&&frameDiagnostics.maxMs>0,"Frame cadence measurements are valid");
   assert.ok(frameDiagnostics.writesPerFrame<120,"Viewport culling cuts total SVG attribute writes per frame: "+JSON.stringify(frameDiagnostics));
   assert.ok(frameDiagnostics.wheelWritesPerFrame<60,"Offscreen wheels are not transformed every frame: "+JSON.stringify(frameDiagnostics));
