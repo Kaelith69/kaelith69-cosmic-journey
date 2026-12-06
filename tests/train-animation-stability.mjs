@@ -387,13 +387,21 @@ assert.equal(effectState.trackFilterPresent,false,"Expensive dynamic blur has be
 assert.ok(effectState.bodyTransforms.some(value=>value!=="translate(0 0) rotate(0 220 -25)"),"Coach suspension movement remains active");
 assert.ok(effectState.pantograph&&effectState.pantograph!=="","Pantograph animation remains active");
 assert.deepEqual(pageErrors,[],"No uncaught browser JavaScript errors");
-await page.evaluate(()=>{document.getElementById("work").style.transform="translateY(2000px)";});
+const trainSectionTop=await page.evaluate(()=>{
+  const section=document.getElementById("work");
+  document.body.style.paddingBottom="1200px";
+  return window.scrollY+section.getBoundingClientRect().top;
+});
+await page.evaluate(top=>{
+  const section=document.getElementById("work");
+  window.scrollTo({top:top+section.offsetHeight+100,behavior:"instant"});
+},trainSectionTop);
 await page.waitForTimeout(200);
 const pausedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
 await page.waitForTimeout(500);
 const stillPausedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
 assert.equal(stillPausedOffset,pausedOffset,"Train requestAnimationFrame loop stops when the entire scene leaves the viewport");
-await page.evaluate(()=>document.getElementById("work").style.removeProperty("transform"));
+await page.evaluate(top=>window.scrollTo({top:Math.max(0,top-window.innerHeight*.4),behavior:"instant"}),trainSectionTop);
 await page.waitForTimeout(300);
 const resumedOffset=await page.evaluate(()=>document.getElementById("train-motion").getAttribute("transform"));
 assert.notEqual(resumedOffset,stillPausedOffset,"Train resumes smoothly when the scene returns to the viewport");
