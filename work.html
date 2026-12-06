@@ -915,7 +915,11 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
 let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false;
 const trainMotionToggle=$('train-motion-toggle'),reducedMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 let userPaused=reducedMotionPreference.matches;
-function syncTrainMotionControl(){if(trainMotionToggle)trainMotionToggle.textContent=userPaused?'Resume train animation':'Pause train animation';}
+function syncTrainMotionControl(){
+ if(!trainMotionToggle)return;
+ trainMotionToggle.textContent=userPaused?'Resume train animation':'Pause train animation';
+ trainMotionToggle.setAttribute('aria-pressed',String(userPaused));
+}
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
