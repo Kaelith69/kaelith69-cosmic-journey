@@ -35,7 +35,8 @@ try{
 
   const current=desktop.locator("#repo-grid [data-project-panel].is-current");
   assert.equal(await current.count(),1,"one active project is identified");
-  assert.equal(await current.locator("button").getAttribute("aria-label"),"Open "+await current.getAttribute("data-project")+" project details","active project has a useful accessible name");
+  const foregroundName=(await current.locator(".plane-copy h2").textContent()).trim();
+  assert.equal(await current.locator("button").getAttribute("aria-label"),"Open "+foregroundName+" project details","active project has a useful accessible name");
   const visible=await desktop.locator("#repo-grid [data-project-panel]:not([hidden])").count();
   assert.ok(visible>=9&&visible<=13,"the initial 3D field contains a layered group rather than a single card");
   const transforms=await desktop.locator("#repo-grid [data-project-panel]:not([hidden])").evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).transform));
