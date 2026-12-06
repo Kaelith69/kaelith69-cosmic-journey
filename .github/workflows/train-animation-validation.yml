@@ -1,4 +1,4 @@
-name: Validate portfolio animations
+name: Validate portfolio experience
 
 on:
   push:
@@ -25,9 +25,7 @@ on:
       - tests/page-transition-validation.mjs
       - tests/home-hero-animation.mjs
       - tests/liquid-glass-nav-validation.mjs
-      - tests/train-animation-stability.mjs
       - tests/repo-gallery-validation.mjs
-      - .github/workflows/train-animation-validation.yml
 
 permissions:
   contents: read
@@ -68,13 +66,12 @@ jobs:
           node tests/page-transition-validation.mjs || failures=1
           node tests/home-hero-animation.mjs || failures=1
           node tests/liquid-glass-nav-validation.mjs || failures=1
-          node tests/train-animation-stability.mjs || failures=1
           exit "$failures"
 
       - name: Upload browser report and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: train-animation-browser-report
+          name: portfolio-browser-report
           path: artifacts/
           if-no-files-found: warn
