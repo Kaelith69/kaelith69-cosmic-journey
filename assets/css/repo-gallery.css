@@ -284,3 +284,18 @@
 }
 .project-stage.is-mobile-scene .project-plane{width:min(60vw,410px)}
 .work-page main{overflow-x:clip}
+
+/* The final train section has enough vertical room to enter the reading viewport. */
+.work-page .train-showcase{
+  display:flex!important;
+  min-height:70svh;
+  align-items:center;
+  margin:0;
+  padding-block:clamp(30px,5svh,64px);
+}
+.work-page .train-showcase .train{width:100%;margin:0}
+.work-page #work-intro{margin:0}
+.work-page #repositories{margin:0}
+@media(max-width:760px){
+ .work-page .train-showcase{min-height:62svh;padding-block:24px}
+}
