@@ -24,6 +24,7 @@ const base="http://127.0.0.1:"+server.address().port;
 try{
   await page.goto(base+"/work.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-project-panel]").length===36);
+  await page.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",null,{timeout:7000});
   assert.equal(await page.locator("#repo-grid [data-project-panel]").count(),36,"all curated projects render as individual 3D planes");
   assert.equal(await page.locator("#repo-grid [data-project='Cheat_Sheet']").count(),0,"excluded Cheat Sheet project stays out");
   assert.equal(await page.locator("#repo-grid [data-project='Coco Scheduler']").count(),0,"excluded Coco Scheduler stays out");
@@ -64,12 +65,23 @@ try{
   assert.equal(await page.locator(".project-progress-track").getAttribute("aria-valuenow"),"2","desktop progress matches the selected project");
   assert.equal(await page.locator(".plane-art[aria-hidden='true']").count(),36,"decorative mock screen artwork is hidden from assistive technology");
   assert.equal(await page.locator("#repo-grid [data-project-panel].is-current .plane-hitarea").getAttribute("aria-current"),"true","current project is identified in the accessible tree");
+  await page.evaluate(()=>{
+    const region=document.querySelector("#project-experience");
+    window.scrollTo({top:region.getBoundingClientRect().top+window.scrollY,behavior:"instant"});
+  });
+  await page.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("01 /"));
+  await page.locator("#project-experience").focus();
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("02 /"),null,{timeout:4000});
+  await page.locator('[data-step="1"]').click();
+  await page.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("03 /"),null,{timeout:4000});
   assert.deepEqual(errors,[],"no uncaught desktop browser errors");
 
   const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const mobileErrors=[];mobile.on("pageerror",error=>mobileErrors.push(String(error)));
   await mobile.goto(base+"/work.html",{waitUntil:"domcontentloaded"});
   await mobile.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-project-panel]").length===36);
+  await mobile.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",null,{timeout:7000});
   assert.equal(await mobile.locator("#repo-grid [data-project-panel]").count(),36,"mobile retains the complete project set");
   const overflow=await mobile.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
   assert.equal(overflow,false,"mobile layout has no horizontal page overflow");
