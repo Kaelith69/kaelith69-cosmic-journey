@@ -646,6 +646,7 @@
     cx /= particles.length;
     cy /= particles.length;
     meanSpeed /= particles.length;
+    pill.dataset.fluidCenterX = cx.toFixed(2);
     const destinationX = target.x + target.width * .5;
     const destinationY = nav.clientHeight * .5;
 
