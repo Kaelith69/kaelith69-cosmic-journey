@@ -95,54 +95,26 @@
   position: absolute;
   z-index: 4;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  opacity: 0;
   pointer-events: none;
+  transform: none;
+  background: transparent;
+  box-shadow: none;
   overflow: visible;
-  opacity: 0;
-  filter: url("#cj-nav-goo-filter");
-  -webkit-filter: url("#cj-nav-goo-filter");
-  isolation: auto;
+  will-change: contents;
 }
 
-.nav__pill[data-ready="true"] {
+.nav__pill::before,
+.nav__pill::after {
+  display: none;
+}
+
+.nav__pill[data-ready] {
   opacity: 1;
-}
-
-.nav__liquid-lobe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  border-radius: 999px;
-  pointer-events: none;
-  width: 100px;
-  height: 100px;
-  transform-origin: top left;
-  will-change: transform;
-  background:
-    radial-gradient(ellipse at 28% 12%, rgba(255,255,255,.48) 0%, rgba(224,239,255,.22) 24%, transparent 55%),
-    linear-gradient(180deg, rgba(107,165,255,.96) 0%, rgba(43,105,213,.98) 48%, rgba(13,48,126,.98) 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.72),
-    inset 0 -2px 4px rgba(0,15,65,.42),
-    0 2px 9px rgba(23,91,205,.32);
-}
-
-.nav__liquid-lobe--leading {
-  z-index: 2;
-}
-
-.nav__liquid-lobe--trailing {
-  z-index: 1;
-  background:
-    radial-gradient(ellipse at 30% 12%, rgba(255,255,255,.4), transparent 58%),
-    linear-gradient(180deg, rgba(105,163,255,.96), rgba(26,78,177,.98));
-}
-
-.nav__liquid-lobe--droplet {
-  z-index: 0;
-  opacity: 0;
-  background: linear-gradient(180deg, rgba(148,193,255,.95), rgba(24,78,183,.98));
-  box-shadow: inset 0 1px 2px rgba(255,255,255,.5), 0 1px 5px rgba(25,89,200,.25);
 }
 
 .nav a {
@@ -220,8 +192,8 @@
   }
 
   .nav__pill {
-    top: 0;
-    height: 100%;
+    top: 4px;
+    height: 38px;
   }
 
   .nav .nav-contact {
@@ -247,8 +219,8 @@
   }
 
   .nav__pill {
-    top: 0;
-    height: 100%;
+    top: 3px;
+    height: 35px;
   }
 
   .nav .nav-contact {
@@ -305,12 +277,8 @@
   }
 
   .nav__pill {
-    filter: none;
-    -webkit-filter: none;
-  }
-
-  .nav__liquid-lobe {
     background: Highlight;
+    border-color: Highlight;
     box-shadow: none;
   }
 
