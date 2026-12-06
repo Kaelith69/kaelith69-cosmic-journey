@@ -201,7 +201,11 @@ try {
       entryIndex: activation.entry?.index
     } : null;
   });
-  if (backMetadata?.navigationType === "traverse" &&
+  const backTransitionAvailable = await page.evaluate(() =>
+    window.__cjTransitionEvents?.some(event => event.active) || false
+  );
+  if (backTransitionAvailable &&
+      backMetadata?.navigationType === "traverse" &&
       Number.isFinite(backMetadata.fromIndex) &&
       Number.isFinite(backMetadata.entryIndex) &&
       backMetadata.entryIndex < backMetadata.fromIndex) {
@@ -223,7 +227,11 @@ try {
       entryIndex: activation.entry?.index
     } : null;
   });
-  if (forwardMetadata?.navigationType === "traverse" &&
+  const forwardTransitionAvailable = await page.evaluate(() =>
+    window.__cjTransitionEvents?.some(event => event.active) || false
+  );
+  if (forwardTransitionAvailable &&
+      forwardMetadata?.navigationType === "traverse" &&
       Number.isFinite(forwardMetadata.fromIndex) &&
       Number.isFinite(forwardMetadata.entryIndex) &&
       forwardMetadata.entryIndex > forwardMetadata.fromIndex) {
