@@ -21,7 +21,7 @@ assert.match(liquidCss, /prefers-reduced-transparency/, "Reduced transparency is
 assert.match(liquidCss, /prefers-reduced-motion/, "Reduced motion is respected");
 assert.match(navScript, /feDisplacementMap/, "Chromium uses a real SVG backdrop displacement map");
 assert.match(navScript, /feImage/, "The displacement map is embedded as an SVG image");
-assert.match(navScript, /ResizeObserver/, "The optical map is regenerated when capsule geometry changes");
+assert.match(navScript, /bakeRefractionMap/, "The full capsule retains its convex optical map");
 assert.match(navScript, /const ior = 1\.50/, "The lens uses an explicit optical refractive index");
 assert.match(navScript, /apparentDepthFactor/, "The lens shift includes apparent depth");
 assert.match(navScript, /updateAdaptiveMaterial/, "The material adapts to the underlying scene");
