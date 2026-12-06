@@ -84,18 +84,18 @@
 
   let activeGroup="All work",visibleProjects=projects.slice(),activeIndex=0,scrollStep=0,frame=0,mobileMode=false,sceneMeasured=false,indexOpen=false,restoreFocus=null,lastAnnounced=-1,suppressClickUntil=0;
   const desktopSlots=[
-    {x:17,y:79,z:-1420,rx:3,ry:27,rz:11,s:.42,o:.12},{x:34,y:71,z:-1220,rx:4,ry:20,rz:8,s:.49,o:.20},
-    {x:18,y:47,z:-1040,rx:1,ry:26,rz:-8,s:.56,o:.31},{x:43,y:67,z:-850,rx:2,ry:16,rz:8,s:.63,o:.42},
-    {x:64,y:36,z:-650,rx:-3,ry:-17,rz:-6,s:.71,o:.56},{x:81,y:18,z:-440,rx:-4,ry:-22,rz:-8,s:.80,o:.72},
-    {x:65,y:48,z:-180,rx:0,ry:-7,rz:2,s:.93,o:.94},{x:48,y:27,z:-410,rx:-2,ry:13,rz:-5,s:.82,o:.78},
-    {x:82,y:53,z:-650,rx:3,ry:-17,rz:7,s:.72,o:.57},{x:63,y:75,z:-880,rx:4,ry:-13,rz:7,s:.61,o:.40},
-    {x:37,y:85,z:-1110,rx:4,ry:14,rz:10,s:.52,o:.25},{x:88,y:80,z:-1320,rx:4,ry:-22,rz:9,s:.45,o:.15},
-    {x:44,y:10,z:-1510,rx:-3,ry:18,rz:-8,s:.38,o:.08}
+    {x:26,y:79,z:-1420,rx:3,ry:22,rz:7,s:.42,o:.12},{x:34,y:71,z:-1220,rx:4,ry:18,rz:5,s:.49,o:.20},
+    {x:42,y:47,z:-1040,rx:1,ry:20,rz:-6,s:.56,o:.31},{x:36,y:67,z:-850,rx:2,ry:14,rz:6,s:.63,o:.42},
+    {x:65,y:36,z:-650,rx:-3,ry:-14,rz:-4,s:.71,o:.56},{x:74,y:20,z:-440,rx:-4,ry:-16,rz:-5,s:.80,o:.72},
+    {x:64,y:48,z:-180,rx:0,ry:-6,rz:2,s:.93,o:.94},{x:49,y:27,z:-410,rx:-2,ry:12,rz:-4,s:.82,o:.78},
+    {x:74,y:53,z:-650,rx:3,ry:-14,rz:6,s:.72,o:.57},{x:65,y:75,z:-880,rx:4,ry:-12,rz:6,s:.61,o:.40},
+    {x:39,y:84,z:-1110,rx:4,ry:12,rz:7,s:.52,o:.25},{x:70,y:80,z:-1320,rx:4,ry:-18,rz:6,s:.45,o:.15},
+    {x:46,y:12,z:-1510,rx:-3,ry:15,rz:-6,s:.38,o:.08}
   ];
   const mobileSlots=[
-    {x:-23,y:49,z:-290,rx:0,ry:8,rz:-3,s:.68,o:.32},{x:8,y:49,z:-125,rx:0,ry:4,rz:-2,s:.84,o:.68},
-    {x:50,y:48,z:0,rx:0,ry:0,rz:0,s:1,o:1},{x:92,y:47,z:-125,rx:0,ry:-4,rz:2,s:.84,o:.68},
-    {x:123,y:46,z:-290,rx:0,ry:-8,rz:3,s:.68,o:.32}
+    {x:32,y:48,z:-220,rx:0,ry:8,rz:-2,s:.76,o:.56},
+    {x:50,y:47,z:0,rx:0,ry:0,rz:0,s:1,o:1},
+    {x:68,y:46,z:-220,rx:0,ry:-8,rz:2,s:.76,o:.56}
   ];
   const lerp=(a,b,t)=>a+(b-a)*t;
   function getSlot(relative,slots){
