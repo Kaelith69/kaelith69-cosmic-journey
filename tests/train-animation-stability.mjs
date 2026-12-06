@@ -89,7 +89,7 @@ const pageErrors=[];
 const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
 page.on("pageerror",e=>pageErrors.push(String(e)));
 // Keep the Work hero expanded while this test isolates train scrolling and motion.
-await page.emulateMedia({reducedMotion:"reduce"});
+await page.emulateMedia({reducedMotion:"no-preference"});
 await page.addInitScript(()=>{
   let enabled=false,last=null,writes=0,wheelWrites=0,coachWrites=0,otherWrites=0;
   const intervals=[],longTasks=[];
@@ -124,6 +124,7 @@ await page.addInitScript(()=>{
 try {
   await page.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
   await page.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
+  await page.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",{timeout:8000});
   const initial=await page.evaluate(()=>{
     const svg=document.getElementById("s"),train=document.getElementById("train"),section=document.getElementById("work");
     const rect=svg.getBoundingClientRect(),box=train.getBBox(),mastElements=[...document.querySelectorAll("#masts > use")];
