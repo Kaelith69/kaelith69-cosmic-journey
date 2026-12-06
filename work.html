@@ -13,10 +13,13 @@
 <link rel="stylesheet" href="assets/css/wordmark-interaction.css?v=20261206-wordmark-hover-v1">
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
-<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-spatial-planes-v1">
+<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-spatial-planes-v2">
+<link rel="stylesheet" href="assets/css/content-motion.css?v=20261205-content-motion-v1">
+<link rel="expect" href="#work-intro" blocking="render">
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 </head>
 <body class="work-page">
+<a class="skip-link" href="#repositories">Skip to selected projects</a>
 <header class="site-header">
 <a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
 <nav class="nav" aria-label="Main navigation">
@@ -28,10 +31,21 @@
 </nav>
 </header>
 <script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script><main>
-<section class="project-experience" id="project-experience" aria-label="Selected projects">
-<div class="project-stage" id="project-stage">
+<section class="intro" id="work-intro" data-cm-entry="work-heading" aria-label="Work" data-work-intro-state="expanded" style="min-height:max(90svh,620px);padding:clamp(130px,17vh,190px) clamp(20px,5.8vw,92px) 54px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate;background:#071329">
+  <h1><span class="cm-line-clip"><span class="cm-line-inner" style="--cm-line-index:0">SELECTED</span></span><span class="cm-line-clip cm-accent-line"><span class="cm-line-inner" style="--cm-line-index:1">WORK.</span></span></h1>
+</section>
+<section class="repo-showcase project-experience" id="repositories" data-cm-reveal="repositories" aria-labelledby="repo-title" style="position:relative;z-index:2;margin:0;padding:0">
+<div class="project-stage" id="project-stage" role="region" aria-label="Spatial project gallery" aria-describedby="gallery-help">
+  <h2 id="repo-title" hidden>Selected projects</h2>
+  <p id="gallery-help" hidden>Browse the project collection by scrolling or using the left and right arrow keys. Select a project to read its details. Use Index to search or filter the complete collection.</p>
   <div class="project-field" id="repo-grid" aria-label="Floating project previews"></div>
-  <div class="project-stage-status"><span>36 PROJECTS</span><span id="project-current" class="visually-hidden">01 / 36</span><span id="project-current-group" class="visually-hidden">SELECTED WORK</span><span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span></div>
+  <div class="project-stage-status">
+    <span>36 PROJECTS</span>
+    <span id="project-current" class="visually-hidden">01 / 36</span>
+    <span id="project-current-group" class="visually-hidden">SELECTED WORK</span>
+    <span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
+  </div>
+  <p class="project-navigation-hint" aria-hidden="true"><span class="desktop-hint">Scroll to explore · ← → to browse</span><span class="mobile-hint">Swipe or use the arrows</span></p>
   <div class="project-progress-track" aria-hidden="true"><span id="project-progress"></span></div>
   <div class="project-stage-controls" aria-label="Project gallery views">
     <button type="button" class="is-active" data-view="overview" aria-pressed="true" aria-controls="project-index">Overview</button>
@@ -43,10 +57,62 @@
   </div>
 </div>
 </section>
-<section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
+<noscript>
+<section class="noscript-project-list" aria-labelledby="noscript-project-title">
+<h2 id="noscript-project-title">Explore the projects</h2>
+<p>The interactive gallery requires JavaScript. Browse the source repositories directly.</p>
+<a href="https://github.com/Kaelith69?tab=repositories">View all public repositories</a>
+</section>
+</noscript>
+<script>
+/* Preserve the Work route entry: reveal first, then physically collapse the hero. */
+(() => {
+  const intro=document.getElementById("work-intro");
+  const heading=intro&&intro.querySelector("h1");
+  if(!intro||!heading)return;
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  let started=false,delayTimer=0;
+  const setCollapsedState=()=>{
+    intro.classList.add("work-intro-collapsing");
+    intro.style.height="0px";intro.style.minHeight="0px";
+    intro.style.paddingTop="0px";intro.style.paddingBottom="0px";
+    heading.style.opacity="0";heading.style.transform="translate3d(0,-34px,0)";
+    intro.dataset.workIntroState="collapsed";
+  };
+  const start=()=>{
+    if(started)return;started=true;
+    if(reducedMotion.matches){intro.dataset.workIntroState="expanded";return;}
+    if(window.scrollY>0){setCollapsedState();return;}
+    delayTimer=window.setTimeout(()=>{
+      if(window.scrollY>0){setCollapsedState();return;}
+      const initialHeight=intro.getBoundingClientRect().height;
+      const style=getComputedStyle(intro),paddingTop=style.paddingTop,paddingBottom=style.paddingBottom;
+      intro.style.height=initialHeight+"px";intro.style.minHeight="0px";
+      intro.style.paddingTop=paddingTop;intro.style.paddingBottom=paddingBottom;
+      intro.classList.add("work-intro-collapsing");
+      intro.dataset.workIntroState="collapsing";
+      const layoutAnimation=intro.animate([
+        {height:initialHeight+"px",paddingTop,paddingBottom},
+        {height:"0px",paddingTop:"0px",paddingBottom:"0px"}
+      ],{duration:1200,easing:"cubic-bezier(.22,.72,.18,1)",fill:"forwards"});
+      const headingAnimation=heading.animate([
+        {opacity:1,transform:"translate3d(0,0,0)"},
+        {opacity:0,transform:"translate3d(0,-34px,0)"}
+      ],{duration:850,easing:"cubic-bezier(.22,.72,.18,1)",fill:"forwards"});
+      layoutAnimation.onfinish=()=>{
+        setCollapsedState();layoutAnimation.cancel();headingAnimation.cancel();
+      };
+    },850);
+  };
+  window.addEventListener("kaelith:page-revealed",start,{once:true});
+  window.addEventListener("pageshow",start,{once:true});
+  window.addEventListener("pagehide",()=>window.clearTimeout(delayTimer),{once:true});
+})();
+</script>
+<section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase" style="display:flex;position:relative;z-index:0;min-height:70svh;align-items:center;margin:0;padding-block:clamp(30px,5svh,64px)">
 <section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
-  <div class="scroll">
-    <svg id="s" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
+  <div class="scroll" tabindex="0" role="region" aria-label="Scroll horizontally to explore the full Indian Railways train" style="max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch">
+    <svg id="s" style="display:block;width:100%;min-width:8800px;height:auto" viewBox="-190 -230 17100 264" role="img" aria-label="Animated side view of WAP-4 locomotive 20203 hauling 36 distinct Indian Railways liveries and coach types in one train">
       <defs>
         <!-- Sky & Scenery Gradients -->
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -901,6 +967,8 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  $('sk').appendChild(circle);
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
+const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
+let prefersReducedMotion=motionPreference.matches;
 let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false;
 function pauseAnimation(){
  if(!running)return;
@@ -911,7 +979,7 @@ function pauseAnimation(){
  lastFrame=0;
 }
 function resumeAnimation(){
- if(!started||running||document.hidden||!sceneInView)return;
+ if(prefersReducedMotion||!started||running||document.hidden||!sceneInView)return;
  const now=performance.now();
  if(pausedAt){startTime+=now-pausedAt;pausedAt=0;}
  lastFrame=0;
@@ -925,6 +993,17 @@ const sceneObserver='IntersectionObserver' in window
    },{rootMargin:'0px'})
  : null;
 let introResizeObserver=null;
+function renderStaticTrain(){
+ G=0;v=0;acc=0;
+ updateTrainPosition();
+ for(const pattern of pats)pattern.element.setAttribute('patternTransform','translate(0)');
+ const base=positiveModulo(MAST_PHASE,MAST)-160;
+ mastLayer.setAttribute('transform','translate('+base.toFixed(1)+' 0)');
+ for(const wheel of ws)wheel.g.setAttribute('transform','translate('+wheel.x+' '+wheel.y+')');
+ for(const coach of vs)coach.b.setAttribute('transform','translate(0 0) rotate(0 220 -25)');
+ for(const spark of sparkPool){spark.active=false;spark.circle.setAttribute('opacity','0');}
+ pan(P1,0,0);pan(P2,0,0);
+}
 function startWhenVisible(){
  if(started)return;
  const rect=$('work').getBoundingClientRect();
@@ -935,14 +1014,27 @@ function startWhenVisible(){
  trainLoop=measureTrainLoop();
  trainDistanceOrigin=trainLoop.startOffset;
  startTime=performance.now();
- lastFrame=0;
- running=true;
- frameId=requestAnimationFrame(frame);
  if(sceneObserver)sceneObserver.observe($('work'));
  if(introResizeObserver){introResizeObserver.disconnect();introResizeObserver=null;}
  window.removeEventListener('scroll',startWhenVisible);
  window.removeEventListener('pageshow',startWhenVisible);
+ if(prefersReducedMotion){renderStaticTrain();return;}
+ lastFrame=0;
+ running=true;
+ frameId=requestAnimationFrame(frame);
 }
+const handleMotionPreference=event=>{
+ prefersReducedMotion=event.matches;
+ if(prefersReducedMotion){
+  pauseAnimation();
+  if(started)renderStaticTrain();
+ }else if(started&&sceneInView){
+  startTime=performance.now();pausedAt=0;lastFrame=0;
+  resumeAnimation();
+ }
+};
+if(typeof motionPreference.addEventListener==="function")motionPreference.addEventListener("change",handleMotionPreference);
+else if(typeof motionPreference.addListener==="function")motionPreference.addListener(handleMotionPreference);
 window.addEventListener('scroll',startWhenVisible,{passive:true});
 window.addEventListener('pageshow',startWhenVisible);
 if('ResizeObserver' in window){
@@ -1037,6 +1129,7 @@ function frame(ts){
 </script>
 </section>
 </main>
+
 <dialog class="project-index" id="project-index" aria-labelledby="project-index-title">
 <div class="project-index-shell">
   <div class="project-index-head">
@@ -1048,7 +1141,7 @@ function frame(ts){
     <input id="repo-search" type="search" placeholder="Search projects or technologies…" autocomplete="off">
     <div class="project-filters" id="repo-filters" aria-label="Filter projects by category"></div>
   </div>
-  <p class="project-index-count"><span id="repo-count">36</span> PROJECTS</p>
+  <p class="project-index-count" aria-live="polite" aria-atomic="true"><span id="repo-count">36</span> PROJECTS</p>
   <div class="project-index-list" id="repo-index-list"></div>
 </div>
 </dialog>
@@ -1058,6 +1151,8 @@ function frame(ts){
   <div class="repo-detail-content"></div>
 </div>
 </dialog>
-<script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v1"></script>
+<script src="assets/js/content-motion.js?v=20261205-content-motion-v1"></script>
+<script src="assets/js/periodless-text.js?v=20261205-periodless-v1"></script>
+<script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v2"></script>
 </body>
 </html>

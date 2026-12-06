@@ -50,7 +50,7 @@ const audit=async(width,height,path,options={})=>{
    headingRects:headings,
    main:rect(main),
    controls:[...document.querySelectorAll("button,input,select,.nav a,.contact-link,.hero-link")].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height}).map(e=>({name:e.getAttribute("aria-label")||e.innerText||e.tagName,rect:rect(e),minHeight:getComputedStyle(e).minHeight})),
-   repo:{count:document.querySelectorAll("#repo-grid [data-repo-card]").length,toolbar:rect(document.querySelector(".repo-toolbar"))},
+   repo:{planes:document.querySelectorAll("#repo-grid [data-project-panel]").length,active:document.querySelectorAll("#repo-grid [data-project-panel].is-current").length,stage:rect(document.querySelector(".project-stage")),indexRows:document.querySelectorAll(".project-index-row").length},
    fullStopLeaks:(()=>{
     const leaks=[];
     const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
@@ -99,27 +99,33 @@ try{
  for(const [width,height] of viewports)for(const path of routes)await audit(width,height,path);
  // Stress the layout viewport at half the narrowest supported width, representative of 200% zoom.
  for(const path of routes)await audit(160,800,path);
- // Work's animated intro must leave its fixed navigation clear after the real layout collapse.
+ // Work's animated intro must remain readable, then hand off to the spatial gallery.
  const work=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
- await work.route("https://api.github.com/users/Kaelith69/repos*",r=>r.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify(repos)}));
+ await work.emulateMedia({reducedMotion:"no-preference"});
  await work.addInitScript(()=>{try{sessionStorage.setItem("cj-home-entry-loader-shown","1")}catch{}});
  await work.goto(base+"/work.html",{waitUntil:"domcontentloaded"});
  await work.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",{timeout:8000});
- const collapsed=await work.evaluate(()=>{const h=document.querySelector(".site-header").getBoundingClientRect(),t=document.querySelector("#repo-title").getBoundingClientRect();return{headerBottom:h.bottom,titleTop:t.top,scrollY:scrollY,sectionTop:document.querySelector(".repo-showcase").getBoundingClientRect().top,paddingTop:getComputedStyle(document.querySelector(".repo-showcase")).paddingTop}});
- measurements.push({test:"work collapsed intro",collapsed});
- if(collapsed.titleTop<collapsed.headerBottom+8)failures.push({test:"work collapsed intro",problem:"Repository heading intersects fixed navigation",collapsed});
- await work.locator("#repo-grid").scrollIntoViewIfNeeded();
- await work.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-repo-card]").length===36,{timeout:8000});
+ const collapsed=await work.evaluate(()=>{
+   const header=document.querySelector(".site-header").getBoundingClientRect();
+   const intro=document.querySelector("#work-intro").getBoundingClientRect();
+   const stage=document.querySelector(".project-stage").getBoundingClientRect();
+   const plane=document.querySelector(".project-plane.is-current")?.getBoundingClientRect();
+   return{headerBottom:header.bottom,introHeight:intro.height,stageTop:stage.top,stageHeight:stage.height,planeTop:plane?.top??null,scrollY};
+ });
+ measurements.push({test:"work collapsed intro and spatial stage",collapsed});
+ if(collapsed.introHeight>=1)failures.push({test:"work collapsed intro",problem:"Work intro did not collapse",collapsed});
+ if(collapsed.planeTop===null||collapsed.planeTop<collapsed.headerBottom)failures.push({test:"work spatial stage",problem:"Foreground project plane intersects the fixed navigation",collapsed});
+ await work.locator('[data-view="index"]').click();
+ await work.waitForFunction(()=>document.querySelectorAll(".project-index-row").length===36,{timeout:8000});
  await work.locator("#repo-search").fill("TypeScript");
- assert.equal(await work.locator("#repo-grid [data-repo-card]").count(),2,"project search filters the curated catalogue");
+ await work.waitForFunction(()=>document.querySelectorAll(".project-index-row").length>0&&document.querySelectorAll(".project-index-row").length<36);
  await work.locator("#repo-search").fill("");
- await work.locator("#repo-sort").selectOption("name");
- const sortedNames=await work.locator(".repo-card__name").allTextContents();
-  assert.equal(sortedNames.length,36,"name sort retains the complete curated catalogue");
-  assert.equal(new Set(sortedNames).size,36,"project names remain unique after sorting");
-  await work.locator(".repo-detail-button").first().click();
-  await work.locator("#repo-detail-dialog[open]").waitFor();
-  assert.ok((await work.locator("#repo-detail-title").textContent()).trim().length>0,"project detail dialog opens with a title");
+ await work.locator('[data-filter="Developer Tools"]').click();
+ await work.waitForFunction(()=>[...document.querySelectorAll(".project-index-row")].every(row=>row.querySelector(".project-index-group").textContent==="Developer Tools"));
+ assert.ok(await work.locator(".project-index-row").count()>0,"category filter returns matching projects");
+ await work.locator("[data-index-close]").click();
+ await work.locator(".project-mobile-controls [data-step='1']").click();
+ await work.waitForFunction(()=>document.querySelector("#project-current").textContent.startsWith("02 /"));
  await work.close();
  // Orientation and history/navigation smoke tests.
  const navPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});

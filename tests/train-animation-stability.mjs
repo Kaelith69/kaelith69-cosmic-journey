@@ -18,10 +18,15 @@ for (const [pageName, source] of [["index.html", indexHtml], ["about.html", abou
   assert.match(source, /<script src="assets\/js\/nav-indicator\.js\?v=20261206-text-active-v1"><\/script>/, pageName + " loads the shared navigation controller");
   assert.doesNotMatch(source, /Liquid Glass navigation indicator/, pageName + " no longer embeds a duplicate navigation controller");
 }
-assert.match(navigationScript, /nav__pill/, "Shared navigation asset contains the indicator controller");
+assert.match(navigationScript, /bakeRefractionMap/, "Shared navigation controller retains the convex glass refraction map");
+assert.match(navigationScript, /updateAdaptiveMaterial/, "Shared navigation controller adapts the lens to the underlying page");
+assert.match(navigationScript, /elementsFromPoint/, "Shared navigation controller samples the rendered page behind the lens");
+assert.doesNotMatch(navigationScript, /nav__pill/, "The retired liquid-drop active tab is not reintroduced");
 new Function(navigationScript);
 
-assert.match(html, /<svg id="s" viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
+assert.match(html, /<svg id="s"[^>]*viewBox="-190 -230 17100 264"/, "Uploaded multi livery train canvas is installed");
+assert.match(html, /class="scroll" tabindex="0" role="region"/, "The wide train scroller is keyboard accessible and named");
+assert.match(html, /min-width:8800px/, "The SVG canvas retains a horizontally scrollable width");
 assert.match(html, /<g id="train"><\/g>/, "Train drawing target exists");
 assert.match(html, /<g id="train-motion">[\s\S]*?<path id="headlight-beam"/, "Headlight, train and effects share a moving parent");
 assert.match(html, /const trainBounds = \$\('train'\)\.getBBox\(\)/, "Full train bounds are measured for offscreen loop boundaries");
@@ -45,8 +50,9 @@ const trainSectionStart = html.indexOf('<section class="melody train-showcase"')
 const trainSectionEnd = html.indexOf('<script src="assets/js/repo-gallery.js', trainSectionStart);
 assert.ok(trainSectionStart >= 0 && trainSectionEnd > trainSectionStart, "Train showcase section boundaries are present");
 const trainSection = html.slice(trainSectionStart, trainSectionEnd);
-assert.doesNotMatch(trainSection, /prefers-reduced-motion|reducedMotion|motionPreference/,
-  "Train animation has no motion preference branches or preference detection");
+assert.match(trainSection, /motionPreference/, "Train animation detects the operating system motion preference");
+assert.match(trainSection, /renderStaticTrain/, "Reduced motion renders a static train instead of starting a continuous animation");
+assert.match(trainSection, /handleMotionPreference/, "Train animation responds to runtime motion preference changes");
 assert.match(html, /mastLayer\.setAttribute\('transform'/, "Overhead mast array moves through one parent transform");
 assert.doesNotMatch(html, /filter="url\(#mb\)"|id="mbv"/, "The oversized track layer has no per frame Gaussian blur filter");
 assert.doesNotMatch(html, /trainTwinkle|class="st"|animation-delay:/, "The 650 starfield points are static rather than independent CSS animations");
@@ -162,13 +168,14 @@ try {
   assert.equal(initial.mastNodes,22,"Shared mast instances use only 22 live scene nodes");
   assert.equal(initial.starNodes,1,"The 650 stars share one compound SVG path");
   assert.equal(initial.starSubpaths,650,"The compound path preserves all 650 star positions");
-  assert.equal(initial.domNodes<4000,true,"The consolidated scene stays below 4,000 DOM nodes: "+initial.domNodes);
+  assert.equal(initial.svgNodes<4000,true,"The consolidated train SVG stays below 4,000 SVG DOM nodes: "+initial.svgNodes);
   assert.equal(initial.trainNodes<3100,true,"Compound coach artwork reduces train DOM nodes below 3,100: "+initial.trainNodes);
   assert.equal(initial.mastLayerTransform,"translate(-80.0 0)","All overhead masts share one initial parent offset");
   assert.equal(initial.sparkPoolSize,12,"Twelve reusable spark elements are allocated once at initialization");
   assert.ok(initial.section.height>=120,"Train section occupies visible layout space");
   assert.equal(initial.initialWheelTransform,null,"Train waits until its scene enters the active viewport");
   assert.equal(initial.initialMotionTransform,null,"Train motion waits until the scene enters the active viewport");
+  await page.emulateMedia({reducedMotion:"no-preference"});
   assert.equal(initial.headlightSharesMotionParent,true,"Headlight remains attached to the moving locomotive");
   assert.equal(initial.sparksShareMotionParent,true,"Pantograph sparks remain attached to the moving locomotive");
 

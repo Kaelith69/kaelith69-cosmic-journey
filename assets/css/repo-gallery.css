@@ -70,14 +70,14 @@
 @media(max-width:760px){
  .site-header{height:64px;padding-inline:16px;gap:10px}.site-header .wordmark{font-size:22px}.site-header .nav{gap:1px;padding:3px}.site-header .nav a{height:38px;min-height:38px;padding-inline:10px;font-size:10px}
  .project-experience{height:100svh!important;min-height:100svh}.project-stage{height:100svh;min-height:540px;perspective:1150px;perspective-origin:50% 46%}.project-stage:before{background-size:30px 30px;opacity:.12}.project-field{inset:4% 0 11%}
- .project-plane{width:min(78vw,410px);aspect-ratio:1.12}.plane-composition{grid-template-columns:.9fr 1.1fr;gap:9px;padding:15px}.plane-copy h2{font-size:clamp(25px,7vw,42px);margin-bottom:8px}.plane-copy p{font-size:9px;line-height:1.42;-webkit-line-clamp:4;line-clamp:4}.plane-art{height:90%}
+ .project-plane{width:min(60vw,410px);aspect-ratio:1.12}.plane-composition{grid-template-columns:.9fr 1.1fr;gap:9px;padding:15px}.plane-copy h2{font-size:clamp(25px,7vw,42px);margin-bottom:8px}.plane-copy p{font-size:9px;line-height:1.42;-webkit-line-clamp:4;line-clamp:4}.plane-art{height:90%}
  .project-stage-status{left:16px;bottom:20px;font-size:9px}.project-progress-track{left:16px;right:16px;bottom:10px}.project-stage-controls{right:14px;bottom:16px;gap:2px;padding:3px}.project-stage-controls button{min-width:72px;min-height:42px;padding-inline:13px;font-size:11px}
  .project-mobile-controls{position:absolute;z-index:10;left:14px;bottom:54px;display:flex;gap:8px}.project-mobile-controls button{width:44px;height:44px;border:1px solid rgba(234,241,255,.28);border-radius:50%;background:rgba(4,12,28,.72);color:var(--cj-cream);font-size:19px}
  .project-index{inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0}.project-index-shell{height:100%;max-height:100%;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}.project-index-head{margin-bottom:18px}.project-index-head h2{font-size:clamp(42px,11vw,62px)}.project-index-tools{grid-template-columns:1fr;gap:12px}
  .project-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.project-filter{flex:none}.project-index-row{grid-template-columns:minmax(0,1fr) 18px;gap:5px;padding:13px 3px}.project-index-stack,.project-index-group{display:none}.project-index-copy b{font-size:14px}.project-index-copy small{font-size:10px;max-width:52ch}
  .repo-detail-dialog{width:calc(100vw - 20px);max-height:calc(100svh - 24px)}.repo-detail-shell{max-height:calc(100svh - 24px);padding:22px 18px}
 }
-@media(max-width:420px){.site-header{padding-inline:12px}.site-header .wordmark{font-size:19px}.site-header .nav a{padding-inline:7px;font-size:9px}.project-plane{width:82vw}.plane-composition{padding:12px;gap:6px}.plane-copy h2{font-size:clamp(22px,7vw,32px)}.plane-copy p{font-size:8px}.project-stage-controls button{min-width:67px;padding-inline:10px}.project-mobile-controls{bottom:53px}}
+@media(max-width:420px){.site-header{padding-inline:12px}.site-header .wordmark{font-size:19px}.site-header .nav a{padding-inline:7px;font-size:9px}.project-plane{width:60vw}.plane-composition{padding:12px;gap:6px}.plane-copy h2{font-size:clamp(22px,7vw,32px)}.plane-copy p{font-size:8px}.project-stage-controls button{min-width:67px;padding-inline:10px}.project-mobile-controls{bottom:53px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-plane,.plane-screen,.plane-caption,.project-stage-controls button,.project-index-row,.project-index-close,.repo-detail-close{transition:none!important}.project-plane{will-change:auto}}
 @media(prefers-reduced-transparency:reduce){.site-header .nav,.project-stage-controls{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(7,19,41,.96)}}
 @media(forced-colors:active){.project-plane,.plane-screen,.project-stage-controls,.project-index,.repo-detail-dialog{border:1px solid CanvasText}.plane-caption{opacity:1;transform:none;background:Canvas;color:CanvasText}.project-stage-controls button.is-active{outline:2px solid Highlight}}
@@ -96,3 +96,211 @@
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
 .train-showcase #train-motion{will-change:transform}
 .train-showcase{display:block!important}
+
+
+/* Work route shell and original editorial hero. */
+.work-page .intro{
+  position:relative;
+  display:flex;
+  min-height:max(90svh,620px);
+  padding:clamp(130px,17vh,190px) clamp(20px,5.8vw,92px) 54px;
+  flex-direction:column;
+  justify-content:flex-end;
+  overflow:hidden;
+  isolation:isolate;
+  background:#071329;
+}
+.work-page .intro::before{display:none}
+.work-page .intro::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  width:min(46vw,590px);
+  aspect-ratio:1;
+  border:2px solid #8fb8ff;
+  border-radius:50%;
+  right:-4%;
+  top:16%;
+  box-shadow:0 0 0 24px rgba(112,157,255,.2);
+  pointer-events:none;
+}
+.work-page .intro h1{
+  position:relative;
+  z-index:1;
+  max-width:100%;
+  margin:0;
+  color:#edf3ff;
+  font:900 clamp(84px,18vw,260px)/.72 var(--cj-display);
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+}
+.work-page .intro h1>.cm-accent-line{
+  display:block;
+  margin-left:clamp(28px,11vw,170px);
+  color:#ff642e;
+}
+.work-page .intro.work-intro-collapsing{min-height:0!important;overflow:hidden}
+.work-page .intro.work-intro-collapsing h1{will-change:opacity,transform}
+.work-page .repo-showcase.project-experience{
+  display:block;
+  min-height:100svh;
+  padding:0;
+  background:var(--cj-bg);
+}
+.work-page .project-navigation-hint{
+  position:absolute;
+  z-index:6;
+  left:clamp(20px,5.8vw,92px);
+  bottom:52px;
+  margin:0;
+  color:rgba(234,241,255,.6);
+  font:10px var(--cj-mono);
+  letter-spacing:.04em;
+}
+.work-page .mobile-hint{display:none}
+.work-page .noscript-project-list{
+  padding:28px clamp(20px,5.8vw,92px);
+  background:#071329;
+  color:#eaf1ff;
+}
+.work-page .noscript-project-list a{
+  display:inline-flex;
+  min-height:44px;
+  align-items:center;
+  padding:0 16px;
+  border:1px solid #245bff;
+  background:#245bff;
+  color:#fff;
+}
+.work-page .project-filter{min-height:44px}
+.work-page .project-stage-controls button{min-height:44px}
+.work-page .plane-caption{pointer-events:none}
+.work-page .plane-hitarea{min-height:44px}
+.work-page .project-field{touch-action:pan-y}
+@media(max-width:900px){
+ .work-page .intro{min-height:590px}
+ .work-page .intro::after{width:60vw;right:-13%}
+}
+@media(max-width:760px){
+ .work-page .intro{min-height:max(90svh,620px);padding-top:120px}
+ .work-page .intro::after{width:86vw;right:-30%;top:12%}
+ .work-page .intro h1{font-size:clamp(58px,18vw,142px)}
+ .work-page .intro h1>.cm-accent-line{margin-left:7vw}
+ .work-page .project-stage{min-height:100svh}
+ .work-page .project-navigation-hint{left:16px;bottom:104px;font-size:9px}
+ .work-page .desktop-hint{display:none}
+ .work-page .mobile-hint{display:inline}
+ .work-page .project-stage-controls button{min-height:44px}
+ .work-page .project-filter{min-height:44px}
+}
+@media(max-width:420px){
+ .work-page .site-header{padding-inline:8px;gap:5px}
+ .work-page .site-header .wordmark{font-size:17px}
+ .work-page .site-header .nav{gap:0;padding:2px}
+ .work-page .site-header .nav a{height:38px;min-height:38px;padding-inline:5px;font-size:8px}
+}
+@media(max-width:220px){
+ .work-page .site-header .wordmark{font-size:14px;letter-spacing:0}
+ .work-page .site-header .nav a{padding-inline:2px;font-size:7px}
+ .work-page .site-header{gap:2px;padding-inline:4px}
+ .work-page .project-stage-controls{right:4px}
+ .work-page .project-stage-controls button{min-width:0;padding-inline:6px}
+ .work-page .project-navigation-hint{left:6px}
+}
+@media(hover:none){
+ .work-page .project-plane.is-current .plane-caption{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .work-page .intro h1{transform:none!important}
+ .work-page .intro.work-intro-collapsing{min-height:max(90svh,620px)!important}
+}
+@media(forced-colors:active){
+ .work-page .intro::after{border-color:CanvasText}
+ .work-page .project-navigation-hint{color:CanvasText}
+}
+
+/* Keyboard users can bypass the fixed header and jump straight into the gallery. */
+.work-page .skip-link{
+  position:fixed;z-index:2000;left:12px;top:12px;
+  padding:12px 16px;background:var(--cj-lime);color:#071329;
+  font:700 12px var(--cj-body);transform:translateY(-160%);
+  border:2px solid #071329;
+}
+.work-page .skip-link:focus{transform:translateY(0);outline:3px solid var(--cj-cream);outline-offset:3px}
+@media(max-width:760px), (pointer:coarse) and (max-width:1024px){
+ .work-page .site-header{height:64px;padding-inline:12px;gap:8px}
+ .work-page .site-header .wordmark{font-size:21px}
+ .work-page .site-header .nav{gap:1px;padding:3px}
+ .work-page .site-header .nav a{height:44px;min-height:44px;padding-inline:9px;font-size:10px}
+ .work-page .project-stage{height:100svh;min-height:100svh}
+ .work-page .project-plane{width:min(60vw,410px);aspect-ratio:1.12}
+ .work-page .project-index-tools{grid-template-columns:1fr}
+ .work-page .project-index-row{min-height:48px}
+}
+@media(max-width:420px){
+ .work-page .site-header{padding-inline:8px;gap:5px}
+ .work-page .site-header .wordmark{font-size:17px}
+ .work-page .site-header .nav{gap:0;padding:2px}
+ .work-page .site-header .nav a{height:44px;min-height:44px;padding-inline:5px;font-size:8px}
+}
+@media(max-width:220px){
+ .work-page .site-header .wordmark{font-size:14px;letter-spacing:0}
+ .work-page .site-header .nav a{padding-inline:2px;font-size:7px}
+ .work-page .site-header{gap:2px;padding-inline:4px}
+ .work-page .project-stage-controls{right:4px}
+ .work-page .project-stage-controls button{min-width:0;padding-inline:6px}
+ .work-page .project-navigation-hint{left:6px}
+}
+
+/* Keep fixed overlays and the long train canvas inside the page's horizontal bounds. */
+.work-page{width:100%;max-width:100vw;overflow-x:clip}
+.work-page main{width:100%;max-width:100%;overflow-x:clip}
+.work-page .site-header{width:100%;max-width:100vw;overflow-x:clip}
+.work-page .project-experience,.work-page .project-stage{width:100%;max-width:100%}
+
+/* Coarse pointers include landscape tablets wider than the phone breakpoint. */
+@media(max-width:760px), (pointer:coarse) and (max-width:1024px){
+ .work-page .project-mobile-controls{
+   position:absolute;z-index:10;left:14px;bottom:54px;
+   display:flex;align-items:center;gap:8px;
+ }
+ .work-page .project-mobile-controls button{
+   display:grid;place-items:center;
+   width:44px!important;height:44px!important;
+   min-width:44px;min-height:44px;
+   padding:0;border-radius:50%;
+ }
+ .work-page .project-stage{min-height:100svh}
+}
+
+/* The gallery script applies this state for both phone and coarse pointer tablet modes. */
+.project-stage.is-mobile-scene .project-mobile-controls{
+  position:absolute;z-index:10;left:14px;bottom:54px;
+  display:flex;align-items:center;gap:8px;
+}
+.project-stage.is-mobile-scene .project-mobile-controls button{
+  display:grid;place-items:center;width:44px!important;height:44px!important;
+  min-width:44px;min-height:44px;padding:0;border-radius:50%;
+}
+.project-stage.is-mobile-scene .project-plane{width:min(60vw,410px)}
+.work-page main{overflow-x:clip}
+
+/* The final train section has enough vertical room to enter the reading viewport. */
+.work-page .train-showcase{
+  display:flex!important;
+  min-height:70svh;
+  align-items:center;
+  margin:0;
+  padding-block:clamp(30px,5svh,64px);
+}
+.work-page .train-showcase .train{width:100%;margin:0}
+.work-page #work-intro{margin:0}
+.work-page #repositories{margin:0}
+@media(max-width:760px){
+ .work-page .train-showcase{min-height:62svh;padding-block:24px}
+}
+
+/* Keep the sticky project interaction plane above the following train section until its scroll span ends. */
+.work-page .repo-showcase.project-experience{position:relative;z-index:2}
+.work-page .project-stage{z-index:1}
+.work-page .train-showcase{position:relative;z-index:0}
