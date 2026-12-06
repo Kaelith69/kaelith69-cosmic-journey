@@ -59,24 +59,26 @@
   const layout=p=>({"AI & Systems":"ai","Apps & Platforms":"app","Developer Tools":"code","Desktop Utilities":"desktop","Games & Experiments":"game","Hardware & Robotics":"hardware"}[p.group]||"editorial");
   const accent=p=>({"AI & Systems":"#b8ed79","Apps & Platforms":"#a9c9ff","Developer Tools":"#d5b4ff","Desktop Utilities":"#ffc28c","Games & Experiments":"#ff9bb5","Hardware & Robotics":"#91e2dc"}[p.group]||"#e8e8e2");
   function ui(p,i){
-    const type=layout(p),name=esc(p.name),tag=esc(p.tagline);
-    const bars='<div class="mini-bars">'+[44,72,58,92,66,82,52,100].map((n,k)=>'<i style="--bar:'+n+'%;--bar-i:'+k+'"></i>').join("")+'</div>';
+    const type=layout(p);
+    const bars='<div class="mini-bars">'+[44,72,58,92,66,82,52,100].map(n=>'<i style="--bar:'+n+'%"></i>').join("")+'</div>';
     const rows='<div class="mini-rows"><i></i><i></i><i></i><i></i></div>';
-    if(type==="ai")return '<div class="mini-sidebar"><i></i><i></i><i></i><i></i></div><div class="mini-main"><div class="mini-stats"><i></i><i></i><i></i></div>'+bars+rows+'</div>';
-    if(type==="app")return '<div class="mini-app-copy"><span>PRODUCT / '+String(i+1).padStart(2,"0")+'</span><strong>'+name+'</strong><p>'+tag+'</p><div class="mini-tiles"><i></i><i></i><i></i><i></i></div></div><div class="mini-phone"><i></i><b></b><span></span><span></span><span></span><em></em></div>';
-    if(type==="code")return '<div class="mini-editor"><div class="mini-editor-top"><i></i><i></i><i></i><span>main.js</span></div><div class="mini-code"><i>01</i><span>const</span> project = <b>"'+name+'"</b>;<i>02</i><span>build</span>(project);<i>03</i><span>return</span> <em>experience</em>;</div>'+rows+'</div>';
-    if(type==="desktop")return '<div class="mini-sidebar"><i></i><i></i><i></i><i></i></div><div class="mini-main mini-desktop-main"><b>'+name+'</b><p>'+tag+'</p>'+rows+'<div class="mini-tiles"><i></i><i></i><i></i><i></i></div></div>';
-    if(type==="game")return '<div class="mini-game"><div class="mini-game-head"><b>'+name+'</b><span>LEVEL '+String(i+1).padStart(2,"0")+'</span></div><div class="mini-game-board">'+Array.from({length:16},(_,k)=>'<i class="tile-'+((k+i)%5)+'">'+((k*7+i)%9===0?"A":"")+'</i>').join("")+'</div><div class="mini-game-foot">PLAY / EXPLORE <b>↗</b></div></div>';
+    const tiles='<div class="mini-tiles"><i></i><i></i><i></i><i></i></div>';
+    if(type==="ai")return '<div class="mini-dashboard"><div class="mini-stats"><i></i><i></i><i></i></div>'+bars+rows+'</div>';
+    if(type==="app")return '<div class="mini-app"><div class="mini-phone"><i></i><b></b><span></span><span></span><span></span><em></em></div>'+tiles+'</div>';
+    if(type==="code")return '<div class="mini-editor"><div class="mini-editor-top"><i></i><i></i><i></i></div><div class="mini-code-lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>';
+    if(type==="desktop")return '<div class="mini-desktop"><div class="mini-sidebar"><i></i><i></i><i></i><i></i></div><div class="mini-desktop-main">'+tiles+rows+'</div></div>';
+    if(type==="game")return '<div class="mini-game-board">'+Array.from({length:16},(_,k)=>'<i class="tile-'+((k+i)%5)+'"></i>').join("")+'</div>';
     if(type==="hardware")return '<div class="mini-radar"><i></i><i></i><i></i></div><div class="mini-hardware-data">'+bars+rows+'</div>';
-    return '<div class="mini-editorial"><span>INDEPENDENT PROJECT / '+String(i+1).padStart(2,"0")+'</span><strong>'+name+'</strong><p>'+tag+'</p><div class="mini-tiles"><i></i><i></i><i></i><i></i></div></div>';
+    return '<div class="mini-editorial-art">'+tiles+'</div>';
   }
   function panel(p,i){
     const stack=p.stack.slice(0,4).map(esc).join(" · "),type=layout(p);
     return '<article class="project-panel" data-project-panel data-index="'+i+'" style="--panel-accent:'+accent(p)+'">'+
-      '<button class="project-screen" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open '+esc(p.name)+' project details">'+
-      '<div class="project-window" data-layout="'+type+'"><div class="project-window-top"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-address">'+esc(p.group.toUpperCase())+' / PROJECT '+String(i+1).padStart(2,"0")+'</span><span class="window-open">↗</span></div>'+
-      '<div class="project-window-content"><div class="project-window-copy"><span class="project-kicker">'+esc(p.group.toUpperCase())+' · '+String(i+1).padStart(2,"0")+'</span><h2>'+esc(p.name)+'</h2><p>'+esc(p.tagline)+'</p></div><div class="project-window-ui">'+ui(p,i)+'</div></div></div>'+
-      '<span class="project-screen-caption"><b>'+esc(p.name)+'</b><span>'+stack+'</span><i>OPEN PROJECT ↗</i></span></button><span class="project-depth-label">'+String(i+1).padStart(2,"0")+' / '+esc(p.group.toUpperCase())+'</span></article>';
+      '<button class="project-screen" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open details for '+esc(p.name)+'">'+
+      '<div class="project-window" data-layout="'+type+'"><div class="project-window-content">'+
+      '<div class="project-window-copy"><h2>'+esc(p.name)+'</h2><p>'+esc(p.tagline)+'</p></div>'+
+      '<div class="project-window-ui">'+ui(p,i)+'</div></div></div>'+
+      '<span class="project-screen-caption"><b>'+esc(p.name)+'</b><span>'+stack+'</span></span></button></article>';
   }
   filtersHost.innerHTML=groups.map((g,i)=>'<button type="button" class="project-filter'+(!i?' is-active':'')+'" data-filter="'+esc(g)+'" aria-pressed="'+(!i)+'">'+esc(g)+'</button>').join("");
   let activeGroup="All work",visible=projects.slice(),activeIndex=0,scrollStep=0,frame=0,indexOpen=false;
