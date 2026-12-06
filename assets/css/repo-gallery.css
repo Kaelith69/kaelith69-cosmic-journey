@@ -70,14 +70,14 @@
 @media(max-width:760px){
  .site-header{height:64px;padding-inline:16px;gap:10px}.site-header .wordmark{font-size:22px}.site-header .nav{gap:1px;padding:3px}.site-header .nav a{height:38px;min-height:38px;padding-inline:10px;font-size:10px}
  .project-experience{height:100svh!important;min-height:100svh}.project-stage{height:100svh;min-height:540px;perspective:1150px;perspective-origin:50% 46%}.project-stage:before{background-size:30px 30px;opacity:.12}.project-field{inset:4% 0 11%}
- .project-plane{width:min(78vw,410px);aspect-ratio:1.12}.plane-composition{grid-template-columns:.9fr 1.1fr;gap:9px;padding:15px}.plane-copy h2{font-size:clamp(25px,7vw,42px);margin-bottom:8px}.plane-copy p{font-size:9px;line-height:1.42;-webkit-line-clamp:4;line-clamp:4}.plane-art{height:90%}
+ .project-plane{width:min(60vw,410px);aspect-ratio:1.12}.plane-composition{grid-template-columns:.9fr 1.1fr;gap:9px;padding:15px}.plane-copy h2{font-size:clamp(25px,7vw,42px);margin-bottom:8px}.plane-copy p{font-size:9px;line-height:1.42;-webkit-line-clamp:4;line-clamp:4}.plane-art{height:90%}
  .project-stage-status{left:16px;bottom:20px;font-size:9px}.project-progress-track{left:16px;right:16px;bottom:10px}.project-stage-controls{right:14px;bottom:16px;gap:2px;padding:3px}.project-stage-controls button{min-width:72px;min-height:42px;padding-inline:13px;font-size:11px}
  .project-mobile-controls{position:absolute;z-index:10;left:14px;bottom:54px;display:flex;gap:8px}.project-mobile-controls button{width:44px;height:44px;border:1px solid rgba(234,241,255,.28);border-radius:50%;background:rgba(4,12,28,.72);color:var(--cj-cream);font-size:19px}
  .project-index{inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0}.project-index-shell{height:100%;max-height:100%;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}.project-index-head{margin-bottom:18px}.project-index-head h2{font-size:clamp(42px,11vw,62px)}.project-index-tools{grid-template-columns:1fr;gap:12px}
  .project-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.project-filter{flex:none}.project-index-row{grid-template-columns:minmax(0,1fr) 18px;gap:5px;padding:13px 3px}.project-index-stack,.project-index-group{display:none}.project-index-copy b{font-size:14px}.project-index-copy small{font-size:10px;max-width:52ch}
  .repo-detail-dialog{width:calc(100vw - 20px);max-height:calc(100svh - 24px)}.repo-detail-shell{max-height:calc(100svh - 24px);padding:22px 18px}
 }
-@media(max-width:420px){.site-header{padding-inline:12px}.site-header .wordmark{font-size:19px}.site-header .nav a{padding-inline:7px;font-size:9px}.project-plane{width:82vw}.plane-composition{padding:12px;gap:6px}.plane-copy h2{font-size:clamp(22px,7vw,32px)}.plane-copy p{font-size:8px}.project-stage-controls button{min-width:67px;padding-inline:10px}.project-mobile-controls{bottom:53px}}
+@media(max-width:420px){.site-header{padding-inline:12px}.site-header .wordmark{font-size:19px}.site-header .nav a{padding-inline:7px;font-size:9px}.project-plane{width:60vw}.plane-composition{padding:12px;gap:6px}.plane-copy h2{font-size:clamp(22px,7vw,32px)}.plane-copy p{font-size:8px}.project-stage-controls button{min-width:67px;padding-inline:10px}.project-mobile-controls{bottom:53px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-plane,.plane-screen,.plane-caption,.project-stage-controls button,.project-index-row,.project-index-close,.repo-detail-close{transition:none!important}.project-plane{will-change:auto}}
 @media(prefers-reduced-transparency:reduce){.site-header .nav,.project-stage-controls{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(7,19,41,.96)}}
 @media(forced-colors:active){.project-plane,.plane-screen,.project-stage-controls,.project-index,.repo-detail-dialog{border:1px solid CanvasText}.plane-caption{opacity:1;transform:none;background:Canvas;color:CanvasText}.project-stage-controls button.is-active{outline:2px solid Highlight}}
@@ -233,7 +233,7 @@
  .work-page .site-header .nav{gap:1px;padding:3px}
  .work-page .site-header .nav a{height:44px;min-height:44px;padding-inline:9px;font-size:10px}
  .work-page .project-stage{height:100svh;min-height:100svh}
- .work-page .project-plane{width:min(78vw,410px);aspect-ratio:1.12}
+ .work-page .project-plane{width:min(60vw,410px);aspect-ratio:1.12}
  .work-page .project-index-tools{grid-template-columns:1fr}
  .work-page .project-index-row{min-height:48px}
 }
@@ -272,3 +272,15 @@
  }
  .work-page .project-stage{min-height:100svh}
 }
+
+/* The gallery script applies this state for both phone and coarse pointer tablet modes. */
+.project-stage.is-mobile-scene .project-mobile-controls{
+  position:absolute;z-index:10;left:14px;bottom:54px;
+  display:flex;align-items:center;gap:8px;
+}
+.project-stage.is-mobile-scene .project-mobile-controls button{
+  display:grid;place-items:center;width:44px!important;height:44px!important;
+  min-width:44px;min-height:44px;padding:0;border-radius:50%;
+}
+.project-stage.is-mobile-scene .project-plane{width:min(60vw,410px)}
+.work-page main{overflow-x:clip}
