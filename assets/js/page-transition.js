@@ -55,18 +55,6 @@
     const transition = event && event.viewTransition;
     const fallbackActivation = window.navigation && window.navigation.activation;
     const type = historyTransitionType(activation) || historyTransitionType(fallbackActivation);
-    const diagnostic = {
-      type,
-      eventNavigationType: activation && activation.navigationType,
-      eventFromIndex: activation && activation.from && activation.from.index,
-      eventEntryIndex: activation && activation.entry && activation.entry.index,
-      fallbackNavigationType: fallbackActivation && fallbackActivation.navigationType,
-      fallbackFromIndex: fallbackActivation && fallbackActivation.from && fallbackActivation.from.index,
-      fallbackEntryIndex: fallbackActivation && fallbackActivation.entry && fallbackActivation.entry.index,
-      transitionAvailable: Boolean(transition),
-      addAvailable: Boolean(transition && transition.types && typeof transition.types.add === "function")
-    };
-    (window.__cjHistoryTransitionDiagnostics ||= []).push(diagnostic);
     if (transition && transition.types && typeof transition.types.add === "function" && type) {
       transition.types.add(type);
     }
