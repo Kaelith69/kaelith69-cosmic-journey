@@ -89,7 +89,7 @@ const server = createServer(async (req,res) => {
   } catch { res.writeHead(404).end(); }
 });
 await new Promise(resolveListen=>server.listen(0,"127.0.0.1",resolveListen));
-const browser = await chromium.launch({headless:true,args:["--disable-dev-shm-usage"],...(process.env.PLAYWRIGHT_BROWSER_CHANNEL?{channel:process.env.PLAYWRIGHT_BROWSER_CHANNEL}:{})});
+const browser = await chromium.launch({headless:true,args:["--disable-dev-shm-usage","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"],...(process.env.PLAYWRIGHT_BROWSER_CHANNEL?{channel:process.env.PLAYWRIGHT_BROWSER_CHANNEL}:{})});
 const page = await browser.newPage({viewport:{width:1440,height:900}});
 const pageErrors=[];
 const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
@@ -199,6 +199,13 @@ try {
   await page.waitForTimeout(150);
   const frameProbeContext=await page.evaluate(()=>{const r=document.getElementById("work").getBoundingClientRect();return {hidden:document.hidden,visibility:document.visibilityState,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,scrollY,sectionTop:r.top,sectionBottom:r.bottom,sectionHeight:r.height,trainTransform:document.getElementById("train-motion")?.getAttribute("transform")};});
   console.log("FRAME PROBE CONTEXT",JSON.stringify(frameProbeContext));
+  await page.bringToFront();
+  const rafProbe=await page.evaluate(()=>new Promise(resolve=>{
+    let frames=0;const start=performance.now();
+    const tick=now=>{frames++;if(now-start>=500)resolve({frames,elapsedMs:now-start,meanMs:(now-start)/frames});else requestAnimationFrame(tick);};
+    requestAnimationFrame(tick);
+  }));
+  console.log("RAW RAF PROBE",JSON.stringify(rafProbe));
   await page.evaluate(()=>window.__frameDiagnostics.begin());
   await page.waitForTimeout(2100);
   const frameDiagnostics=await page.evaluate(()=>window.__frameDiagnostics.read());
