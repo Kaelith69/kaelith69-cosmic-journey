@@ -56,7 +56,9 @@ assert.match(html, /mastLayer\.setAttribute\('transform'/, "Overhead mast array 
 assert.doesNotMatch(html, /filter="url\(#mb\)"|id="mbv"/, "The oversized track layer has no per frame Gaussian blur filter");
 assert.doesNotMatch(html, /trainTwinkle|class="st"|animation-delay:/, "The 650 starfield points are static rather than independent CSS animations");
 assert.match(html, /trainScroller\.addEventListener\('scroll'/, "Horizontal viewport changes remeasure the train loop without resetting its position");
-assert.match(html, /new IntersectionObserver/, "The train animation is paused when its section leaves the viewport");
+assert.match(html, /function updateSceneVisibility\(\)/, "The train animation checks its section against the viewport");
+assert.match(html, /window\.addEventListener\('scroll',updateSceneVisibility/, "Train animation pauses and resumes on scroll");
+assert.match(html, /window\.addEventListener\('resize',updateSceneVisibility/, "Train animation recalculates visibility after resize");
 assert.doesNotMatch(html, /pantographJitter|S\.style\.setProperty\('--sp'|S\.style\.setProperty\('--bl'/, "Unnecessary high frequency shake and inherited style invalidations are removed");
 assert.doesNotMatch(html, /id="repo-wagons"|id="locomotive-svg"/, "Obsolete 85 repository coach implementation is not mixed into the reference train");
 assert.match(html, /const pantographParts = group => \(\{/, "Pantograph SVG nodes are cached once during initialization");
