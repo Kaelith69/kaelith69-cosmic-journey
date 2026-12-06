@@ -172,6 +172,8 @@
   function jump(index){
     const target=Math.max(0,Math.min(projects.length-1,index));
     if(mobileMode){activeIndex=target;positionPlanes();return;}
+    activeIndex=target;
+    positionPlanes();
     const top=section.getBoundingClientRect().top+window.scrollY;
     window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   }
@@ -207,7 +209,7 @@
     const button=e.target.closest("[data-jump]");if(!button)return;
     const target=Number(button.dataset.jump);
     if(mobileMode){activeIndex=target;positionPlanes();}
-    else{const top=section.getBoundingClientRect().top+scrollY;window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+    else{activeIndex=target;positionPlanes();const top=section.getBoundingClientRect().top+scrollY;window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
     closeIndex();
   });
   viewButtons.forEach(button=>button.addEventListener("click",()=>button.dataset.view==="index"?openIndex():closeIndex()));
