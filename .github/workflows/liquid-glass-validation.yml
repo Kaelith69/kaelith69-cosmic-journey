@@ -1,0 +1,50 @@
+name: Validate Liquid Glass navigation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "assets/css/liquid-glass-nav.css"
+      - "assets/js/nav-indicator.js"
+      - "index.html"
+      - "work.html"
+      - "about.html"
+      - "contact.html"
+      - "tests/liquid-glass-nav-validation.mjs"
+      - ".github/workflows/liquid-glass-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "assets/css/liquid-glass-nav.css"
+      - "assets/js/nav-indicator.js"
+      - "index.html"
+      - "work.html"
+      - "about.html"
+      - "contact.html"
+      - "tests/liquid-glass-nav-validation.mjs"
+      - ".github/workflows/liquid-glass-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Select browser
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+            echo "PLAYWRIGHT_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Validate Liquid Glass source and browser behaviour
+        run: node tests/liquid-glass-nav-validation.mjs
