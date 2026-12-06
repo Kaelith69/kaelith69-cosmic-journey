@@ -63,6 +63,9 @@ try{
   assert.equal(await page.locator("#project-experience").getAttribute("role"),"region","gallery has a named landmark");
   assert.equal(await page.locator(".project-progress-track").getAttribute("role"),"progressbar","project position is exposed as progress");
   assert.equal(await page.locator(".project-progress-track").getAttribute("aria-valuenow"),"2","desktop progress matches the selected project");
+  assert.equal(await page.locator(".project-progress-track").getAttribute("aria-valuetext"),"Project 2 of 36","desktop progress includes a readable value");
+  assert.equal(await page.locator(".project-index-count").getAttribute("aria-live"),"polite","Index result counts announce updates");
+  assert.equal(await page.locator(".train-showcase .scroll").getAttribute("tabindex"),"0","horizontal train showcase is keyboard reachable");
   assert.equal(await page.locator(".plane-art[aria-hidden='true']").count(),36,"decorative mock screen artwork is hidden from assistive technology");
   assert.equal(await page.locator("#repo-grid [data-project-panel].is-current .plane-hitarea").getAttribute("aria-current"),"true","current project is identified in the accessible tree");
   await page.evaluate(()=>{
@@ -119,7 +122,17 @@ try{
   await landscape.close();
   assert.deepEqual(mobileErrors,[],"no uncaught mobile browser errors");
   await mobile.close();
-  console.log("PASS: project planes, exclusions, 3D transforms, Index close and focus, search, filters, details, touch swipe, progress and responsive layouts.");
+
+  const reduced=await browser.newPage({viewport:{width:390,height:844}});
+  await reduced.emulateMedia({reducedMotion:"reduce"});
+  await reduced.goto(base+"/work.html",{waitUntil:"domcontentloaded"});
+  await reduced.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-project-panel]").length===36);
+  assert.equal(await reduced.locator("#work-intro").getAttribute("data-work-intro-state"),"expanded","reduced motion leaves the Work introduction expanded");
+  const reducedTransition=await reduced.locator("#repo-grid [data-project-panel]").first().evaluate(el=>getComputedStyle(el).transitionDuration);
+  assert.ok(reducedTransition.split(",").every(value=>parseFloat(value.trim())===0),"reduced motion disables spatial transitions");
+  await reduced.close();
+
+  console.log("PASS: project planes, exclusions, 3D transforms, Index close and focus, search, filters, details, touch swipe, progress, reduced motion and responsive layouts.");
 }finally{
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
