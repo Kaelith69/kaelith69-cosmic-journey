@@ -127,6 +127,7 @@ try {
   await page.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
   await page.waitForFunction(()=>document.querySelectorAll("#train > .v").length===37,{timeout:15000});
   await page.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",{timeout:8000});
+  await page.waitForFunction(()=>{const intro=document.querySelector("#work-intro"),heading=intro?.querySelector("h1");return intro&&intro.getBoundingClientRect().height<1&&(!heading||Number(getComputedStyle(heading).opacity)<.01);},{timeout:6000});
   const initial=await page.evaluate(()=>{
     const svg=document.getElementById("s"),train=document.getElementById("train"),section=document.getElementById("work");
     const rect=svg.getBoundingClientRect(),box=train.getBBox(),mastElements=[...document.querySelectorAll("#masts > use")];
