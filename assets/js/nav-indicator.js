@@ -529,8 +529,6 @@
       }
     }
     const threshold = 62;
-    const lightX = -.42;
-    const lightY = -.91;
 
     for (let y = 1; y < renderHeight - 1; y++) {
       const row = y * renderWidth;
@@ -553,9 +551,6 @@
         const normalLength = Math.hypot(nxRaw, nyRaw) || 1;
         const nx = -nxRaw / normalLength;
         const ny = -nyRaw / normalLength;
-        const diffuse = Math.max(0, nx * lightX + ny * lightY);
-        const specular = Math.pow(diffuse, 18) * .62;
-        const fresnel = Math.pow(1 - Math.min(1, Math.abs(ny)), 2) * .42;
         if (displacementPixels) {
           const edgeStrength = coverage * 86;
           displacementPixels[index] = Math.round(clamp(128 + nx * edgeStrength, 0, 255));
@@ -572,8 +567,7 @@
         const to = vertical < .52 ? mid : bottom;
         for (let channel = 0; channel < 3; channel++) {
           const base = from[channel] + (to[channel] - from[channel]) * blend;
-          const lit = base + specular * 255 + fresnel * 92;
-          pixels[index + channel] = clamp(Math.round(lit), 0, 255);
+          pixels[index + channel] = clamp(Math.round(base), 0, 255);
         }
         pixels[index + 3] = Math.round(coverage * 210);
       }
@@ -587,16 +581,6 @@
       filterImage.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", displacementUrl);
     }
 
-    // Fine inner caustic and a restrained top-edge glint.
-    context.globalCompositeOperation = "source-atop";
-    const sheen = context.createLinearGradient(0, 0, 0, renderHeight);
-    sheen.addColorStop(0, "rgba(255,255,255,.28)");
-    sheen.addColorStop(.22, "rgba(220,238,255,.08)");
-    sheen.addColorStop(.62, "rgba(50,116,220,0)");
-    sheen.addColorStop(1, "rgba(1,14,53,.16)");
-    context.fillStyle = sheen;
-    context.fillRect(0, 0, renderWidth, renderHeight);
-    context.globalCompositeOperation = "source-over";
   };
 
   const fluidFrame = timestamp => {
@@ -678,10 +662,6 @@
   nav.addEventListener("pointerleave", () => {
     hoverTab = null;
     measure();
-    nav.style.setProperty("--cj-light-x", "50%");
-    nav.style.setProperty("--cj-light-y", "18%");
-    nav.style.setProperty("--cj-light-strength", ".48");
-    nav.style.setProperty("--cj-rim-angle", "135deg");
   });
 
   window.addEventListener("focus", event => {
@@ -707,31 +687,6 @@
     measure(true);
   });
 
-  let pointerFrame = 0;
-  let pointerEvent = null;
-  nav.addEventListener("pointermove", event => {
-    if (event.pointerType === "touch") return;
-    pointerEvent = event;
-    if (pointerFrame) return;
-
-    pointerFrame = requestAnimationFrame(() => {
-      pointerFrame = 0;
-      if (!pointerEvent) return;
-      const rect = nav.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-
-      const px = pointerEvent.clientX - rect.left;
-      const py = pointerEvent.clientY - rect.top;
-      nav.style.setProperty("--cj-light-x", (px / rect.width * 100).toFixed(1) + "%");
-      nav.style.setProperty("--cj-light-y", (py / rect.height * 100).toFixed(1) + "%");
-      nav.style.setProperty("--cj-light-strength", ".92");
-      nav.style.setProperty(
-        "--cj-rim-angle",
-        (Math.atan2(py - rect.height / 2, px - rect.width / 2) * 180 / Math.PI + 90).toFixed(1) + "deg"
-      );
-      pointerEvent = null;
-    });
-  }, { passive: true });
 
   window.addEventListener("resize", () => {
     resizeRenderer();
