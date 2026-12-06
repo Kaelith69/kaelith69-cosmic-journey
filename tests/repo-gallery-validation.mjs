@@ -26,6 +26,8 @@ try{
   await page.waitForFunction(()=>document.querySelectorAll("#repo-grid [data-project-panel]").length===36);
   await page.waitForFunction(()=>document.querySelector("#work-intro")?.dataset.workIntroState==="collapsed",null,{timeout:7000});
   assert.equal(await page.locator("#repo-grid [data-project-panel]").count(),36,"all curated projects render as individual 3D planes");
+  assert.equal(await page.locator(".project-progress-track").getAttribute("role"),"progressbar","Project position is exposed as a progress bar");
+  assert.equal(await page.locator(".project-progress-track").getAttribute("aria-hidden"),null,"Project progress is not hidden from screen readers");
   assert.equal(await page.locator("#repo-grid [data-project='Cheat_Sheet']").count(),0,"excluded Cheat Sheet project stays out");
   assert.equal(await page.locator("#repo-grid [data-project='Coco Scheduler']").count(),0,"excluded Coco Scheduler stays out");
   assert.equal(await page.locator("#repo-grid [data-project='Widget Templates']").count(),0,"excluded Widget Templates stays out");
