@@ -154,7 +154,7 @@ try {
   });
   assert.equal(introInitial.state, "expanded", "Work heading is visible before its entrance collapse");
   assert.ok(introInitial.height > 500, "Work intro begins at its full layout height");
-  assert.ok(Math.abs(introInitial.repoTop - introInitial.height) < 1, "Repository section begins directly after the expanded intro");
+  assert.ok(Math.abs(introInitial.repoTop + window.scrollY - (introInitial.height + document.querySelector("#work-intro").getBoundingClientRect().top + window.scrollY)) < 1, "Repository section begins directly after the expanded intro: " + JSON.stringify(introInitial));
 
   await page.waitForFunction(() =>
     document.querySelector("#work-intro")?.dataset.workIntroState === "collapsing",
