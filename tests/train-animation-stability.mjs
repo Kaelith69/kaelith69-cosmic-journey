@@ -192,6 +192,8 @@ try {
     return rect.top<window.innerHeight*.88&&rect.bottom>window.innerHeight*.16;
   },{timeout:2000});
   await page.waitForTimeout(150);
+  const frameProbeContext=await page.evaluate(()=>{const r=document.getElementById("work").getBoundingClientRect();return {hidden:document.hidden,visibility:document.visibilityState,reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,scrollY,sectionTop:r.top,sectionBottom:r.bottom,sectionHeight:r.height,trainTransform:document.getElementById("train-motion")?.getAttribute("transform")};});
+  console.log("FRAME PROBE CONTEXT",JSON.stringify(frameProbeContext));
   await page.evaluate(()=>window.__frameDiagnostics.begin());
   await page.waitForTimeout(2100);
   const frameDiagnostics=await page.evaluate(()=>window.__frameDiagnostics.read());
