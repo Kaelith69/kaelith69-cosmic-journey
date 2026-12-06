@@ -923,7 +923,7 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  $('sk').appendChild(circle);
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
-let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false;
+let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=false;
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
@@ -933,7 +933,7 @@ function pauseAnimation(){
  lastFrame=0;
 }
 function resumeAnimation(){
- if(!started||running||document.hidden||!sceneInView)return;
+ if(!started||running||document.hidden||!sceneInView||userPaused)return;
  const now=performance.now();
  if(pausedAt){startTime+=now-pausedAt;pausedAt=0;}
  lastFrame=0;
@@ -983,7 +983,25 @@ trainMotionPreference.addEventListener?.('change',event=>{
  if(event.matches)pauseAnimation();
  else if(started)resumeAnimation();
  else startWhenVisible();
+ updateMotionToggle();
 });
+const motionToggle=$('train-motion-toggle');
+const updateMotionToggle=()=>{
+ if(!motionToggle)return;
+ const systemReduced=trainMotionPreference.matches;
+ motionToggle.disabled=systemReduced;
+ motionToggle.textContent=systemReduced?'Motion reduced':userPaused?'Resume train':'Pause train';
+ motionToggle.setAttribute('aria-pressed',String(systemReduced||userPaused));
+};
+if(motionToggle){
+ motionToggle.addEventListener('click',()=>{
+  userPaused=!userPaused;
+  if(userPaused)pauseAnimation();else resumeAnimation();
+  updateMotionToggle();
+ });
+ updateMotionToggle();
+}
+
 function frame(ts){
  if(document.hidden){pauseAnimation();return;}
  if(!running)return;
