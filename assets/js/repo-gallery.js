@@ -231,6 +231,7 @@
   });
   window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",measureScene,{passive:true});
 
+  let detailRestoreFocus=null;
   let touchStart=null,swipeConsumed=false;
   stage.addEventListener("pointerdown",e=>{
     if(!mobileMode||e.pointerType==="mouse"||e.target.closest("[data-view], [data-step]"))return;
@@ -273,9 +274,14 @@
   if(detailDialog){
     detailDialog.querySelector("[data-dialog-close]")?.addEventListener("click",()=>detailDialog.close());
     detailDialog.addEventListener("click",e=>{if(e.target===detailDialog)detailDialog.close();});
+    detailDialog.addEventListener("close",()=>{
+      const target=detailRestoreFocus;detailRestoreFocus=null;
+      if(target?.isConnected)requestAnimationFrame(()=>target.focus({preventScroll:true}));
+    });
     field.addEventListener("click",e=>{
       const trigger=e.target.closest("[data-detail]");if(!trigger)return;
       const project=projects.find(p=>p.repo===trigger.dataset.detail);if(!project)return;
+      detailRestoreFocus=trigger;
       detailDialog.querySelector(".repo-detail-content").innerHTML=
         '<p class="repo-detail-eyebrow">'+esc(project.group)+(project.featured?' · FEATURED':'')+'</p>'+
         '<h2 id="repo-detail-title">'+esc(project.name)+'</h2>'+
