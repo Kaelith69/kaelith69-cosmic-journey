@@ -15,11 +15,13 @@ const [liquidCss, navScript, ...pages] = await Promise.all([
 assert.match(liquidCss, /\.nav__glass[\s\S]*?backdrop-filter:\s*blur\(/, "Unsupported engines retain translucent backdrop material");
 assert.match(liquidCss, /--nav-ambient-rgb/, "Ambient tint responds to sampled backdrop colour");
 assert.match(liquidCss, /--nav-shadow-alpha/, "Shadow strength responds to background text density");
+assert.match(liquidCss, /--nav-label-active/, "Selected navigation state is communicated through text colour");
+assert.doesNotMatch(liquidCss, /\.nav__pill/, "No liquid-drop active-tab surface remains");
 assert.match(liquidCss, /prefers-reduced-transparency/, "Reduced transparency is respected");
 assert.match(liquidCss, /prefers-reduced-motion/, "Reduced motion is respected");
 assert.match(navScript, /feDisplacementMap/, "Chromium uses a real SVG backdrop displacement map");
 assert.match(navScript, /feImage/, "The displacement map is embedded as an SVG image");
-assert.match(navScript, /ResizeObserver/, "The optical map is regenerated when capsule geometry changes");
+assert.match(navScript, /bakeRefractionMap/, "The full capsule retains its convex optical map");
 assert.match(navScript, /const ior = 1\.50/, "The lens uses an explicit optical refractive index");
 assert.match(navScript, /apparentDepthFactor/, "The lens shift includes apparent depth");
 assert.match(navScript, /updateAdaptiveMaterial/, "The material adapts to the underlying scene");
@@ -27,15 +29,15 @@ assert.match(navScript, /elementsFromPoint/, "The controller samples the DOM sce
 assert.doesNotMatch(navScript, /gradientScale/, "The dimensionally incomplete refraction calculation is removed");
 assert.match(navScript, /apparentDepthFactor/, "The displacement field is derived from apparent depth and surface slope");
 assert.match(navScript, /centreThickness/, "The full capsule uses a convex thickness profile");
-assert.doesNotMatch(navScript, /refractionContext|refractionFrame/, "The active fluid renderer does not overwrite the optical map");
-assert.doesNotMatch(navScript, /pointermove|cj-light-strength|specular/, "The glass has no pointer driven decorative highlight");
+assert.doesNotMatch(navScript, /refractionContext|refractionFrame|SPH|fluidFrame|createCanvas|nav__pill/, "The active liquid-drop renderer is removed");
+assert.doesNotMatch(navScript, /pointermove|cj-light-strength|specular|fluidFrame|seedFluid/, "No liquid-drop or decorative highlight renderer remains");
 new Function(navScript);
 
 for (let index = 0; index < routes.length; index++) {
   const route = routes[index];
   const html = pages[index];
-  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261206-liquid-glass-adaptive-v2/, route + " loads the shared Liquid Glass stylesheet");
-  assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261206-liquid-glass-adaptive-v2/, route + " loads the shared Liquid Glass controller");
+  assert.match(html, /assets\/css\/liquid-glass-nav\.css\?v=20261206-text-active-v1/, route + " loads the shared Liquid Glass stylesheet");
+  assert.match(html, /assets\/js\/nav-indicator\.js\?v=20261206-text-active-v1/, route + " loads the shared Liquid Glass controller");
   assert.doesNotMatch(html, /nav-illumination\.css/, route + " does not load the obsolete neon label illumination layer");
   assert.equal((html.match(/class="nav"/g) || []).length, 1, route + " has exactly one navigation component");
   const styles = Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)).map(match => match[1]).join("\n");
@@ -95,28 +97,20 @@ try {
     await page.goto(baseUrl + "/" + route, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => {
       const nav = document.querySelector(".nav");
-      return nav && nav.dataset.liquidGlass && nav.querySelector(".nav__pill[data-ready]");
+      return nav && nav.dataset.liquidGlass;
     });
     const state = await page.evaluate(() => {
       const nav = document.querySelector(".nav");
       const glass = nav.querySelector(".nav__glass");
-      const pill = nav.querySelector(".nav__pill");
-      const rect = pill.getBoundingClientRect();
-      const navRect = nav.getBoundingClientRect();
       return {
         mode: nav.dataset.liquidGlass,
         backdropFilter: getComputedStyle(glass).backdropFilter,
-        pillReady: pill.hasAttribute("data-ready"),
-        pillWidth: rect.width,
-        pillHeight: rect.height,
-        withinCapsule: rect.left >= navRect.left && rect.right <= navRect.right
+        activeTextColour: getComputedStyle(nav.querySelector("[aria-current=page]")).color,
       };
     });
     assert.ok(["refraction", "frosted"].includes(state.mode), route + " chooses a supported material mode");
     assert.notEqual(state.backdropFilter, "none", route + " keeps the live backdrop material");
-    assert.equal(state.pillReady, true, route + " positions the selected tab lens");
-    assert.ok(state.pillWidth > 20 && state.pillHeight > 30, route + " produces a visible active lens");
-    assert.equal(state.withinCapsule, true, route + " keeps the active lens inside the outer capsule");
+    assert.notEqual(state.activeTextColour, "", route + " renders an active text colour");
 
     if (state.mode === "refraction") {
       const filterState = await page.evaluate(() => {
@@ -138,41 +132,32 @@ try {
   }
 
   await page.goto(baseUrl + "/index.html", { waitUntil: "domcontentloaded" });
-  const aboutTab = page.locator('nav.nav a[href="about.html"]');
-  const aboutBox = await aboutTab.boundingBox();
-  await page.mouse.move(aboutBox.x + aboutBox.width / 2, aboutBox.y + aboutBox.height / 2);
-  await page.waitForTimeout(420);
-  const pointerState = await page.evaluate(() => {
+  const activeTextState = await page.evaluate(() => {
     const nav = document.querySelector(".nav");
-    const pill = nav.querySelector(".nav__pill");
-    const navRect = nav.getBoundingClientRect();
-    const tab = nav.querySelector('a[href="about.html"]').getBoundingClientRect();
-    const map = document.querySelector("#cj-liquid-glass-nav-filter feImage");
+    const active = nav.querySelector('[aria-current="page"]');
     return {
-      centerError: Math.abs(Number(pill.dataset.fluidCenterX) - (tab.left + tab.width / 2 - navRect.left)),
-      mapData: map?.getAttribute("href") || ""
+      activeColour: getComputedStyle(active).color,
+      inactiveColour: getComputedStyle(nav.querySelector("a:not([aria-current])")).color,
+      liquidDropSurface: Boolean(nav.querySelector(".nav__pill, canvas"))
     };
   });
-  assert.ok(pointerState.centerError < 2, "The spring driven active surface follows the hovered tab");
-  assert.ok(pointerState.mapData.startsWith("data:image/png"), "The full capsule optical map remains installed during tab motion");
+  assert.notEqual(activeTextState.activeColour, activeTextState.inactiveColour, "The active tab is distinguished only by text colour");
+  assert.equal(activeTextState.liquidDropSurface, false, "No active liquid-drop canvas remains");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseUrl + "/about.html", { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(() => document.querySelector(".nav__pill[data-ready]"));
+  await page.waitForFunction(() => document.querySelector(".nav[data-liquid-glass]"));
   const mobile = await page.evaluate(() => {
     const nav = document.querySelector(".nav").getBoundingClientRect();
-    const pill = document.querySelector(".nav__pill").getBoundingClientRect();
     return {
       viewportWidth: window.innerWidth,
       navWidth: nav.width,
-      pillHeight: pill.height,
       capsuleHeight: nav.height
     };
   });
   assert.ok(mobile.navWidth <= mobile.viewportWidth, "The capsule stays within a narrow viewport");
-  assert.ok(mobile.pillHeight > 30 && mobile.pillHeight <= mobile.capsuleHeight, "The fluid canvas remains inside the mobile capsule");
 
-  assert.ok(navScript.includes("reducedMotion.matches"), "The controller bypasses spring motion when reduced motion is requested");
+
   const reducedContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce"
@@ -181,11 +166,11 @@ try {
   await reducedPage.goto(baseUrl + "/about.html", { waitUntil: "domcontentloaded" });
   const reducedState = await reducedPage.evaluate(() => ({
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    lensReady: Boolean(document.querySelector(".nav__pill[data-ready]")),
+    activeTextColour: getComputedStyle(document.querySelector(".nav [aria-current=page]")).color,
     glassVisible: getComputedStyle(document.querySelector(".nav__glass")).display !== "none"
   }));
   assert.equal(reducedState.reducedMotion, true, "The reduced motion browser context is active");
-  assert.equal(reducedState.lensReady, true, "Reduced motion retains a visible selected lens");
+  assert.notEqual(reducedState.activeTextColour, "", "Reduced motion retains the active text colour");
   assert.equal(reducedState.glassVisible, true, "Reduced motion retains the navigation material");
 
   assert.deepEqual(pageErrors, [], "Liquid Glass navigation has no uncaught JavaScript errors");
@@ -193,7 +178,6 @@ try {
     result: "passed",
     browser: await browser.version(),
     routeAudit,
-    pointerState,
     mobile,
     reducedState,
     pageErrors
