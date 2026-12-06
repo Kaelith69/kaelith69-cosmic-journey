@@ -3,31 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F1EBDD">
+<meta name="theme-color" content="#071329">
 <meta name="description" content="Selected software, experiments and independent projects by KAELITH69.">
 <title>Work | KAELITH69</title>
-<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-3d-project-archive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/liquid-glass-nav.css?v=20261206-text-active-v1">
+<link rel="stylesheet" href="assets/css/wordmark-interaction.css?v=20261206-wordmark-hover-v1">
+<link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
+<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-spatial-planes-v1">
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
+<script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script>
 </head>
 <body class="work-page">
-<header class="work-header">
-<nav class="work-nav" aria-label="Main navigation"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="index.html">Home</a></nav>
-<a class="work-brand" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
-<a class="work-contact" href="contact.html">Contact ↗</a>
-</header>
-<main>
+<header class="site-header">
+<a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
+<nav class="nav" aria-label="Main navigation">
+<span class="nav__glass" aria-hidden="true"></span><span class="nav__tint" aria-hidden="true"></span>
+<a href="index.html" data-nav-tab><span class="nav__label">Home</span></a>
+<a href="work.html" data-nav-tab aria-current="page"><span class="nav__label">Work</span></a>
+<a href="about.html" data-nav-tab><span class="nav__label">About</span></a>
+<a class="nav-contact" href="contact.html" data-nav-tab><span class="nav__label">Contact</span></a>
+</nav>
+</header><main>
 <section class="project-experience" id="project-experience" aria-label="Selected projects">
 <div class="project-stage" id="project-stage">
-<div class="project-field" id="repo-grid" aria-live="polite"></div>
-<div class="project-stage-meta"><span id="project-current">01 / 36</span><strong id="project-current-group">SELECTED WORK</strong></div>
-<div class="project-stage-controls" aria-label="Project views"><button type="button" class="is-active" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="index" aria-pressed="false">Index</button></div>
-<div class="project-progress-track"><span id="project-progress"></span></div>
-<aside class="project-index" id="project-index" aria-label="Project index" hidden>
-<div class="project-index-head"><h2>Project index</h2><p><span id="repo-count">00</span> PROJECTS</p></div>
-<div class="project-index-tools"><input id="repo-search" type="search" placeholder="Search projects, technologies, ideas..." aria-label="Search projects"><div class="project-filters" id="repo-filters" aria-label="Filter projects by category"></div></div>
-<div class="project-index-list" id="repo-index-list"></div>
-</aside>
+  <div class="project-field" id="repo-grid" aria-label="Floating project previews"></div>
+  <div class="project-stage-status"><span>36 PROJECTS</span><span id="project-current" class="visually-hidden">01 / 36</span><span id="project-current-group" class="visually-hidden">SELECTED WORK</span><span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span></div>
+  <div class="project-progress-track" aria-hidden="true"><span id="project-progress"></span></div>
+  <div class="project-stage-controls" aria-label="Project gallery views">
+    <button type="button" class="is-active" data-view="overview" aria-pressed="true" aria-controls="project-index">Overview</button>
+    <button type="button" data-view="index" aria-pressed="false" aria-controls="project-index">Index</button>
+  </div>
+  <div class="project-mobile-controls" aria-label="Browse projects">
+    <button type="button" data-step="-1" aria-label="Previous project"><span aria-hidden="true">←</span></button>
+    <button type="button" data-step="1" aria-label="Next project"><span aria-hidden="true">→</span></button>
+  </div>
 </div>
 </section>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
@@ -1024,7 +1037,27 @@ function frame(ts){
 </script>
 </section>
 </main>
-<dialog class="repo-detail-dialog" id="repo-detail-dialog" aria-labelledby="repo-detail-title"><div class="repo-detail-shell"><button class="repo-detail-close" type="button" data-dialog-close aria-label="Close project details">×</button><div class="repo-detail-content"></div></div></dialog>
-<script src="assets/js/repo-gallery.js?v=20261206-3d-project-archive"></script>
+<dialog class="project-index" id="project-index" aria-labelledby="project-index-title">
+<div class="project-index-shell">
+  <div class="project-index-head">
+    <div><p class="project-index-eyebrow">KAELITH69 / WORK</p><h2 id="project-index-title">Project Index</h2></div>
+    <button class="project-index-close" type="button" data-index-close aria-label="Close project index">×</button>
+  </div>
+  <div class="project-index-tools">
+    <label class="visually-hidden" for="repo-search">Search projects and technologies</label>
+    <input id="repo-search" type="search" placeholder="Search projects or technologies…" autocomplete="off">
+    <div class="project-filters" id="repo-filters" aria-label="Filter projects by category"></div>
+  </div>
+  <p class="project-index-count"><span id="repo-count">36</span> PROJECTS</p>
+  <div class="project-index-list" id="repo-index-list"></div>
+</div>
+</dialog>
+<dialog class="repo-detail-dialog" id="repo-detail-dialog" aria-labelledby="repo-detail-title">
+<div class="repo-detail-shell">
+  <button class="repo-detail-close" type="button" data-dialog-close aria-label="Close project details">×</button>
+  <div class="repo-detail-content"></div>
+</div>
+</dialog>
+<script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v1"></script>
 </body>
 </html>
