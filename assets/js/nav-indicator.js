@@ -234,4 +234,13 @@
   document.addEventListener("load", scheduleAdaptiveMaterial, true);
   scheduleAdaptiveMaterial();
 
+  // Keep the outer capsule optics in sync with responsive geometry.
+  window.addEventListener("resize", bakeRefractionMap, { passive: true });
+  window.addEventListener("pageshow", bakeRefractionMap);
+  if (window.ResizeObserver) {
+    const navResizeObserver = new ResizeObserver(bakeRefractionMap);
+    navResizeObserver.observe(nav);
+  }
+  if (document.fonts?.ready) document.fonts.ready.then(bakeRefractionMap);
+  bakeRefractionMap();
 })();
