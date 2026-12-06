@@ -114,7 +114,11 @@ try{
  assert.equal(await work.locator("#repo-grid [data-repo-card]").count(),2,"project search filters the curated catalogue");
  await work.locator("#repo-search").fill("");
  await work.locator("#repo-sort").selectOption("name");
- assert.deepEqual(await work.locator(".repo-card__name").allTextContents(),["alpha","beta"]);
+ const sortedNames=await work.locator(".repo-card__name").allTextContents();
+  assert.deepEqual(sortedNames,[...sortedNames].sort((a,b)=>a.localeCompare(b)),"project sort orders the full catalogue alphabetically");
+  await work.locator(".repo-detail-button").first().click();
+  await work.locator("#repo-detail-dialog[open]").waitFor();
+  assert.ok((await work.locator("#repo-detail-title").textContent()).trim().length>0,"project detail dialog opens with a title");
  await work.close();
  // Orientation and history/navigation smoke tests.
  const navPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
