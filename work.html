@@ -13,7 +13,9 @@
 <link rel="stylesheet" href="assets/css/wordmark-interaction.css?v=20261206-wordmark-hover-v1">
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
-<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-spatial-planes-v1">
+<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-spatial-planes-v2">
+<link rel="stylesheet" href="assets/css/content-motion.css?v=20261205-content-motion-v1">
+<link rel="expect" href="#work-intro" blocking="render">
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 </head>
 <body class="work-page">
@@ -28,10 +30,21 @@
 </nav>
 </header>
 <script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script><main>
-<section class="project-experience" id="project-experience" aria-label="Selected projects">
-<div class="project-stage" id="project-stage">
+<section class="intro" id="work-intro" data-cm-entry="work-heading" aria-label="Work" data-work-intro-state="expanded">
+  <h1><span class="cm-line-clip"><span class="cm-line-inner" style="--cm-line-index:0">SELECTED</span></span><span class="cm-line-clip cm-accent-line"><span class="cm-line-inner" style="--cm-line-index:1">WORK.</span></span></h1>
+</section>
+<section class="repo-showcase project-experience" id="repositories" data-cm-reveal="repositories" aria-labelledby="repo-title">
+<div class="project-stage" id="project-stage" role="region" aria-label="Spatial project gallery" aria-describedby="gallery-help">
+  <h2 id="repo-title" class="visually-hidden">Selected projects</h2>
+  <p id="gallery-help" class="visually-hidden">Browse the project collection by scrolling or using the left and right arrow keys. Select a project to read its details. Use Index to search or filter the complete collection.</p>
   <div class="project-field" id="repo-grid" aria-label="Floating project previews"></div>
-  <div class="project-stage-status"><span>36 PROJECTS</span><span id="project-current" class="visually-hidden">01 / 36</span><span id="project-current-group" class="visually-hidden">SELECTED WORK</span><span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span></div>
+  <div class="project-stage-status">
+    <span>36 PROJECTS</span>
+    <span id="project-current" class="visually-hidden">01 / 36</span>
+    <span id="project-current-group" class="visually-hidden">SELECTED WORK</span>
+    <span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
+  </div>
+  <p class="project-navigation-hint" aria-hidden="true"><span class="desktop-hint">Scroll to explore · ← → to browse</span><span class="mobile-hint">Swipe or use the arrows</span></p>
   <div class="project-progress-track" aria-hidden="true"><span id="project-progress"></span></div>
   <div class="project-stage-controls" aria-label="Project gallery views">
     <button type="button" class="is-active" data-view="overview" aria-pressed="true" aria-controls="project-index">Overview</button>
@@ -43,6 +56,13 @@
   </div>
 </div>
 </section>
+<noscript>
+<section class="noscript-project-list" aria-labelledby="noscript-project-title">
+<h2 id="noscript-project-title">Explore the projects</h2>
+<p>The interactive gallery requires JavaScript. Browse the source repositories directly.</p>
+<a href="https://github.com/Kaelith69?tab=repositories">View all public repositories</a>
+</section>
+</noscript>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
 <section class="train" aria-label="Indian Railways WAP-4 locomotive 20203 hauling 36 distinct Indian Railways train liveries and specialized coaches">
   <div class="scroll">
@@ -1037,6 +1057,50 @@ function frame(ts){
 </script>
 </section>
 </main>
+<script>
+/* Preserve the Work route entry: reveal first, then physically collapse the hero. */
+(() => {
+  const intro=document.getElementById("work-intro");
+  const heading=intro&&intro.querySelector("h1");
+  if(!intro||!heading)return;
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  let started=false,delayTimer=0;
+  const setCollapsedState=()=>{
+    intro.classList.add("work-intro-collapsing");
+    intro.style.height="0px";intro.style.minHeight="0px";
+    intro.style.paddingTop="0px";intro.style.paddingBottom="0px";
+    heading.style.opacity="0";heading.style.transform="translate3d(0,-34px,0)";
+    intro.dataset.workIntroState="collapsed";
+  };
+  const start=()=>{
+    if(started)return;started=true;
+    if(reducedMotion.matches){intro.dataset.workIntroState="expanded";return;}
+    if(window.scrollY>0){setCollapsedState();return;}
+    delayTimer=window.setTimeout(()=>{
+      if(window.scrollY>0){setCollapsedState();return;}
+      const initialHeight=intro.getBoundingClientRect().height;
+      const style=getComputedStyle(intro),paddingTop=style.paddingTop,paddingBottom=style.paddingBottom;
+      intro.style.height=initialHeight+"px";intro.style.minHeight="0px";
+      intro.style.paddingTop=paddingTop;intro.style.paddingBottom=paddingBottom;
+      intro.classList.add("work-intro-collapsing");
+      intro.dataset.workIntroState="collapsing";
+      const layoutAnimation=intro.animate([
+        {height:initialHeight+"px",paddingTop,paddingBottom},
+        {height:"0px",paddingTop:"0px",paddingBottom:"0px"}
+      ],{duration:1200,easing:"cubic-bezier(.22,.72,.18,1)",fill:"forwards"});
+      const headingAnimation=heading.animate([
+        {opacity:1,transform:"translate3d(0,0,0)"},
+        {opacity:0,transform:"translate3d(0,-34px,0)"}
+      ],{duration:850,easing:"cubic-bezier(.22,.72,.18,1)",fill:"forwards"});
+      layoutAnimation.onfinish=()=>{
+        setCollapsedState();layoutAnimation.cancel();headingAnimation.cancel();
+      };
+    },850);
+  };
+  window.addEventListener("kaelith:page-revealed",start,{once:true});
+  window.addEventListener("pagehide",()=>window.clearTimeout(delayTimer),{once:true});
+})();
+</script>
 <dialog class="project-index" id="project-index" aria-labelledby="project-index-title">
 <div class="project-index-shell">
   <div class="project-index-head">
@@ -1058,6 +1122,8 @@ function frame(ts){
   <div class="repo-detail-content"></div>
 </div>
 </dialog>
-<script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v1"></script>
+<script src="assets/js/content-motion.js?v=20261205-content-motion-v1"></script>
+<script src="assets/js/periodless-text.js?v=20261205-periodless-v1"></script>
+<script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v2"></script>
 </body>
 </html>
