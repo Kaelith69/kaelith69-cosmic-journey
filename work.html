@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="assets/css/wordmark-interaction.css?v=20261206-wordmark-hover-v1">
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
-<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261206-spatial-planes-v1">
+<link rel="stylesheet" href="assets/css/repo-gallery.css?v=20261207-work-gallery-recovery-v1">
 <style>
 .train-showcase-controls{display:flex;justify-content:flex-end;padding:12px clamp(16px,5vw,72px);background:#071329}
 .train-motion-toggle{min-width:132px;min-height:44px;padding:0 16px;border:1px solid #8fa4c9;border-radius:999px;background:#0c1a33;color:#e8eefc;font:600 13px Arial,Helvetica,sans-serif;cursor:pointer}
@@ -1093,6 +1093,10 @@ function frame(ts){
   <div class="repo-detail-content"></div>
 </div>
 </dialog>
+<script>
+/* Compatibility binding for repo-gallery.js: its filter setup uses filtersHost. */
+const filtersHost = document.getElementById("repo-filters");
+</script>
 <script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v1"></script>
 </body>
 </html>
