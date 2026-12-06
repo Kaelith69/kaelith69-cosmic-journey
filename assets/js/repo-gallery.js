@@ -45,7 +45,7 @@
     {name:"Simple Obstacle Avoidance Robot",repo:"simple-obstacle-avoidance-robot",group:"Hardware & Robotics",stack:["Arduino","C++","Ultrasonic Sensor"],tagline:"An Arduino robot that detects obstacles and steers around them.",description:"Super Ultra 1 is an autonomous obstacle avoidance robot. An ultrasonic sensor measures distance ahead and an Arduino controls two DC motors through a motor driver. When an obstacle is detected, the robot performs predefined turns to avoid collision.",features:["Arduino based control","Ultrasonic distance measurement","Two DC motor drive","Motor driver direction control","Documented pin mapping and circuit connections","Predefined obstacle avoidance movement algorithm"],note:"The README documents the hardware components, pin configuration and power supply requirements."}
   ];
   const excludedProjectTerms = ["cheat sheet","cheat_sheet","coco scheduler","widget templates","pyloan","companion"];
-  const excludedProjectTerms = ["cheat sheet","cheat_sheet","coco scheduler","widget templates","pyloan","companion"];
+
   const projects = allProjects.filter(project => {
     const identity = (project.name + " " + project.repo).toLowerCase().replace(/[-_]+/g," ");
     return !excludedProjectTerms.some(term => identity.includes(term.replace(/[-_]+/g," ")));
