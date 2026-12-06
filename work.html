@@ -1117,13 +1117,13 @@ function frame(ts){
     }
 
     if (window.scrollY > 0) {
-      setCollapsedState();
+      intro.dataset.workIntroState = 'expanded';
       return;
     }
 
     delayTimer = window.setTimeout(() => {
       if (window.scrollY > 0) {
-        setCollapsedState();
+        intro.dataset.workIntroState = 'expanded';
         return;
       }
 
