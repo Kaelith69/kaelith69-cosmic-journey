@@ -166,11 +166,11 @@ try {
       viewportWidth: window.innerWidth,
       navWidth: nav.width,
       pillHeight: pill.height,
-      tabHeight: document.querySelector(".nav a").getBoundingClientRect().height
+      capsuleHeight: nav.height
     };
   });
   assert.ok(mobile.navWidth <= mobile.viewportWidth, "The capsule stays within a narrow viewport");
-  assert.ok(Math.abs(mobile.pillHeight - mobile.tabHeight) < 1, "The mobile lens matches the compact tab height");
+  assert.ok(Math.abs(mobile.pillHeight - mobile.capsuleHeight) < 1, "The fluid canvas matches the full mobile capsule geometry");
 
   assert.ok(navScript.includes("reducedMotion.matches"), "The controller bypasses spring motion when reduced motion is requested");
   const reducedContext = await browser.newContext({
