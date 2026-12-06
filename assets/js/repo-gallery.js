@@ -77,7 +77,7 @@
     const name=esc(p.name),visual=kind(p);
     return '<article class="project-plane" data-project-panel data-project="'+esc(p.repo)+'" data-index="'+i+'" style="--plane-accent:'+accent(p)+'">'+
       '<button class="plane-hitarea" type="button" data-detail="'+esc(p.repo)+'" aria-label="Open '+name+' project details">'+
-      '<div class="plane-screen" data-visual="'+visual+'"><div class="plane-composition"><div class="plane-copy"><h2>'+name+'</h2><p>'+esc(p.tagline)+'</p></div><div class="plane-art">'+art(p,i)+'</div></div></div>'+
+      '<div class="plane-screen" data-visual="'+visual+'"><div class="plane-composition"><div class="plane-copy"><h2>'+name+'</h2><p>'+esc(p.tagline)+'</p></div><div class="plane-art" aria-hidden="true">'+art(p,i)+'</div></div></div>'+
       '<span class="plane-caption"><b>'+name+'</b><span>View project</span></span></button></article>';
   }
 
