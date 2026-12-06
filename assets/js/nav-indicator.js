@@ -1,6 +1,7 @@
-/* Dynamic Liquid Glass navigation for the shared site header.
-   Supported Chromium builds get live backdrop refraction from the simulated surface normals.
-   Other engines retain the translucent material, adaptive lighting and rim. */
+/* Dynamic Liquid Glass navigation.
+   The full capsule uses a convex-lens displacement field; the active tab
+   retains an independent SPH fluid animation. SVG backdrop refraction is
+   enabled only in Chromium engines that implement reference filters there. */
 (() => {
   const nav = document.querySelector(".nav");
   if (!nav) return;
@@ -30,12 +31,11 @@
   };
 
   let filterImage = null;
-  let filterSvg = null;
   let refractionFilter = null;
 
   const installRefractionFilter = () => {
     const svgNS = "http://www.w3.org/2000/svg";
-    filterSvg = document.createElementNS(svgNS, "svg");
+    const filterSvg = document.createElementNS(svgNS, "svg");
     filterSvg.setAttribute("aria-hidden", "true");
     filterSvg.setAttribute("width", "1");
     filterSvg.setAttribute("height", "1");
@@ -71,71 +71,86 @@
     document.body.appendChild(filterSvg);
   };
 
+  // Build a full-nav convex lens map, independent of the active-tab fluid.
+  // A spherical-cap thickness profile gives a spatially varying optical path.
+  // The thin-lens approximation maps its thickness gradient to lateral ray shift.
   const bakeRefractionMap = () => {
-    if (!filterImage) return;
-
+    if (!filterImage || !refractionFilter) return;
     const rect = nav.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) return;
 
-    const filterBleedX = rect.width * .12;
-    const filterBleedY = rect.height * .35;
-    refractionFilter.setAttribute("x", (-filterBleedX).toFixed(2));
-    refractionFilter.setAttribute("y", (-filterBleedY).toFixed(2));
-    refractionFilter.setAttribute("width", (rect.width + filterBleedX * 2).toFixed(2));
-    refractionFilter.setAttribute("height", (rect.height + filterBleedY * 2).toFixed(2));
+    const bleedX = rect.width * .08;
+    const bleedY = rect.height * .24;
+    refractionFilter.setAttribute("x", (-bleedX).toFixed(2));
+    refractionFilter.setAttribute("y", (-bleedY).toFixed(2));
+    refractionFilter.setAttribute("width", (rect.width + bleedX * 2).toFixed(2));
+    refractionFilter.setAttribute("height", (rect.height + bleedY * 2).toFixed(2));
     filterImage.setAttribute("x", "0");
     filterImage.setAttribute("y", "0");
     filterImage.setAttribute("width", rect.width.toFixed(2));
     filterImage.setAttribute("height", rect.height.toFixed(2));
 
-    const mapWidth = Math.round(clamp(rect.width * 1.2, 256, 512));
-    const mapHeight = Math.round(clamp(mapWidth * rect.height / rect.width, 64, 160));
-    const canvas = document.createElement("canvas");
-    canvas.width = mapWidth;
-    canvas.height = mapHeight;
-    const context = canvas.getContext("2d", { alpha: false });
-    if (!context) return;
+    const mapWidth = Math.round(clamp(rect.width * 1.5, 320, 768));
+    const mapHeight = Math.round(clamp(mapWidth * rect.height / rect.width, 72, 192));
+    const map = document.createElement("canvas");
+    map.width = mapWidth;
+    map.height = mapHeight;
+    const mapContext = map.getContext("2d", { alpha: false });
+    if (!mapContext) return;
 
-    const pixels = context.createImageData(mapWidth, mapHeight);
-    const halfWidth = rect.width / 2;
-    const halfHeight = rect.height / 2;
-    const radius = Math.max(1, halfHeight - .8);
-    const halfStraight = Math.max(0, halfWidth - radius);
-    const edgeDepth = clamp(rect.height * .19, 6, 13);
+    const image = mapContext.createImageData(mapWidth, mapHeight);
+    const radius = Math.max(1, rect.height * .5);
+    const halfStraight = Math.max(0, rect.width * .5 - radius);
+    const ior = 1.50;
+    const centreThickness = rect.height * .30;
+    const maxOffset = Math.min(13, rect.height * .24);
+    const edgeSoftness = .035;
 
     for (let py = 0; py < mapHeight; py++) {
       const y = ((py + .5) / mapHeight - .5) * rect.height;
       for (let px = 0; px < mapWidth; px++) {
         const x = ((px + .5) / mapWidth - .5) * rect.width;
-        const closestX = clamp(x, -halfStraight, halfStraight);
-        const dx = x - closestX;
+        const axisX = clamp(x, -halfStraight, halfStraight);
+        const dx = x - axisX;
         const dy = y;
-        const distance = Math.hypot(dx, dy);
-        const depth = radius - distance;
-        const offset = (py * mapWidth + px) * 4;
+        const radial = Math.hypot(dx, dy) / radius;
+        const index = (py * mapWidth + px) * 4;
+        let offsetX = 0;
+        let offsetY = 0;
 
-        let red = 128;
-        let green = 128;
-        if (depth > 0 && distance > .001) {
-          const intensity = 1 - smoothstep(0, edgeDepth, depth);
-          const inwardX = -dx / distance;
-          const inwardY = -dy / distance;
-          const strength = 112 * intensity;
-          red = Math.round(clamp(128 + inwardX * strength, 0, 255));
-          green = Math.round(clamp(128 + inwardY * strength, 0, 255));
+        if (radial < 1 - edgeSoftness && radial > .0001) {
+          const radialSquared = radial * radial;
+          const profile = Math.sqrt(Math.max(.0001, 1 - radialSquared));
+          // Thickness t(r) = t0 * sqrt(1 - r^2). Its gradient is
+          // dt/dr = -t0*r/(R*sqrt(1-r^2)).
+          const gradientScale = -centreThickness /
+            (radius * profile) * (ior - 1) / ior;
+          // Paraxial Snell refraction: lateral ray shift is proportional
+          // to the optical-path gradient. Clamp near the silhouette where
+          // the ideal spherical-cap slope tends toward infinity.
+          offsetX = clamp(gradientScale * (dx / radius), -maxOffset, maxOffset);
+          offsetY = clamp(gradientScale * (dy / radius), -maxOffset, maxOffset);
+          const edgeFade = smoothstep(1, 1 - edgeSoftness, radial);
+          offsetX *= edgeFade;
+          offsetY *= edgeFade;
         }
 
-        pixels.data[offset] = red;
-        pixels.data[offset + 1] = green;
-        pixels.data[offset + 2] = 128;
-        pixels.data[offset + 3] = 255;
+        // feDisplacementMap samples R/G around 0.5. Encode pixel offsets
+        // against its configured scale, retaining a neutral 128/128 field.
+        const scale = maxOffset * 2;
+        image.data[index] = Math.round(clamp(128 + offsetX / scale * 255, 0, 255));
+        image.data[index + 1] = Math.round(clamp(128 + offsetY / scale * 255, 0, 255));
+        image.data[index + 2] = 128;
+        image.data[index + 3] = 255;
       }
     }
 
-    context.putImageData(pixels, 0, 0);
-    const dataUrl = canvas.toDataURL("image/png");
-    filterImage.setAttribute("href", dataUrl);
-    filterImage.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", dataUrl);
+    mapContext.putImageData(image, 0, 0);
+    const url = map.toDataURL("image/png");
+    filterImage.setAttribute("href", url);
+    filterImage.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", url);
+    const displacement = refractionFilter.querySelector("feDisplacementMap");
+    if (displacement) displacement.setAttribute("scale", (maxOffset * 2).toFixed(2));
   };
 
   const refractionAvailable = hasChromiumBackdropRefraction();
@@ -168,9 +183,6 @@
   let fieldContext = null;
   let blurCanvas = null;
   let blurContext = null;
-  let refractionCanvas = null;
-  let refractionContext = null;
-  let refractionFrame = 0;
   let renderWidth = 0;
   let renderHeight = 0;
   let renderScale = 1;
@@ -220,10 +232,6 @@
     fieldContext = fieldCanvas.getContext("2d", { alpha: true });
     blurCanvas = document.createElement("canvas");
     blurContext = blurCanvas.getContext("2d", { alpha: true, willReadFrequently: true });
-    if (filterImage) {
-      refractionCanvas = document.createElement("canvas");
-      refractionContext = refractionCanvas.getContext("2d", { alpha: false, willReadFrequently: true });
-    }
     pill.style.cssText += ";top:0;left:0;width:100%;height:100%;border:0;border-radius:0;background:none;box-shadow:none;opacity:1;transform:none;overflow:visible";
     pill.setAttribute("data-ready", "");
     resizeRenderer();
@@ -241,10 +249,6 @@
     fieldCanvas.height = renderHeight;
     blurCanvas.width = renderWidth;
     blurCanvas.height = renderHeight;
-    if (refractionCanvas) {
-      refractionCanvas.width = renderWidth;
-      refractionCanvas.height = renderHeight;
-    }
     context.setTransform(1, 0, 0, 1, 0, 0);
   };
 
@@ -467,7 +471,6 @@
     targetWidth = destination.width;
     accumulator = 0;
     lastFrameTime = 0;
-    refractionFrame = 0;
     renderFluid();
   };
 
@@ -518,46 +521,6 @@
     const source = field.data;
     const output = context.createImageData(renderWidth, renderHeight);
     const pixels = output.data;
-    const displacement = refractionContext ? refractionContext.createImageData(renderWidth, renderHeight) : null;
-    const displacementPixels = displacement ? displacement.data : null;
-    if (displacementPixels) {
-      for (let i = 0; i < displacementPixels.length; i += 4) {
-        displacementPixels[i] = 128;
-        displacementPixels[i + 1] = 128;
-        displacementPixels[i + 2] = 128;
-        displacementPixels[i + 3] = 255;
-      }
-    }
-    const threshold = 62;
-
-    for (let y = 1; y < renderHeight - 1; y++) {
-      const row = y * renderWidth;
-      for (let x = 1; x < renderWidth - 1; x++) {
-        const index = (row + x) * 4;
-        const alpha = source[index + 3];
-        if (alpha <= threshold) {
-          if (displacementPixels) {
-            displacementPixels[index] = 128;
-            displacementPixels[index + 1] = 128;
-            displacementPixels[index + 2] = 128;
-            displacementPixels[index + 3] = 255;
-          }
-          continue;
-        }
-        const t = clamp((alpha - threshold) / 62, 0, 1);
-        const coverage = t * t * (3 - 2 * t);
-        const nxRaw = source[index + 3 + 4] - source[index + 3 - 4];
-        const nyRaw = source[index + renderWidth * 4 + 3] - source[index - renderWidth * 4 + 3];
-        const normalLength = Math.hypot(nxRaw, nyRaw) || 1;
-        const nx = -nxRaw / normalLength;
-        const ny = -nyRaw / normalLength;
-        if (displacementPixels) {
-          const edgeStrength = coverage * 86;
-          displacementPixels[index] = Math.round(clamp(128 + nx * edgeStrength, 0, 255));
-          displacementPixels[index + 1] = Math.round(clamp(128 + ny * edgeStrength, 0, 255));
-          displacementPixels[index + 2] = 128;
-          displacementPixels[index + 3] = 255;
-        }
         const vertical = y / renderHeight;
         const top = [150, 197, 255];
         const bottom = [14, 43, 111];
@@ -574,12 +537,7 @@
     }
     context.clearRect(0, 0, renderWidth, renderHeight);
     context.putImageData(output, 0, 0);
-    if (displacement && refractionContext && filterImage && (++refractionFrame % 2 === 1)) {
-      refractionContext.putImageData(displacement, 0, 0);
-      const displacementUrl = refractionCanvas.toDataURL("image/png");
-      filterImage.setAttribute("href", displacementUrl);
-      filterImage.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", displacementUrl);
-    }
+
 
   };
 
