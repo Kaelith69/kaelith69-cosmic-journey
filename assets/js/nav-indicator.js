@@ -172,7 +172,7 @@
   const parseRgb = value => {
     const match = String(value).match(/rgba?\(([^)]+)\)/);
     if (!match) return null;
-    const values = match[1].split(/[ ,/]+/).map(Number);
+    const values = match[1].split(/[, ]+/).map(Number);
     return values.length >= 3 && values.slice(0, 3).every(Number.isFinite) && (values.length < 4 || values[3] > .03) ? values.slice(0, 3) : null;
   };
   const luminance = rgb => {
