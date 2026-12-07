@@ -1432,7 +1432,7 @@ function frame(ts){
   sceneWidth=stage.clientWidth;sceneHeight=stage.clientHeight;stageBounds=stage.getBoundingClientRect();
   const width=sceneWidth,height=sceneHeight;
   mobileMode=mobileQuery.matches;tabletMode=!mobileMode&&tabletQuery.matches;
-  const viewportScale=mobileMode?1:tabletMode?clamp(width/1100*.78,.56,.78):clamp(width/1664,.78,1);
+  const viewportScale=mobileMode?1:tabletMode?clamp(width/1100*.78,.62,.78):clamp(width/1664,.78,1);
   panels.forEach(panel=>{
    const ratio=Number(panel.dataset.ratio)||1.45;
    const panelWidth=mobileMode?Math.min(width*.86,440):tabletMode?390*viewportScale:520*viewportScale;
