@@ -39,7 +39,7 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .scene-panel.is-selected .preview-window{border-color:rgba(255,255,255,.58);box-shadow:0 0 0 1px rgba(255,255,255,.09),0 22px 68px rgba(0,0,0,.3)}
 .panel-hit{position:absolute;z-index:2;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer}
 .panel-repository{position:absolute;z-index:4;right:13px;bottom:13px;display:grid;width:34px;height:34px;place-items:center;border:1px solid rgba(255,255,255,.48);border-radius:50%;background:rgba(0,0,0,.76);color:#fff;text-decoration:none;font:15px/1 Arial,sans-serif;opacity:0;pointer-events:none;transform:translateY(5px);transition:opacity 240ms ease,transform 240ms ease,border-color 180ms ease}
-.scene-panel:hover .panel-repository,.scene-panel.is-selected .panel-repository{opacity:1;pointer-events:auto;transform:translateY(0)}
+.scene-panel.is-selected .panel-repository{opacity:1;pointer-events:auto;transform:translateY(0)}
 
 .mini-site{position:relative;width:100%;height:100%;overflow:hidden;padding:clamp(10px,1.1vw,17px);background:var(--paper);color:var(--page-ink);font-family:var(--site-font,Arial,Helvetica,sans-serif)}
 .site-head{height:11%;min-height:20px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid color-mix(in srgb,var(--page-ink) 17%,transparent);padding-bottom:7px}
@@ -267,7 +267,8 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .scene-pill,.nav-pill,.header-contact{min-height:40px}
 .mobile-stepper button{min-width:44px;min-height:44px}
 @media(hover:hover) and (pointer:fine){
- 
+ .scene-panel.is-onstage:hover{translate:0 0 15px;scale:1.014;filter:brightness(1.075) drop-shadow(0 28px 44px rgba(0,0,0,.66))}
+ .scene-panel:hover .panel-repository{opacity:1;pointer-events:auto;transform:translateY(0)}
  .scene-panel.is-onstage:not(.is-selected):hover .preview-window{border-color:rgba(255,255,255,.68);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 20px 48px rgba(0,0,0,.42)}
  .project-filter:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.075);color:#fff}
  .project-index-row:hover{padding-left:10px;background:rgba(255,255,255,.07)}
@@ -1360,7 +1361,7 @@ function frame(ts){
  const projects=allProjects;
  if(projects.length!==36||new Set(projects.map(project=>project.repo)).size!==36){console.error("Work gallery data integrity check failed");return;}
  const stage=document.getElementById("work-scene"),world=document.getElementById("scene-world"),field=document.getElementById("scene-field"),indexDialog=document.getElementById("project-index"),indexButton=document.getElementById("index-button"),indexClose=document.getElementById("index-close"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),indexList=document.getElementById("repo-index-list"),indexFeedback=document.getElementById("project-index-feedback"),selectedName=document.getElementById("selected-name"),announcement=document.getElementById("scene-announcement"),overviewButton=document.getElementById("overview-button"),previousButton=document.getElementById("previous-project"),nextButton=document.getElementById("next-project");
- if([stage,world,field,indexDialog,indexButton,indexClose,search,filters,indexList,indexFeedback,selectedName,overviewButton,previousButton,nextButton].some(node=>!node))return;
+ if([stage,world,field,indexDialog,indexButton,indexClose,search,filters,indexList,indexFeedback,selectedName,announcement,overviewButton,previousButton,nextButton].some(node=>!node))return;
  const categories=["All projects","Featured",...new Set(projects.map(project=>project.group))];
  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  const repositoryUrl=project=>"https://github.com/Kaelith69/"+encodeURIComponent(project.repo);
