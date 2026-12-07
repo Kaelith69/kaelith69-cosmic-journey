@@ -31,7 +31,7 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .nav-pill[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff}
 .scene-world{position:absolute;z-index:2;inset:0;transform-style:preserve-3d;transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0) rotateX(var(--parallax-rx,0deg)) rotateY(var(--parallax-ry,0deg));will-change:transform}
 .scene-field{position:absolute;inset:0;transform-style:preserve-3d}
-.scene-panel{position:absolute;left:50%;top:50%;width:var(--panel-width,500px);height:var(--panel-height,330px);padding:0;overflow:visible;border:0;border-radius:0;background:transparent;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(-50%,-50%,-1100px) scale(.42);transform-style:preserve-3d;transform-origin:center center;backface-visibility:hidden;transition:transform var(--scene-duration) var(--ease),opacity 720ms var(--ease),visibility 0s linear var(--scene-duration),filter 520ms ease;filter:drop-shadow(0 24px 38px rgba(0,0,0,.56))}
+.scene-panel{position:absolute;left:50%;top:50%;width:var(--panel-width,500px);height:var(--panel-height,330px);padding:0;overflow:visible;border:0;border-radius:0;background:transparent;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(-50%,-50%,-1100px) scale(.42);transform-style:preserve-3d;transform-origin:center center;backface-visibility:hidden;transition:transform var(--scene-duration) var(--ease),opacity 720ms var(--ease),visibility 0s linear var(--scene-duration),filter 520ms ease,translate 520ms var(--ease),scale 520ms var(--ease);filter:drop-shadow(0 24px 38px rgba(0,0,0,.56))}
 .scene-ready .scene-panel.is-onstage{opacity:var(--panel-opacity,1);visibility:visible;pointer-events:auto;transform:var(--panel-transform);transition-delay:var(--panel-delay,0ms)}
 .scene-panel.is-selected{filter:drop-shadow(0 32px 52px rgba(0,0,0,.72)) drop-shadow(0 0 13px rgba(255,255,255,.07))}
 .scene-panel.is-onstage:hover{translate:0 0 15px;scale:1.014;filter:brightness(1.075) drop-shadow(0 28px 44px rgba(0,0,0,.66))}
@@ -211,7 +211,6 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .train-motion-toggle:hover{border-color:#fff;color:#fff}
 .train-motion-toggle:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @media(forced-colors:active){.train-motion-toggle{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}}
-
 </style>
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 </head>
@@ -1239,7 +1238,6 @@ function frame(ts){
 
 </script>
 </section>
-
 </main>
 <dialog class="project-index" id="project-index" aria-labelledby="project-index-title">
  <div class="project-index-shell">
@@ -1414,9 +1412,9 @@ function frame(ts){
   if(announce){cancelAnimationFrame(announceFrame);announceFrame=requestAnimationFrame(()=>{announcement.textContent="Selected project: "+projects[selectedIndex].name;});}
   if(indexDialog.open)buildIndex();
  }
- let queuedFocus=false,queuedAnnouncement=true;
+ let queuedFocus=false,queuedAnnouncement=false;
  function scheduleSceneRender({focus=false,announce=true}={}){
-  queuedFocus=queuedFocus||focus;queuedAnnouncement=queuedAnnouncement&&announce;if(renderFrame)return;
+  queuedFocus=queuedFocus||focus;queuedAnnouncement=queuedAnnouncement||announce;if(renderFrame)return;
   renderFrame=requestAnimationFrame(()=>{renderFrame=0;renderScene(queuedAnnouncement);const moveFocus=queuedFocus;queuedFocus=false;queuedAnnouncement=true;if(moveFocus)panels[selectedIndex].querySelector(".panel-hit").focus({preventScroll:true});});
  }
  function selectProject(index,{focus=false,announce=true}={}){
