@@ -1145,7 +1145,8 @@ const motionToggle=$('train-motion-toggle');
  const updateMotionToggle=()=>{if(motionToggle)motionToggle.textContent=(userPaused||(trainMotionQuery.matches&&!motionOverride))?'Play train':'Pause train';};
  if(motionToggle){
   motionToggle.addEventListener('click',()=>{
-   userPaused=!userPaused;motionOverride=!userPaused&&trainMotionQuery.matches;
+   const wasPaused=userPaused||(trainMotionQuery.matches&&!motionOverride);
+   userPaused=!wasPaused;motionOverride=wasPaused&&trainMotionQuery.matches;
    if(userPaused)pauseAnimation();else resumeAnimation();
    updateMotionToggle();
   });
@@ -1372,6 +1373,7 @@ function frame(ts){
  }
  function setGalleryPaused(paused){
   galleryPaused=Boolean(paused);stage.dataset.paused=String(galleryPaused);pauseButton.setAttribute("aria-pressed",String(galleryPaused));pauseButton.textContent=galleryPaused?"Resume motion":"Pause motion";stage.getAnimations({subtree:true}).forEach(animation=>galleryPaused?animation.pause():animation.play());
+  if(!galleryPaused)scheduleBoundsCheck();
  }
  function updateReadout(){
   positionNode.textContent=String(selectedIndex+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");progressNode.style.transform="scaleX("+((selectedIndex+1)/projects.length)+")";progressBar.setAttribute("aria-valuenow",String(selectedIndex+1));
@@ -1401,7 +1403,8 @@ function frame(ts){
   cancelAnimationFrame(geometryFrame);
   geometryFrame=requestAnimationFrame(()=>{
    const animations=cards.filter(card=>card.classList.contains("is-visible")).flatMap(card=>card.getAnimations());
-   if(animations.length&&!galleryPaused&&!motionQuery.matches)Promise.all(animations.map(animation=>animation.finished.catch(()=>{}))).then(resolveBounds);
+   if(galleryPaused)return;
+   if(animations.length&&!motionQuery.matches)Promise.all(animations.map(animation=>animation.finished.catch(()=>{}))).then(resolveBounds);
    else resolveBounds();
   });
  }
