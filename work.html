@@ -266,7 +266,7 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .project-index-close{min-width:44px;min-height:44px}
 .scene-pill,.nav-pill,.header-contact{min-height:40px}
 @media(hover:hover) and (pointer:fine){
- .scene-panel.is-onstage:hover{translate:0 0 15px;scale:1.014;filter:brightness(1.075) drop-shadow(0 28px 44px rgba(0,0,0,.66))}
+ 
  .scene-panel.is-onstage:not(.is-selected):hover .preview-window{border-color:rgba(255,255,255,.68);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 20px 48px rgba(0,0,0,.42)}
  .project-filter:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.075);color:#fff}
  .project-index-row:hover{padding-left:10px;background:rgba(255,255,255,.07)}
@@ -1202,7 +1202,7 @@ function startWhenVisible(){
  trainLoop=measureTrainLoop();
  trainDistanceOrigin=trainLoop.startOffset;
  startTime=performance.now();
- if(userPaused||(trainMotionQuery.matches&&!motionOverride)){pausedAt=startTime;}else{
+ if(userPaused){pausedAt=startTime;}else{
   lastFrame=0;
   running=true;
   frameId=requestAnimationFrame(frame);
