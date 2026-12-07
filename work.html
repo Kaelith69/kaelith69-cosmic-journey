@@ -175,7 +175,6 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
  .project-card-copy h2{font-size:24px}
  .project-card-copy p{font-size:12px}
  .project-tech{font-size:8px}
- .project-mobile-hint{display:block}
  .project-index{inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0}
  .project-index-shell{height:100%;max-height:100%;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
  .project-index-head{margin-bottom:18px}
@@ -1181,7 +1180,6 @@ const sceneObserver='IntersectionObserver' in window
      if(sceneInView)resumeAnimation();else pauseAnimation();
    },{rootMargin:'0px'})
  : null;
-let introResizeObserver=null;
 function startWhenVisible(){
  if(started)return;
  const rect=$('work').getBoundingClientRect();
@@ -1198,19 +1196,11 @@ function startWhenVisible(){
   frameId=requestAnimationFrame(frame);
  }
  if(sceneObserver)sceneObserver.observe($('work'));
- if(introResizeObserver){introResizeObserver.disconnect();introResizeObserver=null;}
  window.removeEventListener('scroll',startWhenVisible);
  window.removeEventListener('pageshow',startWhenVisible);
 }
 window.addEventListener('scroll',startWhenVisible,{passive:true});
 window.addEventListener('pageshow',startWhenVisible);
-if('ResizeObserver' in window){
- const intro=$('work-intro');
- if(intro){
-  introResizeObserver=new ResizeObserver(startWhenVisible);
-  introResizeObserver.observe(intro);
- }
-}
 requestAnimationFrame(startWhenVisible);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)pauseAnimation();else resumeAnimation();
@@ -1382,7 +1372,6 @@ function frame(ts){
  const progressbar=document.getElementById("project-progressbar");
  const detailDialog=document.getElementById("repo-detail-dialog");
  const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
- const viewButtons=[...document.querySelectorAll("[data-view]")];
  if(!stage||!field||!indexDialog||!indexList||!filters||!detailDialog)return;
  const groups=["All work","Featured",...new Set(projects.map(project=>project.group))];
  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -1563,7 +1552,6 @@ function frame(ts){
   closeIndex();
  });
  document.querySelector("[data-index-close]").addEventListener("click",closeIndex);
- indexDialog.addEventListener("cancel",()=>{});
  indexDialog.addEventListener("close",()=>{
   const target=indexReturnFocus;
   indexReturnFocus=null;
