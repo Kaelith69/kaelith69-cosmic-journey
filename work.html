@@ -28,11 +28,11 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .site-header .nav a[aria-current="page"]{color:var(--cj-lime)}
 .project-experience{position:relative;isolation:isolate;width:100%;padding:72px 0 0;background:radial-gradient(ellipse at 50% 44%,rgba(36,91,255,.12),transparent 54%),var(--cj-bg)}
 .project-stage{position:relative;isolation:isolate;width:min(100%,1440px);height:680px;min-height:620px;margin:0 auto;overflow:hidden;perspective:1400px;perspective-origin:50% 45%;transform-style:preserve-3d;background:radial-gradient(ellipse at 50% 42%,rgba(36,91,255,.12),transparent 56%),linear-gradient(145deg,#071329,#0a1730 58%,#071329)}
-.project-stage:before{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:radial-gradient(circle at 1px 1px,rgba(234,241,255,.13) 1px,transparent 1.4px);background-size:38px 38px;opacity:.13;mask-image:linear-gradient(125deg,transparent,#000 24%,#000 76%,transparent)}
+.project-stage:before{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background-image:linear-gradient(30deg,transparent 49.55%,rgba(72,125,255,.16) 49.8%,rgba(72,125,255,.16) 50.2%,transparent 50.45%),linear-gradient(150deg,transparent 49.55%,rgba(72,125,255,.16) 49.8%,rgba(72,125,255,.16) 50.2%,transparent 50.45%),linear-gradient(90deg,transparent 49.7%,rgba(72,125,255,.1) 49.9%,rgba(72,125,255,.1) 50.1%,transparent 50.3%);background-size:86px 50px,86px 50px,86px 50px;opacity:.2;mask-image:linear-gradient(125deg,transparent,#000 12%,#000 88%,transparent)}
 .project-stage:after{content:"";position:absolute;z-index:4;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,19,41,.16),transparent 16%,transparent 84%,rgba(7,19,41,.16)),linear-gradient(0deg,rgba(7,19,41,.34),transparent 20%,transparent 86%,rgba(7,19,41,.2))}
 .project-stage-top,.project-stage-bottom{position:absolute;z-index:10;left:clamp(18px,4.4vw,64px);right:clamp(18px,4.4vw,64px);display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none}
-.project-stage-top{top:8px}
-.project-stage-bottom{bottom:25px}
+.project-stage-top{top:0}
+.project-stage-bottom{bottom:25px;left:50%;right:auto;transform:translateX(-50%);justify-content:center}
 .project-stage-top>* ,.project-stage-bottom>*{pointer-events:auto}
 .project-top-actions,.project-navigation{display:flex;align-items:center;gap:8px}
 .gallery-control{min-width:44px;min-height:44px;padding:0 16px;border:1px solid rgba(234,241,255,.2);border-radius:999px;background:rgba(4,12,28,.68);color:rgba(234,241,255,.82);font:11px var(--cj-mono);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background 180ms ease,border-color 180ms ease,color 180ms ease}
@@ -41,13 +41,13 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .project-field{position:absolute;z-index:2;inset:0;transform-style:preserve-3d;pointer-events:none}
 .project-card{position:absolute;left:50%;top:50%;width:420px;height:280px;opacity:0;visibility:hidden;pointer-events:none;transform-style:preserve-3d;transform:translate3d(-50%,-50%,-260px) scale(.5);transition:transform var(--gallery-duration) var(--gallery-ease),opacity var(--gallery-duration) var(--gallery-ease),visibility 0s linear var(--gallery-duration);filter:drop-shadow(0 24px 38px rgba(0,0,0,.34));will-change:transform,opacity}
 .project-card.is-visible{visibility:visible;pointer-events:auto;transition:transform var(--gallery-duration) var(--gallery-ease),opacity var(--gallery-duration) var(--gallery-ease),visibility 0s}
-.project-card[data-slot="center"]{left:50%;top:48%;z-index:3;width:420px;height:280px;opacity:1;transform:translate3d(-50%,-50%,90px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)}
-.project-card[data-slot="left"]{left:19%;top:55%;z-index:2;width:340px;height:230px;opacity:.82;transform:translate3d(-50%,-50%,-35px) rotateX(2deg) rotateY(10deg) rotateZ(-2deg) scale(.82)}
-.project-card[data-slot="right"]{left:81%;top:55%;z-index:2;width:340px;height:230px;opacity:.82;transform:translate3d(-50%,-50%,-35px) rotateX(2deg) rotateY(-10deg) rotateZ(2deg) scale(.82)}
-.project-card[data-slot="upper-left"]{left:27%;top:19%;z-index:1;width:300px;height:205px;opacity:.65;transform:translate3d(-50%,-50%,-180px) rotateX(-3deg) rotateY(13deg) rotateZ(-3deg) scale(.70)}
-.project-card[data-slot="upper-right"]{left:73%;top:19%;z-index:1;width:300px;height:205px;opacity:.65;transform:translate3d(-50%,-50%,-180px) rotateX(-3deg) rotateY(-13deg) rotateZ(3deg) scale(.70)}
+.project-card[data-slot="center"]{left:50%;top:48%;z-index:3;width:420px;height:280px;opacity:1;transform:translate3d(-50%,-50%,90px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(var(--fit-scale,1))}
+.project-card[data-slot="left"]{left:19%;top:55%;z-index:2;width:340px;height:230px;opacity:.82;transform:translate3d(-50%,-50%,-35px) rotateX(2deg) rotateY(10deg) rotateZ(-2deg) scale(calc(.82 * var(--fit-scale,1)))}
+.project-card[data-slot="right"]{left:81%;top:55%;z-index:2;width:340px;height:230px;opacity:.82;transform:translate3d(-50%,-50%,-35px) rotateX(2deg) rotateY(-10deg) rotateZ(2deg) scale(calc(.82 * var(--fit-scale,1)))}
+.project-card[data-slot="upper-left"]{left:27%;top:19%;z-index:1;width:300px;height:205px;opacity:.65;transform:translate3d(-50%,-50%,-180px) rotateX(-3deg) rotateY(13deg) rotateZ(-3deg) scale(calc(.70 * var(--fit-scale,1)))}
+.project-card[data-slot="upper-right"]{left:73%;top:19%;z-index:1;width:300px;height:205px;opacity:.65;transform:translate3d(-50%,-50%,-180px) rotateX(-3deg) rotateY(-13deg) rotateZ(3deg) scale(calc(.70 * var(--fit-scale,1)))}
 .project-card.is-selected{z-index:3}
-.project-card-shell{display:flex;width:100%;height:100%;min-width:0;flex-direction:column;gap:7px;overflow:hidden;padding:17px 19px;border:1px solid rgba(116,160,255,.42);border-radius:16px;background:linear-gradient(145deg,rgba(14,32,65,.97),rgba(5,16,37,.97));color:var(--cj-ink);box-shadow:inset 0 1px 0 rgba(234,241,255,.07),0 16px 48px rgba(0,0,0,.24)}
+.project-card-shell{display:flex;width:100%;height:100%;min-width:0;flex-direction:column;gap:7px;overflow:hidden;padding:20px;border:1px solid rgba(116,160,255,.42);border-radius:16px;background:linear-gradient(145deg,rgba(14,32,65,.97),rgba(5,16,37,.97));color:var(--cj-ink);box-shadow:inset 0 1px 0 rgba(234,241,255,.07),0 16px 48px rgba(0,0,0,.24)}
 .project-card.is-selected .project-card-shell{border-color:rgba(91,139,255,.86);box-shadow:inset 0 1px 0 rgba(234,241,255,.1),0 20px 62px rgba(0,0,0,.38),0 0 38px rgba(36,91,255,.13)}
 .project-card[data-slot="left"] .project-card-shell,.project-card[data-slot="right"] .project-card-shell,.project-card[data-slot="upper-left"] .project-card-shell,.project-card[data-slot="upper-right"] .project-card-shell{gap:4px;padding:12px}
 .project-card[data-slot="left"] .project-artwork,.project-card[data-slot="right"] .project-artwork,.project-card[data-slot="upper-left"] .project-artwork,.project-card[data-slot="upper-right"] .project-artwork{height:42px}
@@ -58,7 +58,7 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .project-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .project-category{overflow:hidden;color:#9bbaff;font:9px var(--cj-mono);letter-spacing:.13em;text-overflow:ellipsis;text-transform:uppercase;white-space:nowrap}
 .project-featured{flex:none;color:var(--cj-lime);font:8px var(--cj-mono);letter-spacing:.1em}
-.project-artwork{position:relative;flex:none;width:100%;height:64px;min-width:0;overflow:hidden;border:1px solid rgba(143,184,255,.17);border-radius:8px;background:rgba(3,10,25,.62)}
+.project-artwork{position:relative;flex:1 1 auto;width:100%;height:auto;min-width:0;min-height:54px;overflow:hidden;border:1px solid rgba(143,184,255,.17);border-radius:8px;background:rgba(3,10,25,.62)}
 .project-artwork>.plane-art-ai,.project-artwork>.plane-art-app,.project-artwork>.plane-art-code,.project-artwork>.plane-art-desktop,.project-artwork>.plane-art-game,.project-artwork>.plane-art-hardware,.project-artwork>.plane-art-editorial{height:100%;min-height:0}
 .project-card-copy{display:grid;gap:4px;min-width:0}
 .project-card-copy h2{overflow:hidden;margin:0;color:var(--cj-cream);font:700 22px/1.05 var(--cj-display);letter-spacing:.005em;text-overflow:ellipsis;white-space:nowrap}
@@ -119,29 +119,27 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .project-index-row{grid-template-columns:minmax(180px,1fr) minmax(140px,.8fr) minmax(100px,.55fr) 20px}
 .project-index-row:focus-visible,.project-filter:focus-visible{outline:2px solid var(--cj-lime);outline-offset:3px}
 @media(min-width:1200px) and (max-width:1439px){
- .project-card[data-slot="center"]{width:380px;height:260px}
- .project-card[data-slot="left"],.project-card[data-slot="right"]{width:300px;height:210px}
+ .project-card[data-slot="center"]{width:380px;height:260px}.project-card[data-slot="upper-left"]{left:24%;top:18%}.project-card[data-slot="upper-right"]{left:76%;top:18%}
+ .project-card[data-slot="left"],.project-card[data-slot="right"],.project-card[data-slot="upper-left"],.project-card[data-slot="upper-right"]{width:300px;height:210px}
  .project-card-shell{gap:5px;padding:14px}
- .project-artwork{height:44px}
+ .project-card[data-slot="center"] .project-card-shell{padding:20px}
+ .project-artwork{height:44px;min-height:36px}
  .project-card-copy h2{font-size:20px}
  .project-card-copy p{font-size:10px;line-height:1.35;-webkit-line-clamp:2;line-clamp:2}
  .project-open{min-height:32px;padding-inline:11px}
  .project-tech{font-size:7px}
 }
-@media(min-width:1200px) and (max-width:1300px){
- .project-card[data-slot="upper-left"]{left:25%}
- .project-card[data-slot="upper-right"]{left:75%}
-}
 @media(min-width:768px) and (max-width:1199px){
- .project-stage{height:620px;min-height:560px}
- .project-card[data-slot="center"]{width:340px;height:240px}
+ .project-stage{height:620px;min-height:560px}.project-stage-top{top:0}
+ .project-card[data-slot="center"]{width:340px;height:240px;top:51%}
  .project-card[data-slot="left"],.project-card[data-slot="right"],.project-card[data-slot="upper-left"],.project-card[data-slot="upper-right"]{width:270px;height:190px}
- .project-card[data-slot="left"]{left:8%}
- .project-card[data-slot="right"]{left:92%}
- .project-card[data-slot="upper-left"]{left:10%;top:19%}
- .project-card[data-slot="upper-right"]{left:90%;top:19%}
+ .project-card[data-slot="left"]{left:15%;top:85%}
+ .project-card[data-slot="right"]{left:85%;top:85%}
+ .project-card[data-slot="upper-left"]{left:28%;top:22%}
+ .project-card[data-slot="upper-right"]{left:72%;top:22%}
  .project-card-shell{gap:4px;padding:12px}
- .project-artwork{height:38px}
+ .project-card[data-slot="center"] .project-card-shell{padding:20px}
+ .project-artwork{height:38px;min-height:28px}
  .project-card-copy h2{font-size:18px}
  .project-card-copy p{font-size:9px;line-height:1.3;-webkit-line-clamp:2;line-clamp:2}
  .project-open{min-height:30px;padding-inline:9px;font-size:8px}
@@ -153,9 +151,9 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
  .site-header .nav{gap:0;padding:3px}
  .site-header .nav a{min-height:42px;height:42px;padding-inline:clamp(6px,1.8vw,10px);font-size:10px}
  .project-experience{padding-top:64px}
- .project-stage{width:100%;height:max(520px,calc(100svh - 64px));min-height:520px;perspective:1100px;perspective-origin:50% 48%}
+ .project-stage{width:100%;height:auto;min-height:520px;perspective:1100px;perspective-origin:50% 48%}
  .project-stage-top{top:15px;left:14px;right:14px}
- .project-stage-bottom{left:14px;right:14px;bottom:24px;justify-content:space-between}
+ .project-stage-bottom{left:50%;right:auto;bottom:24px;transform:translateX(-50%);justify-content:center}
  .project-count{font-size:9px}
  .project-count strong{font-size:13px}
  .gallery-control{min-height:42px;padding-inline:11px;font-size:9px}
@@ -163,7 +161,7 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
  .project-position{min-width:76px;font-size:11px}
  .project-card[data-slot="center"]{left:50%;top:47%;width:min(420px,calc(100% - 32px));height:300px;transform:translate3d(-50%,-50%,0) scale(1)}
  .project-card-shell{gap:8px;padding:17px}
- .project-artwork{height:76px}
+ .project-artwork{height:76px;min-height:76px}
  .project-card-copy h2{font-size:24px}
  .project-card-copy p{font-size:12px}
  .project-tech{font-size:8px}
@@ -213,66 +211,11 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .train-showcase{display:block!important}
 
 
-/* Minimal spatial composition: project planes carry the visual weight, not UI labels. */
-.project-stage-top{top:22px;left:auto;right:clamp(22px,5vw,72px);width:auto}
-.project-stage-bottom{left:50%;right:auto;bottom:22px;transform:translateX(-50%);justify-content:center}
-.project-navigation{gap:10px}
-.gallery-control{width:46px;min-width:46px;height:46px;padding:0;border-radius:50%;font:22px/1 Arial, sans-serif}
-.index-trigger{font-size:20px}
-.project-card{filter:drop-shadow(14px 18px 0 rgba(0,0,0,.22));}
-.project-card-shell{position:relative;display:block;overflow:visible;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-.project-card.is-selected .project-card-shell{border:0;box-shadow:none}
-.project-card[data-slot="left"] .project-card-shell,.project-card[data-slot="right"] .project-card-shell,.project-card[data-slot="upper-left"] .project-card-shell,.project-card[data-slot="upper-right"] .project-card-shell{padding:0}
-.project-artwork{position:absolute;inset:0;height:100%;border:1px solid rgba(8,13,42,.9);border-radius:0;background:#12349b;box-shadow:8px 9px 0 #080d2a}
-.project-card[data-slot="left"] .project-artwork,.project-card[data-slot="right"] .project-artwork,.project-card[data-slot="upper-left"] .project-artwork,.project-card[data-slot="upper-right"] .project-artwork{height:100%}
-.project-card-copy{position:absolute;z-index:3;left:18px;right:18px;bottom:17px;display:block;pointer-events:none}
-.project-card-copy h2{display:inline-block;max-width:100%;padding:7px 11px;margin:0;background:#f5f5f2;color:#080d2a;font:900 clamp(18px,2vw,28px)/1 var(--cj-display);letter-spacing:-.015em;white-space:normal;overflow-wrap:anywhere}
-.project-card[data-slot="left"] .project-card-copy h2,.project-card[data-slot="right"] .project-card-copy h2,.project-card[data-slot="upper-left"] .project-card-copy h2,.project-card[data-slot="upper-right"] .project-card-copy h2{font-size:clamp(13px,1.4vw,20px)}
-.project-card-copy p,.project-category,.project-featured,.project-tech,.project-card-head,.project-card-footer{display:none!important}
-.project-open{position:absolute;z-index:4;top:13px;right:13px;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:1px solid #080d2a;border-radius:50%;background:#e4f51d;color:#080d2a;font:22px/1 Arial,sans-serif}
-.project-open:hover{border-color:#080d2a;background:#f5f5f2;color:#080d2a}
-.project-card[data-slot="left"] .project-open,.project-card[data-slot="right"] .project-open,.project-card[data-slot="upper-left"] .project-open,.project-card[data-slot="upper-right"] .project-open{width:32px;min-width:32px;height:32px;min-height:32px;font-size:18px}
-.project-card[data-slot="left"] .project-artwork,.project-card[data-slot="right"] .project-artwork{box-shadow:7px 8px 0 #080d2a}
-.project-card[data-slot="upper-left"] .project-artwork,.project-card[data-slot="upper-right"] .project-artwork{box-shadow:6px 7px 0 #080d2a}
-.plane-art-app{justify-content:center;background:#ff5a24}
-.app-phone{width:35%;height:84%;padding:12px 8px}
-.app-disc{position:absolute;left:9%;top:10%;width:48%;aspect-ratio:1;border:clamp(8px,1.2vw,18px) solid #e4f51d;border-radius:50%;mix-blend-mode:multiply}
-.app-orbit{right:4%;top:5%;width:70%;border:2px solid #080d2a}
-.plane-art-game{justify-content:center;background:#2457f4}
-.game-board{width:min(48%,190px);position:relative;z-index:2}
-.game-orbit{position:absolute;width:70%;aspect-ratio:1;border:clamp(8px,1.2vw,18px) solid #d52a58;border-radius:50%;right:-8%;top:12%;mix-blend-mode:screen}
-.plane-art-editorial{background:#e4f51d}
-.plane-art-ai{background:#12349b}
-.plane-art-code{background:#080d2a}
-.plane-art-desktop{background:#f5f5f2}
-.project-index-eyebrow,.project-index-count{display:none!important}
-.project-index-copy small,.project-index-stack,.project-index-group{display:none!important}
-.project-index-row{grid-template-columns:minmax(0,1fr) 20px;padding:18px 7px}
-.project-index-copy b{font:700 19px/1.1 var(--cj-body)}
-.repo-detail-eyebrow{display:none}
-@media(max-width:767px){
- .project-stage-top{top:12px;right:16px;left:auto}
- .project-stage-bottom{bottom:18px}
- .project-card[data-slot="center"]{width:min(420px,calc(100% - 52px));height:min(300px,48svh)}
- .project-card-copy{left:14px;right:14px;bottom:14px}
- .project-card-copy h2{font-size:clamp(22px,7vw,30px)}
- .project-open{top:10px;right:10px}
- .project-index-row{grid-template-columns:minmax(0,1fr) 20px}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;transition-delay:0s!important}.project-card{transition:none!important}
 }
 
-
-.project-open{inset:0;width:100%;min-width:0;height:100%;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:transparent}
-.project-open:hover{border:0;background:transparent;color:transparent}
-.project-open .project-title{position:absolute;left:18px;right:62px;bottom:17px;display:block;width:max-content;max-width:calc(100% - 80px);padding:8px 12px;background:#f5f5f2;color:#080d2a;font:900 clamp(18px,2vw,28px)/1 var(--cj-display);letter-spacing:-.015em;text-align:left;overflow-wrap:anywhere}
-.project-open .project-arrow{position:absolute;top:13px;right:13px;display:grid;place-items:center;width:38px;height:38px;border:1px solid #080d2a;border-radius:50%;background:#e4f51d;color:#080d2a;font:22px/1 Arial,sans-serif}
-.project-open:hover .project-arrow{background:#f5f5f2}
-.project-card[data-slot="left"] .project-open .project-title,.project-card[data-slot="right"] .project-open .project-title,.project-card[data-slot="upper-left"] .project-open .project-title,.project-card[data-slot="upper-right"] .project-open .project-title{left:12px;right:48px;bottom:12px;max-width:calc(100% - 60px);padding:6px 8px;font-size:clamp(13px,1.4vw,20px)}
-.project-card[data-slot="left"] .project-open .project-arrow,.project-card[data-slot="right"] .project-open .project-arrow,.project-card[data-slot="upper-left"] .project-open .project-arrow,.project-card[data-slot="upper-right"] .project-open .project-arrow{top:9px;right:9px;width:32px;height:32px;font-size:18px}
-.project-card[aria-hidden="true"] .project-open{pointer-events:none}
-.project-card .project-open:focus-visible{outline:3px solid #e4f51d;outline-offset:5px}
-@media(max-width:767px){.project-open .project-title{left:14px;right:60px;bottom:14px;font-size:clamp(22px,7vw,30px)}.project-open .project-arrow{top:10px;right:10px}}
-
-</style>
 <style id="train-showcase-controls-styles">
 
 .train-showcase-controls{display:flex;justify-content:flex-end;padding:12px clamp(16px,5vw,72px);background:#071329}
@@ -298,9 +241,24 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 <script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script><main>
 <section class="project-experience" id="project-experience" aria-label="Selected projects">
  <div class="project-stage" id="project-stage" role="region" tabindex="0" aria-label="Project gallery. Focus this region and use the left and right arrow keys to change projects.">
-  <div class="project-stage-top"><button class="gallery-control index-trigger" type="button" data-index-open aria-label="Browse all projects" aria-haspopup="dialog" aria-controls="project-index">↗</button></div>
+  <div class="project-stage-top">
+   <p class="project-count"><strong id="project-total">36</strong><span>Projects</span></p>
+   <div class="project-top-actions" role="group" aria-label="Gallery controls">
+    <button class="gallery-control" type="button" data-overview>Overview</button>
+    <button class="gallery-control" type="button" data-index-open aria-haspopup="dialog" aria-controls="project-index">Index</button>
+    <button class="gallery-control" type="button" data-gallery-motion aria-pressed="false">Pause motion</button>
+   </div>
+  </div>
   <div class="project-field" id="project-gallery-field" role="group" aria-label="Visible project cards"></div>
-  <div class="project-stage-bottom"><div class="project-navigation" role="group" aria-label="Project navigation"><button class="gallery-control" type="button" data-project-step="-1" aria-label="Previous project">←</button><button class="gallery-control" type="button" data-project-step="1" aria-label="Next project">→</button></div><span class="visually-hidden" id="project-announcement" role="status" aria-live="polite" aria-atomic="true">Selected project: Swarm 2.0</span></div>
+  <div class="project-stage-bottom">
+   <div class="project-navigation" role="group" aria-label="Project navigation">
+    <button class="gallery-control" type="button" data-project-step="-1" aria-label="Previous project">Previous</button>
+    <span class="project-position" id="project-position" aria-live="off">01 / 36</span>
+    <button class="gallery-control" type="button" data-project-step="1" aria-label="Next project">Next</button>
+   </div>
+   <span class="visually-hidden" id="project-announcement" role="status" aria-live="polite" aria-atomic="true">Selected project: Swarm 2.0</span>
+  </div>
+  <div class="project-progress" id="project-progressbar" role="progressbar" aria-label="Project position" aria-valuemin="1" aria-valuemax="36" aria-valuenow="1"><span id="project-progress"></span></div>
  </div>
 </section>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
@@ -1164,6 +1122,7 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
 let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=false;
+ const trainMotionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");let motionOverride=false;
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
@@ -1173,7 +1132,7 @@ function pauseAnimation(){
  lastFrame=0;
 }
 function resumeAnimation(){
- if(!started||running||document.hidden||!sceneInView||userPaused)return;
+ if(!started||running||document.hidden||!sceneInView||userPaused||(trainMotionQuery.matches&&!motionOverride))return;
  const now=performance.now();
  if(pausedAt){startTime+=now-pausedAt;pausedAt=0;}
  lastFrame=0;
@@ -1181,18 +1140,24 @@ function resumeAnimation(){
  frameId=requestAnimationFrame(frame);
 }
 const motionToggle=$('train-motion-toggle');
-if(motionToggle){
- motionToggle.addEventListener('click',()=>{
-  userPaused=!userPaused;
-  if(userPaused)pauseAnimation();else resumeAnimation();
+ const updateMotionToggle=()=>{if(motionToggle)motionToggle.textContent=(userPaused||(trainMotionQuery.matches&&!motionOverride))?'Play train':'Pause train';};
+ if(motionToggle){
+  motionToggle.addEventListener('click',()=>{
+   const wasPaused=userPaused||(trainMotionQuery.matches&&!motionOverride);
+   userPaused=!wasPaused;motionOverride=wasPaused&&trainMotionQuery.matches;
+   if(userPaused)pauseAnimation();else resumeAnimation();
+   updateMotionToggle();
+  });
   updateMotionToggle();
- });
- const updateMotionToggle=()=>{
-  motionToggle.textContent=userPaused?'Play train':'Pause train';
+ }
+ const handleTrainMotionPreference=()=>{
+  if(trainMotionQuery.matches){motionOverride=false;pauseAnimation();}
+  else{motionOverride=false;resumeAnimation();}
+  updateMotionToggle();
  };
- updateMotionToggle();
-}
-const sceneObserver='IntersectionObserver' in window
+ if(typeof trainMotionQuery.addEventListener==="function")trainMotionQuery.addEventListener("change",handleTrainMotionPreference);
+ else if(typeof trainMotionQuery.addListener==="function")trainMotionQuery.addListener(handleTrainMotionPreference);
+ const sceneObserver='IntersectionObserver' in window
  ? new IntersectionObserver(entries=>{
      sceneInView=entries.some(entry=>entry.isIntersecting);
      if(sceneInView)resumeAnimation();else pauseAnimation();
@@ -1208,7 +1173,7 @@ function startWhenVisible(){
  trainLoop=measureTrainLoop();
  trainDistanceOrigin=trainLoop.startOffset;
  startTime=performance.now();
- if(userPaused){pausedAt=startTime;}else{
+ if(userPaused||(trainMotionQuery.matches&&!motionOverride)){pausedAt=startTime;}else{
   lastFrame=0;
   running=true;
   frameId=requestAnimationFrame(frame);
@@ -1372,205 +1337,127 @@ function frame(ts){
     {name:"Simple Obstacle Avoidance Robot",repo:"simple-obstacle-avoidance-robot",group:"Hardware & Robotics",stack:["Arduino","C++","Ultrasonic Sensor"],tagline:"An Arduino robot that detects obstacles and steers around them.",description:"Super Ultra 1 is an autonomous obstacle avoidance robot. An ultrasonic sensor measures distance ahead and an Arduino controls two DC motors through a motor driver. When an obstacle is detected, the robot performs predefined turns to avoid collision.",features:["Arduino based control","Ultrasonic distance measurement","Two DC motor drive","Motor driver direction control","Documented pin mapping and circuit connections","Predefined obstacle avoidance movement algorithm"],note:"The README documents the hardware components, pin configuration and power supply requirements."}
   ];
  const projects=allProjects;
- if(projects.length!==36||new Set(projects.map(project=>project.repo)).size!==36){
-  console.error("KAELITH69 gallery data integrity check failed: expected 36 unique projects.");
-  return;
+ if(projects.length!==36||new Set(projects.map(project=>project.repo)).size!==36){console.error("KAELITH69 gallery data integrity check failed: expected 36 unique projects.");return;}
+ const stage=document.getElementById("project-stage"),field=document.getElementById("project-gallery-field"),indexDialog=document.getElementById("project-index"),indexList=document.getElementById("repo-index-list"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),announcement=document.getElementById("project-announcement"),detailDialog=document.getElementById("repo-detail-dialog"),positionNode=document.getElementById("project-position"),progressNode=document.getElementById("project-progress"),progressBar=document.getElementById("project-progressbar"),countNode=document.getElementById("project-total"),pauseButton=document.querySelector("[data-gallery-motion]"),motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
+ if(!stage||!field||!indexDialog||!indexList||!search||!filters||!announcement||!detailDialog||!positionNode||!progressNode||!progressBar||!countNode||!pauseButton)return;
+ const groups=["All work","Featured",...new Set(projects.map(project=>project.group))],esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])),repoUrl=project=>"https://github.com/Kaelith69/"+encodeURIComponent(project.repo),readmeUrl=project=>repoUrl(project)+((project.repo==="Sonnet"||project.repo==="ADHD")?"/blob/main/readme.md":"/blob/main/README.md"),kind=project=>({"AI & Systems":"ai","Apps & Platforms":"app","Developer Tools":"code","Desktop Utilities":"desktop","Games & Experiments":"game","Hardware & Robotics":"hardware"}[project.group]||"editorial");
+ function art(project,index){
+  const type=kind(project),code=Array.from({length:8},(_,n)=>'<i style="--line:'+([88,61,76,44,93,55,70,37][(n+index)%8])+'%"></i>').join(""),tiles=Array.from({length:16},(_,n)=>'<i class="tile tile-'+((n+index)%5)+'"></i>').join("");
+  if(type==="ai")return '<div class="plane-art-ai"><div class="ai-rail"><i></i><i></i><i></i><i></i></div><div class="ai-center"><div class="ai-orb"></div><div class="ai-message"><i></i><i></i><b></b><i></i></div><div class="ai-result"><i></i><i></i><i></i></div></div><div class="ai-side"><i></i><i></i><i></i></div></div>';
+  if(type==="app")return '<div class="plane-art-app"><div class="app-phone"><i class="phone-camera"></i><i class="phone-hero"></i><i></i><i></i><i></i><b></b></div><div class="app-orbit"></div></div>';
+  if(type==="code")return '<div class="plane-art-code"><div class="code-rail"><i></i><i></i><i></i><i></i><i></i></div><div class="code-editor"><div class="code-tabs"><i></i><i></i><i></i></div><div class="code-lines">'+code+'</div></div><div class="code-console"><b></b><i></i><i></i><div></div></div></div>';
+  if(type==="desktop")return '<div class="plane-art-desktop"><div class="desktop-side"><b></b><i></i><i></i><i></i><i></i></div><div class="desktop-main"><div class="desktop-tools"><i></i><i></i><i></i></div><div class="desktop-tiles"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="desktop-footer"></div></div></div>';
+  if(type==="game")return '<div class="plane-art-game"><div class="game-board">'+tiles+'</div></div>';
+  if(type==="hardware")return '<div class="plane-art-hardware"><div class="hardware-board"><div class="hardware-chip"></div><i></i><i></i><i></i><i></i><span></span></div><div class="hardware-radar"><i></i><i></i><i></i></div></div>';
+  return '<div class="plane-art-editorial"><i></i><b></b><em></em><span></span></div>';
  }
- const stage=document.getElementById("project-stage");
- const field=document.getElementById("project-gallery-field");
- const indexDialog=document.getElementById("project-index");
- const indexList=document.getElementById("repo-index-list");
- const search=document.getElementById("repo-search");
- const filters=document.getElementById("repo-filters");
-   const announcement=document.getElementById("project-announcement");
-  const detailDialog=document.getElementById("repo-detail-dialog");
- if(!stage||!field||!indexDialog||!indexList||!filters||!detailDialog)return;
- const groups=["All work","Featured",...new Set(projects.map(project=>project.group))];
- const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
- const repoUrl=project=>"https://github.com/Kaelith69/"+encodeURIComponent(project.repo);
- const readmeUrl=project=>repoUrl(project)+((project.repo==="Sonnet"||project.repo==="ADHD")?"/blob/main/readme.md":"/blob/main/README.md");
- const kind=project=>({"AI & Systems":"ai","Apps & Platforms":"app","Developer Tools":"code","Desktop Utilities":"desktop","Games & Experiments":"game","Hardware & Robotics":"hardware"}[project.group]||"editorial");
- function art(p,i){
-    const type=kind(p);
-    const code=Array.from({length:8},(_,n)=>'<i style="--line:'+([88,61,76,44,93,55,70,37][(n+i)%8])+'%"></i>').join("");
-    const tiles=Array.from({length:16},(_,n)=>'<i class="tile tile-'+((n+i)%5)+'"></i>').join("");
-    if(type==="ai")return '<div class="plane-art-ai"><div class="ai-rail"><i></i><i></i><i></i><i></i></div><div class="ai-center"><div class="ai-orb"></div><div class="ai-message"><i></i><i></i><b></b><i></i></div><div class="ai-result"><i></i><i></i><i></i></div></div><div class="ai-side"><i></i><i></i><i></i></div></div>';
-    if(type==="app")return '<div class="plane-art-app"><div class="app-phone"><i class="phone-camera"></i><i class="phone-hero"></i><i></i><i></i><i></i><b></b></div><div class="app-orbit"></div><span class="app-disc" aria-hidden="true"></span></div>';
-    if(type==="code")return '<div class="plane-art-code"><div class="code-rail"><i></i><i></i><i></i><i></i><i></i></div><div class="code-editor"><div class="code-tabs"><i></i><i></i><i></i></div><div class="code-lines">'+code+'</div></div><div class="code-console"><b></b><i></i><i></i><div></div></div></div>';
-    if(type==="desktop")return '<div class="plane-art-desktop"><div class="desktop-side"><b></b><i></i><i></i><i></i><i></i></div><div class="desktop-main"><div class="desktop-tools"><i></i><i></i><i></i></div><div class="desktop-tiles"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="desktop-footer"></div></div></div>';
-    if(type==="game")return '<div class="plane-art-game"><div class="game-board">'+tiles+'</div><span class="game-orbit" aria-hidden="true"></span></div>';
-    if(type==="hardware")return '<div class="plane-art-hardware"><div class="hardware-board"><div class="hardware-chip"></div><i></i><i></i><i></i><i></i><span></span></div><div class="hardware-radar"><i></i><i></i><i></i></div></div>';
-    return '<div class="plane-art-editorial"><i></i><b></b><em></em><span></span></div>';
-  }
- let selectedIndex=0;
- let mobileMode=window.matchMedia("(max-width: 767px)").matches;
- let activeGroup="All work";
- let indexReturnFocus=null;
- let detailReturnFocus=null;
- let announcementFrame=0;
- const slotDefinitions=[
-  {offset:0,slot:"center"},
-  {offset:-1,slot:"left"},
-  {offset:1,slot:"right"},
-  {offset:-2,slot:"upper-left"},
-  {offset:2,slot:"upper-right"}
- ];
+ let selectedIndex=0,mobileMode=window.matchMedia("(max-width: 767px)").matches,activeGroup="All work",indexReturnFocus=null,detailReturnFocus=null,galleryPaused=false,announcementFrame=0,renderFrame=0,geometryFrame=0;
+ const slotDefinitions=[{offset:0,slot:"center"},{offset:-1,slot:"left"},{offset:1,slot:"right"},{offset:-2,slot:"upper-left"},{offset:2,slot:"upper-right"}];
+ countNode.textContent=String(projects.length);
  function renderCard(project,index){
-  const visual=kind(project);
-  return '<article class="project-card" data-project-card data-project-index="'+index+'" data-project="'+esc(project.repo)+'" aria-hidden="true" inert>'+
-   '<div class="project-card-shell">'+
-    '<div class="project-artwork" data-visual="'+visual+'" aria-hidden="true">'+art(project,index)+'</div>'+
-    '<button class="project-open" type="button" data-detail="'+esc(project.repo)+'" aria-label="View '+esc(project.name)+' project details"><span class="project-title">'+esc(project.name)+'</span><span class="project-arrow" aria-hidden="true">↗</span></button>'+
-   '</div></article>';
+  return '<article class="project-card" data-project-card data-project-index="'+index+'" data-project="'+esc(project.repo)+'" aria-hidden="true" inert><div class="project-card-shell"><div class="project-card-head"><span class="project-category">'+esc(project.group)+'</span>'+(project.featured?'<span class="project-featured">FEATURED</span>':'')+'</div><div class="project-artwork" data-visual="'+kind(project)+'" aria-hidden="true">'+art(project,index)+'</div><div class="project-card-copy"><h2>'+esc(project.name)+'</h2><p>'+esc(project.tagline)+'</p></div><div class="project-card-footer"><span class="project-tech">'+project.stack.slice(0,4).map(esc).join(" · ")+'</span><button class="project-open" type="button" data-detail="'+esc(project.repo)+'" aria-label="View '+esc(project.name)+' project details">View project <span aria-hidden="true">↗</span></button></div></div></article>';
  }
  field.innerHTML=projects.map(renderCard).join("");
  const cards=[...field.querySelectorAll("[data-project-card]")];
- const cardByIndex=new Map(cards.map(card=>[Number(card.dataset.projectIndex),card]));
- function wrapIndex(index){return (index+projects.length)%projects.length;}
+ function wrapIndex(index){return(index+projects.length)%projects.length;}
  function setCardVisibility(card,slot,selected){
-  const active=Boolean(slot);
-  card.dataset.slot=slot||"hidden";
-  card.classList.toggle("is-visible",active);
-  card.classList.toggle("is-selected",Boolean(selected));
-  card.setAttribute("aria-hidden",String(!active));
-  card.inert=!active;
-  const action=card.querySelector("[data-detail]");
-  if(action)action.disabled=!active;
+  const active=Boolean(slot);card.dataset.slot=slot||"hidden";card.classList.toggle("is-visible",active);card.classList.toggle("is-selected",Boolean(selected));card.setAttribute("aria-hidden",String(!active));card.inert=!active;card.style.pointerEvents=active?"auto":"none";
+  const action=card.querySelector("[data-detail]");if(action)action.disabled=!active;
+ }
+ function applyMotionPreference(){
+  stage.style.setProperty("--gallery-duration",motionQuery.matches?"0ms":"450ms");
+  if(motionQuery.matches)stage.getAnimations({subtree:true}).forEach(animation=>animation.finish());
+  else if(galleryPaused)stage.getAnimations({subtree:true}).forEach(animation=>animation.pause());
+ }
+ function setGalleryPaused(paused){
+  galleryPaused=Boolean(paused);stage.dataset.paused=String(galleryPaused);pauseButton.setAttribute("aria-pressed",String(galleryPaused));pauseButton.textContent=galleryPaused?"Resume motion":"Pause motion";stage.getAnimations({subtree:true}).forEach(animation=>galleryPaused?animation.pause():animation.play());
+  if(!galleryPaused)scheduleBoundsCheck();
+ }
+ function updateReadout(){
+  positionNode.textContent=String(selectedIndex+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");progressNode.style.transform="scaleX("+((selectedIndex+1)/projects.length)+")";progressBar.setAttribute("aria-valuenow",String(selectedIndex+1));
+ }
+ function resolveBounds(){
+  if(mobileMode)return;
+  const bounds=cards.filter(card=>card.classList.contains("is-visible")),stageRect=stage.getBoundingClientRect();
+  const previousDuration=stage.style.getPropertyValue("--gallery-duration")||"450ms";
+  stage.style.setProperty("--gallery-duration","0ms");void stage.offsetWidth;
+  for(let pass=0;pass<6;pass++){
+   let pair=null;
+   for(let i=0;i<bounds.length&&!pair;i++)for(let j=i+1;j<bounds.length;j++){const a=bounds[i].getBoundingClientRect(),b=bounds[j].getBoundingClientRect();if(a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4){pair=[bounds[i],bounds[j]];break;}}
+   if(!pair)break;
+   const upper=pair.find(card=>card.dataset.slot.startsWith("upper-")),side=pair.find(card=>["left","right"].includes(card.dataset.slot));
+   if(upper){const top=parseFloat(upper.style.top)||parseFloat(getComputedStyle(upper).top);upper.style.top=Math.max(64,top-12)+"px";}
+   else if(side){const top=parseFloat(side.style.top)||parseFloat(getComputedStyle(side).top);side.style.top=Math.min(stage.clientHeight-80,top+12)+"px";}
+   else pair.forEach(card=>card.style.setProperty("--fit-scale",".94"));
+   void stage.offsetWidth;
+  }
+  bounds.forEach(card=>{
+   const rect=card.getBoundingClientRect(),leftOverflow=Math.max(0,stageRect.left-rect.left),rightOverflow=Math.max(0,rect.right-stageRect.right);
+   if(leftOverflow||rightOverflow){const current=parseFloat(card.style.left)||parseFloat(getComputedStyle(card).left);card.style.left=Math.max(12,Math.min(stage.clientWidth-12,current+leftOverflow-rightOverflow))+"px";}
+  });
+  stage.style.setProperty("--gallery-duration",motionQuery.matches?"0ms":previousDuration);
+ }
+ function scheduleBoundsCheck(){
+  cancelAnimationFrame(geometryFrame);
+  geometryFrame=requestAnimationFrame(()=>{
+   const animations=cards.filter(card=>card.classList.contains("is-visible")).flatMap(card=>card.getAnimations());
+   if(galleryPaused)return;
+   if(animations.length&&!motionQuery.matches)Promise.all(animations.map(animation=>animation.finished.catch(()=>{}))).then(resolveBounds);
+   else resolveBounds();
+  });
  }
  function updateGallery(announce=true){
-  const slots=new Map();
-  if(mobileMode){slots.set(selectedIndex,"center");}
-  else{
-   for(const definition of slotDefinitions){
-    slots.set(wrapIndex(selectedIndex+definition.offset),definition.slot);
-   }
-  }
-  cards.forEach(card=>{
-   const index=Number(card.dataset.projectIndex);
-   const slot=slots.get(index)||null;
-   setCardVisibility(card,slot,index===selectedIndex);
-  });
-  const current=projects[selectedIndex];
-  if(announce){
-   cancelAnimationFrame(announcementFrame);
-   announcementFrame=requestAnimationFrame(()=>{announcement.textContent="Selected project: "+current.name;});
-  }
+  const slots=new Map();if(mobileMode)slots.set(selectedIndex,"center");else slotDefinitions.forEach(definition=>slots.set(wrapIndex(selectedIndex+definition.offset),definition.slot));
+  cards.forEach(card=>{const index=Number(card.dataset.projectIndex),slot=slots.get(index)||null;card.style.removeProperty("--fit-scale");card.style.removeProperty("left");card.style.removeProperty("top");setCardVisibility(card,slot,index===selectedIndex);});
+  updateReadout();
+  if(announce){cancelAnimationFrame(announcementFrame);announcementFrame=requestAnimationFrame(()=>{announcement.textContent="Selected project: "+projects[selectedIndex].name;});}
+  if(galleryPaused)requestAnimationFrame(()=>stage.getAnimations({subtree:true}).forEach(animation=>animation.pause()));
+  scheduleBoundsCheck();
  }
- function selectProject(index,announce=true){
-  selectedIndex=wrapIndex(index);
-  updateGallery(announce);
- }
+ function scheduleGalleryUpdate(announce=true){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(()=>{renderFrame=0;updateGallery(announce);});}
+ function selectProject(index,announce=true){selectedIndex=wrapIndex(index);scheduleGalleryUpdate(announce);}
  function stepProject(delta){selectProject(selectedIndex+delta);}
- function buildFilters(){
-  filters.innerHTML=groups.map((group,index)=>'<button class="project-filter'+(index===0?' is-active':'')+'" type="button" data-filter="'+esc(group)+'" aria-pressed="'+String(index===0)+'">'+esc(group)+'</button>').join("");
- }
+ function buildFilters(){filters.innerHTML=groups.map((group,index)=>'<button class="project-filter'+(index===0?' is-active':'')+'" type="button" data-filter="'+esc(group)+'" aria-pressed="'+String(index===0)+'">'+esc(group)+'</button>').join("");}
  function buildIndex(){
-  const term=(search.value||"").trim().toLowerCase();
-  const matches=projects.filter(project=>{
-   const content=[project.name,project.repo,project.group,project.tagline,project.description,project.stack.join(" "),project.features.join(" "),project.note].join(" ").toLowerCase();
-   return (activeGroup==="All work"||(activeGroup==="Featured"?Boolean(project.featured):project.group===activeGroup))&&content.includes(term);
-  });
-  indexList.innerHTML=matches.map(project=>{
-   const index=projects.indexOf(project);
-   return '<button class="project-index-row" type="button" data-select-project="'+index+'">'+
-    '<span class="project-index-copy"><b>'+esc(project.name)+'</b></span>'+
-    '<i aria-hidden="true">↗</i></button>';
-  }).join("")||'<p class="project-index-empty">No projects match this search.</p>';
+  const term=(search.value||"").trim().toLowerCase(),matches=projects.filter(project=>{const content=[project.name,project.repo,project.group,project.tagline,project.description,project.stack.join(" "),project.features.join(" "),project.note].join(" ").toLowerCase();return(activeGroup==="All work"||(activeGroup==="Featured"?Boolean(project.featured):project.group===activeGroup))&&content.includes(term);});
+  indexList.innerHTML=matches.map(project=>{const index=projects.indexOf(project);return '<button class="project-index-row" type="button" data-select-project="'+index+'"><span class="project-index-copy"><b>'+esc(project.name)+'</b><small>'+esc(project.tagline)+'</small></span><span class="project-index-stack">'+project.stack.slice(0,4).map(esc).join(" · ")+'</span><span class="project-index-group">'+esc(project.group)+'</span><i aria-hidden="true">↗</i></button>';}).join("")||'<p class="project-index-empty">No projects match this search.</p>';
  }
- function openIndex(opener){
-  if(indexDialog.open)return;
-  indexReturnFocus=opener||document.activeElement;
-  buildIndex();
-  indexDialog.showModal();
-  requestAnimationFrame(()=>search.focus({preventScroll:true}));
- }
+ function openIndex(opener){if(indexDialog.open)return;indexReturnFocus=opener||document.activeElement;buildIndex();indexDialog.showModal();requestAnimationFrame(()=>search.focus({preventScroll:true}));}
  function closeIndex(){if(indexDialog.open)indexDialog.close();}
  function openDetails(project,opener){
-  if(indexDialog.open)indexDialog.close();
-  detailReturnFocus=opener;
-  const content=detailDialog.querySelector(".repo-detail-content");
-  content.innerHTML=
-   '<p class="repo-detail-eyebrow">'+esc(project.group)+(project.featured?' · FEATURED':'')+'</p>'+
-   '<h2 id="repo-detail-title">'+esc(project.name)+'</h2>'+
-   '<p class="repo-detail-tagline">'+esc(project.tagline)+'</p>'+
-   '<p class="repo-detail-description">'+esc(project.description)+'</p>'+
-   '<h3>What it includes</h3><ul>'+project.features.map(feature=>'<li>'+esc(feature)+'</li>').join("")+'</ul>'+
-   '<h3>Built with</h3><div class="repo-detail-stack">'+project.stack.map(technology=>'<span>'+esc(technology)+'</span>').join("")+'</div>'+
-   '<p class="repo-detail-note">'+esc(project.note)+'</p>'+
-   '<div class="repo-detail-links"><a href="'+repoUrl(project)+'" target="_blank" rel="noopener noreferrer">Repository ↗</a><a href="'+readmeUrl(project)+'" target="_blank" rel="noopener noreferrer">Read README ↗</a></div>';
-  detailDialog.showModal();
-  detailDialog.querySelector("[data-dialog-close]").focus({preventScroll:true});
+  detailReturnFocus=opener;const content=detailDialog.querySelector(".repo-detail-content");
+  content.innerHTML='<p class="repo-detail-eyebrow">'+esc(project.group)+(project.featured?' · FEATURED':'')+'</p><h2 id="repo-detail-title">'+esc(project.name)+'</h2><p class="repo-detail-tagline">'+esc(project.tagline)+'</p><p class="repo-detail-description">'+esc(project.description)+'</p><h3>What it includes</h3><ul>'+project.features.map(feature=>'<li>'+esc(feature)+'</li>').join("")+'</ul><h3>Built with</h3><div class="repo-detail-stack">'+project.stack.map(technology=>'<span>'+esc(technology)+'</span>').join("")+'</div><p class="repo-detail-note">'+esc(project.note)+'</p><div class="repo-detail-links"><a href="'+repoUrl(project)+'" target="_blank" rel="noopener noreferrer">Repository ↗</a><a href="'+readmeUrl(project)+'" target="_blank" rel="noopener noreferrer">Read README ↗</a></div>';
+  detailDialog.showModal();detailDialog.querySelector("[data-dialog-close]").focus({preventScroll:true});
  }
- buildFilters();
- buildIndex();
- updateGallery(false);
+ function restoreFocus(target){if(target?.isConnected&&!target.disabled&&!target.closest("[inert]")&&target.getAttribute("aria-hidden")!=="true")target.focus({preventScroll:true});else stage.focus({preventScroll:true});}
+ buildFilters();updateGallery(false);applyMotionPreference();
  document.querySelector("[data-index-open]").addEventListener("click",event=>openIndex(event.currentTarget));
+ document.querySelector("[data-overview]").addEventListener("click",()=>{selectProject(0);stage.focus({preventScroll:true});});
+ pauseButton.addEventListener("click",()=>setGalleryPaused(!galleryPaused));
  document.querySelectorAll("[data-project-step]").forEach(button=>button.addEventListener("click",()=>stepProject(Number(button.dataset.projectStep))));
  stage.addEventListener("keydown",event=>{
-  if(event.target!==stage||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-  if(event.key==="ArrowRight"){event.preventDefault();stepProject(1);}
-  if(event.key==="ArrowLeft"){event.preventDefault();stepProject(-1);}
+  if(!stage.contains(event.target)||indexDialog.open||detailDialog.open||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest("button,a,input,textarea,select,[contenteditable='true']"))return;
+  if(event.key==="ArrowRight"){event.preventDefault();stepProject(1);}else if(event.key==="ArrowLeft"){event.preventDefault();stepProject(-1);}else if(event.key==="Home"){event.preventDefault();selectProject(0);}else if(event.key==="End"){event.preventDefault();selectProject(projects.length-1);}
  });
- field.addEventListener("click",event=>{
-  const trigger=event.target.closest("[data-detail]");
-  if(!trigger||trigger.disabled)return;
-  const project=projects.find(item=>item.repo===trigger.dataset.detail);
-  if(project)openDetails(project,trigger);
- });
- filters.addEventListener("click",event=>{
-  const button=event.target.closest("[data-filter]");
-  if(!button)return;
-  activeGroup=button.dataset.filter;
-  filters.querySelectorAll("[data-filter]").forEach(item=>{
-   const active=item===button;
-   item.classList.toggle("is-active",active);
-   item.setAttribute("aria-pressed",String(active));
-  });
-  buildIndex();
- });
+ field.addEventListener("click",event=>{const trigger=event.target.closest("[data-detail]");if(!trigger||trigger.disabled)return;const project=projects.find(item=>item.repo===trigger.dataset.detail);if(project)openDetails(project,trigger);});
+ filters.addEventListener("click",event=>{const button=event.target.closest("[data-filter]");if(!button)return;activeGroup=button.dataset.filter;filters.querySelectorAll("[data-filter]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active));});buildIndex();});
  search.addEventListener("input",buildIndex);
- indexList.addEventListener("click",event=>{
-  const button=event.target.closest("[data-select-project]");
-  if(!button)return;
-  const index=Number(button.dataset.selectProject);
-  if(!Number.isInteger(index)||index<0||index>=projects.length)return;
-  selectProject(index);
-  indexReturnFocus=cardByIndex.get(index)?.querySelector("[data-detail]")||stage;
-  closeIndex();
- });
+ indexList.addEventListener("click",event=>{const button=event.target.closest("[data-select-project]");if(!button)return;const index=Number(button.dataset.selectProject);if(!Number.isInteger(index)||index<0||index>=projects.length)return;selectProject(index);indexReturnFocus=stage;closeIndex();});
  document.querySelector("[data-index-close]").addEventListener("click",closeIndex);
- indexDialog.addEventListener("close",()=>{
-  const target=indexReturnFocus;
-  indexReturnFocus=null;
-  if(target?.isConnected)target.focus({preventScroll:true});
- });
+ indexDialog.addEventListener("click",event=>{if(event.target===indexDialog)closeIndex();});
+ indexDialog.addEventListener("close",()=>{const target=indexReturnFocus;indexReturnFocus=null;restoreFocus(target);});
  document.querySelector("[data-dialog-close]").addEventListener("click",()=>detailDialog.close());
  detailDialog.addEventListener("click",event=>{if(event.target===detailDialog)detailDialog.close();});
- detailDialog.addEventListener("close",()=>{
-  const target=detailReturnFocus;
-  detailReturnFocus=null;
-  if(target?.isConnected&&!target.disabled)target.focus({preventScroll:true});
-  else stage.focus({preventScroll:true});
- });
+ detailDialog.addEventListener("close",()=>{const target=detailReturnFocus;detailReturnFocus=null;restoreFocus(target);});
  let touchStart=null;
- stage.addEventListener("pointerdown",event=>{
-  if(!mobileMode||event.pointerType==="mouse"||event.target.closest("button,a,input"))return;
-  touchStart={x:event.clientX,y:event.clientY,id:event.pointerId};
- },{passive:true});
- stage.addEventListener("pointerup",event=>{
-  if(!touchStart||event.pointerId!==touchStart.id)return;
-  const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;
-  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15)stepProject(dx<0?1:-1);
-  touchStart=null;
- },{passive:true});
+ stage.addEventListener("pointerdown",event=>{if(!mobileMode||event.pointerType==="mouse"||event.target.closest("button,a,input"))return;touchStart={x:event.clientX,y:event.clientY,id:event.pointerId};},{passive:true});
+ stage.addEventListener("pointerup",event=>{if(!touchStart||event.pointerId!==touchStart.id)return;const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15)stepProject(dx<0?1:-1);touchStart=null;},{passive:true});
  stage.addEventListener("pointercancel",()=>{touchStart=null;});
- const mobileQuery=window.matchMedia("(max-width: 767px)");
- const handleViewportChange=event=>{
-  mobileMode=event.matches;
-  updateGallery(false);
- };
- if(typeof mobileQuery.addEventListener==="function")mobileQuery.addEventListener("change",handleViewportChange);
- else if(typeof mobileQuery.addListener==="function")mobileQuery.addListener(handleViewportChange);
+ const mobileQuery=window.matchMedia("(max-width: 767px)"),handleViewportChange=event=>{mobileMode=event.matches;scheduleGalleryUpdate(false);};
+ if(typeof mobileQuery.addEventListener==="function")mobileQuery.addEventListener("change",handleViewportChange);else if(typeof mobileQuery.addListener==="function")mobileQuery.addListener(handleViewportChange);
+ const handleMotionChange=()=>applyMotionPreference();
+ if(typeof motionQuery.addEventListener==="function")motionQuery.addEventListener("change",handleMotionChange);else if(typeof motionQuery.addListener==="function")motionQuery.addListener(handleMotionChange);
+ let resizeFrame=0;window.addEventListener("resize",()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{mobileMode=mobileQuery.matches;scheduleGalleryUpdate(false);});},{passive:true});
 })();
 </script>
 </body>
