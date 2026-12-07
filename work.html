@@ -124,8 +124,6 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .project-index-row{grid-template-columns:minmax(180px,1fr) minmax(140px,.8fr) minmax(100px,.55fr) 20px}
 .project-index-row:focus-visible,.project-filter:focus-visible{outline:2px solid var(--cj-lime);outline-offset:3px}
 .project-stage.is-paused{--gallery-duration:0ms}
-.project-stage.motion-reduced{--gallery-duration:0ms}
-.project-stage.motion-reduced:before{opacity:.08}
 @media(min-width:1200px) and (max-width:1439px){
  .project-card[data-slot="center"]{width:380px;height:260px}
  .project-card[data-slot="left"],.project-card[data-slot="right"]{width:300px;height:210px}
@@ -197,12 +195,6 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
  .gallery-control{padding-inline:9px}
  .project-card-shell{padding:15px}
  .project-card-copy h2{font-size:22px}
-}
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- .project-stage{--gallery-duration:0ms}
- .project-card,.project-card-shell,.gallery-control,.project-index-row,.project-index-close,.repo-detail-close{transition:none!important;animation:none!important;scroll-behavior:auto!important}
- .project-card{will-change:auto}
 }
 @media(prefers-reduced-transparency:reduce){
  .site-header .nav,.gallery-control{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(7,19,41,.96)}
@@ -1132,8 +1124,7 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  $('sk').appendChild(circle);
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
-const reducedMotionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
-let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=reducedMotionQuery.matches;
+let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=false;
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
@@ -1153,26 +1144,14 @@ function resumeAnimation(){
 const motionToggle=$('train-motion-toggle');
 if(motionToggle){
  motionToggle.addEventListener('click',()=>{
-  if(reducedMotionQuery.matches)return;
   userPaused=!userPaused;
   if(userPaused)pauseAnimation();else resumeAnimation();
   updateMotionToggle();
  });
  const updateMotionToggle=()=>{
-  motionToggle.textContent=reducedMotionQuery.matches?'Animation disabled by system preference':userPaused?'Play train':'Pause train';
-  motionToggle.disabled=reducedMotionQuery.matches;
+  motionToggle.textContent=userPaused?'Play train':'Pause train';
  };
  updateMotionToggle();
- const handleMotionPreference=event=>{
-  userPaused=event.matches;
-  if(userPaused)pauseAnimation();else resumeAnimation();
-  updateMotionToggle();
- };
- if(typeof reducedMotionQuery.addEventListener==='function'){
-  reducedMotionQuery.addEventListener('change',handleMotionPreference);
- }else if(typeof reducedMotionQuery.addListener==='function'){
-  reducedMotionQuery.addListener(handleMotionPreference);
- }
 }
 const sceneObserver='IntersectionObserver' in window
  ? new IntersectionObserver(entries=>{
@@ -1371,7 +1350,6 @@ function frame(ts){
  const progress=document.getElementById("project-progress");
  const progressbar=document.getElementById("project-progressbar");
  const detailDialog=document.getElementById("repo-detail-dialog");
- const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
  if(!stage||!field||!indexDialog||!indexList||!filters||!detailDialog)return;
  const groups=["All work","Featured",...new Set(projects.map(project=>project.group))];
  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -1499,9 +1477,6 @@ function frame(ts){
   detailDialog.showModal();
   detailDialog.querySelector("[data-dialog-close]").focus({preventScroll:true});
  }
- function applyMotionPreference(){
-  stage.classList.toggle("motion-reduced",motionQuery.matches);
- }
  function setGalleryPaused(paused){
   galleryPaused=paused;
   stage.classList.toggle("is-paused",galleryPaused);
@@ -1512,9 +1487,6 @@ function frame(ts){
  buildFilters();
  buildIndex();
  updateGallery(false);
- applyMotionPreference();
- if(typeof motionQuery.addEventListener==="function")motionQuery.addEventListener("change",applyMotionPreference);
- else if(typeof motionQuery.addListener==="function")motionQuery.addListener(applyMotionPreference);
  document.querySelector("[data-overview]").addEventListener("click",()=>{selectProject(0);if(indexDialog.open)closeIndex();});
  document.querySelector("[data-index-open]").addEventListener("click",event=>openIndex(event.currentTarget));
  document.querySelector("[data-gallery-motion]").addEventListener("click",()=>setGalleryPaused(!galleryPaused));
