@@ -1476,7 +1476,7 @@ function frame(ts){
   sceneWidth=stage.clientWidth;sceneHeight=stage.clientHeight;stageBounds=stage.getBoundingClientRect();
   const width=sceneWidth,height=sceneHeight;
   mobileMode=mobileQuery.matches;tabletMode=!mobileMode&&tabletQuery.matches;
-  const viewportScale=mobileMode?1:tabletMode?clamp(width/1100*.72,.58,.72):clamp(width/1664*.86,.68,.86);
+  const viewportScale=mobileMode?1:tabletMode?clamp(Math.min(width/1100,height/850)*.72,.58,.72):clamp(Math.min(width/1664,height/1054)*.86,.58,.86);
   panels.forEach(panel=>{
    const ratio=Number(panel.dataset.ratio)||1.45;
    const panelWidth=mobileMode?Math.min(width*.86,440):tabletMode?390*viewportScale:520*viewportScale;
@@ -1503,11 +1503,11 @@ function frame(ts){
   }
   const layoutDelta=clamp(delta,-5,5);
   const path=DESKTOP_PATH[layoutDelta+5];
-  const viewportScale=tabletMode?clamp(sceneWidth/1100*.72,.58,.72):clamp(sceneWidth/1664*.86,.68,.86);
+  const viewportScale=tabletMode?clamp(Math.min(sceneWidth/1100,sceneHeight/850)*.72,.58,.72):clamp(Math.min(sceneWidth/1664,sceneHeight/1054)*.86,.58,.86);
   const perspective=tabletMode?1300:1600;
   const positionScale=tabletMode?.78:1;
   const xCenter=50+(path.x-50)*positionScale;
-  const referenceAspect=4/3,stageAspect=sceneWidth/Math.max(1,sceneHeight),verticalSpread=tabletMode?.82:clamp(stageAspect/referenceAspect,1,1.15);
+  const verticalSpread=tabletMode?.82:1;
   const screenY=clamp(48+(path.y-48)*verticalSpread,4,90);
   const width=path.width*viewportScale;
   const z=path.z*(tabletMode?.64:1);
