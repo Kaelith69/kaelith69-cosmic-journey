@@ -27,20 +27,20 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .header-brand{display:inline-flex;align-items:center;justify-content:center;color:#f5f3ef;text-decoration:none;font:500 17px/1 Arial,Helvetica,sans-serif;letter-spacing:.12em;white-space:nowrap}
 .brand-mark{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1);border-radius:50%;background:rgba(28,28,28,.58);color:#ddd;font-size:13px}
 .nav-pill,.header-contact,.scene-pill,.mobile-stepper button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 15px;border:1px solid rgba(255,255,255,.09);border-radius:999px;background:rgba(28,28,28,.58);color:rgba(255,255,255,.88);font:11px/1 Arial,Helvetica,sans-serif;text-decoration:none;white-space:nowrap;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background 180ms ease,border-color 180ms ease,color 180ms ease}
-.nav-pill:hover,.header-contact:hover,.scene-pill:hover,.mobile-stepper button:hover{border-color:rgba(255,255,255,.28);background:rgba(60,60,60,.72);color:#fff}
+
 .nav-pill[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff}
 .scene-world{position:absolute;z-index:2;inset:0;transform-style:preserve-3d;transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0) rotateX(var(--parallax-rx,0deg)) rotateY(var(--parallax-ry,0deg));will-change:transform}
 .scene-field{position:absolute;inset:0;transform-style:preserve-3d}
 .scene-panel{position:absolute;left:50%;top:50%;width:var(--panel-width,500px);height:var(--panel-height,330px);padding:0;overflow:visible;border:0;border-radius:0;background:transparent;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(-50%,-50%,-1100px) scale(.42);transform-style:preserve-3d;transform-origin:center center;backface-visibility:hidden;transition:transform var(--scene-duration) var(--ease),opacity 720ms var(--ease),visibility 0s linear var(--scene-duration),filter 520ms ease,translate 520ms var(--ease),scale 520ms var(--ease);filter:drop-shadow(0 24px 38px rgba(0,0,0,.56))}
 .scene-ready .scene-panel.is-onstage{opacity:var(--panel-opacity,1);visibility:visible;pointer-events:auto;transform:var(--panel-transform);transition-delay:var(--panel-delay,0ms)}
 .scene-panel.is-selected{filter:drop-shadow(0 32px 52px rgba(0,0,0,.72)) drop-shadow(0 0 13px rgba(255,255,255,.07))}
-.scene-panel.is-onstage:hover{translate:0 0 15px;scale:1.014;filter:brightness(1.075) drop-shadow(0 28px 44px rgba(0,0,0,.66))}
+
 .preview-window{position:relative;width:100%;height:100%;overflow:hidden;border:1px solid rgba(255,255,255,.25);border-radius:1px;background:var(--paper,#eee);color:var(--page-ink,#171717);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);transition:border-color 260ms ease}
 .scene-panel.is-selected .preview-window{border-color:rgba(255,255,255,.58);box-shadow:0 0 0 1px rgba(255,255,255,.09),0 22px 68px rgba(0,0,0,.3)}
 .panel-hit{position:absolute;z-index:2;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer}
 .panel-repository{position:absolute;z-index:4;right:13px;bottom:13px;display:grid;width:34px;height:34px;place-items:center;border:1px solid rgba(255,255,255,.48);border-radius:50%;background:rgba(0,0,0,.76);color:#fff;text-decoration:none;font:15px/1 Arial,sans-serif;opacity:0;pointer-events:none;transform:translateY(5px);transition:opacity 240ms ease,transform 240ms ease,border-color 180ms ease}
-.scene-panel:hover .panel-repository,.scene-panel.is-selected .panel-repository{opacity:1;pointer-events:auto;transform:translateY(0)}
-.panel-repository:hover{border-color:#fff;background:#171717}
+.scene-panel.is-selected .panel-repository{opacity:1;pointer-events:auto;transform:translateY(0)}
+
 .mini-site{position:relative;width:100%;height:100%;overflow:hidden;padding:clamp(10px,1.1vw,17px);background:var(--paper);color:var(--page-ink);font-family:var(--site-font,Arial,Helvetica,sans-serif)}
 .site-head{height:11%;min-height:20px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid color-mix(in srgb,var(--page-ink) 17%,transparent);padding-bottom:7px}
 .site-brand{overflow:hidden;max-width:58%;font:800 clamp(7px,.75vw,11px)/1 var(--site-font,Arial,sans-serif);letter-spacing:.065em;text-overflow:ellipsis;text-transform:uppercase;white-space:nowrap}
@@ -203,11 +203,11 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .project-index::backdrop{background:rgba(0,0,0,.84);backdrop-filter:blur(10px)}.project-index[open]{display:block}
 .project-index-shell{display:flex;max-height:92vh;flex-direction:column;overflow:auto;padding:clamp(20px,3.5vw,44px);scrollbar-width:thin;scrollbar-color:#555 #111}
 .project-index-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.project-index-head h2{margin:0;color:#fff;font:400 clamp(30px,4.5vw,52px)/.95 Arial,Helvetica,sans-serif;letter-spacing:-.045em}
-.project-index-close{width:42px;height:42px;flex:none;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:transparent;color:#fff;font-size:23px;cursor:pointer}.project-index-close:hover{background:rgba(255,255,255,.12)}
+.project-index-close{width:42px;height:42px;flex:none;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:transparent;color:#fff;font-size:23px;cursor:pointer}
 .project-index-tools{display:grid;grid-template-columns:minmax(180px,.7fr) 1.3fr;gap:18px;margin-bottom:14px}#repo-search{width:100%;min-height:44px;padding:0 13px;border:1px solid rgba(255,255,255,.18);border-radius:4px;background:rgba(255,255,255,.055);color:#fff;font-size:12px}#repo-search::placeholder{color:#888}
-.project-filters{display:flex;flex-wrap:wrap;gap:6px}.project-filter{min-height:34px;padding:0 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:#999;font-size:10px;cursor:pointer}.project-filter:hover,.project-filter.is-active{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.09);color:#fff}
+.project-filters{display:flex;flex-wrap:wrap;gap:6px}.project-filter{min-height:34px;padding:0 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:#999;font-size:10px;cursor:pointer}.project-filter.is-active{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff}
 .project-index-list{display:flex;flex-direction:column}.project-index-row{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(90px,.25fr) 18px;align-items:center;gap:16px;padding:12px 5px;border:0;border-top:1px solid rgba(255,255,255,.1);background:transparent;color:#eee;text-align:left;cursor:pointer}
-.project-index-row:hover,.project-index-row[aria-pressed="true"]{background:rgba(255,255,255,.075)}.index-project-name{font-size:13px}.index-project-group{overflow:hidden;color:#888;font:9px/1.4 Arial,Helvetica,sans-serif;text-align:right;text-overflow:ellipsis;white-space:nowrap}.project-index-row>i{color:#fff;font-style:normal}
+.project-index-row[aria-pressed="true"]{background:rgba(255,255,255,.075)}.index-project-name{font-size:13px}.index-project-group{overflow:hidden;color:#888;font:9px/1.4 Arial,Helvetica,sans-serif;text-align:right;text-overflow:ellipsis;white-space:nowrap}.project-index-row>i{color:#fff;font-style:normal}
 .project-index-empty{padding:28px 0;color:#999}.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 @media(min-width:768px) and (max-width:1100px){.work-scene{perspective:1300px}.scene-caption{bottom:22px}.project-index-tools{grid-template-columns:1fr}}
 @media(max-width:767px){
@@ -245,6 +245,43 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .train-motion-toggle:hover{border-color:#fff;color:#fff}
 .train-motion-toggle:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @media(forced-colors:active){.train-motion-toggle{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}}
+
+/* Interaction polish: distinct preview, focus, selected and pressed states */
+.scene-panel.is-onstage:focus-within{filter:brightness(1.06) drop-shadow(0 28px 48px rgba(0,0,0,.72))}
+.scene-panel.is-selected .preview-window{outline:1px solid rgba(255,255,255,.72);outline-offset:5px}
+.scene-panel.is-selected .preview-window:after{content:"";position:absolute;z-index:6;inset:0;pointer-events:none;border:1px solid rgba(255,255,255,.22);background:linear-gradient(#fff 0 0) left top/22px 1px no-repeat,linear-gradient(#fff 0 0) left top/1px 22px no-repeat,linear-gradient(#fff 0 0) right top/22px 1px no-repeat,linear-gradient(#fff 0 0) right top/1px 22px no-repeat,linear-gradient(#fff 0 0) left bottom/22px 1px no-repeat,linear-gradient(#fff 0 0) left bottom/1px 22px no-repeat,linear-gradient(#fff 0 0) right bottom/22px 1px no-repeat,linear-gradient(#fff 0 0) right bottom/1px 22px no-repeat}
+.panel-hit:focus-visible{outline:3px solid #fff;outline-offset:7px;border-radius:2px}
+.panel-repository{width:44px;height:44px}
+.nav-pill,.header-contact,.scene-pill,.mobile-stepper button,.project-filter,.project-index-close,.train-motion-toggle{transition:color 180ms ease,background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 180ms cubic-bezier(.2,.75,.25,1)}
+.nav-pill:active,.header-contact:active,.scene-pill:active,.mobile-stepper button:active,.project-filter:active,.project-index-close:active,.train-motion-toggle:active{transform:scale(.96)}
+.project-filter{min-height:40px;padding-inline:13px}
+.project-index-row{min-height:48px;position:relative;transition:background-color 180ms ease,padding-left 220ms cubic-bezier(.2,.75,.25,1),color 180ms ease}
+.project-index-row[aria-pressed="true"]{padding-left:13px;background:rgba(255,255,255,.105);box-shadow:inset 2px 0 #fff}
+.project-index-row[aria-pressed="true"] .index-project-name{color:#fff}
+.project-index-row[aria-pressed="true"]>i{transform:translateX(2px)}
+.project-index-row>i{transition:transform 180ms ease}
+.project-index-feedback{min-height:18px;margin:0 0 8px;color:#8f8f8f;font:10px/1.5 Arial,Helvetica,sans-serif;letter-spacing:.025em}
+#repo-search{transition:border-color 180ms ease,background-color 180ms ease,box-shadow 180ms ease}
+#repo-search:focus{border-color:rgba(255,255,255,.72);background:rgba(255,255,255,.085);outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.project-index-close{min-width:44px;min-height:44px}
+.scene-pill,.nav-pill,.header-contact{min-height:40px}
+.mobile-stepper button{min-width:44px;min-height:44px}
+@media(hover:hover) and (pointer:fine){
+ .scene-panel.is-onstage:hover{translate:0 0 15px;scale:1.014;filter:brightness(1.075) drop-shadow(0 28px 44px rgba(0,0,0,.66))}
+ .scene-panel:hover .panel-repository{opacity:1;pointer-events:auto;transform:translateY(0)}
+ .scene-panel.is-onstage:not(.is-selected):hover .preview-window{border-color:rgba(255,255,255,.68);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 20px 48px rgba(0,0,0,.42)}
+ .project-filter:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.075);color:#fff}
+ .project-index-row:hover{padding-left:10px;background:rgba(255,255,255,.07)}
+ .nav-pill:hover,.header-contact:hover,.scene-pill:hover,.mobile-stepper button:hover{border-color:rgba(255,255,255,.28);background:rgba(60,60,60,.72);color:#fff}
+ .panel-repository:hover{border-color:#fff;background:#171717}
+ .project-index-close:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
+}
+@media(max-width:767px){.panel-repository{right:10px;bottom:10px}.project-filter{min-height:42px}}
+@media(forced-colors:active){
+ .scene-panel.is-selected .preview-window{outline:3px solid Highlight;outline-offset:5px}
+ .panel-hit:focus-visible{outline:3px solid Highlight}
+ .project-filter[aria-pressed="true"],.project-index-row[aria-pressed="true"]{outline:2px solid Highlight}
+}
 </style>
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 </head>
@@ -259,7 +296,7 @@ body.work-page ::selection{background:#f4efe4;color:#111}
  <div class="scene-world" id="scene-world"><div class="scene-field" id="scene-field" role="group" aria-label="Project previews"></div></div>
  <div class="scene-caption">
   <div class="selected-project"><h1 class="selected-name" id="selected-name">Swarm 2.0</h1></div>
-  <div class="scene-actions" role="group" aria-label="Gallery actions"><button class="scene-pill" type="button" id="overview-button">Overview</button><button class="scene-pill" type="button" id="index-button" aria-haspopup="dialog" aria-controls="project-index">Index</button></div>
+  <div class="scene-actions" role="group" aria-label="Gallery actions"><button class="scene-pill" type="button" id="overview-button">Overview</button><button class="scene-pill" type="button" id="index-button" aria-haspopup="dialog" aria-controls="project-index" aria-expanded="false">Index</button></div>
   <div class="mobile-stepper" role="group" aria-label="Project navigation"><button type="button" id="previous-project" aria-label="Previous project">‹</button><button type="button" id="next-project" aria-label="Next project">›</button></div>
  </div>
  <p class="scene-status" id="scene-announcement" role="status" aria-live="polite" aria-atomic="true">Selected project: Swarm 2.0</p>
@@ -1125,7 +1162,7 @@ const sparkPool=Array.from({length:MAX_SPARKS},()=>{
  return {circle,active:false,x:0,y:0,vx:0,vy:0,bornAt:0};
 });
 let v=0,acc=0,lastFrame=0,started=false,running=false,startTime=0,pausedAt=0,frameId=0,sceneInView=true,pantographsDeployed=false,userPaused=false;
- const trainMotionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");let motionOverride=false;
+
 function pauseAnimation(){
  if(!running)return;
  cancelAnimationFrame(frameId);
@@ -1135,7 +1172,7 @@ function pauseAnimation(){
  lastFrame=0;
 }
 function resumeAnimation(){
- if(!started||running||document.hidden||!sceneInView||userPaused||(trainMotionQuery.matches&&!motionOverride))return;
+ if(!started||running||document.hidden||!sceneInView||userPaused)return;
  const now=performance.now();
  if(pausedAt){startTime+=now-pausedAt;pausedAt=0;}
  lastFrame=0;
@@ -1143,23 +1180,16 @@ function resumeAnimation(){
  frameId=requestAnimationFrame(frame);
 }
 const motionToggle=$('train-motion-toggle');
- const updateMotionToggle=()=>{if(motionToggle)motionToggle.textContent=(userPaused||(trainMotionQuery.matches&&!motionOverride))?'Play train':'Pause train';};
+ const updateMotionToggle=()=>{if(motionToggle)motionToggle.textContent=userPaused?'Play train':'Pause train';};
  if(motionToggle){
   motionToggle.addEventListener('click',()=>{
-   const wasPaused=userPaused||(trainMotionQuery.matches&&!motionOverride);
-   userPaused=!wasPaused;motionOverride=wasPaused&&trainMotionQuery.matches;
+   const wasPaused=userPaused;
+   userPaused=!wasPaused;
    if(userPaused)pauseAnimation();else resumeAnimation();
    updateMotionToggle();
   });
   updateMotionToggle();
  }
- const handleTrainMotionPreference=()=>{
-  if(trainMotionQuery.matches){motionOverride=false;pauseAnimation();}
-  else{motionOverride=false;resumeAnimation();}
-  updateMotionToggle();
- };
- if(typeof trainMotionQuery.addEventListener==="function")trainMotionQuery.addEventListener("change",handleTrainMotionPreference);
- else if(typeof trainMotionQuery.addListener==="function")trainMotionQuery.addListener(handleTrainMotionPreference);
  const sceneObserver='IntersectionObserver' in window
  ? new IntersectionObserver(entries=>{
      sceneInView=entries.some(entry=>entry.isIntersecting);
@@ -1176,7 +1206,7 @@ function startWhenVisible(){
  trainLoop=measureTrainLoop();
  trainDistanceOrigin=trainLoop.startOffset;
  startTime=performance.now();
- if(userPaused||(trainMotionQuery.matches&&!motionOverride)){pausedAt=startTime;}else{
+ if(userPaused){pausedAt=startTime;}else{
   lastFrame=0;
   running=true;
   frameId=requestAnimationFrame(frame);
@@ -1277,6 +1307,7 @@ function frame(ts){
  <div class="project-index-shell">
   <div class="project-index-head"><h2 id="project-index-title">Index</h2><button class="project-index-close" type="button" id="index-close" aria-label="Close project index">×</button></div>
   <div class="project-index-tools"><label class="visually-hidden" for="repo-search">Search projects, descriptions and technologies</label><input id="repo-search" type="search" placeholder="Search projects" autocomplete="off"><div class="project-filters" id="repo-filters" role="group" aria-label="Filter projects by category"></div></div>
+  <p class="project-index-feedback" id="project-index-feedback" role="status" aria-live="polite" aria-atomic="true">Showing all projects</p>
   <div class="project-index-list" id="repo-index-list"></div>
  </div>
 </dialog>
@@ -1329,8 +1360,8 @@ function frame(ts){
   ];
  const projects=allProjects;
  if(projects.length!==36||new Set(projects.map(project=>project.repo)).size!==36){console.error("Work gallery data integrity check failed");return;}
- const stage=document.getElementById("work-scene"),world=document.getElementById("scene-world"),field=document.getElementById("scene-field"),indexDialog=document.getElementById("project-index"),indexButton=document.getElementById("index-button"),indexClose=document.getElementById("index-close"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),indexList=document.getElementById("repo-index-list"),selectedName=document.getElementById("selected-name"),announcement=document.getElementById("scene-announcement"),overviewButton=document.getElementById("overview-button"),previousButton=document.getElementById("previous-project"),nextButton=document.getElementById("next-project");
- if([stage,world,field,indexDialog,indexButton,indexClose,search,filters,indexList,selectedName,announcement,overviewButton,previousButton,nextButton].some(node=>!node))return;
+ const stage=document.getElementById("work-scene"),world=document.getElementById("scene-world"),field=document.getElementById("scene-field"),indexDialog=document.getElementById("project-index"),indexButton=document.getElementById("index-button"),indexClose=document.getElementById("index-close"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),indexList=document.getElementById("repo-index-list"),indexFeedback=document.getElementById("project-index-feedback"),selectedName=document.getElementById("selected-name"),announcement=document.getElementById("scene-announcement"),overviewButton=document.getElementById("overview-button"),previousButton=document.getElementById("previous-project"),nextButton=document.getElementById("next-project");
+ if([stage,world,field,indexDialog,indexButton,indexClose,search,filters,indexList,indexFeedback,selectedName,announcement,overviewButton,previousButton,nextButton].some(node=>!node))return;
  const categories=["All projects","Featured",...new Set(projects.map(project=>project.group))];
  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  const repositoryUrl=project=>"https://github.com/Kaelith69/"+encodeURIComponent(project.repo);
@@ -1516,15 +1547,17 @@ function frame(ts){
    const haystack=[project.name,project.repo,project.group,project.tagline,project.description,project.stack.join(" "),project.features.join(" "),project.note].join(" ").toLowerCase();return categoryMatch&&haystack.includes(term);
   });
   indexList.innerHTML=matches.map(({project,index})=>'<button class="project-index-row" type="button" data-index-select="'+index+'" aria-pressed="'+String(index===selectedIndex)+'"><span class="index-project-name">'+esc(project.name)+'</span><span class="index-project-group">'+esc(project.group)+'</span><i aria-hidden="true">↗</i></button>').join("")||'<p class="project-index-empty">No projects match this search.</p>';
+  const count=matches.length,word=count===1?"project":"projects";
+  indexFeedback.textContent=count===projects.length&&activeCategory==="All projects"&&!term?"Showing all "+count+" projects":"Showing "+count+" matching "+word+" of "+projects.length;
  }
- function openIndex(){if(indexDialog.open)return;indexReturnFocus=document.activeElement;buildIndex();indexDialog.showModal();requestAnimationFrame(()=>search.focus({preventScroll:true}));}
+ function openIndex(){if(indexDialog.open)return;indexReturnFocus=document.activeElement;buildIndex();indexDialog.showModal();indexButton.setAttribute("aria-expanded","true");requestAnimationFrame(()=>search.focus({preventScroll:true}));}
  function restoreFocus(target){if(target?.isConnected&&!target.disabled&&!target.closest("[inert]")&&target.getAttribute("aria-hidden")!=="true")target.focus({preventScroll:true});else stage.focus({preventScroll:true});}
  function closeIndex(){if(indexDialog.open)indexDialog.close();}
  buildFilters();configureDimensions();renderScene(false);requestAnimationFrame(()=>stage.classList.add("scene-ready"));
  window.setTimeout(()=>{sceneIntroPending=false;panels.forEach(panel=>panel.style.setProperty("--panel-delay","0ms"));},1250);
  indexButton.addEventListener("click",openIndex);indexClose.addEventListener("click",closeIndex);
  indexDialog.addEventListener("click",event=>{if(event.target===indexDialog)closeIndex();});
- indexDialog.addEventListener("close",()=>{const target=indexReturnFocus;indexReturnFocus=null;restoreFocus(target);});
+ indexDialog.addEventListener("close",()=>{indexButton.setAttribute("aria-expanded","false");const target=indexReturnFocus;indexReturnFocus=null;restoreFocus(target);});
  search.addEventListener("input",buildIndex);
  filters.addEventListener("click",event=>{const button=event.target.closest("[data-category]");if(!button)return;activeCategory=button.dataset.category;filters.querySelectorAll("[data-category]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active));});buildIndex();});
  indexList.addEventListener("click",event=>{const button=event.target.closest("[data-index-select]");if(!button)return;const index=Number(button.dataset.indexSelect);if(!Number.isInteger(index)||index<0||index>=projects.length)return;indexReturnFocus=stage;selectProject(index,{announce:true});closeIndex();});
