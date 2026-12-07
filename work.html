@@ -209,7 +209,8 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .project-index-list{display:flex;flex-direction:column}.project-index-row{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(90px,.25fr) 18px;align-items:center;gap:16px;padding:12px 5px;border:0;border-top:1px solid rgba(255,255,255,.1);background:transparent;color:#eee;text-align:left;cursor:pointer}
 .project-index-row[aria-pressed="true"]{background:rgba(255,255,255,.075)}.index-project-name{font-size:13px}.index-project-group{overflow:hidden;color:#888;font:9px/1.4 Arial,Helvetica,sans-serif;text-align:right;text-overflow:ellipsis;white-space:nowrap}.project-index-row>i{color:#fff;font-style:normal}
 .project-index-empty{padding:28px 0;color:#999}.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-@media(min-width:768px) and (max-width:1100px){.work-scene{perspective:1300px}.scene-caption{bottom:22px}.project-index-tools{grid-template-columns:1fr}}
+@media(min-width:768px){.selected-project{display:none}}
+ @media(min-width:768px) and (max-width:1100px){.work-scene{perspective:1300px}.scene-caption{bottom:22px}.project-index-tools{grid-template-columns:1fr}}
 @media(max-width:767px){
  .work-scene{min-height:560px;perspective:1100px;perspective-origin:50% 48%}
  .immersive-header{height:68px;padding:0 10px;grid-template-columns:1fr auto 1fr;gap:5px}.header-left{gap:4px}.header-right{gap:5px}
@@ -1475,7 +1476,7 @@ function frame(ts){
   sceneWidth=stage.clientWidth;sceneHeight=stage.clientHeight;stageBounds=stage.getBoundingClientRect();
   const width=sceneWidth,height=sceneHeight;
   mobileMode=mobileQuery.matches;tabletMode=!mobileMode&&tabletQuery.matches;
-  const viewportScale=mobileMode?1:tabletMode?clamp(width/1100*.78,.62,.78):clamp(width/1664,.78,1);
+  const viewportScale=mobileMode?1:tabletMode?clamp(width/1100*.72,.58,.72):clamp(width/1664*.86,.68,.86);
   panels.forEach(panel=>{
    const ratio=Number(panel.dataset.ratio)||1.45;
    const panelWidth=mobileMode?Math.min(width*.86,440):tabletMode?390*viewportScale:520*viewportScale;
@@ -1502,17 +1503,18 @@ function frame(ts){
   }
   const layoutDelta=clamp(delta,-5,5);
   const path=DESKTOP_PATH[layoutDelta+5];
-  const viewportScale=tabletMode?clamp(sceneWidth/1100*.78,.62,.78):clamp(sceneWidth/1664,.78,1);
+  const viewportScale=tabletMode?clamp(sceneWidth/1100*.72,.58,.72):clamp(sceneWidth/1664*.86,.68,.86);
   const perspective=tabletMode?1300:1600;
   const positionScale=tabletMode?.78:1;
   const xCenter=50+(path.x-50)*positionScale;
-  const yCenter=48+(path.y-48)*(tabletMode?.82:1);
+  const referenceAspect=4/3,stageAspect=sceneWidth/Math.max(1,sceneHeight),verticalSpread=tabletMode?.82:clamp(stageAspect/referenceAspect,1,1.65);
+  const screenY=clamp(48+(path.y-48)*verticalSpread,4,90);
   const width=path.width*viewportScale;
   const z=path.z*(tabletMode?.64:1);
   const projection=perspective/(perspective-z);
   const projectedWidth=width*(perspective-z)/perspective;
   const x=((xCenter-50)*sceneWidth/100)/projection;
-  const y=((yCenter-48)*sceneHeight/100)/projection;
+  const y=((screenY-48)*sceneHeight/100)*projection;
   const rx=path.rx*(tabletMode?.82:1);
   const ry=path.ry*(tabletMode?.82:1);
   const rz=path.rz*(tabletMode?.82:1);
