@@ -1432,7 +1432,8 @@ function frame(ts){
    repoLink.tabIndex=index===selectedIndex?0:-1;
    return;
   }
-  const layoutDelta=clamp(delta,-5,5);\n  const path=DESKTOP_PATH[layoutDelta+5];
+  const layoutDelta=clamp(delta,-5,5);
+  const path=DESKTOP_PATH[layoutDelta+5];
   const viewportScale=tabletMode?clamp(stage.clientWidth/1100*.78,.56,.78):clamp(stage.clientWidth/1664,.78,1);
   const perspective=tabletMode?1300:1600;
   const positionScale=tabletMode?.78:1;
