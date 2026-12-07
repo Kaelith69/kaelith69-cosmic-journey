@@ -1433,7 +1433,7 @@ function frame(ts){
   {x:38,y:58,width:455,z:110,rx:.2,ry:3.4,rz:-.35,opacity:.9},
   {x:47,y:50,width:425,z:55,rx:-.6,ry:2.3,rz:-.6,opacity:.86},
   {x:54,y:42,width:405,z:8,rx:-.5,ry:1.4,rz:.15,opacity:.82},
-  {x:58,y:45,width:460,z:390,rx:-1,ry:-4.5,rz:-.8,opacity:1},
+  {x:58,y:45,width:460,z:-45,rx:-1,ry:-4.5,rz:-.8,opacity:1},
   {x:68,y:36,width:390,z:-95,rx:.2,ry:-4.2,rz:.4,opacity:.88},
   {x:78,y:27,width:350,z:-230,rx:.7,ry:-5.4,rz:.75,opacity:.78},
   {x:87,y:18,width:315,z:-375,rx:-.35,ry:-6.2,rz:.45,opacity:.67},
@@ -1488,7 +1488,7 @@ function frame(ts){
   const opacity=active?(tabletMode?path.opacity*.95:path.opacity):0;
   panel.style.setProperty("--panel-width",projectedWidth.toFixed(1)+"px");
   panel.style.setProperty("--panel-height",(projectedWidth/(Number(panel.dataset.ratio)||1.45)).toFixed(1)+"px");
-  panel.style.zIndex=String(index===selectedIndex?3000:1000+Math.round(z));
+  panel.style.zIndex=String(1000+Math.round(z));
   panel.style.setProperty("--panel-opacity",String(opacity));
   panel.style.setProperty("--panel-transform","translate3d(calc(-50% + "+x.toFixed(1)+"px),calc(-50% + "+y.toFixed(1)+"px),"+z.toFixed(1)+"px) rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg) rotateZ("+rz.toFixed(2)+"deg)");
   panel.style.setProperty("--panel-delay",sceneIntroPending?Math.max(0,(maxDistance-distance)*66)+"ms":"0ms");
