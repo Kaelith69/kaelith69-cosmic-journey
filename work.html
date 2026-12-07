@@ -1432,13 +1432,13 @@ function frame(ts){
    repoLink.tabIndex=index===selectedIndex?0:-1;
    return;
   }
-  const path=DESKTOP_PATH[delta+5];
+  const layoutDelta=clamp(delta,-5,5);\n  const path=DESKTOP_PATH[layoutDelta+5];
   const viewportScale=tabletMode?clamp(stage.clientWidth/1100*.78,.56,.78):clamp(stage.clientWidth/1664,.78,1);
   const perspective=tabletMode?1300:1600;
   const positionScale=tabletMode?.78:1;
   const xCenter=50+(path.x-50)*positionScale;
   const yCenter=48+(path.y-48)*(tabletMode?.82:1);
-  const width=path.width*viewportScale*(tabletMode?.76:1);
+  const width=path.width*viewportScale;
   const z=path.z*(tabletMode?.64:1);
   const projection=perspective/(perspective-z);
   const projectedWidth=width*(perspective-z)/perspective;
@@ -1447,7 +1447,7 @@ function frame(ts){
   const rx=path.rx*(tabletMode?.82:1);
   const ry=path.ry*(tabletMode?.82:1);
   const rz=path.rz*(tabletMode?.82:1);
-  const opacity=tabletMode?path.opacity*.95:path.opacity;
+  const opacity=active?(tabletMode?path.opacity*.95:path.opacity):0;
   panel.style.setProperty("--panel-width",projectedWidth.toFixed(1)+"px");
   panel.style.setProperty("--panel-height",(projectedWidth/(Number(panel.dataset.ratio)||1.45)).toFixed(1)+"px");
   panel.style.zIndex=String(index===selectedIndex?3000:1000+Math.round(z));
