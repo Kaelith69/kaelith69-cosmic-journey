@@ -202,7 +202,7 @@ body.work-page ::selection{background:#f2eee5;color:#111}
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
  .scene-world{transition:none!important}
- .scene-panel{transition:opacity .01ms linear!important;filter:none!important}
+ .scene-panel{transition:opacity .01ms linear!important;transition-delay:0s!important;filter:none!important}
 }
 @media(prefers-reduced-transparency:reduce){
  .nav-pill,.header-contact,.header-globe,.scene-pill,.project-index{backdrop-filter:none;-webkit-backdrop-filter:none;background:#111}
@@ -1408,7 +1408,8 @@ function frame(ts){
   panel.style.zIndex=String(index===selectedIndex?100:50-delta);
   panel.style.setProperty("--panel-opacity",String(distance>5?0:opacity));
   panel.style.setProperty("--panel-transform","translate3d(calc(-50% + "+x+"vw),calc(-50% + "+y+"vh),"+z+"px) rotateX("+rx+"deg) rotateY("+ry+"deg) rotateZ("+rz+"deg) scale("+panelScale+")");
-  panel.style.setProperty("--panel-delay",Math.max(0,(5-distance)*65)+"ms");
+  const introPending=!stage.classList.contains("scene-ready")&&!motionQuery.matches;
+  panel.style.setProperty("--panel-delay",(introPending?Math.max(0,(5-distance)*65):0)+"ms");
  }
  function renderScene(announce=true){
   panels.forEach((panel,index)=>setPanel(panel,index));
@@ -1445,7 +1446,7 @@ function frame(ts){
   else stage.focus({preventScroll:true});
  }
  buildFilters();renderScene(false);
- requestAnimationFrame(()=>{stage.classList.add("scene-ready");});
+ requestAnimationFrame(()=>{stage.classList.add("scene-ready");window.setTimeout(()=>panels.forEach(panel=>panel.style.setProperty("--panel-delay","0ms")),1150);});
  indexButton.addEventListener("click",openIndex);
  indexClose.addEventListener("click",closeIndex);
  indexDialog.addEventListener("click",event=>{if(event.target===indexDialog)closeIndex();});
@@ -1489,7 +1490,8 @@ function frame(ts){
  stage.addEventListener("pointercancel",()=>{touchStart=null;});
  function handleViewportChange(){mobileMode=mobileQuery.matches;renderScene(false);}
  if(typeof mobileQuery.addEventListener==="function")mobileQuery.addEventListener("change",handleViewportChange);else mobileQuery.addListener(handleViewportChange);
- if(typeof motionQuery.addEventListener==="function")motionQuery.addEventListener("change",()=>{world.style.transition=motionQuery.matches?"none":"transform 300ms ease-out";});else motionQuery.addListener(()=>{world.style.transition=motionQuery.matches?"none":"transform 300ms ease-out";});
+ const handleMotionChange=()=>{world.style.transition=motionQuery.matches?"none":"transform 300ms ease-out";if(motionQuery.matches)panels.forEach(panel=>panel.style.setProperty("--panel-delay","0ms"));};
+ if(typeof motionQuery.addEventListener==="function")motionQuery.addEventListener("change",handleMotionChange);else motionQuery.addListener(handleMotionChange);
  const observer=new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>renderScene(false));});
  observer.observe(stage);
 })();
