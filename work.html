@@ -1435,7 +1435,7 @@ function frame(ts){
   }
   const layoutDelta=clamp(delta,-5,5);
   const path=DESKTOP_PATH[layoutDelta+5];
-  const viewportScale=tabletMode?clamp(sceneWidth/1100*.78,.56,.78):clamp(sceneWidth/1664,.78,1);
+  const viewportScale=tabletMode?clamp(sceneWidth/1100*.78,.62,.78):clamp(sceneWidth/1664,.78,1);
   const perspective=tabletMode?1300:1600;
   const positionScale=tabletMode?.78:1;
   const xCenter=50+(path.x-50)*positionScale;
