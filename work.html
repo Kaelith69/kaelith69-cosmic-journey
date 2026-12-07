@@ -247,7 +247,7 @@ body.work-page ::selection{background:#f2eee5;color:#111}
  <div class="header-right"><a class="header-contact" href="contact.html">Contact</a></div>
 </header>
  <div class="scene-world" id="scene-world">
-  <div class="scene-field" id="scene-field" aria-label="Project previews"></div>
+  <div class="scene-field" id="scene-field" role="group" aria-label="Project previews"></div>
  </div>
  <div class="scene-caption">
   <div class="selected-project" aria-live="off">
@@ -1401,14 +1401,14 @@ function frame(ts){
    panel.style.setProperty("--panel-delay","0ms");
    return;
   }
-  const x=delta*8.25,y=delta*-6.7,z=delta*-78;
+  const x=delta*7.5,y=delta*-6.8,z=160-distance*65;
   const rx=clamp(delta*1.05,-7,7),ry=clamp(delta*-2.15,-14,14),rz=clamp(delta*-.72,-4,4);
   const opacity=[1,.91,.77,.63,.47,.27][Math.min(distance,5)];
   const panelScale=size.scale;
   panel.style.zIndex=String(index===selectedIndex?100:50-delta);
   panel.style.setProperty("--panel-opacity",String(distance>5?0:opacity));
   panel.style.setProperty("--panel-transform","translate3d(calc(-50% + "+x+"vw),calc(-50% + "+y+"vh),"+z+"px) rotateX("+rx+"deg) rotateY("+ry+"deg) rotateZ("+rz+"deg) scale("+panelScale+")");
-  panel.style.setProperty("--panel-delay",Math.min(distance*18,90)+"ms");
+  panel.style.setProperty("--panel-delay",Math.max(0,(5-distance)*65)+"ms");
  }
  function renderScene(announce=true){
   panels.forEach((panel,index)=>setPanel(panel,index));
