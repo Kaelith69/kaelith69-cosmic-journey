@@ -1387,7 +1387,7 @@ function frame(ts){
  }
  field.innerHTML=projects.map(panelMarkup).join("");
  const panels=[...field.querySelectorAll("[data-scene-panel]")];
- let selectedIndex=0,mobileMode=window.matchMedia("(max-width: 767px)").matches,tabletMode=false,indexReturnFocus=null,activeCategory="All projects",resizeFrame=0,renderFrame=0,announceFrame=0,touchStart=null,suppressPanelClickUntil=0,sceneIntroPending=true;
+ let selectedIndex=0,mobileMode=window.matchMedia("(max-width: 767px)").matches,tabletMode=false,indexReturnFocus=null,activeCategory="All projects",resizeFrame=0,renderFrame=0,announceFrame=0,touchStart=null,suppressPanelClickUntil=0,sceneIntroPending=true,sceneWidth=stage.clientWidth,sceneHeight=stage.clientHeight,stageBounds=stage.getBoundingClientRect();
  const mobileQuery=window.matchMedia("(max-width: 767px)"),tabletQuery=window.matchMedia("(min-width: 768px) and (max-width: 1100px)");
  function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
  function signedDelta(index,center){let delta=index-center;const half=projects.length/2;if(delta>half)delta-=projects.length;if(delta< -half)delta+=projects.length;return delta;}
@@ -1405,7 +1405,8 @@ function frame(ts){
   {x:103,y:3,width:255,z:-700,rx:-.6,ry:-8.3,rz:1,opacity:.42}
  ];
  function configureDimensions(){
-  const width=stage.clientWidth,height=stage.clientHeight;
+  sceneWidth=stage.clientWidth;sceneHeight=stage.clientHeight;stageBounds=stage.getBoundingClientRect();
+  const width=sceneWidth,height=sceneHeight;
   mobileMode=mobileQuery.matches;tabletMode=!mobileMode&&tabletQuery.matches;
   const viewportScale=mobileMode?1:tabletMode?clamp(width/1100*.78,.56,.78):clamp(width/1664,.78,1);
   panels.forEach(panel=>{
@@ -1434,7 +1435,7 @@ function frame(ts){
   }
   const layoutDelta=clamp(delta,-5,5);
   const path=DESKTOP_PATH[layoutDelta+5];
-  const viewportScale=tabletMode?clamp(stage.clientWidth/1100*.78,.56,.78):clamp(stage.clientWidth/1664,.78,1);
+  const viewportScale=tabletMode?clamp(sceneWidth/1100*.78,.56,.78):clamp(sceneWidth/1664,.78,1);
   const perspective=tabletMode?1300:1600;
   const positionScale=tabletMode?.78:1;
   const xCenter=50+(path.x-50)*positionScale;
@@ -1501,14 +1502,28 @@ function frame(ts){
   else if(event.key==="Home"){event.preventDefault();selectProject(0,{announce:true});}
   else if(event.key==="End"){event.preventDefault();selectProject(projects.length-1,{announce:true});}
  });
- let pointerTargetX=0,pointerTargetY=0,pointerCurrentX=0,pointerCurrentY=0,parallaxFrame=0;
- function parallaxTick(){
-  pointerCurrentX+=(pointerTargetX-pointerCurrentX)*.085;pointerCurrentY+=(pointerTargetY-pointerCurrentY)*.085;
-  world.style.setProperty("--parallax-x",(-pointerCurrentX*13).toFixed(2)+"px");world.style.setProperty("--parallax-y",(-pointerCurrentY*9).toFixed(2)+"px");
-  world.style.setProperty("--parallax-rx",(pointerCurrentY*.65).toFixed(3)+"deg");world.style.setProperty("--parallax-ry",(-pointerCurrentX*.82).toFixed(3)+"deg");
-  if(Math.abs(pointerTargetX-pointerCurrentX)<.001&&Math.abs(pointerTargetY-pointerCurrentY)<.001){pointerCurrentX=pointerTargetX;pointerCurrentY=pointerTargetY;parallaxFrame=0;return;}parallaxFrame=requestAnimationFrame(parallaxTick);
+ let pointerTargetX=0,pointerTargetY=0,pointerCurrentX=0,pointerCurrentY=0,parallaxFrame=0,lastParallaxTime=0;
+ function parallaxTick(timestamp){
+  const elapsed=lastParallaxTime?clamp(timestamp-lastParallaxTime,1,40):16.667;
+  lastParallaxTime=timestamp;
+  const interpolation=1-Math.exp(-elapsed/105);
+  pointerCurrentX+=(pointerTargetX-pointerCurrentX)*interpolation;
+  pointerCurrentY+=(pointerTargetY-pointerCurrentY)*interpolation;
+  world.style.setProperty("--parallax-x",(-pointerCurrentX*13).toFixed(2)+"px");
+  world.style.setProperty("--parallax-y",(-pointerCurrentY*9).toFixed(2)+"px");
+  world.style.setProperty("--parallax-rx",(pointerCurrentY*.65).toFixed(3)+"deg");
+  world.style.setProperty("--parallax-ry",(-pointerCurrentX*.82).toFixed(3)+"deg");
+  if(Math.abs(pointerTargetX-pointerCurrentX)<.001&&Math.abs(pointerTargetY-pointerCurrentY)<.001){
+   pointerCurrentX=pointerTargetX;pointerCurrentY=pointerTargetY;parallaxFrame=0;lastParallaxTime=0;return;
+  }
+  parallaxFrame=requestAnimationFrame(parallaxTick);
  }
- stage.addEventListener("pointermove",event=>{if(mobileMode||event.pointerType==="touch")return;const rect=stage.getBoundingClientRect();pointerTargetX=clamp((event.clientX-rect.left)/rect.width-.5,-.5,.5);pointerTargetY=clamp((event.clientY-rect.top)/rect.height-.5,-.5,.5);if(!parallaxFrame)parallaxFrame=requestAnimationFrame(parallaxTick);});
+ stage.addEventListener("pointermove",event=>{
+  if(mobileMode||event.pointerType==="touch")return;
+  pointerTargetX=clamp((event.clientX-stageBounds.left)/sceneWidth-.5,-.5,.5);
+  pointerTargetY=clamp((event.clientY-stageBounds.top)/sceneHeight-.5,-.5,.5);
+  if(!parallaxFrame)parallaxFrame=requestAnimationFrame(parallaxTick);
+ });
  stage.addEventListener("pointerleave",()=>{pointerTargetX=0;pointerTargetY=0;if(!parallaxFrame)parallaxFrame=requestAnimationFrame(parallaxTick);});
  stage.addEventListener("pointerdown",event=>{if(!mobileMode||event.pointerType==="mouse"||event.target.closest("button:not(.panel-hit),a"))return;touchStart={x:event.clientX,y:event.clientY,id:event.pointerId};},{passive:true});
  stage.addEventListener("pointerup",event=>{if(!touchStart||touchStart.id!==event.pointerId)return;const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.15){suppressPanelClickUntil=performance.now()+420;selectProject(selectedIndex+(dx<0?1:-1),{announce:true});}touchStart=null;},{passive:true});
