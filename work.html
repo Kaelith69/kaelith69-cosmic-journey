@@ -1507,14 +1507,14 @@ function frame(ts){
   const perspective=tabletMode?1300:1600;
   const positionScale=tabletMode?.78:1;
   const xCenter=50+(path.x-50)*positionScale;
-  const referenceAspect=4/3,stageAspect=sceneWidth/Math.max(1,sceneHeight),verticalSpread=tabletMode?.82:clamp(stageAspect/referenceAspect,1,1.65);
+  const referenceAspect=4/3,stageAspect=sceneWidth/Math.max(1,sceneHeight),verticalSpread=tabletMode?.82:clamp(stageAspect/referenceAspect,1,1.15);
   const screenY=clamp(48+(path.y-48)*verticalSpread,4,90);
   const width=path.width*viewportScale;
   const z=path.z*(tabletMode?.64:1);
   const projection=perspective/(perspective-z);
   const projectedWidth=width*(perspective-z)/perspective;
   const x=((xCenter-50)*sceneWidth/100)/projection;
-  const y=((screenY-48)*sceneHeight/100)*projection;
+  const y=((screenY-48)*sceneHeight/100)/projection-sceneHeight*.02;
   const rx=path.rx*(tabletMode?.82:1);
   const ry=path.ry*(tabletMode?.82:1);
   const rz=path.rz*(tabletMode?.82:1);
