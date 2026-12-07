@@ -1468,8 +1468,8 @@ function frame(ts){
   const z=path.z*(tabletMode?.64:1);
   const projection=perspective/(perspective-z);
   const projectedWidth=width*(perspective-z)/perspective;
-  const x=(xCenter-50)/projection;
-  const y=(yCenter-48)/projection;
+  const x=((xCenter-50)*sceneWidth/100)/projection;
+  const y=((yCenter-48)*sceneHeight/100)/projection;
   const rx=path.rx*(tabletMode?.82:1);
   const ry=path.ry*(tabletMode?.82:1);
   const rz=path.rz*(tabletMode?.82:1);
@@ -1478,7 +1478,7 @@ function frame(ts){
   panel.style.setProperty("--panel-height",(projectedWidth/(Number(panel.dataset.ratio)||1.45)).toFixed(1)+"px");
   panel.style.zIndex=String(index===selectedIndex?3000:1000+Math.round(z));
   panel.style.setProperty("--panel-opacity",String(opacity));
-  panel.style.setProperty("--panel-transform","translate3d(calc(-50% + "+x.toFixed(3)+"vw),calc(-50% + "+y.toFixed(3)+"vh),"+z.toFixed(1)+"px) rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg) rotateZ("+rz.toFixed(2)+"deg)");
+  panel.style.setProperty("--panel-transform","translate3d(calc(-50% + "+x.toFixed(1)+"px),calc(-50% + "+y.toFixed(1)+"px),"+z.toFixed(1)+"px) rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg) rotateZ("+rz.toFixed(2)+"deg)");
   panel.style.setProperty("--panel-delay",sceneIntroPending?Math.max(0,(maxDistance-distance)*66)+"ms":"0ms");
   hit.tabIndex=index===selectedIndex?0:-1;
   repoLink.tabIndex=index===selectedIndex?0:-1;
