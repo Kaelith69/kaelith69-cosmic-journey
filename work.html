@@ -13,28 +13,66 @@
 <link rel="stylesheet" href="assets/css/wordmark-interaction.css?v=20261206-wordmark-hover-v1">
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
-<style id="repo-gallery-styles">
-:root{color-scheme:dark;--cj-bg:#071329;--cj-ink:#EAF1FF;--cj-blue:#245BFF;--cj-orange:#FF5A24;--cj-lime:#D7FF36;--cj-pink:#FF3D86;--cj-cream:#F1EBDD;--cj-black:#171717;--cj-display:Impact,"Arial Narrow",sans-serif;--cj-body:Arial,Helvetica,sans-serif;--cj-mono:"Courier New",monospace;--cj-ease:cubic-bezier(.22,.72,.18,1)}
-*{box-sizing:border-box}html{background:var(--cj-bg);color:var(--cj-ink);scroll-behavior:smooth;overflow-x:clip}body.work-page{margin:0;background:var(--cj-bg);color:var(--cj-ink);font:14px var(--cj-body);overflow-x:clip}body.work-page button,body.work-page input{font:inherit}body.work-page :focus-visible{outline:3px solid var(--cj-lime);outline-offset:4px}body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
-.site-header{position:fixed;z-index:1000;inset:0 0 auto;height:72px;padding:0 clamp(20px,5.8vw,92px);display:flex;align-items:center;justify-content:space-between;gap:24px;pointer-events:none}.site-header>*{pointer-events:auto}.site-header .wordmark{font:400 29px/.9 "Bangers","Impact","Arial Black",sans-serif;letter-spacing:.015em;color:#cfe0ff;-webkit-text-stroke:1.15px #03050f;paint-order:stroke fill;text-shadow:3px 3px 0 #3a63ff;transform:rotate(-1.5deg);white-space:nowrap}
-.site-header .nav{--nav-ambient-rgb:36,91,255;--nav-surface-rgb:234,241,255;--nav-shadow-rgb:3,10,25;--nav-label:rgba(234,241,255,.94);--nav-label-active:var(--cj-lime);border-color:rgba(143,184,255,.28);background:rgba(5,15,34,.28)}.site-header .nav a[aria-current="page"]{color:var(--cj-lime)}
-.project-experience{position:relative;min-height:100svh;background:var(--cj-bg);isolation:isolate}.project-stage{position:sticky;top:0;width:100%;height:100svh;min-height:600px;overflow:hidden;perspective:1600px;perspective-origin:calc(50% + var(--pointer-x,0%)) calc(50% + var(--pointer-y,0%));transform-style:preserve-3d;background:radial-gradient(ellipse at 66% 42%,rgba(36,91,255,.15),transparent 48%),linear-gradient(145deg,#071329,#0a1730 58%,#071329)}
-.project-stage:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 1px 1px,rgba(234,241,255,.12) 1px,transparent 1.4px);background-size:38px 38px;opacity:.12;mask-image:linear-gradient(125deg,transparent,#000 30%,#000 70%,transparent)}
-.project-stage:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(7,19,41,.18),transparent 18%,transparent 81%,rgba(7,19,41,.18)),linear-gradient(0deg,rgba(7,19,41,.45),transparent 18%,transparent 84%,rgba(7,19,41,.25)}
-.project-field{position:absolute;inset:0;z-index:1;transform-style:preserve-3d;pointer-events:none}
-.project-plane{position:absolute;left:var(--plane-x,50%);top:var(--plane-y,50%);width:clamp(380px,40vw,690px);aspect-ratio:1.4;opacity:var(--plane-opacity,0);transform-style:preserve-3d;transform:translate3d(-50%,-50%,var(--plane-z,0px)) rotateX(var(--plane-rx,0deg)) rotateY(var(--plane-ry,0deg)) rotateZ(var(--plane-rz,0deg)) scale(var(--plane-scale,1));transition:transform 850ms var(--cj-ease),opacity 650ms ease,filter 500ms ease;will-change:transform,opacity;filter:drop-shadow(0 32px 46px rgba(0,0,0,.44));pointer-events:auto}
-.project-plane[hidden]{display:none}.plane-hitarea{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:transparent;color:inherit;text-align:inherit;cursor:pointer;overflow:visible;transform-style:preserve-3d}
-.plane-screen{position:absolute;inset:0;overflow:hidden;border:1px solid rgba(234,241,255,.22);border-radius:2px;background:var(--cj-cream);color:var(--cj-black);box-shadow:0 22px 76px rgba(0,0,0,.34);transition:border-color 280ms ease,box-shadow 350ms ease,transform 500ms var(--cj-ease)}
-.project-plane.is-current .plane-screen,.plane-hitarea:hover .plane-screen,.plane-hitarea:focus-visible .plane-screen{border-color:rgba(215,255,54,.8);box-shadow:0 28px 90px rgba(0,0,0,.5),0 0 46px rgba(36,91,255,.15);transform:translateZ(22px)}
-.plane-composition{position:absolute;inset:0;display:grid;grid-template-columns:.86fr 1.14fr;align-items:center;gap:clamp(12px,2vw,30px);padding:clamp(18px,2.7vw,42px);overflow:hidden;background:var(--cj-cream);color:var(--cj-black)}
-.plane-copy{position:relative;z-index:2;min-width:0}.plane-copy h2{margin:0 0 12px;font:900 clamp(30px,4.4vw,70px)/.82 var(--cj-display);letter-spacing:-.035em;text-transform:uppercase;color:var(--cj-blue);overflow-wrap:anywhere}
-.plane-copy p{max-width:300px;margin:0;color:#35332f;font:500 clamp(9px,.9vw,13px)/1.48 var(--cj-body);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
-.plane-art{position:relative;z-index:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;transform:translateZ(18px)}
-.plane-caption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:12px 16px;background:linear-gradient(90deg,rgba(7,19,41,.94),rgba(7,19,41,.62));color:#EAF1FF;font-size:11px;opacity:0;transform:translateY(8px);transition:opacity 220ms ease,transform 220ms ease}.plane-caption span{color:var(--cj-lime);font:9px var(--cj-mono);text-transform:uppercase;letter-spacing:.1em}.plane-hitarea:hover .plane-caption,.plane-hitarea:focus-visible .plane-caption{opacity:1;transform:none}
-.plane-screen[data-visual="ai"] .plane-composition{background:linear-gradient(130deg,#08142d,#102954);color:var(--cj-ink)}.plane-screen[data-visual="ai"] h2{color:var(--cj-lime)}.plane-screen[data-visual="ai"] .plane-copy p{color:#c4d2eb}
-.plane-screen[data-visual="app"] .plane-composition{background:linear-gradient(130deg,#F1EBDD,#E2DACB);color:#171717}.plane-screen[data-visual="code"] .plane-composition{background:linear-gradient(135deg,#171717,#071329);color:var(--cj-cream)}.plane-screen[data-visual="code"] h2{color:var(--cj-lime)}.plane-screen[data-visual="code"] .plane-copy p{color:#c7c4bb}
-.plane-screen[data-visual="desktop"] .plane-composition{background:linear-gradient(135deg,#F1EBDD,#D9D0BF);color:#171717}.plane-screen[data-visual="game"] .plane-composition{background:linear-gradient(135deg,#171717,#3a1739);color:var(--cj-cream)}.plane-screen[data-visual="game"] h2{color:var(--cj-pink)}
-.plane-screen[data-visual="hardware"] .plane-composition{background:linear-gradient(135deg,#102650,#071329);color:var(--cj-cream)}.plane-screen[data-visual="hardware"] h2{color:var(--cj-orange)}
+<style id="work-page-styles">
+:root{color-scheme:dark;--cj-bg:#071329;--cj-ink:#eaf1ff;--cj-blue:#245bff;--cj-orange:#ff5a24;--cj-lime:#d7ff36;--cj-pink:#ff3d86;--cj-cream:#f1ebdd;--cj-black:#171717;--cj-display:Impact,"Arial Narrow",sans-serif;--cj-body:Arial,Helvetica,sans-serif;--cj-mono:"Courier New",monospace;--gallery-ease:cubic-bezier(.42,0,.58,1);--gallery-duration:450ms}
+*{box-sizing:border-box}
+html{min-width:0;overflow-x:clip;background:var(--cj-bg);color:var(--cj-ink);scroll-behavior:smooth}
+body.work-page{min-width:0;margin:0;overflow-x:clip;background:var(--cj-bg);color:var(--cj-ink);font:14px var(--cj-body)}
+body.work-page button,body.work-page input{font:inherit}
+body.work-page :focus-visible{outline:3px solid var(--cj-lime);outline-offset:4px}
+body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
+.site-header{position:fixed;z-index:1000;inset:0 0 auto;height:72px;padding:0 clamp(20px,5.8vw,92px);display:flex;align-items:center;justify-content:space-between;gap:24px;pointer-events:none}
+.site-header>*{pointer-events:auto}
+.site-header .wordmark{font:400 29px/.9 "Bangers","Impact","Arial Black",sans-serif;letter-spacing:.015em;color:#cfe0ff;-webkit-text-stroke:1.15px #03050f;paint-order:stroke fill;text-shadow:3px 3px 0 #3a63ff;transform:rotate(-1.5deg);white-space:nowrap}
+.site-header .nav{--nav-ambient-rgb:36,91,255;--nav-surface-rgb:234,241,255;--nav-shadow-rgb:3,10,25;--nav-label:rgba(234,241,255,.94);--nav-label-active:var(--cj-lime);border-color:rgba(143,184,255,.28);background:rgba(5,15,34,.28)}
+.site-header .nav a[aria-current="page"]{color:var(--cj-lime)}
+.project-experience{position:relative;isolation:isolate;width:100%;padding:72px 0 0;background:radial-gradient(ellipse at 50% 44%,rgba(36,91,255,.12),transparent 54%),var(--cj-bg)}
+.project-stage{position:relative;isolation:isolate;width:min(100%,1440px);height:680px;min-height:620px;margin:0 auto;overflow:hidden;perspective:1400px;perspective-origin:50% 45%;transform-style:preserve-3d;background:radial-gradient(ellipse at 50% 42%,rgba(36,91,255,.12),transparent 56%),linear-gradient(145deg,#071329,#0a1730 58%,#071329)}
+.project-stage:before{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:radial-gradient(circle at 1px 1px,rgba(234,241,255,.13) 1px,transparent 1.4px);background-size:38px 38px;opacity:.13;mask-image:linear-gradient(125deg,transparent,#000 24%,#000 76%,transparent)}
+.project-stage:after{content:"";position:absolute;z-index:4;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,19,41,.16),transparent 16%,transparent 84%,rgba(7,19,41,.16)),linear-gradient(0deg,rgba(7,19,41,.34),transparent 20%,transparent 86%,rgba(7,19,41,.2))}
+.project-stage-top,.project-stage-bottom{position:absolute;z-index:10;left:clamp(18px,4.4vw,64px);right:clamp(18px,4.4vw,64px);display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none}
+.project-stage-top{top:8px}
+.project-stage-bottom{bottom:25px}
+.project-stage-top>* ,.project-stage-bottom>*{pointer-events:auto}
+.project-count{display:flex;align-items:baseline;gap:9px;color:rgba(234,241,255,.68);font:10px var(--cj-mono);letter-spacing:.14em;text-transform:uppercase}
+.project-count strong{color:var(--cj-cream);font-size:15px;font-weight:700}
+.project-top-actions,.project-navigation{display:flex;align-items:center;gap:8px}
+.gallery-control{min-width:44px;min-height:44px;padding:0 16px;border:1px solid rgba(234,241,255,.2);border-radius:999px;background:rgba(4,12,28,.68);color:rgba(234,241,255,.82);font:11px var(--cj-mono);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background 180ms ease,border-color 180ms ease,color 180ms ease}
+.gallery-control:hover,.gallery-control[aria-pressed="true"]{border-color:rgba(215,255,54,.65);background:rgba(36,91,255,.22);color:var(--cj-lime)}
+.gallery-control:disabled{opacity:.48;cursor:not-allowed}
+.project-position{min-width:88px;color:var(--cj-cream);font:12px var(--cj-mono);letter-spacing:.1em;text-align:center;font-variant-numeric:tabular-nums}
+.project-progress{position:absolute;z-index:10;left:clamp(18px,4.4vw,64px);right:clamp(18px,4.4vw,64px);bottom:10px;height:2px;overflow:hidden;background:rgba(234,241,255,.16)}
+.project-progress span{display:block;width:100%;height:100%;background:var(--cj-orange);transform:scaleX(.0278);transform-origin:left center;transition:transform var(--gallery-duration) var(--gallery-ease)}
+.project-field{position:absolute;z-index:2;inset:0;transform-style:preserve-3d;pointer-events:none}
+.project-card{position:absolute;left:50%;top:50%;width:420px;height:280px;opacity:0;visibility:hidden;pointer-events:none;transform-style:preserve-3d;transform:translate3d(-50%,-50%,-260px) scale(.5);transition:transform var(--gallery-duration) var(--gallery-ease),opacity var(--gallery-duration) var(--gallery-ease),visibility 0s linear var(--gallery-duration);filter:drop-shadow(0 24px 38px rgba(0,0,0,.34));will-change:transform,opacity}
+.project-card.is-visible{visibility:visible;pointer-events:auto;transition:transform var(--gallery-duration) var(--gallery-ease),opacity var(--gallery-duration) var(--gallery-ease),visibility 0s}
+.project-card[data-slot="center"]{left:50%;top:48%;z-index:3;width:420px;height:280px;opacity:1;transform:translate3d(-50%,-50%,90px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)}
+.project-card[data-slot="left"]{left:19%;top:55%;z-index:2;width:340px;height:230px;opacity:.82;transform:translate3d(-50%,-50%,-35px) rotateX(2deg) rotateY(10deg) rotateZ(-2deg) scale(.82)}
+.project-card[data-slot="right"]{left:81%;top:55%;z-index:2;width:340px;height:230px;opacity:.82;transform:translate3d(-50%,-50%,-35px) rotateX(2deg) rotateY(-10deg) rotateZ(2deg) scale(.82)}
+.project-card[data-slot="upper-left"]{left:27%;top:19%;z-index:1;width:300px;height:205px;opacity:.65;transform:translate3d(-50%,-50%,-180px) rotateX(-3deg) rotateY(13deg) rotateZ(-3deg) scale(.70)}
+.project-card[data-slot="upper-right"]{left:73%;top:19%;z-index:1;width:300px;height:205px;opacity:.65;transform:translate3d(-50%,-50%,-180px) rotateX(-3deg) rotateY(-13deg) rotateZ(3deg) scale(.70)}
+.project-card.is-selected{z-index:3}
+.project-card-shell{display:flex;width:100%;height:100%;min-width:0;flex-direction:column;gap:7px;overflow:hidden;padding:17px 19px;border:1px solid rgba(116,160,255,.42);border-radius:16px;background:linear-gradient(145deg,rgba(14,32,65,.97),rgba(5,16,37,.97));color:var(--cj-ink);box-shadow:inset 0 1px 0 rgba(234,241,255,.07),0 16px 48px rgba(0,0,0,.24)}
+.project-card.is-selected .project-card-shell{border-color:rgba(91,139,255,.86);box-shadow:inset 0 1px 0 rgba(234,241,255,.1),0 20px 62px rgba(0,0,0,.38),0 0 38px rgba(36,91,255,.13)}
+.project-card[data-slot="left"] .project-card-shell,.project-card[data-slot="right"] .project-card-shell,.project-card[data-slot="upper-left"] .project-card-shell,.project-card[data-slot="upper-right"] .project-card-shell{gap:4px;padding:12px}
+.project-card[data-slot="left"] .project-artwork,.project-card[data-slot="right"] .project-artwork,.project-card[data-slot="upper-left"] .project-artwork,.project-card[data-slot="upper-right"] .project-artwork{height:42px}
+.project-card[data-slot="left"] .project-card-copy h2,.project-card[data-slot="right"] .project-card-copy h2,.project-card[data-slot="upper-left"] .project-card-copy h2,.project-card[data-slot="upper-right"] .project-card-copy h2{font-size:18px}
+.project-card[data-slot="left"] .project-card-copy p,.project-card[data-slot="right"] .project-card-copy p,.project-card[data-slot="upper-left"] .project-card-copy p,.project-card[data-slot="upper-right"] .project-card-copy p{font-size:9px;line-height:1.3;-webkit-line-clamp:2;line-clamp:2}
+.project-card[data-slot="left"] .project-open,.project-card[data-slot="right"] .project-open,.project-card[data-slot="upper-left"] .project-open,.project-card[data-slot="upper-right"] .project-open{min-height:30px;padding-inline:9px;font-size:8px}
+.project-card[data-slot="left"] .project-tech,.project-card[data-slot="right"] .project-tech,.project-card[data-slot="upper-left"] .project-tech,.project-card[data-slot="upper-right"] .project-tech{font-size:7px}
+.project-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.project-category{overflow:hidden;color:#9bbaff;font:9px var(--cj-mono);letter-spacing:.13em;text-overflow:ellipsis;text-transform:uppercase;white-space:nowrap}
+.project-featured{flex:none;color:var(--cj-lime);font:8px var(--cj-mono);letter-spacing:.1em}
+.project-artwork{position:relative;flex:none;width:100%;height:64px;min-width:0;overflow:hidden;border:1px solid rgba(143,184,255,.17);border-radius:8px;background:rgba(3,10,25,.62)}
+.project-artwork>.plane-art-ai,.project-artwork>.plane-art-app,.project-artwork>.plane-art-code,.project-artwork>.plane-art-desktop,.project-artwork>.plane-art-game,.project-artwork>.plane-art-hardware,.project-artwork>.plane-art-editorial{height:100%;min-height:0}
+.project-card-copy{display:grid;gap:4px;min-width:0}
+.project-card-copy h2{overflow:hidden;margin:0;color:var(--cj-cream);font:700 22px/1.05 var(--cj-display);letter-spacing:.005em;text-overflow:ellipsis;white-space:nowrap}
+.project-card-copy p{display:-webkit-box;overflow:hidden;margin:0;color:#c1cde2;font:11px/1.42 var(--cj-body);-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3}
+.project-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin-top:auto}
+.project-tech{overflow:hidden;min-width:0;color:rgba(234,241,255,.65);font:8px/1.4 var(--cj-mono);text-overflow:ellipsis;white-space:nowrap}
+.project-open{flex:none;min-height:36px;padding:0 13px;border:1px solid rgba(75,124,255,.72);border-radius:999px;background:rgba(36,91,255,.2);color:#eaf1ff;font:9px var(--cj-mono);cursor:pointer;transition:background 180ms ease,border-color 180ms ease,color 180ms ease}
+.project-open:hover{border-color:var(--cj-lime);background:var(--cj-blue);color:#fff}
+.project-card[aria-hidden="true"] .project-open{pointer-events:none}
 .plane-art-ai{width:100%;height:88%;display:grid;grid-template-columns:12% 1fr 20%;gap:6px;padding:8px;background:#101d39;border:1px solid rgba(234,241,255,.12)}
 .ai-rail{display:flex;flex-direction:column;align-items:center;gap:11px;padding-top:6px;border-right:1px solid rgba(234,241,255,.12)}.ai-rail i{width:11px;height:11px;border-radius:3px;background:rgba(234,241,255,.18)}.ai-rail i:first-child{background:var(--cj-lime)}
 .ai-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}.ai-orb{width:25%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#F1EBDD,var(--cj-blue) 34%,#071329 72%);box-shadow:0 0 26px rgba(36,91,255,.5)}
@@ -62,9 +100,7 @@
 .hardware-radar{position:absolute;right:0;top:2%;width:27%;aspect-ratio:1;border:1px solid var(--cj-orange);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 18%,rgba(255,90,36,.25) 19% 20%)}.hardware-radar i{position:absolute;left:50%;top:50%;width:4px;height:4px;background:var(--cj-lime);border-radius:50%}
 .plane-art-editorial{position:relative;width:100%;height:88%;overflow:hidden;background:var(--cj-blue)}.plane-art-editorial i{position:absolute;width:80%;aspect-ratio:1;left:4%;top:8%;border:2px solid var(--cj-lime);border-radius:50%}
 .plane-art-editorial b{position:absolute;width:62%;height:40%;right:-8%;bottom:4%;background:var(--cj-orange);transform:rotate(-18deg)}.plane-art-editorial em{position:absolute;width:34%;height:48%;left:12%;top:25%;background:var(--cj-pink);mix-blend-mode:screen}.plane-art-editorial span{position:absolute;right:12%;top:12%;width:7px;height:80%;background:var(--cj-cream);transform:rotate(24deg)}
-.project-stage-status{position:absolute;z-index:6;left:clamp(20px,5.8vw,92px);bottom:29px;color:rgba(234,241,255,.66);font:10px var(--cj-mono);letter-spacing:.14em}.project-progress-track{position:absolute;z-index:6;left:clamp(20px,5.8vw,92px);right:clamp(20px,5.8vw,92px);bottom:14px;height:1px;background:rgba(234,241,255,.18);transform-origin:left}.project-progress-track span{display:block;width:100%;height:100%;background:var(--cj-orange);transform:scaleX(0);transform-origin:left}
-.project-stage-controls{position:absolute;z-index:10;right:clamp(18px,4.6vw,70px);bottom:23px;display:flex;align-items:center;gap:6px;padding:4px;border:1px solid rgba(234,241,255,.14);border-radius:999px;background:rgba(4,12,28,.56);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.project-stage-controls button{min-width:82px;min-height:42px;padding:0 17px;border:0;border-radius:999px;background:transparent;color:rgba(234,241,255,.74);font:500 12px var(--cj-body);cursor:pointer;transition:background 220ms ease,color 220ms ease}.project-stage-controls button:hover,.project-stage-controls button.is-active{background:var(--cj-cream);color:var(--cj-black)}.project-mobile-controls{display:none}
+
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .project-index{position:fixed;inset:clamp(14px,4vh,44px) clamp(14px,5vw,76px);width:auto;max-width:1180px;max-height:92vh;margin:auto;padding:0;border:1px solid rgba(234,241,255,.2);border-radius:3px;background:rgba(7,19,41,.97);color:var(--cj-ink);box-shadow:0 40px 130px rgba(0,0,0,.55);backdrop-filter:blur(22px)}
 .project-index::backdrop{background:rgba(3,8,19,.76);backdrop-filter:blur(8px)}.project-index[open]{display:block}.project-index-shell{max-height:92vh;overflow:auto;padding:clamp(20px,3.4vw,46px)}
@@ -81,23 +117,101 @@
 .repo-detail-tagline{max-width:650px;color:var(--cj-cream);font-size:16px;line-height:1.5}.repo-detail-description,.repo-detail-content ul{color:#c0cde2;font-size:13px;line-height:1.75}.repo-detail-content li{margin:7px 0}.repo-detail-stack{display:flex;flex-wrap:wrap;gap:8px}.repo-detail-stack span{padding:6px 9px;border:1px solid rgba(234,241,255,.18);color:var(--cj-cream);font:10px var(--cj-mono)}
 .repo-detail-note{margin:24px 0 0;padding:14px 16px;border-left:2px solid var(--cj-lime);background:rgba(234,241,255,.06);color:#c0cde2;font-size:12px;line-height:1.65}.repo-detail-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .repo-detail-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--cj-blue);background:var(--cj-blue);color:#fff;font:10px var(--cj-mono);text-decoration:none}.repo-detail-links a+a{border-color:rgba(234,241,255,.2);background:transparent;color:var(--cj-cream)}
-@media(max-width:900px){.project-plane{width:clamp(320px,50vw,540px)}.plane-composition{grid-template-columns:.82fr 1.18fr;padding:clamp(15px,2.5vw,25px)}.plane-copy h2{font-size:clamp(27px,4.6vw,48px)}}
-@media(max-width:760px){
- .site-header{height:64px;padding-inline:16px;gap:10px}.site-header .wordmark{font-size:22px}.site-header .nav{gap:1px;padding:3px}.site-header .nav a{height:38px;min-height:38px;padding-inline:10px;font-size:10px}
- .project-experience{height:100svh!important;min-height:100svh}.project-stage{height:100svh;min-height:540px;perspective:1150px;perspective-origin:50% 46%}.project-stage:before{background-size:30px 30px;opacity:.12}.project-field{inset:4% 0 11%}
- .project-plane{width:min(78vw,410px);aspect-ratio:1.12}.plane-composition{grid-template-columns:.9fr 1.1fr;gap:9px;padding:15px}.plane-copy h2{font-size:clamp(25px,7vw,42px);margin-bottom:8px}.plane-copy p{font-size:9px;line-height:1.42;-webkit-line-clamp:4;line-clamp:4}.plane-art{height:90%}
- .project-stage-status{left:16px;bottom:20px;font-size:9px}.project-progress-track{left:16px;right:16px;bottom:10px}.project-stage-controls{right:14px;bottom:16px;gap:2px;padding:3px}.project-stage-controls button{min-width:72px;min-height:42px;padding-inline:13px;font-size:11px}
- .project-mobile-controls{position:absolute;z-index:10;left:14px;bottom:54px;display:flex;gap:8px}.project-mobile-controls button{width:44px;height:44px;border:1px solid rgba(234,241,255,.28);border-radius:50%;background:rgba(4,12,28,.72);color:var(--cj-cream);font-size:19px}
- .project-index{inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0}.project-index-shell{height:100%;max-height:100%;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}.project-index-head{margin-bottom:18px}.project-index-head h2{font-size:clamp(42px,11vw,62px)}.project-index-tools{grid-template-columns:1fr;gap:12px}
- .project-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.project-filter{flex:none}.project-index-row{grid-template-columns:minmax(0,1fr) 18px;gap:5px;padding:13px 3px}.project-index-stack,.project-index-group{display:none}.project-index-copy b{font-size:14px}.project-index-copy small{font-size:10px;max-width:52ch}
- .repo-detail-dialog{width:calc(100vw - 20px);max-height:calc(100svh - 24px)}.repo-detail-shell{max-height:calc(100svh - 24px);padding:22px 18px}
+
+.project-index{z-index:100;overscroll-behavior:contain}
+.repo-detail-dialog{z-index:100;overscroll-behavior:contain}
+.project-index-shell{scrollbar-width:thin;scrollbar-color:#35518b #071329}
+.project-index-row{grid-template-columns:minmax(180px,1fr) minmax(140px,.8fr) minmax(100px,.55fr) 20px}
+.project-index-row:focus-visible,.project-filter:focus-visible{outline:2px solid var(--cj-lime);outline-offset:3px}
+.project-stage.is-paused{--gallery-duration:0ms}
+.project-stage.motion-reduced{--gallery-duration:0ms}
+.project-stage.motion-reduced:before{opacity:.08}
+@media(min-width:1200px) and (max-width:1439px){
+ .project-card[data-slot="center"]{width:380px;height:260px}
+ .project-card[data-slot="left"],.project-card[data-slot="right"]{width:300px;height:210px}
+ .project-card-shell{gap:5px;padding:14px}
+ .project-artwork{height:44px}
+ .project-card-copy h2{font-size:20px}
+ .project-card-copy p{font-size:10px;line-height:1.35;-webkit-line-clamp:2;line-clamp:2}
+ .project-open{min-height:32px;padding-inline:11px}
+ .project-tech{font-size:7px}
 }
-@media(max-width:420px){.site-header{padding-inline:12px}.site-header .wordmark{font-size:19px}.site-header .nav a{padding-inline:7px;font-size:9px}.project-plane{width:82vw}.plane-composition{padding:12px;gap:6px}.plane-copy h2{font-size:clamp(22px,7vw,32px)}.plane-copy p{font-size:8px}.project-stage-controls button{min-width:67px;padding-inline:10px}.project-mobile-controls{bottom:53px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-plane,.plane-screen,.plane-caption,.project-stage-controls button,.project-index-row,.project-index-close,.repo-detail-close{transition:none!important}.project-plane{will-change:auto}}
-@media(prefers-reduced-transparency:reduce){.site-header .nav,.project-stage-controls{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(7,19,41,.96)}}
-@media(forced-colors:active){.project-plane,.plane-screen,.project-stage-controls,.project-index,.repo-detail-dialog{border:1px solid CanvasText}.plane-caption{opacity:1;transform:none;background:Canvas;color:CanvasText}.project-stage-controls button.is-active{outline:2px solid Highlight}}
-
-
+@media(min-width:1200px) and (max-width:1300px){
+ .project-card[data-slot="upper-left"]{left:25%}
+ .project-card[data-slot="upper-right"]{left:75%}
+}
+@media(min-width:768px) and (max-width:1199px){
+ .project-stage{height:620px;min-height:560px}
+ .project-card[data-slot="center"]{width:340px;height:240px}
+ .project-card[data-slot="left"],.project-card[data-slot="right"],.project-card[data-slot="upper-left"],.project-card[data-slot="upper-right"]{width:270px;height:190px}
+ .project-card[data-slot="left"]{left:8%}
+ .project-card[data-slot="right"]{left:92%}
+ .project-card[data-slot="upper-left"]{left:10%;top:19%}
+ .project-card[data-slot="upper-right"]{left:90%;top:19%}
+ .project-card-shell{gap:4px;padding:12px}
+ .project-artwork{height:38px}
+ .project-card-copy h2{font-size:18px}
+ .project-card-copy p{font-size:9px;line-height:1.3;-webkit-line-clamp:2;line-clamp:2}
+ .project-open{min-height:30px;padding-inline:9px;font-size:8px}
+ .project-tech{font-size:7px}
+}
+@media(max-width:767px){
+ .site-header{height:64px;padding-inline:12px;gap:8px}
+ .site-header .wordmark{font-size:clamp(18px,5vw,23px)}
+ .site-header .nav{gap:0;padding:3px}
+ .site-header .nav a{min-height:42px;height:42px;padding-inline:clamp(6px,1.8vw,10px);font-size:10px}
+ .project-experience{padding-top:64px}
+ .project-stage{width:100%;height:max(520px,calc(100svh - 64px));min-height:520px;perspective:1100px;perspective-origin:50% 48%}
+ .project-stage-top{top:15px;left:14px;right:14px}
+ .project-stage-bottom{left:14px;right:14px;bottom:24px;justify-content:space-between}
+ .project-count{font-size:9px}
+ .project-count strong{font-size:13px}
+ .gallery-control{min-height:42px;padding-inline:11px;font-size:9px}
+ .project-top-actions{gap:5px}
+ .project-position{min-width:76px;font-size:11px}
+ .project-card[data-slot="center"]{left:50%;top:47%;width:min(420px,calc(100% - 32px));height:300px;transform:translate3d(-50%,-50%,0) scale(1)}
+ .project-card-shell{gap:8px;padding:17px}
+ .project-artwork{height:76px}
+ .project-card-copy h2{font-size:24px}
+ .project-card-copy p{font-size:12px}
+ .project-tech{font-size:8px}
+ .project-index{inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0}
+ .project-index-shell{height:100%;max-height:100%;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
+ .project-index-head{margin-bottom:18px}
+ .project-index-head h2{font-size:clamp(42px,11vw,62px)}
+ .project-index-tools{grid-template-columns:minmax(0,1fr);gap:12px}
+ .project-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px;scrollbar-width:thin}
+ .project-filter{flex:none}
+ .project-index-row{grid-template-columns:minmax(0,1fr) 18px;gap:5px;padding:13px 3px}
+ .project-index-stack,.project-index-group{display:none}
+ .project-index-copy b{font-size:14px}
+ .project-index-copy small{font-size:10px;max-width:52ch}
+ .repo-detail-dialog{width:calc(100vw - 20px);max-height:calc(100svh - 24px)}
+ .repo-detail-shell{max-height:calc(100svh - 24px);padding:22px 18px}
+}
+@media(max-width:420px){
+ .site-header .wordmark{font-size:18px}
+ .site-header .nav a{padding-inline:5px;font-size:9px}
+ .project-stage-top{gap:6px}
+ .project-top-actions{gap:4px}
+ .gallery-control{padding-inline:9px}
+ .project-card-shell{padding:15px}
+ .project-card-copy h2{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .project-stage{--gallery-duration:0ms}
+ .project-card,.project-card-shell,.gallery-control,.project-index-row,.project-index-close,.repo-detail-close{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+ .project-card{will-change:auto}
+}
+@media(prefers-reduced-transparency:reduce){
+ .site-header .nav,.gallery-control{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(7,19,41,.96)}
+}
+@media(forced-colors:active){
+ .project-card-shell,.gallery-control,.project-index,.repo-detail-dialog{border:1px solid CanvasText}
+ .project-card-copy h2,.project-card-copy p,.project-category,.project-tech{color:CanvasText}
+ .project-open{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}
+}
 /* Original train showcase styles retained. */
 .train-showcase{color-scheme:dark;--bg:#071329;--ink:#e8eefc;--line:#2a3d66;box-sizing:border-box;margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font:600 14px 'Noto Sans Devanagari',Arial,sans-serif}
 .train-showcase .train{border-block:1px solid var(--line);background:#050d20}
@@ -111,13 +225,16 @@
 .train-showcase svg text.lat{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-weight:700}
 .train-showcase #train-motion{will-change:transform}
 .train-showcase{display:block!important}
+
 </style>
-<style>
+<style id="train-showcase-controls-styles">
+
 .train-showcase-controls{display:flex;justify-content:flex-end;padding:12px clamp(16px,5vw,72px);background:#071329}
 .train-motion-toggle{min-width:132px;min-height:44px;padding:0 16px;border:1px solid #8fa4c9;border-radius:999px;background:#0c1a33;color:#e8eefc;font:600 13px Arial,Helvetica,sans-serif;cursor:pointer}
 .train-motion-toggle:hover{border-color:#d7ff36;color:#d7ff36}
 .train-motion-toggle:focus-visible{outline:3px solid #d7ff36;outline-offset:4px}
 @media(forced-colors:active){.train-motion-toggle{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}}
+
 </style>
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 </head>
@@ -134,19 +251,26 @@
 </header>
 <script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script><main>
 <section class="project-experience" id="project-experience" aria-label="Selected projects">
-<div class="project-stage" id="project-stage" role="region" tabindex="0" aria-label="Project gallery. Use the left and right arrow keys to browse projects.">
-  <div class="project-field" id="repo-grid" role="group" aria-label="Floating project previews"></div>
-  <div class="project-stage-status"><span>36 PROJECTS</span><span id="project-current" class="visually-hidden">01 / 36</span><span id="project-current-group" class="visually-hidden">SELECTED WORK</span><span id="project-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span></div>
-  <div class="project-progress-track" aria-hidden="true"><span id="project-progress"></span></div>
-  <div class="project-stage-controls" role="group" aria-label="Project gallery views">
-    <button type="button" class="is-active" data-view="overview" aria-pressed="true" aria-controls="project-index">Overview</button>
-    <button type="button" data-view="index" aria-pressed="false" aria-controls="project-index">Index</button>
+ <div class="project-stage" id="project-stage" role="region" tabindex="0" aria-label="Project gallery. Focus this region and use the left and right arrow keys to change projects.">
+  <div class="project-stage-top">
+   <p class="project-count"><strong id="project-total">36</strong><span>Projects</span></p>
+   <div class="project-top-actions" role="group" aria-label="Gallery views and animation">
+    <button class="gallery-control" type="button" data-overview>Overview</button>
+    <button class="gallery-control" type="button" data-index-open aria-haspopup="dialog" aria-controls="project-index">Index</button>
+    <button class="gallery-control" type="button" data-gallery-motion aria-pressed="false">Pause motion</button>
+   </div>
   </div>
-  <div class="project-mobile-controls" role="group" aria-label="Browse projects">
-    <button type="button" data-step="-1" aria-label="Previous project"><span aria-hidden="true">←</span></button>
-    <button type="button" data-step="1" aria-label="Next project"><span aria-hidden="true">→</span></button>
+  <div class="project-field" id="project-gallery-field" role="group" aria-label="Visible project cards"></div>
+  <div class="project-stage-bottom">
+   <div class="project-navigation" role="group" aria-label="Project navigation">
+    <button class="gallery-control" type="button" data-project-step="-1" aria-label="Previous project">Previous</button>
+    <span class="project-position" id="project-position" aria-live="off">01 / 36</span>
+    <button class="gallery-control" type="button" data-project-step="1" aria-label="Next project">Next</button>
+   </div>
+   <span class="visually-hidden" id="project-announcement" role="status" aria-live="polite" aria-atomic="true">Selected project: Swarm 2.0</span>
   </div>
-</div>
+  <div class="project-progress" role="progressbar" aria-label="Project position" aria-valuemin="1" aria-valuemax="36" aria-valuenow="1" id="project-progressbar"><span id="project-progress"></span></div>
+ </div>
 </section>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
 <div class="train-showcase-controls"><button id="train-motion-toggle" class="train-motion-toggle" type="button" aria-controls="s">Pause train</button></div>
@@ -467,6 +591,7 @@
   </div>
 </section>
 <script>
+
 (() => {
   const $ = id => document.getElementById(id);
   const S = $('s');
@@ -1027,19 +1152,20 @@ function resumeAnimation(){
 }
 const motionToggle=$('train-motion-toggle');
 if(motionToggle){
- const updateMotionToggle=()=>{
-  motionToggle.textContent=userPaused?'Play train':'Pause train';
- };
  motionToggle.addEventListener('click',()=>{
+  if(reducedMotionQuery.matches)return;
   userPaused=!userPaused;
   if(userPaused)pauseAnimation();else resumeAnimation();
   updateMotionToggle();
  });
+ const updateMotionToggle=()=>{
+  motionToggle.textContent=reducedMotionQuery.matches?'Animation disabled by system preference':userPaused?'Play train':'Pause train';
+  motionToggle.disabled=reducedMotionQuery.matches;
+ };
  updateMotionToggle();
  const handleMotionPreference=event=>{
-  if(!event.matches)return;
-  userPaused=true;
-  pauseAnimation();
+  userPaused=event.matches;
+  if(userPaused)pauseAnimation();else resumeAnimation();
   updateMotionToggle();
  };
  if(typeof reducedMotionQuery.addEventListener==='function'){
@@ -1054,7 +1180,6 @@ const sceneObserver='IntersectionObserver' in window
      if(sceneInView)resumeAnimation();else pauseAnimation();
    },{rootMargin:'0px'})
  : null;
-let introResizeObserver=null;
 function startWhenVisible(){
  if(started)return;
  const rect=$('work').getBoundingClientRect();
@@ -1071,19 +1196,11 @@ function startWhenVisible(){
   frameId=requestAnimationFrame(frame);
  }
  if(sceneObserver)sceneObserver.observe($('work'));
- if(introResizeObserver){introResizeObserver.disconnect();introResizeObserver=null;}
  window.removeEventListener('scroll',startWhenVisible);
  window.removeEventListener('pageshow',startWhenVisible);
 }
 window.addEventListener('scroll',startWhenVisible,{passive:true});
 window.addEventListener('pageshow',startWhenVisible);
-if('ResizeObserver' in window){
- const intro=$('work-intro');
- if(intro){
-  introResizeObserver=new ResizeObserver(startWhenVisible);
-  introResizeObserver.observe(intro);
- }
-}
 requestAnimationFrame(startWhenVisible);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)pauseAnimation();else resumeAnimation();
@@ -1166,6 +1283,7 @@ function frame(ts){
 }
 
 })();
+
 </script>
 </section>
 </main>
@@ -1190,21 +1308,283 @@ function frame(ts){
   <div class="repo-detail-content"></div>
 </div>
 </dialog>
-<script>
-/* Compatibility binding for repo-gallery.js: its filter setup uses filtersHost. */
-const filtersHost = document.getElementById("repo-filters");
-const projectStage = document.getElementById("project-stage");
-document.addEventListener("keydown", event => {
-  if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && event.target !== projectStage) {
-    event.stopPropagation();
+<script id="work-gallery-script">
+(() => {
+ "use strict";
+ const allProjects = [
+    {name:"Swarm 2.0",repo:"Swarm2.0",group:"AI & Systems",featured:true,stack:["Python","FastAPI","llama.cpp","SQLite","HNSW"],tagline:"A local first hybrid AI assistant with a four tier routing cascade.",description:"Swarm 2.0 is a privacy first hybrid assistant built to run on Raspberry Pi 5, Windows and Linux. Each message passes through length checks, keyword routing, an on device Gemma classifier and optional cloud fallback. Local RAG retrieves passages from your own documents, while SQLite keeps per user conversation memory.",features:["Four tier routing with an explainable route and reason on every response","Local Gemma 2 2B inference through llama.cpp","Document RAG using sentence transformers, HNSW and SQLite","Optional Groq, Gemini Flash and Kimi routing","Telegram and Discord adapters with polling and webhook modes","Raspberry Pi and Windows deployment scripts"],note:"Cloud providers are optional. With cloud keys unset, the AI pipeline can operate locally."},
+    {name:"AnatroC",repo:"AnatroC",group:"AI & Systems",featured:true,stack:["Python","FastAPI","Groq","Telegram","Docker"],tagline:"An event driven agentic assistant with Telegram control and persistent context.",description:"AnatroC is a production oriented agentic assistant built around an event driven Python runtime. It combines Telegram control, retrieval augmented memory, web search, LLM powered file generation and a REST API. Docker deployment and a setup wizard make the system straightforward to configure and run.",features:["Telegram bot control and interactive CLI","RAG memory and web search","LLM powered file generation","FastAPI endpoints and health checks","Docker deployment with non root container execution","Admin chat verification and configurable file retention"],note:"The README warns that the API has no authentication by default. Do not expose it publicly without adding authentication middleware."},
+    {name:"Emo",repo:"Emo",group:"Apps & Platforms",featured:true,stack:["Flutter","Dart","Gemini API","Shared Preferences"],tagline:"A pocket sized AI companion for putting feelings into words.",description:"Emo is a cross platform Flutter app that offers a private feeling focused chat interface. Users describe how they feel and receive warm, empathetic responses from the Gemini API. Saved responses are stored locally, and recent conversation context is included automatically.",features:["Single screen chat interface with Gemini responses","Persistent saved responses using shared_preferences","Conversation context carried into subsequent exchanges","AMOLED friendly dark visual design","Drawer for browsing and deleting saved messages"],note:"Messages and conversation context are sent directly to Google's Generative AI API. The README states there is no analytics or telemetry."},
+    {name:"SideQuest",repo:"SideQuest",group:"Apps & Platforms",featured:true,stack:["JavaScript","Firebase","Firestore","MapLibre GL","Tailwind CSS"],tagline:"A hyper local task marketplace for neighbours and small paid errands.",description:"SideQuest lets neighbours post small jobs, claim nearby tasks and exchange real time rewards. A live MapLibre map surfaces open tasks, while Firestore transactions handle wallet escrow and payout. A task moves through open, in progress, pending confirmation and completed states.",features:["Live task map with realtime markers","Escrow wallet with atomic Firestore transactions","Task lifecycle enforced by Firestore security rules","One to five star ratings and user statistics","Category filters, search and user profiles","Automatic cleanup and refund of stale open tasks after 24 hours"],note:"The README describes a zero build step web app. A Firebase project and correctly deployed Firestore rules are required."},
+    {name:"NutriVision",repo:"NutriVision",group:"AI & Systems",featured:true,stack:["React","TypeScript","Gemini","PWA","Tailwind CSS"],tagline:"AI powered nutrition tracking with food recognition and local first data handling.",description:"NutriVision is a nutrition tracking Progressive Web App that uses image recognition to estimate food and translate meals into nutrition data. Its metabolic engine calculates calorie and macro targets from user measurements and activity, while analytics surface trends across a 14 day window.",features:["AI food recognition through Gemini","Calorie and macronutrient target calculations","Hydration targets adjusted for activity","Persistent meal photos and meal history","Fourteen day nutrition analytics and alerts","CSV export and installable PWA experience"],note:"AI food recognition and nutrition estimates are estimates, not clinical measurements."},
+    {name:"CineCommon",repo:"Glass",group:"Apps & Platforms",featured:true,stack:["Kotlin","Jetpack Compose","Room","Android"],tagline:"An offline friendly movie community with lists, reviews and trust based edits.",description:"CineCommon is an Android movie discovery and tracking application. It includes onboarding, home and discover screens, movie details, user profiles, watchlists, wishlists, reviews, badges and notifications. Local Room persistence keeps the core experience independent of a live backend.",features:["Local movie catalogue with search and alternate titles","Watchlists, wishlists and custom pinned lists","Spoiler aware reviews with upvotes","Community metadata proposals with trust based moderation","Edit approval history and rollback","Badges, notifications and accessibility preferences"],note:"The repository is named Glass, while the application is presented as CineCommon in its README."},
+    {name:"Hive",repo:"Hive",group:"AI & Systems",stack:["Python","PyTorch","Transformers","Unsloth","QLoRA"],tagline:"A WhatsApp export pipeline for preparing a personal language model dataset.",description:"Hive transforms exported WhatsApp conversations into fine tuning data. It filters deleted messages, media placeholders, URLs and system noise, then creates sliding window conversation pairs in JSONL format. The training workflow uses 4 bit QLoRA through Unsloth and supports several model export formats.",features:["Recursive WhatsApp export extraction and cleaning","Hugging Face chat template JSONL generation","Dataset validation and repair utilities","Memory efficient QLoRA fine tuning","Merged 16 bit, merged 4 bit, GGUF and LoRA exports","Training configurations for Kaggle, Colab and RunPod"],note:"Conversation exports can contain sensitive personal information. The README keeps raw and cleaned datasets out of version control by default."},
+
+    {name:"Prism",repo:"Prism",group:"AI & Systems",stack:["Node.js","Express","Vanilla JavaScript","Groq","Llama 3.1"],tagline:"An AI presentation studio that generates structured slide decks and PDF exports.",description:"Prism turns a topic, context and selected visual theme into a complete slide deck. Groq's Llama 3.1 8B generates a structured outline and speaker notes. A separate deterministic renderer builds SVG charts and diagrams locally, then the browser presents the deck and exports a standard 16:9 PDF.",features:["Two phase outline and visual generation pipeline","Twelve visual themes and six visualization types","Charts and diagrams rendered locally as SVG","Speaker notes and keyboard slide navigation","Strict bullet limits and server side input sanitization","Widescreen PDF export through jsPDF and html2canvas"],note:"The model is instructed to avoid invented statistics. Visuals are rendered from structured data rather than accepting raw model generated SVG."},
+    {name:"GHFolio",repo:"GHFolio",group:"Developer Tools",stack:["HTML","CSS","JavaScript","GitHub REST API"],tagline:"A browser native GitHub portfolio builder from a username.",description:"GH.FOLIO fetches public GitHub profile and repository data and turns it into a shareable developer portfolio. It includes landing, loading and portfolio states, repository sorting, language filters, quick search, theme controls, Markdown profile generation and local preference persistence.",features:["Username driven profile generation","Repository sorting, filters and search","Light and dark themes with accent choices","Markdown profile generation and copy","Local preferences and recent lookup persistence"],note:"The core application runs in the browser and uses public GitHub data."},
+    {name:"Medic",repo:"medic",group:"Apps & Platforms",stack:["Flutter","Dart","OCR","Text to Speech"],tagline:"A smart medicine label scanner with OCR, speech and reminders.",description:"Medic is a mobile medicine label scanning application. Its README documents an OCR, text to speech and reminder focused workflow intended to make medicine label information easier to capture and review.",features:["Medicine label scanning and text extraction","Text to speech support for reading captured information","Medicine reminder workflow","Mobile application architecture and platform permissions","Accessibility and privacy considerations"],note:"The README describes label assistance features. It should not be presented as a diagnostic or medication prescribing system."},
+    {name:"Fauna Animalia",repo:"fauna-Animalia",group:"AI & Systems",stack:["React 19","TypeScript","Vite","Gemini","Leaflet"],tagline:"Camera based wildlife identification with a local specimen vault.",description:"Fauna Animalia lets users photograph a creature and request a structured species identification from Gemini. It checks for duplicate scientific names, records timestamps and geolocation, and stores observations in local browser storage. The interface includes a taxonomic specimen vault, map view and achievement tracking.",features:["Camera capture and AI species identification","Structured taxonomy and trait output","Duplicate detection by scientific name","Timestamped and geolocated specimen records","Local specimen vault, map and achievements"],note:"The README says there is no backend. The Gemini API key is used by the client application."},
+    {name:"Skin Cancer Detection",repo:"skin-cancer-detection",group:"AI & Systems",stack:["Python","TensorFlow","Keras","scikit-learn"],tagline:"A custom VGG style CNN for nine class dermoscopy image classification.",description:"This Python training pipeline loads labelled dermoscopy images, applies augmentation, computes class weights and trains a custom three block VGG style convolutional network using TensorFlow and Keras. It saves the model and produces a scikit learn classification report for nine skin condition classes.",features:["Nine class dermoscopy image dataset","Custom three block VGG style CNN","Training only image augmentation","Class weighted training","Early stopping and model checkpointing","Classification report"],note:"This is a machine learning project, not a clinically validated diagnostic system."},
+    {name:"A.R.T.E.M.I.S.S",repo:"A.R.T.E.M.I.S.S",group:"AI & Systems",stack:["Python","PyTorch","Telegram Bot API","Flask","Vision Transformer"],tagline:"Telegram group moderation using AI based visual content classification.",description:"A.R.T.E.M.I.S.S. monitors photos, videos and GIFs posted to Telegram groups and classifies visual content with a Vision Transformer. Its moderation workflow can remove flagged posts, warn users, ban repeat offenders and notify administrators. The repository also documents persistent state and a Flask dashboard for activity.",features:["Image and video moderation for Telegram groups","Vision Transformer based content classification","Automated deletion and user warnings","Repeat offender handling and administrator alerts","Flask activity dashboard"],note:"Automated moderation can misclassify content. Human review and clear group rules remain important."},
+    {name:"RedditDNA",repo:"RedditDNA",group:"AI & Systems",stack:["React","Vite","JavaScript","Groq","Llama 3.3 70B"],tagline:"An OSINT demonstration exploring what public Reddit activity can reveal.",description:"RedditDNA collects public Reddit profile signals and uses an LLM to produce an analysis of activity patterns, writing style, topic clusters and possible behavioral traits. Its README frames the project as a demonstration of OSINT potential and a warning about digital footprints.",features:["Public karma, account age and activity metrics","Trophy and community footprint summaries","Writing style and topic cluster analysis","LLM generated behavioral interpretation","Shareable analysis URLs","Browser based interface using Groq"],note:"Demographic and psychological inferences are speculative, may be inaccurate and should not be treated as facts about a person."},
+    {name:"GodView",repo:"GodView",group:"Developer Tools",stack:["JavaScript","ES Modules","Leaflet"],tagline:"A zero build, drop in monitoring dashboard for any container element.",description:"GodView is a lightweight ES6 dashboard module that turns a div into a configurable monitoring interface. It provides authentication, geospatial mapping through Leaflet, stat cards with custom aggregation functions, live search and CSV export without a framework or build pipeline.",features:["Drop in dashboard module with scoped CSS","Authentication and configurable data source","Leaflet geospatial map","Custom stat cards and aggregation functions","Live search and CSV export","Zero build step and no runtime dependency beyond Leaflet"],note:"The README describes a two file module with rendering, data fetching, map management and export lifecycle owned by one class."},
+    {name:"ModLedger",repo:"ModLedger",group:"Developer Tools",stack:["HTML","CSS","JavaScript","Reddit API","localStorage"],tagline:"A local browser ledger for Reddit account suspension checks.",description:"ModLedger is a static, single page moderation utility for keeping a local record of Reddit accounts and checking their suspension status through the Reddit API. It provides a compact ledger view and CSV export without a backend, database or build pipeline.",features:["Local account ledger","Reddit API suspension checks","Compact status view","CSV export","No backend or build step"],note:"The ledger is stored in the current browser and is not a synchronized multi user database."},
+    {name:"QRE",repo:"QRE",group:"Developer Tools",stack:["HTML","CSS","JavaScript"],tagline:"A single file resume builder with a live A4 preview.",description:"QRE is a self contained, zero dependency resume builder that runs entirely in the browser. Form input updates a live A4 preview, with 18 templates, typography pairings, accent colors, optional GitHub repository import, local profile save and load, and print to PDF.",features:["18 resume templates","Live A4 preview","Typography and accent color choices","Optional GitHub repository import","Local profile save and load","Print to PDF"],note:"The application is a single HTML file with no backend or build step."},
+    {name:"Rogue Markdown Studio X",repo:"rogue-markdown-studio-x",group:"Developer Tools",stack:["HTML","CSS","JavaScript","Markdown","KaTeX","Mermaid"],tagline:"A browser based Markdown workspace with live preview, maths and diagrams.",description:"Rogue Markdown Studio X is a static, single page Markdown editing workspace. It provides a split screen editor and live preview for GitHub Flavoured Markdown, syntax highlighting, LaTeX mathematical typesetting and Mermaid diagrams, with CDN loaded libraries and a reduced built in rendering path when offline.",features:["Split screen Markdown editor and preview","GitHub Flavoured Markdown rendering","Syntax highlighting","LaTeX mathematics","Mermaid diagram rendering","Reduced offline rendering mode"],note:"The README describes the main workspace as a single static HTML file."},
+    {name:"WRDHOUND",repo:"WRDHOUND",group:"Games & Experiments",stack:["JavaScript","PWA","Graph Search"],tagline:"A tactical four letter word ladder against a deterministic pursuer.",description:"WRDHOUND is a word strategy puzzle. Change exactly one letter per move to reach the target while a deterministic Hound advances after each non winning move. Success requires a dictionary valid path that is also safe from pursuit.",features:["3,889 unique four letter words in the dictionary","Deterministic Hound pursuit rules","Campaign progression and shareable challenges","Scoring, hints and move budget","Themes, result sharing and installable PWA","Offline support and testable game engine"],note:"The README documents a browser game with no framework, build step or game server."},
+    {name:"WRDLiNK Web",repo:"WRDLiNK-Web",group:"Games & Experiments",stack:["JavaScript","HTML","CSS","BFS","PWA"],tagline:"A browser based word ladder game with shortest path hints.",description:"WRDLiNK is a client side word ladder game. Each puzzle gives a four letter start and target word. Players build a valid chain by changing exactly one letter per move. Dictionary validation, graph search, scoring, persistence and sharing run in the browser without a game server or external dictionary API.",features:["Four letter word ladder puzzles","Dictionary validation and duplicate prevention","Breadth first search for shortest distance and path reconstruction","Cumulative hints and campaign scoring","Progress persistence and friend challenge links","Installable PWA with offline play"],note:"A separate Devvit edition exists in the WRDLINK repository."},
+    {name:"Valley MailBox",repo:"Valley-MailBox",group:"Apps & Platforms",stack:["JavaScript","Firebase Hosting","Cloud Firestore","Telegram"],tagline:"A Stardew Valley inspired anonymous message box.",description:"Valley MailBox is a pixel art themed web app for receiving anonymous or named messages. Firebase Hosting serves the static application and Cloud Firestore stores submissions. Optional Make.com webhooks can forward new letters to Telegram.",features:["16 bit pixel art interface and falling leaf parallax","Anonymous or named message submissions","Client side validation and character limits","Serverless Firestore storage","Strict Firestore rules validate writes and deny client reads, updates and deletes","Optional Telegram notifications through Make.com"],note:"The README describes private submissions enforced through Firestore security rules."},
+    {name:"ConverToe",repo:"ConverToe",group:"Desktop Utilities",stack:["Python","CustomTkinter","FFmpeg","Pillow"],tagline:"A local desktop media converter with drag and drop.",description:"ConverToe is a lightweight Python desktop utility for converting one image or video at a time. It detects the input type, lets users choose an output format and delegates media work to FFmpeg or Pillow while keeping the interface responsive.",features:["Drag and drop with file picker fallback","Automatic image and video detection","Video and audio export to MP3, WAV, FLAC or AAC","Image export to PNG, JPEG, WebP or PDF","Output folder selection","Progress reporting and local only processing"],note:"The README describes a single file desktop app and automatic installation of missing Python dependencies on launch."},
+    {name:"Sonnet",repo:"Sonnet",group:"Desktop Utilities",stack:["Python","PyQt5","Librosa","Matplotlib","OpenCV"],tagline:"Desktop audio analysis with image based audio reconstruction.",description:"Sonnet is a PyQt5 desktop application for analyzing WAV, MP3 and FLAC files. It displays waveform, frequency spectrum and spectrogram views in a multi tab interface, and can reconstruct audio from a visualization image using the Griffin Lim algorithm.",features:["Waveform visualization","Frequency spectrum analysis","Spectrogram visualization","Image to audio reconstruction with Griffin Lim","Audio export options"],note:"The README describes this as an audio visualizer and reconstruction tool."},
+
+    {name:"Slice",repo:"Slice",group:"Developer Tools",stack:["HTML","CSS","JavaScript","Canvas API"],tagline:"A browser based image slicer that exports numbered tiles.",description:"Slice turns a selected image into square slices or free form tiles entirely in the browser. Users can drag, crop, move and resize the selection, then download individual PNG tiles or a ZIP archive. Images are not uploaded to a server.",features:["Two to ten square slices or free form tiles","Drag to crop, move and resize controls","Keyboard adjustments","Custom filename prefix and zero padding","Individual PNG and ZIP export","Light and dark themes"],note:"Built with Canvas and File APIs. Processing remains local in the browser."},
+    {name:"Raw Sorter",repo:"raw-sorter",group:"Desktop Utilities",stack:["Python","PyQt6","QThread"],tagline:"A safe folder organizer for separating camera JPEGs and RAW originals.",description:"Raw Sorter scans a selected folder and separates finished JPEG files from camera RAW originals into two clean working folders. It previews file counts and sizes before moving anything, uses collision safe names, reports progress and supports undo.",features:["Top level folder scanning","Broad camera RAW extension recognition","Skips macOS metadata and Windows hidden/system files","Collision safe destination names","Background file operations with progress and cancellation","Undo for successfully moved files"],note:"Files move only after the user explicitly selects Organize. Unsupported files remain in place."},
+    {name:"Coco",repo:"coco",group:"Apps & Platforms",stack:["Python","PyTorch","YOLOv5","OpenCV"],tagline:"Real time coconut detection from webcam footage.",description:"Coco uses a custom trained YOLOv5 model to detect mature and immature coconuts in a live webcam feed. The Python application runs inference with PyTorch and OpenCV, draws confidence labelled bounding boxes, and saves frames containing detections as timestamped JPEGs through a background worker.",features:["Live webcam inference using a custom YOLOv5 model","Separate mature and immature coconut classes","Confidence thresholding and on frame bounding boxes","Timestamped JPEG capture for frames containing detections","Background image saving queue"],note:"The current source loads best1.pt and uses a 0.67 confidence threshold."},
+
+
+    {name:"WRDLiNK",repo:"wrdlink",group:"Games & Experiments",stack:["Devvit Web","JavaScript","BFS"],tagline:"The Reddit Devvit edition of the four letter word ladder game.",description:"WRDLINK is a Reddit game built with Devvit Web. Players change one letter at a time using valid four letter words to reach a target. The edition carries over campaign scoring, cumulative BFS hints and responsive controls, with a Reddit inline post launcher and expanded game view.",features:["Four letter word chain puzzles","Server authoritative session, move chain and score","Dictionary validation and duplicate prevention","Breadth first search neighbor lookup and shortest route","Daily challenge, leaderboards, streaks and achievements","Reddit result cards and sharing"],note:"This is the Reddit Devvit edition, distinct from the standalone browser version."},
+    {name:"piper",repo:"piper",group:"Desktop Utilities",stack:["Python","Tkinter","yt-dlp","FFmpeg"],tagline:"A small desktop GUI for downloading YouTube video or audio.",description:"Piper is a single file Python desktop application that wraps yt-dlp in a neon dark Tkinter interface. It downloads video with merged audio or extracts audio, lets users choose a save folder and reports live progress without freezing the UI.",features:["Video downloads up to 1080p in MP4","Audio extraction to 192 kbps MP3","Live progress bar and scrolling log","Custom save path with Downloads default","Background thread and thread safe UI updates","Windows, macOS and Linux support"],note:"Use only for content you have permission to download and in accordance with platform terms and copyright law."},
+    {name:"Ana",repo:"Ana",group:"AI & Systems",stack:["Python","discord.py","LLM pipeline"],tagline:"A Discord chatbot with conversational timing, mood and per user memory.",description:"Ana is a Discord chatbot designed to behave less like a helpdesk macro and more like an online person. It processes message events through a multi stage AI fallback pipeline, maintains short term channel memory, extracts per user profiles and exposes a keepalive endpoint for hosting platforms.",features:["Message event decisions to ignore, react or reply","Roast, flirt and joke modes","Per channel short term memory","Per user profile extraction and persistence","Cooldowns, low signal skip and ghost typing behavior","Keepalive HTTP endpoint"],note:"Behavior is controlled by cooldowns and probabilistic interaction rules documented in the README."},
+    {name:"ADHD",repo:"adhd",group:"AI & Systems",stack:["Python","OpenCV","MediaPipe","scikit-learn","Gemini 1.5 Flash"],tagline:"NeuroSight, a research prototype for eye tracking and handwriting analysis.",description:"NeuroSight combines webcam based eye tracking with handwriting image analysis. Its Python modules use MediaPipe FaceMesh and OpenCV for blink, saccade, fixation and gaze measurements, a scikit learn Random Forest for exploratory ADHD related scoring, and Gemini 1.5 Flash for handwriting pattern analysis related to dyslexia. The README explicitly says it is not a medical device or diagnostic tool.",features:["Real time webcam eye tracking","Blink, saccade, fixation and gaze measurements","Random Forest based exploratory scoring","Gemini handwriting image analysis","Data visualization and saved analysis outputs"],note:"Research and educational software only. The README explicitly says it is not intended for clinical diagnosis of ADHD or dyslexia."},
+    {name:"Invictus",repo:"invictus",group:"AI & Systems",stack:["Python","MediaPipe","OpenCV","Random Forest"],tagline:"An experimental webcam based facial cue analysis application.",description:"Invictus extracts 468 facial landmarks per frame with MediaPipe FaceMesh, computes eye and facial movement features, and feeds baseline relative deviations into a Random Forest classifier. A Tkinter interface displays a probability output and charts. The README explicitly describes the system as experimental.",features:["468 point facial landmark extraction","Eye Aspect Ratio, blink rate and facial asymmetry features","Microexpression velocity and emotion signals","Baseline relative feature analysis","Random Forest probability output","Tkinter GUI with background capture and charts"],note:"This is not a scientifically validated lie detector. Facial behavior cannot establish whether someone is lying."},
+    {name:"PickMe",repo:"pickme",group:"Apps & Platforms",stack:["Vanilla JavaScript","Firebase Firestore","PWA"],tagline:"A romantic web app for pickup lines, private letters and public confessions.",description:"PickMe is a client heavy, serverless PWA for generating pickup lines and sending personalized love letters. Letters can be shared through secret six character codes or published to a public wall. Firestore stores letters and likes, while a service worker supports offline caching.",features:["130 plus pickup lines across multiple styles and languages","Personalized love letters up to 1,000 characters","Secret six character letter codes","Animated surprise page with hearts and rose petals","Public wall with sorting and likes","WhatsApp sharing, dark mode and PWA offline support"],note:"The README documents Firebase Firestore and optional location functionality. Review privacy and security settings before deployment."},
+    {name:"ModGlow",repo:"modglow",group:"Developer Tools",stack:["Reddit Devvit","JavaScript"],tagline:"A moderator tool for polished, customizable subreddit announcements.",description:"ModGlow helps subreddit moderators create clear announcement comments for rule changes, community updates, event notices and reminders. It offers predefined announcement styles, Markdown formatting and two layouts, then publishes a pinned top level moderator comment through the ModGlow app account.",features:["Important, Notice, Reminder and Announcement styles","Full message below image or shorter text inside image","Markdown formatting support","Typography controls and optional rules link","Preview before publishing","Edit and delete supported announcements"],note:"Only moderators with permission to manage posts can create announcements. Posts are published by the app account, not a moderator's personal account."},
+
+    {name:"Dad Jokes Dad Smokes",repo:"Dad-Jokes-Dad-Smokes",group:"Games & Experiments",stack:["HTML","CSS","Vanilla JavaScript"],tagline:"A tiny joke machine with 396 curated dad jokes.",description:"A lightweight web app that serves random dad jokes through a responsive, animated interface. It uses plain HTML, CSS and JavaScript, with no dependencies or build tooling. The joke collection is also available as CSV and plain text data.",features:["396 curated dad jokes","Random joke generator","Responsive desktop and mobile layout","Custom dad character SVG illustration","Copy functionality","CSV and text versions of the joke collection"],note:"Open index.html directly in a browser. No installation or backend is required."},
+    {name:"Flirty",repo:"flirty",group:"Apps & Platforms",stack:["Flutter","Dart","Gemini 1.5 Flash"],tagline:"A two persona AI reply generator for charm and wit.",description:"Flirty, documented in the README as Pluto, is a single screen Flutter app that wraps Gemini 1.5 Flash with two distinct response personas. Cupid mode generates romantic pickup lines, while G Man mode produces a more intellectual, wit forward reply. Both use the same model with different system prompts.",features:["Cupid romantic reply mode","G Man witty and intellectual response mode","Persona toggle changes the visual identity","Gemini REST API integration","Local widget state with no chat history or onboarding","Environment based API key configuration"],note:"The README calls the application Pluto. The repository name is Flirty."},
+    {name:"Simple Obstacle Avoidance Robot",repo:"simple-obstacle-avoidance-robot",group:"Hardware & Robotics",stack:["Arduino","C++","Ultrasonic Sensor"],tagline:"An Arduino robot that detects obstacles and steers around them.",description:"Super Ultra 1 is an autonomous obstacle avoidance robot. An ultrasonic sensor measures distance ahead and an Arduino controls two DC motors through a motor driver. When an obstacle is detected, the robot performs predefined turns to avoid collision.",features:["Arduino based control","Ultrasonic distance measurement","Two DC motor drive","Motor driver direction control","Documented pin mapping and circuit connections","Predefined obstacle avoidance movement algorithm"],note:"The README documents the hardware components, pin configuration and power supply requirements."}
+  ];
+ const projects=allProjects;
+ if(projects.length!==36||new Set(projects.map(project=>project.repo)).size!==36){
+  console.error("KAELITH69 gallery data integrity check failed: expected 36 unique projects.");
+  return;
+ }
+ const stage=document.getElementById("project-stage");
+ const field=document.getElementById("project-gallery-field");
+ const indexDialog=document.getElementById("project-index");
+ const indexList=document.getElementById("repo-index-list");
+ const search=document.getElementById("repo-search");
+ const filters=document.getElementById("repo-filters");
+ const countNode=document.getElementById("repo-count");
+ const positionNode=document.getElementById("project-position");
+ const announcement=document.getElementById("project-announcement");
+ const progress=document.getElementById("project-progress");
+ const progressbar=document.getElementById("project-progressbar");
+ const detailDialog=document.getElementById("repo-detail-dialog");
+ const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
+ if(!stage||!field||!indexDialog||!indexList||!filters||!detailDialog)return;
+ const groups=["All work","Featured",...new Set(projects.map(project=>project.group))];
+ const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+ const repoUrl=project=>"https://github.com/Kaelith69/"+encodeURIComponent(project.repo);
+ const readmeUrl=project=>repoUrl(project)+((project.repo==="Sonnet"||project.repo==="ADHD")?"/blob/main/readme.md":"/blob/main/README.md");
+ const kind=project=>({"AI & Systems":"ai","Apps & Platforms":"app","Developer Tools":"code","Desktop Utilities":"desktop","Games & Experiments":"game","Hardware & Robotics":"hardware"}[project.group]||"editorial");
+ function art(p,i){
+    const type=kind(p),name=esc(p.name),desc=esc(p.tagline);
+    const code=Array.from({length:8},(_,n)=>'<i style="--line:'+([88,61,76,44,93,55,70,37][(n+i)%8])+'%"></i>').join("");
+    const tiles=Array.from({length:16},(_,n)=>'<i class="tile tile-'+((n+i)%5)+'"></i>').join("");
+    if(type==="ai")return '<div class="plane-art-ai"><div class="ai-rail"><i></i><i></i><i></i><i></i></div><div class="ai-center"><div class="ai-orb"></div><div class="ai-message"><i></i><i></i><b></b><i></i></div><div class="ai-result"><i></i><i></i><i></i></div></div><div class="ai-side"><i></i><i></i><i></i></div></div>';
+    if(type==="app")return '<div class="plane-art-app"><div class="app-copy"><h3>'+name+'</h3><p>'+desc+'</p><div class="app-action"></div><div class="app-lines"><i></i><i></i><i></i></div></div><div class="app-phone"><i class="phone-camera"></i><i class="phone-hero"></i><i></i><i></i><i></i><b></b></div><div class="app-orbit"></div></div>';
+    if(type==="code")return '<div class="plane-art-code"><div class="code-rail"><i></i><i></i><i></i><i></i><i></i></div><div class="code-editor"><div class="code-tabs"><i></i><i></i><i></i></div><div class="code-lines">'+code+'</div></div><div class="code-console"><b></b><i></i><i></i><div></div></div></div>';
+    if(type==="desktop")return '<div class="plane-art-desktop"><div class="desktop-side"><b></b><i></i><i></i><i></i><i></i></div><div class="desktop-main"><div class="desktop-tools"><i></i><i></i><i></i></div><div class="desktop-tiles"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="desktop-footer"></div></div></div>';
+    if(type==="game")return '<div class="plane-art-game"><div class="game-copy"><h3>'+name+'</h3><p>'+desc+'</p></div><div class="game-board">'+tiles+'</div></div>';
+    if(type==="hardware")return '<div class="plane-art-hardware"><div class="hardware-board"><div class="hardware-chip"></div><i></i><i></i><i></i><i></i><span></span></div><div class="hardware-radar"><i></i><i></i><i></i></div></div>';
+    return '<div class="plane-art-editorial"><i></i><b></b><em></em><span></span></div>';
   }
-}, true);
-const projectIndexClose = document.querySelector("[data-index-close]");
-projectIndexClose?.addEventListener("click", () => {
-  const projectIndexDialog = document.getElementById("project-index");
-  if (projectIndexDialog?.open) projectIndexDialog.close();
-});
+ let selectedIndex=0;
+ let mobileMode=window.matchMedia("(max-width: 767px)").matches;
+ let activeGroup="All work";
+ let indexReturnFocus=null;
+ let detailReturnFocus=null;
+ let galleryPaused=false;
+ let announcementFrame=0;
+ const slotDefinitions=[
+  {offset:0,slot:"center"},
+  {offset:-1,slot:"left"},
+  {offset:1,slot:"right"},
+  {offset:-2,slot:"upper-left"},
+  {offset:2,slot:"upper-right"}
+ ];
+ function renderCard(project,index){
+  const visual=kind(project);
+  return '<article class="project-card" data-project-card data-project-index="'+index+'" data-project="'+esc(project.repo)+'" aria-hidden="true" inert>'+
+   '<div class="project-card-shell">'+
+    '<div class="project-card-head"><span class="project-category">'+esc(project.group)+'</span>'+(project.featured?'<span class="project-featured">FEATURED</span>':'')+'</div>'+
+    '<div class="project-artwork" data-visual="'+visual+'" aria-hidden="true">'+art(project,index)+'</div>'+
+    '<div class="project-card-copy"><h2>'+esc(project.name)+'</h2><p>'+esc(project.tagline)+'</p></div>'+
+    '<div class="project-card-footer"><span class="project-tech">'+project.stack.slice(0,4).map(esc).join(" · ")+'</span>'+
+     '<button class="project-open" type="button" data-detail="'+esc(project.repo)+'" aria-label="View '+esc(project.name)+' project details">View project</button></div>'+
+   '</div></article>';
+ }
+ field.innerHTML=projects.map(renderCard).join("");
+ const cards=[...field.querySelectorAll("[data-project-card]")];
+ const cardByIndex=new Map(cards.map(card=>[Number(card.dataset.projectIndex),card]));
+ function wrapIndex(index){return (index+projects.length)%projects.length;}
+ function setCardVisibility(card,slot,selected){
+  const active=Boolean(slot);
+  card.dataset.slot=slot||"hidden";
+  card.classList.toggle("is-visible",active);
+  card.classList.toggle("is-selected",Boolean(selected));
+  card.setAttribute("aria-hidden",String(!active));
+  card.inert=!active;
+  const action=card.querySelector("[data-detail]");
+  if(action)action.disabled=!active;
+ }
+ function updateGallery(announce=true){
+  const slots=new Map();
+  if(mobileMode){slots.set(selectedIndex,"center");}
+  else{
+   for(const definition of slotDefinitions){
+    slots.set(wrapIndex(selectedIndex+definition.offset),definition.slot);
+   }
+  }
+  cards.forEach(card=>{
+   const index=Number(card.dataset.projectIndex);
+   const slot=slots.get(index)||null;
+   setCardVisibility(card,slot,index===selectedIndex);
+  });
+  const current=projects[selectedIndex];
+  const position=String(selectedIndex+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");
+  positionNode.textContent=position;
+  progress.style.transform="scaleX("+((selectedIndex+1)/projects.length)+")";
+  progressbar.setAttribute("aria-valuenow",String(selectedIndex+1));
+  if(announce){
+   cancelAnimationFrame(announcementFrame);
+   announcementFrame=requestAnimationFrame(()=>{announcement.textContent="Selected project: "+current.name+", "+position;});
+  }
+ }
+ function selectProject(index,announce=true){
+  selectedIndex=wrapIndex(index);
+  updateGallery(announce);
+ }
+ function stepProject(delta){selectProject(selectedIndex+delta);}
+ function buildFilters(){
+  filters.innerHTML=groups.map((group,index)=>'<button class="project-filter'+(index===0?' is-active':'')+'" type="button" data-filter="'+esc(group)+'" aria-pressed="'+String(index===0)+'">'+esc(group)+'</button>').join("");
+ }
+ function buildIndex(){
+  const term=(search.value||"").trim().toLowerCase();
+  const matches=projects.filter(project=>{
+   const content=[project.name,project.repo,project.group,project.tagline,project.description,project.stack.join(" "),project.features.join(" "),project.note].join(" ").toLowerCase();
+   return (activeGroup==="All work"||(activeGroup==="Featured"?Boolean(project.featured):project.group===activeGroup))&&content.includes(term);
+  });
+  countNode.textContent=String(matches.length).padStart(2,"0");
+  indexList.innerHTML=matches.map(project=>{
+   const index=projects.indexOf(project);
+   return '<button class="project-index-row" type="button" data-select-project="'+index+'">'+
+    '<span class="project-index-copy"><b>'+esc(project.name)+'</b><small>'+esc(project.tagline)+'</small></span>'+
+    '<span class="project-index-stack">'+project.stack.slice(0,3).map(esc).join(" · ")+'</span>'+
+    '<span class="project-index-group">'+esc(project.group)+'</span><i aria-hidden="true">↗</i></button>';
+  }).join("")||'<p class="project-index-empty">No projects match this search.</p>';
+ }
+ function openIndex(opener){
+  if(indexDialog.open)return;
+  indexReturnFocus=opener||document.activeElement;
+  buildIndex();
+  indexDialog.showModal();
+  requestAnimationFrame(()=>search.focus({preventScroll:true}));
+ }
+ function closeIndex(){if(indexDialog.open)indexDialog.close();}
+ function openDetails(project,opener){
+  if(indexDialog.open)indexDialog.close();
+  detailReturnFocus=opener;
+  const content=detailDialog.querySelector(".repo-detail-content");
+  content.innerHTML=
+   '<p class="repo-detail-eyebrow">'+esc(project.group)+(project.featured?' · FEATURED':'')+'</p>'+
+   '<h2 id="repo-detail-title">'+esc(project.name)+'</h2>'+
+   '<p class="repo-detail-tagline">'+esc(project.tagline)+'</p>'+
+   '<p class="repo-detail-description">'+esc(project.description)+'</p>'+
+   '<h3>What it includes</h3><ul>'+project.features.map(feature=>'<li>'+esc(feature)+'</li>').join("")+'</ul>'+
+   '<h3>Built with</h3><div class="repo-detail-stack">'+project.stack.map(technology=>'<span>'+esc(technology)+'</span>').join("")+'</div>'+
+   '<p class="repo-detail-note">'+esc(project.note)+'</p>'+
+   '<div class="repo-detail-links"><a href="'+repoUrl(project)+'" target="_blank" rel="noopener noreferrer">Repository ↗</a><a href="'+readmeUrl(project)+'" target="_blank" rel="noopener noreferrer">Read README ↗</a></div>';
+  detailDialog.showModal();
+  detailDialog.querySelector("[data-dialog-close]").focus({preventScroll:true});
+ }
+ function applyMotionPreference(){
+  stage.classList.toggle("motion-reduced",motionQuery.matches);
+ }
+ function setGalleryPaused(paused){
+  galleryPaused=paused;
+  stage.classList.toggle("is-paused",galleryPaused);
+  const button=document.querySelector("[data-gallery-motion]");
+  button.setAttribute("aria-pressed",String(galleryPaused));
+  button.textContent=galleryPaused?"Resume motion":"Pause motion";
+ }
+ buildFilters();
+ buildIndex();
+ updateGallery(false);
+ applyMotionPreference();
+ if(typeof motionQuery.addEventListener==="function")motionQuery.addEventListener("change",applyMotionPreference);
+ else if(typeof motionQuery.addListener==="function")motionQuery.addListener(applyMotionPreference);
+ document.querySelector("[data-overview]").addEventListener("click",()=>{selectProject(0);if(indexDialog.open)closeIndex();});
+ document.querySelector("[data-index-open]").addEventListener("click",event=>openIndex(event.currentTarget));
+ document.querySelector("[data-gallery-motion]").addEventListener("click",()=>setGalleryPaused(!galleryPaused));
+ document.querySelectorAll("[data-project-step]").forEach(button=>button.addEventListener("click",()=>stepProject(Number(button.dataset.projectStep))));
+ stage.addEventListener("keydown",event=>{
+  if(event.target!==stage||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(event.key==="ArrowRight"){event.preventDefault();stepProject(1);}
+  if(event.key==="ArrowLeft"){event.preventDefault();stepProject(-1);}
+ });
+ field.addEventListener("click",event=>{
+  const trigger=event.target.closest("[data-detail]");
+  if(!trigger||trigger.disabled)return;
+  const project=projects.find(item=>item.repo===trigger.dataset.detail);
+  if(project)openDetails(project,trigger);
+ });
+ filters.addEventListener("click",event=>{
+  const button=event.target.closest("[data-filter]");
+  if(!button)return;
+  activeGroup=button.dataset.filter;
+  filters.querySelectorAll("[data-filter]").forEach(item=>{
+   const active=item===button;
+   item.classList.toggle("is-active",active);
+   item.setAttribute("aria-pressed",String(active));
+  });
+  buildIndex();
+ });
+ search.addEventListener("input",buildIndex);
+ indexList.addEventListener("click",event=>{
+  const button=event.target.closest("[data-select-project]");
+  if(!button)return;
+  const index=Number(button.dataset.selectProject);
+  if(!Number.isInteger(index)||index<0||index>=projects.length)return;
+  selectProject(index);
+  indexReturnFocus=cardByIndex.get(index)?.querySelector("[data-detail]")||stage;
+  closeIndex();
+ });
+ document.querySelector("[data-index-close]").addEventListener("click",closeIndex);
+ indexDialog.addEventListener("close",()=>{
+  const target=indexReturnFocus;
+  indexReturnFocus=null;
+  if(target?.isConnected)target.focus({preventScroll:true});
+ });
+ document.querySelector("[data-dialog-close]").addEventListener("click",()=>detailDialog.close());
+ detailDialog.addEventListener("click",event=>{if(event.target===detailDialog)detailDialog.close();});
+ detailDialog.addEventListener("close",()=>{
+  const target=detailReturnFocus;
+  detailReturnFocus=null;
+  if(target?.isConnected&&!target.disabled)target.focus({preventScroll:true});
+  else stage.focus({preventScroll:true});
+ });
+ let touchStart=null;
+ stage.addEventListener("pointerdown",event=>{
+  if(!mobileMode||event.pointerType==="mouse"||event.target.closest("button,a,input"))return;
+  touchStart={x:event.clientX,y:event.clientY,id:event.pointerId};
+ },{passive:true});
+ stage.addEventListener("pointerup",event=>{
+  if(!touchStart||event.pointerId!==touchStart.id)return;
+  const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15)stepProject(dx<0?1:-1);
+  touchStart=null;
+ },{passive:true});
+ stage.addEventListener("pointercancel",()=>{touchStart=null;});
+ const mobileQuery=window.matchMedia("(max-width: 767px)");
+ const handleViewportChange=event=>{
+  mobileMode=event.matches;
+  updateGallery(false);
+ };
+ if(typeof mobileQuery.addEventListener==="function")mobileQuery.addEventListener("change",handleViewportChange);
+ else if(typeof mobileQuery.addListener==="function")mobileQuery.addListener(handleViewportChange);
+})();
 </script>
-<script src="assets/js/repo-gallery.js?v=20261206-spatial-planes-v1"></script>
 </body>
 </html>
