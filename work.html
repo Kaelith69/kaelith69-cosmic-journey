@@ -1459,17 +1459,11 @@ function frame(ts){
  function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
  function signedDelta(index,center){let delta=index-center;const half=projects.length/2;if(delta>half)delta-=projects.length;if(delta< -half)delta+=projects.length;return delta;}
  const DESKTOP_PATH=[
-  {x:19,y:77,width:520,z:220,rx:1.2,ry:5.5,rz:.8,opacity:.98},
-  {x:28,y:67,width:490,z:165,rx:.7,ry:4.7,rz:.45,opacity:.94},
-  {x:38,y:58,width:455,z:110,rx:.2,ry:3.4,rz:-.35,opacity:.9},
-  {x:47,y:50,width:425,z:55,rx:-.6,ry:2.3,rz:-.6,opacity:.86},
-  {x:54,y:42,width:405,z:8,rx:-.5,ry:1.4,rz:.15,opacity:.82},
-  {x:58,y:45,width:460,z:390,rx:-1,ry:-4.5,rz:-.8,opacity:1},
-  {x:68,y:36,width:390,z:-95,rx:.2,ry:-4.2,rz:.4,opacity:.88},
-  {x:78,y:27,width:350,z:-230,rx:.7,ry:-5.4,rz:.75,opacity:.78},
-  {x:87,y:18,width:315,z:-375,rx:-.35,ry:-6.2,rz:.45,opacity:.67},
-  {x:95,y:10,width:285,z:-535,rx:.5,ry:-7.4,rz:.8,opacity:.55},
-  {x:103,y:3,width:255,z:-700,rx:-.6,ry:-8.3,rz:1,opacity:.42}
+  {x:16,y:53,width:310,z:-340,rx:.25,ry:4.2,rz:-1.2,opacity:.44},
+  {x:33,y:50,width:365,z:-155,rx:.1,ry:2.2,rz:-.55,opacity:.68},
+  {x:50,y:48,width:470,z:340,rx:0,ry:0,rz:0,opacity:1},
+  {x:67,y:50,width:365,z:-155,rx:.1,ry:-2.2,rz:.55,opacity:.68},
+  {x:84,y:53,width:310,z:-340,rx:.25,ry:-4.2,rz:1.2,opacity:.44}
  ];
  function configureDimensions(){
   sceneWidth=stage.clientWidth;sceneHeight=stage.clientHeight;stageBounds=stage.getBoundingClientRect();
@@ -1485,7 +1479,7 @@ function frame(ts){
   });
  }
  function setPanel(panel,index,delta){
-  const distance=Math.abs(delta),maxDistance=mobileMode?0:tabletMode?4:5;
+  const distance=Math.abs(delta),maxDistance=mobileMode?0:2;
   const active=distance<=maxDistance,hit=panel.querySelector(".panel-hit"),repoLink=panel.querySelector(".panel-repository");
   panel.classList.toggle("is-onstage",active);
   panel.classList.toggle("is-selected",index===selectedIndex);
@@ -1500,8 +1494,8 @@ function frame(ts){
    repoLink.tabIndex=index===selectedIndex?0:-1;
    return;
   }
-  const layoutDelta=clamp(delta,-5,5);
-  const path=DESKTOP_PATH[layoutDelta+5];
+  const layoutDelta=clamp(delta,-2,2);
+  const path=DESKTOP_PATH[layoutDelta+2];
   const viewportScale=tabletMode?clamp(sceneWidth/1100*.78,.62,.78):clamp(sceneWidth/1664,.78,1);
   const perspective=tabletMode?1300:1600;
   const positionScale=tabletMode?.78:1;
