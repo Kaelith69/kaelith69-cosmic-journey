@@ -1381,7 +1381,7 @@ function frame(ts){
   stage.style.setProperty("--gallery-duration","0ms");void stage.offsetWidth;
   for(let pass=0;pass<6;pass++){
    let pair=null;
-   for(let i=0;i<bounds.length&&!pair;i++)for(let j=i+1;j<bounds.length;j++){const a=bounds[i].getBoundingClientRect(),b=bounds[j].getBoundingClientRect();if(a.left<b.right+8&&a.right>b.left-8&&a.top<b.bottom+8&&a.bottom>b.top-8){pair=[bounds[i],bounds[j]];break;}}
+   for(let i=0;i<bounds.length&&!pair;i++)for(let j=i+1;j<bounds.length;j++){const a=bounds[i].getBoundingClientRect(),b=bounds[j].getBoundingClientRect();if(a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4){pair=[bounds[i],bounds[j]];break;}}
    if(!pair)break;
    const upper=pair.find(card=>card.dataset.slot.startsWith("upper-")),side=pair.find(card=>["left","right"].includes(card.dataset.slot));
    if(upper){const top=parseFloat(upper.style.top)||parseFloat(getComputedStyle(upper).top);upper.style.top=Math.max(64,top-12)+"px";}
