@@ -260,6 +260,18 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
  .project-index-row{grid-template-columns:minmax(0,1fr) 20px}
 }
 
+
+.project-open{inset:0;width:100%;min-width:0;height:100%;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:transparent}
+.project-open:hover{border:0;background:transparent;color:transparent}
+.project-open .project-title{position:absolute;left:18px;right:62px;bottom:17px;display:block;width:max-content;max-width:calc(100% - 80px);padding:8px 12px;background:#f5f5f2;color:#080d2a;font:900 clamp(18px,2vw,28px)/1 var(--cj-display);letter-spacing:-.015em;text-align:left;overflow-wrap:anywhere}
+.project-open .project-arrow{position:absolute;top:13px;right:13px;display:grid;place-items:center;width:38px;height:38px;border:1px solid #080d2a;border-radius:50%;background:#e4f51d;color:#080d2a;font:22px/1 Arial,sans-serif}
+.project-open:hover .project-arrow{background:#f5f5f2}
+.project-card[data-slot="left"] .project-open .project-title,.project-card[data-slot="right"] .project-open .project-title,.project-card[data-slot="upper-left"] .project-open .project-title,.project-card[data-slot="upper-right"] .project-open .project-title{left:12px;right:48px;bottom:12px;max-width:calc(100% - 60px);padding:6px 8px;font-size:clamp(13px,1.4vw,20px)}
+.project-card[data-slot="left"] .project-open .project-arrow,.project-card[data-slot="right"] .project-open .project-arrow,.project-card[data-slot="upper-left"] .project-open .project-arrow,.project-card[data-slot="upper-right"] .project-open .project-arrow{top:9px;right:9px;width:32px;height:32px;font-size:18px}
+.project-card[aria-hidden="true"] .project-open{pointer-events:none}
+.project-card .project-open:focus-visible{outline:3px solid #e4f51d;outline-offset:5px}
+@media(max-width:767px){.project-open .project-title{left:14px;right:60px;bottom:14px;font-size:clamp(22px,7vw,30px)}.project-open .project-arrow{top:10px;right:10px}}
+
 </style>
 <style id="train-showcase-controls-styles">
 
@@ -1408,8 +1420,7 @@ function frame(ts){
   return '<article class="project-card" data-project-card data-project-index="'+index+'" data-project="'+esc(project.repo)+'" aria-hidden="true" inert>'+
    '<div class="project-card-shell">'+
     '<div class="project-artwork" data-visual="'+visual+'" aria-hidden="true">'+art(project,index)+'</div>'+
-    '<div class="project-card-copy"><h2>'+esc(project.name)+'</h2></div>'+
-    '<button class="project-open" type="button" data-detail="'+esc(project.repo)+'" aria-label="View '+esc(project.name)+' project details">↗</button>'+
+    '<button class="project-open" type="button" data-detail="'+esc(project.repo)+'" aria-label="View '+esc(project.name)+' project details"><span class="project-title">'+esc(project.name)+'</span><span class="project-arrow" aria-hidden="true">↗</span></button>'+
    '</div></article>';
  }
  field.innerHTML=projects.map(renderCard).join("");
