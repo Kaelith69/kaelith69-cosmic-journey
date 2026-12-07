@@ -245,6 +245,39 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .train-motion-toggle:hover{border-color:#fff;color:#fff}
 .train-motion-toggle:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @media(forced-colors:active){.train-motion-toggle{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}}
+
+/* Interaction polish: distinct preview, focus, selected and pressed states */
+.scene-panel.is-onstage:focus-within{filter:brightness(1.06) drop-shadow(0 28px 48px rgba(0,0,0,.72))}
+.scene-panel.is-selected .preview-window{outline:1px solid rgba(255,255,255,.72);outline-offset:5px}
+.scene-panel.is-selected .preview-window:after{content:"";position:absolute;z-index:6;inset:0;pointer-events:none;border:1px solid rgba(255,255,255,.22);background:linear-gradient(#fff 0 0) left top/22px 1px no-repeat,linear-gradient(#fff 0 0) left top/1px 22px no-repeat,linear-gradient(#fff 0 0) right top/22px 1px no-repeat,linear-gradient(#fff 0 0) right top/1px 22px no-repeat,linear-gradient(#fff 0 0) left bottom/22px 1px no-repeat,linear-gradient(#fff 0 0) left bottom/1px 22px no-repeat,linear-gradient(#fff 0 0) right bottom/22px 1px no-repeat,linear-gradient(#fff 0 0) right bottom/1px 22px no-repeat}
+.panel-hit:focus-visible{outline:3px solid #fff;outline-offset:7px;border-radius:2px}
+.panel-repository{width:44px;height:44px}
+.nav-pill,.header-contact,.scene-pill,.mobile-stepper button,.project-filter,.project-index-close,.train-motion-toggle{transition:color 180ms ease,background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 180ms cubic-bezier(.2,.75,.25,1)}
+.nav-pill:active,.header-contact:active,.scene-pill:active,.mobile-stepper button:active,.project-filter:active,.project-index-close:active,.train-motion-toggle:active{transform:scale(.96)}
+.project-filter{min-height:40px;padding-inline:13px}
+.project-index-row{min-height:48px;position:relative;transition:background-color 180ms ease,padding-left 220ms cubic-bezier(.2,.75,.25,1),color 180ms ease}
+.project-index-row[aria-pressed="true"]{padding-left:13px;background:rgba(255,255,255,.105);box-shadow:inset 2px 0 #fff}
+.project-index-row[aria-pressed="true"] .index-project-name{color:#fff}
+.project-index-row[aria-pressed="true"]>i{transform:translateX(2px)}
+.project-index-row>i{transition:transform 180ms ease}
+.project-index-feedback{min-height:18px;margin:0 0 8px;color:#8f8f8f;font:10px/1.5 Arial,Helvetica,sans-serif;letter-spacing:.025em}
+#repo-search{transition:border-color 180ms ease,background-color 180ms ease,box-shadow 180ms ease}
+#repo-search:focus{border-color:rgba(255,255,255,.72);background:rgba(255,255,255,.085);outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.project-index-close{min-width:44px;min-height:44px}
+.scene-pill,.nav-pill,.header-contact{min-height:40px}
+@media(hover:hover) and (pointer:fine){
+ .scene-panel.is-onstage:hover{translate:0 0 15px;scale:1.014;filter:brightness(1.075) drop-shadow(0 28px 44px rgba(0,0,0,.66))}
+ .scene-panel.is-onstage:not(.is-selected):hover .preview-window{border-color:rgba(255,255,255,.68);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 20px 48px rgba(0,0,0,.42)}
+ .project-filter:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.075);color:#fff}
+ .project-index-row:hover{padding-left:10px;background:rgba(255,255,255,.07)}
+ .project-index-close:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
+}
+@media(max-width:767px){.panel-repository{right:10px;bottom:10px}.project-filter{min-height:42px}}
+@media(forced-colors:active){
+ .scene-panel.is-selected .preview-window{outline:3px solid Highlight;outline-offset:5px}
+ .panel-hit:focus-visible{outline:3px solid Highlight}
+ .project-filter[aria-pressed="true"],.project-index-row[aria-pressed="true"]{outline:2px solid Highlight}
+}
 </style>
 <script src="assets/js/page-transition.js?v=20261204-unified-page-transitions"></script>
 </head>
@@ -1277,6 +1310,7 @@ function frame(ts){
  <div class="project-index-shell">
   <div class="project-index-head"><h2 id="project-index-title">Index</h2><button class="project-index-close" type="button" id="index-close" aria-label="Close project index">×</button></div>
   <div class="project-index-tools"><label class="visually-hidden" for="repo-search">Search projects, descriptions and technologies</label><input id="repo-search" type="search" placeholder="Search projects" autocomplete="off"><div class="project-filters" id="repo-filters" role="group" aria-label="Filter projects by category"></div></div>
+  <p class="project-index-feedback" id="project-index-feedback" role="status" aria-live="polite" aria-atomic="true">Showing all projects</p>
   <div class="project-index-list" id="repo-index-list"></div>
  </div>
 </dialog>
@@ -1329,8 +1363,8 @@ function frame(ts){
   ];
  const projects=allProjects;
  if(projects.length!==36||new Set(projects.map(project=>project.repo)).size!==36){console.error("Work gallery data integrity check failed");return;}
- const stage=document.getElementById("work-scene"),world=document.getElementById("scene-world"),field=document.getElementById("scene-field"),indexDialog=document.getElementById("project-index"),indexButton=document.getElementById("index-button"),indexClose=document.getElementById("index-close"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),indexList=document.getElementById("repo-index-list"),selectedName=document.getElementById("selected-name"),announcement=document.getElementById("scene-announcement"),overviewButton=document.getElementById("overview-button"),previousButton=document.getElementById("previous-project"),nextButton=document.getElementById("next-project");
- if([stage,world,field,indexDialog,indexButton,indexClose,search,filters,indexList,selectedName,announcement,overviewButton,previousButton,nextButton].some(node=>!node))return;
+ const stage=document.getElementById("work-scene"),world=document.getElementById("scene-world"),field=document.getElementById("scene-field"),indexDialog=document.getElementById("project-index"),indexButton=document.getElementById("index-button"),indexClose=document.getElementById("index-close"),search=document.getElementById("repo-search"),filters=document.getElementById("repo-filters"),indexList=document.getElementById("repo-index-list"),indexFeedback=document.getElementById("project-index-feedback"),selectedName=document.getElementById("selected-name"),announcement=document.getElementById("scene-announcement"),overviewButton=document.getElementById("overview-button"),previousButton=document.getElementById("previous-project"),nextButton=document.getElementById("next-project");
+ if([stage,world,field,indexDialog,indexButton,indexClose,search,filters,indexList,indexFeedback,selectedName,overviewButton,previousButton,nextButton].some(node=>!node))return;
  const categories=["All projects","Featured",...new Set(projects.map(project=>project.group))];
  const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  const repositoryUrl=project=>"https://github.com/Kaelith69/"+encodeURIComponent(project.repo);
@@ -1516,15 +1550,17 @@ function frame(ts){
    const haystack=[project.name,project.repo,project.group,project.tagline,project.description,project.stack.join(" "),project.features.join(" "),project.note].join(" ").toLowerCase();return categoryMatch&&haystack.includes(term);
   });
   indexList.innerHTML=matches.map(({project,index})=>'<button class="project-index-row" type="button" data-index-select="'+index+'" aria-pressed="'+String(index===selectedIndex)+'"><span class="index-project-name">'+esc(project.name)+'</span><span class="index-project-group">'+esc(project.group)+'</span><i aria-hidden="true">↗</i></button>').join("")||'<p class="project-index-empty">No projects match this search.</p>';
+  const count=matches.length,word=count===1?"project":"projects";
+  indexFeedback.textContent=count===projects.length&&activeCategory==="All projects"&&!term?"Showing all "+count+" projects":"Showing "+count+" of "+projects.length+" "+word;
  }
- function openIndex(){if(indexDialog.open)return;indexReturnFocus=document.activeElement;buildIndex();indexDialog.showModal();requestAnimationFrame(()=>search.focus({preventScroll:true}));}
+ function openIndex(){if(indexDialog.open)return;indexReturnFocus=document.activeElement;buildIndex();indexDialog.showModal();indexButton.setAttribute("aria-expanded","true");requestAnimationFrame(()=>search.focus({preventScroll:true}));}
  function restoreFocus(target){if(target?.isConnected&&!target.disabled&&!target.closest("[inert]")&&target.getAttribute("aria-hidden")!=="true")target.focus({preventScroll:true});else stage.focus({preventScroll:true});}
  function closeIndex(){if(indexDialog.open)indexDialog.close();}
  buildFilters();configureDimensions();renderScene(false);requestAnimationFrame(()=>stage.classList.add("scene-ready"));
  window.setTimeout(()=>{sceneIntroPending=false;panels.forEach(panel=>panel.style.setProperty("--panel-delay","0ms"));},1250);
  indexButton.addEventListener("click",openIndex);indexClose.addEventListener("click",closeIndex);
  indexDialog.addEventListener("click",event=>{if(event.target===indexDialog)closeIndex();});
- indexDialog.addEventListener("close",()=>{const target=indexReturnFocus;indexReturnFocus=null;restoreFocus(target);});
+ indexDialog.addEventListener("close",()=>{indexButton.setAttribute("aria-expanded","false");const target=indexReturnFocus;indexReturnFocus=null;restoreFocus(target);});
  search.addEventListener("input",buildIndex);
  filters.addEventListener("click",event=>{const button=event.target.closest("[data-category]");if(!button)return;activeCategory=button.dataset.category;filters.querySelectorAll("[data-category]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active));});buildIndex();});
  indexList.addEventListener("click",event=>{const button=event.target.closest("[data-index-select]");if(!button)return;const index=Number(button.dataset.indexSelect);if(!Number.isInteger(index)||index<0||index>=projects.length)return;indexReturnFocus=stage;selectProject(index,{announce:true});closeIndex();});
