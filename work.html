@@ -123,10 +123,32 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .resume-columns{display:grid;grid-template-columns:1fr .5fr;gap:9px}.resume-columns i{display:block;height:4px;margin:5px 0;background:rgba(0,0,0,.18)}.resume-columns i:nth-child(3n){width:68%}
 .markdown-layout{height:89%;display:grid;grid-template-columns:1fr 1fr;gap:1px;padding-top:8px;background:#171d25}
 .markdown-pane{display:flex;flex-direction:column;gap:6px;min-width:0;padding:9px;background:#111820;color:#d9e1e8}.markdown-pane.preview{background:#f1eee8;color:#252729}.markdown-pane b{font:700 7px monospace}.markdown-pane i{height:4px;width:var(--line,80%);background:var(--accent)}.markdown-pane.preview i{background:rgba(0,0,0,.2)}
-.wordgame-layout{height:89%;display:grid;grid-template-columns:1fr .7fr;gap:10px;padding-top:8px}
-.wordgame-board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:5px;align-self:center;aspect-ratio:1}.wordgame-board i{display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--page-ink) 16%,transparent);background:var(--soft);color:var(--page-ink);font:700 clamp(10px,1.4vw,18px) Georgia,serif;font-style:normal}
-.wordgame-board i:nth-child(2),.wordgame-board i:nth-child(7),.wordgame-board i:nth-child(10){background:var(--accent);color:#fff}
-.wordgame-side{display:flex;flex-direction:column;justify-content:center;gap:8px}.wordgame-side b{font:600 15px Georgia,serif}.wordgame-side i{height:5px;background:var(--soft)}
+.hound-layout{height:89%;display:grid;grid-template-columns:1fr .78fr;gap:10px;padding-top:8px}
+.hound-race{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px;background:#22221d}
+.hound-race b{color:#f2e7c8;font:700 clamp(22px,3vw,42px)/.9 Georgia,serif;letter-spacing:.06em}
+.hound-race span{color:#b5a987;font:7px/1.3 Arial,sans-serif;text-transform:uppercase;letter-spacing:.13em}
+.hound-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.hound-steps i{display:grid;place-items:center;aspect-ratio:1;border:1px solid rgba(255,255,255,.2);color:#eee4c9;font:700 11px monospace;font-style:normal}
+.hound-steps i:nth-child(2),.hound-steps i:nth-child(7){background:var(--accent);color:#151515}
+.hound-trail{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:8px}
+.hound-trail b{font:600 14px Georgia,serif}.hound-trail i{height:5px;background:var(--soft)}
+.wordweb-layout{height:89%;display:grid;grid-template-columns:1fr .62fr;gap:8px;padding-top:8px}
+.wordweb-board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px;padding:8px;background:#101b34}
+.wordweb-board i{display:grid;place-items:center;background:#253c68;color:#eaf0ff;font:700 13px monospace;font-style:normal}
+.wordweb-board i:nth-child(3n){background:var(--accent);color:#14213d}
+.wordweb-path{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:8px}
+.wordweb-path b{font:700 clamp(19px,2.5vw,32px)/.9 Georgia,serif;color:var(--page-ink)}
+.wordweb-path i{height:5px;background:var(--soft)}
+.wordweb-path span{display:block;padding:6px;border-left:2px solid var(--accent);font:7px Arial,sans-serif}
+.devvit-layout{height:89%;display:grid;grid-template-columns:1.1fr .9fr;gap:9px;padding-top:8px}
+.devvit-post{display:flex;flex-direction:column;gap:8px;padding:10px;background:#f3ece5;color:#282321}
+.devvit-community{font:700 7px Arial,sans-serif;color:#8f3c2c;letter-spacing:.08em}
+.devvit-post b{font:600 clamp(15px,1.8vw,24px)/.96 Georgia,serif}
+.devvit-post i{height:4px;background:rgba(0,0,0,.18)}
+.devvit-score{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:9px;background:#28201d;color:#f3ece5}
+.devvit-score b{font:600 16px Georgia,serif}
+.devvit-player{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.13);font:7px Arial,sans-serif}
+.devvit-player strong{color:var(--accent);font:700 9px monospace}
 .mailbox-layout{position:relative;height:89%;margin-top:8px;overflow:hidden;background:linear-gradient(#dce8d2 0 56%,#829d70 56% 100%)}
 .mailbox-hill{position:absolute;left:-10%;right:-10%;bottom:14%;height:37%;border-radius:50% 50% 0 0;background:#718f60}.mailbox-house{position:absolute;left:13%;bottom:22%;width:25%;height:31%;background:#d7b68c;box-shadow:0 0 0 5px #6d5743}
 .mailbox-house:before{content:"";position:absolute;left:-12%;top:-28%;width:124%;height:40%;background:#9b6556;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -1319,15 +1341,15 @@ function frame(ts){
   "ModLedger":{template:"ledger",paper:"#f3f2ed",ink:"#292f2d",accent:"#6c947c",soft:"#dce5de",ratio:1.58,font:"sans"},
   "QRE":{template:"resume",paper:"#ede9df",ink:"#292724",accent:"#647da8",soft:"#d7dce3",ratio:1.03,font:"serif"},
   "rogue-markdown-studio-x":{template:"markdown",paper:"#151d25",ink:"#edf0f2",accent:"#8bb4d5",soft:"#314253",ratio:1.63,font:"mono"},
-  "WRDHOUND":{template:"wordgame",paper:"#15181f",ink:"#f1eee5",accent:"#d8ba61",soft:"#3b3831",ratio:1.2,font:"mono"},
-  "WRDLiNK-Web":{template:"wordgame",paper:"#1d2745",ink:"#f0f2ff",accent:"#8ba8ff",soft:"#354d83",ratio:1.22,font:"mono"},
+  "WRDHOUND":{template:"hound",paper:"#15181f",ink:"#f1eee5",accent:"#d8ba61",soft:"#3b3831",ratio:1.2,font:"mono"},
+  "WRDLiNK-Web":{template:"wordweb",paper:"#1d2745",ink:"#f0f2ff",accent:"#8ba8ff",soft:"#354d83",ratio:1.22,font:"mono"},
   "Valley-MailBox":{template:"mailbox",paper:"#e6ecdd",ink:"#2b352b",accent:"#7b9b63",soft:"#c9d8b9",ratio:1.45,font:"serif"},
   "ConverToe":{template:"converter",paper:"#e8ecee",ink:"#272f37",accent:"#6781cb",soft:"#d0d9eb",ratio:1.48,font:"sans"},
   "Sonnet":{template:"audio",paper:"#171923",ink:"#eeeff2",accent:"#9ba8d6",soft:"#343c5d",ratio:1.62,font:"mono"},
   "Slice":{template:"crop",paper:"#1b171c",ink:"#f3edf0",accent:"#dc9fbc",soft:"#51384c",ratio:1.42,font:"sans"},
   "raw-sorter":{template:"files",paper:"#eef1ed",ink:"#29312e",accent:"#829b83",soft:"#d9e4d9",ratio:1.62,font:"sans"},
   "coco":{template:"detect",paper:"#151b17",ink:"#edf3ec",accent:"#91c58a",soft:"#2d4a31",ratio:1.38,font:"mono"},
-  "wrdlink":{template:"wordgame",paper:"#211b1b",ink:"#f5eee6",accent:"#dc7c59",soft:"#4e302b",ratio:1.24,font:"mono"},
+  "wrdlink":{template:"devvit",paper:"#211b1b",ink:"#f5eee6",accent:"#dc7c59",soft:"#4e302b",ratio:1.24,font:"mono"},
   "piper":{template:"download",paper:"#171a1e",ink:"#f0f1ef",accent:"#8ac2c0",soft:"#30464a",ratio:1.58,font:"mono"},
   "Ana":{template:"discord",paper:"#24232d",ink:"#f0edf6",accent:"#a992dc",soft:"#39364b",ratio:1.34,font:"sans"},
   "adhd":{template:"eye",paper:"#edf1f6",ink:"#293542",accent:"#7799bd",soft:"#d8e2ee",ratio:1.46,font:"sans"},
@@ -1362,7 +1384,9 @@ function frame(ts){
    case "ledger":return '<div class="mini-site">'+head+'<div class="ledger-layout"><div class="ledger-row"><span>Account</span><span>Check</span><span>Status</span></div><div class="ledger-row"><span>Record 01</span><i></i><em>READY</em></div><div class="ledger-row"><span>Record 02</span><i></i><em>CHECK</em></div><div class="ledger-row"><span>Record 03</span><i></i><em>LOCAL</em></div><div class="ledger-row"><span>Export</span><i></i><em>CSV</em></div></div></div>';
    case "resume":return '<div class="mini-site">'+head+'<div class="resume-layout"><div class="resume-sheet"><b>Curriculum Vitae</b><div class="resume-columns"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div></div>';
    case "markdown":return '<div class="mini-site">'+head+'<div class="markdown-layout"><div class="markdown-pane"><b>EDITOR.md</b><i style="--line:88%"></i><i style="--line:60%"></i><i style="--line:75%"></i><i style="--line:52%"></i><i style="--line:93%"></i><i style="--line:64%"></i></div><div class="markdown-pane preview"><b>Live preview</b><h2 class="micro-title">Markdown<br>workspace</h2><i style="--line:86%"></i><i style="--line:70%"></i><i style="--line:55%"></i></div></div></div>';
-   case "wordgame":return '<div class="mini-site">'+head+'<div class="wordgame-layout"><div class="wordgame-board">'+["W","O","R","D","C","O","R","E","H","U","N","T"].map(letter=>'<i>'+letter+'</i>').join("")+'</div><div class="wordgame-side"><span class="micro-label">WORD LADDER</span><b>Find the path.</b><i></i><i></i><i></i><span class="micro-pill">Daily challenge</span></div></div></div>';
+   case "hound":return '<div class="mini-site">'+head+'<div class="hound-layout"><div class="hound-race"><span>One letter at a time</span><b>HUNT<br>THE WORD</b><div class="hound-steps">'+["W","O","R","D","C","O","R","E","H","U","N","T"].map(letter=>'<i>'+letter+'</i>').join("")+'</div></div><div class="hound-trail"><span class="micro-label">PURSUIT LOGIC</span><b>Shortest path</b><i></i><i></i><i></i><span class="micro-pill">Graph search</span></div></div></div>';
+   case "wordweb":return '<div class="mini-site">'+head+'<div class="wordweb-layout"><div class="wordweb-board">'+["W","O","R","D","L","I","N","K","P","A","T","H","G","A","M","E"].map(letter=>'<i>'+letter+'</i>').join("")+'</div><div class="wordweb-path"><span class="micro-label">WEB EDITION</span><b>Connect<br>the words.</b><i></i><span>Shortest path hints</span><span>Daily challenge</span></div></div></div>';
+   case "devvit":return '<div class="mini-site">'+head+'<div class="devvit-layout"><article class="devvit-post"><span class="devvit-community">r / WORDLINK</span><b>Find the chain. Beat the clock.</b><i></i><i></i><i></i><span class="micro-pill">Play challenge</span></article><aside class="devvit-score"><span class="micro-label">COMMUNITY BOARD</span><b>Top players</b><div class="devvit-player"><span>01  player</span><strong>240</strong></div><div class="devvit-player"><span>02  player</span><strong>185</strong></div><div class="devvit-player"><span>03  player</span><strong>120</strong></div></aside></div></div>';
    case "mailbox":return '<div class="mini-site">'+head+'<div class="mailbox-layout"><span class="mailbox-hill"></span><span class="mailbox-house"></span><div class="mailbox-letter"><b>Dear you,</b><i></i><i></i><i></i><i></i></div></div></div>';
    case "converter":return '<div class="mini-site">'+head+'<div class="converter-layout"><div class="converter-file"><b>FILE</b><span class="micro-pill">Ready to convert</span></div><div class="converter-formats"><i>MP4</i><i>MP3</i><i>PNG</i><i>WEBP</i><i>WAV</i><i>PDF</i></div></div></div>';
    case "audio":return '<div class="mini-site">'+head+'<div class="audio-layout"><span class="audio-title">Waveform / Spectrogram</span><div class="audio-wave">'+Array.from({length:64},(_,i)=>'<i style="--wave:'+([15,32,48,76,54,85,42,68,26,92,61,37,71,49,81,22][i%16])+'%"></i>').join("")+'</div><div class="audio-spectrum"></div></div></div>';
