@@ -1147,9 +1147,6 @@ function resumeAnimation(){
 }
 const motionToggle=$('train-motion-toggle');
 if(motionToggle){
- const updateMotionToggle=()=>{
-  motionToggle.textContent=userPaused?'Play train':'Pause train';
- };
  motionToggle.addEventListener('click',()=>{
   if(reducedMotionQuery.matches)return;
   userPaused=!userPaused;
