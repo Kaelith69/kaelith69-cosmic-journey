@@ -196,7 +196,7 @@ body.work-page ::selection{background:#f4efe4;color:#111}
 .robot-sensors{display:flex;flex-direction:column;justify-content:center;gap:8px}.robot-sensors b{font:600 12px Georgia,serif}.robot-sensors i{height:5px;background:var(--soft)}
 .scene-caption{position:absolute;z-index:130;left:clamp(18px,3.4vw,56px);right:clamp(18px,3.4vw,56px);bottom:clamp(18px,3.2vh,38px);display:flex;align-items:flex-end;justify-content:space-between;gap:20px;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity 850ms ease 180ms,transform 850ms var(--ease) 180ms}
 .scene-ready .scene-caption{opacity:1;transform:translateY(0)}.scene-caption>*{pointer-events:auto}
-.selected-project{min-width:0;max-width:min(42vw,460px)}.selected-name{overflow:hidden;margin:0;color:rgba(255,255,255,.82);font:500 clamp(13px,1.1vw,16px)/1.15 Arial,Helvetica,sans-serif;letter-spacing:.015em;text-overflow:ellipsis;white-space:nowrap}
+.selected-project{display:none;min-width:0;max-width:min(42vw,460px)}.selected-name{overflow:hidden;margin:0;color:rgba(255,255,255,.82);font:500 clamp(13px,1.1vw,16px)/1.15 Arial,Helvetica,sans-serif;letter-spacing:.015em;text-overflow:ellipsis;white-space:nowrap}
 .scene-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}.scene-pill{min-height:36px;padding:0 16px;color:rgba(255,255,255,.68);cursor:pointer}.scene-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .mobile-stepper{display:none}
 .project-index{position:fixed;z-index:500;inset:clamp(12px,4vh,42px) clamp(12px,4vw,60px);width:auto;max-width:1080px;max-height:92vh;margin:auto;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:5px;background:rgba(9,9,9,.98);color:#f4f2ed;box-shadow:0 40px 120px rgba(0,0,0,.8);backdrop-filter:blur(24px);overscroll-behavior:contain}
@@ -1502,11 +1502,11 @@ function frame(ts){
   }
   const layoutDelta=clamp(delta,-5,5);
   const path=DESKTOP_PATH[layoutDelta+5];
-  const viewportScale=tabletMode?clamp(sceneWidth/1100*.78,.62,.78):clamp(sceneWidth/1664,.78,1);
+  const viewportScale=tabletMode?clamp(sceneWidth/1100*.72,.58,.72):clamp(sceneWidth/1664*.86,.68,.86);
   const perspective=tabletMode?1300:1600;
   const positionScale=tabletMode?.78:1;
   const xCenter=50+(path.x-50)*positionScale;
-  const yCenter=48+(path.y-48)*(tabletMode?.82:1);
+  const referenceAspect=4/3,stageAspect=sceneWidth/Math.max(1,sceneHeight),verticalSpread=clamp(stageAspect/referenceAspect,1,1.65);\n  const yCenter=48+(path.y-48)*(tabletMode?.82:verticalSpread);
   const width=path.width*viewportScale;
   const z=path.z*(tabletMode?.64:1);
   const projection=perspective/(perspective-z);
