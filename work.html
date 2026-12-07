@@ -28,7 +28,7 @@ body.work-page ::selection{background:#f2eee5;color:#111}
 .header-right{justify-content:flex-end}
 .header-brand{display:inline-flex;align-items:center;justify-content:center;color:#f5f3ef;text-decoration:none;font:500 17px/1 Arial,Helvetica,sans-serif;letter-spacing:.12em;white-space:nowrap}
 .header-brand:focus-visible{outline-offset:7px}
-.brand-mark{display:none}
+.brand-mark{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.09);border-radius:50%;background:rgba(28,28,28,.58);color:#ddd;font-size:13px}
 .nav-pill,.header-contact,.header-globe,.scene-pill,.mobile-stepper button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 15px;border:1px solid rgba(255,255,255,.09);border-radius:999px;background:rgba(28,28,28,.58);color:rgba(255,255,255,.88);font:11px/1 Arial,Helvetica,sans-serif;text-decoration:none;white-space:nowrap;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background 180ms ease,border-color 180ms ease,color 180ms ease}
 .nav-pill:hover,.header-contact:hover,.header-globe:hover,.scene-pill:hover,.mobile-stepper button:hover{border-color:rgba(255,255,255,.28);background:rgba(60,60,60,.72);color:#fff}
 .nav-pill[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff}
@@ -164,12 +164,12 @@ body.work-page ::selection{background:#f2eee5;color:#111}
 }
 @media(max-width:767px){
  .work-scene{height:100svh;min-height:620px;perspective:1100px;perspective-origin:50% 48%}
- .immersive-header{height:68px;padding:0 12px;grid-template-columns:1fr auto;gap:8px}
+ .immersive-header{height:68px;padding:0 10px;grid-template-columns:1fr auto 1fr;gap:5px}
  .header-left{gap:4px}.header-right{gap:5px}
- .header-brand{grid-column:2;grid-row:1;font-size:12px;letter-spacing:.1em}
- .header-left{grid-column:1;grid-row:1}
- .header-right{display:none}
- .nav-pill{min-height:34px;padding:0 9px;font-size:10px}
+ .header-brand{grid-column:2;grid-row:1;font-size:11px;letter-spacing:.08em}
+ .header-left{grid-column:1;grid-row:1;gap:3px}
+ .header-right{display:flex;grid-column:3;grid-row:1}
+ .nav-pill{min-height:32px;padding:0 7px;font-size:9px}.header-contact{min-height:32px;padding:0 8px;font-size:9px}.brand-mark{width:25px;height:25px;font-size:11px}
  .scene-panel{width:var(--panel-width,86vw)!important;height:var(--panel-height,320px)!important}
  .scene-panel.is-onstage{z-index:100!important}
  .scene-panel:not(.is-selected){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
@@ -192,7 +192,7 @@ body.work-page ::selection{background:#f2eee5;color:#111}
  .index-project-stack,.index-project-group{display:none}
 }
 @media(max-width:390px){
- .header-left{gap:3px}.nav-pill{padding:0 7px;font-size:9px}
+ .header-left{gap:2px}.nav-pill{padding:0 5px;font-size:8px}.brand-mark{width:22px;height:22px}.header-contact{padding:0 6px;font-size:8px}
  .header-brand{font-size:11px}
  .scene-caption{left:10px;right:10px}
  .scene-actions{gap:4px}
@@ -235,7 +235,7 @@ body.work-page ::selection{background:#f2eee5;color:#111}
 </head>
 <body class="work-page">
 <main>
-<section class="work-scene" id="work-scene" aria-label="KAELITH69 spatial project exhibition">
+<section class="work-scene" id="work-scene" tabindex="-1" aria-label="KAELITH69 spatial project exhibition">
  <header class="immersive-header">
  <nav class="header-left" aria-label="Main navigation">
   <span class="brand-mark" aria-hidden="true">✳</span>
@@ -1372,7 +1372,7 @@ function frame(ts){
  }
  field.innerHTML=projects.map(previewMarkup).join("");
  const panels=[...field.querySelectorAll("[data-scene-panel]")];
- let selectedIndex=0,mobileMode=window.matchMedia("(max-width: 767px)").matches,indexReturnFocus=null,activeCategory="All projects",resizeFrame=0,announceFrame=0,touchStart=null;
+ let selectedIndex=0,mobileMode=window.matchMedia("(max-width: 767px)").matches,indexReturnFocus=null,activeCategory="All projects",resizeFrame=0,announceFrame=0,touchStart=null,suppressPanelClickUntil=0;
  const mobileQuery=window.matchMedia("(max-width: 767px)");
  function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
  function dimensions(project,delta){
@@ -1463,6 +1463,7 @@ function frame(ts){
   indexReturnFocus=stage;selectProject(index,{announce:true});closeIndex();
  });
  field.addEventListener("click",event=>{
+  if(performance.now()<suppressPanelClickUntil)return;
   const button=event.target.closest("[data-select-project]");if(!button)return;
   const index=Number(button.dataset.selectProject);if(!Number.isInteger(index)||index<0||index>=projects.length)return;
   selectProject(index,{announce:true});
@@ -1483,8 +1484,8 @@ function frame(ts){
   world.style.setProperty("--parallax-x",(-nx*10).toFixed(2)+"px");world.style.setProperty("--parallax-y",(-ny*7).toFixed(2)+"px");world.style.setProperty("--parallax-rx",(ny*.45).toFixed(3)+"deg");world.style.setProperty("--parallax-ry",(-nx*.55).toFixed(3)+"deg");
  });
  stage.addEventListener("pointerleave",()=>{world.style.setProperty("--parallax-x","0px");world.style.setProperty("--parallax-y","0px");world.style.setProperty("--parallax-rx","0deg");world.style.setProperty("--parallax-ry","0deg");});
- stage.addEventListener("pointerdown",event=>{if(!mobileMode||event.pointerType==="mouse"||event.target.closest("button,a"))return;touchStart={x:event.clientX,y:event.clientY,id:event.pointerId};},{passive:true});
- stage.addEventListener("pointerup",event=>{if(!touchStart||touchStart.id!==event.pointerId)return;const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.15)selectProject(selectedIndex+(dx<0?1:-1),{announce:true});touchStart=null;},{passive:true});
+ stage.addEventListener("pointerdown",event=>{if(!mobileMode||event.pointerType==="mouse"||event.target.closest("button:not(.panel-hit),a"))return;touchStart={x:event.clientX,y:event.clientY,id:event.pointerId};},{passive:true});
+ stage.addEventListener("pointerup",event=>{if(!touchStart||touchStart.id!==event.pointerId)return;const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.15){suppressPanelClickUntil=performance.now()+450;selectProject(selectedIndex+(dx<0?1:-1),{announce:true});}touchStart=null;},{passive:true});
  stage.addEventListener("pointercancel",()=>{touchStart=null;});
  function handleViewportChange(){mobileMode=mobileQuery.matches;renderScene(false);}
  if(typeof mobileQuery.addEventListener==="function")mobileQuery.addEventListener("change",handleViewportChange);else mobileQuery.addListener(handleViewportChange);
