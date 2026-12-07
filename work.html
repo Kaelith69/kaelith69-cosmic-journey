@@ -34,15 +34,10 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .project-stage-top{top:8px}
 .project-stage-bottom{bottom:25px}
 .project-stage-top>* ,.project-stage-bottom>*{pointer-events:auto}
-.project-count{display:flex;align-items:baseline;gap:9px;color:rgba(234,241,255,.68);font:10px var(--cj-mono);letter-spacing:.14em;text-transform:uppercase}
-.project-count strong{color:var(--cj-cream);font-size:15px;font-weight:700}
 .project-top-actions,.project-navigation{display:flex;align-items:center;gap:8px}
 .gallery-control{min-width:44px;min-height:44px;padding:0 16px;border:1px solid rgba(234,241,255,.2);border-radius:999px;background:rgba(4,12,28,.68);color:rgba(234,241,255,.82);font:11px var(--cj-mono);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background 180ms ease,border-color 180ms ease,color 180ms ease}
 .gallery-control:hover,.gallery-control[aria-pressed="true"]{border-color:rgba(215,255,54,.65);background:rgba(36,91,255,.22);color:var(--cj-lime)}
 .gallery-control:disabled{opacity:.48;cursor:not-allowed}
-.project-position{min-width:88px;color:var(--cj-cream);font:12px var(--cj-mono);letter-spacing:.1em;text-align:center;font-variant-numeric:tabular-nums}
-.project-progress{position:absolute;z-index:10;left:clamp(18px,4.4vw,64px);right:clamp(18px,4.4vw,64px);bottom:10px;height:2px;overflow:hidden;background:rgba(234,241,255,.16)}
-.project-progress span{display:block;width:100%;height:100%;background:var(--cj-orange);transform:scaleX(.0278);transform-origin:left center;transition:transform var(--gallery-duration) var(--gallery-ease)}
 .project-field{position:absolute;z-index:2;inset:0;transform-style:preserve-3d;pointer-events:none}
 .project-card{position:absolute;left:50%;top:50%;width:420px;height:280px;opacity:0;visibility:hidden;pointer-events:none;transform-style:preserve-3d;transform:translate3d(-50%,-50%,-260px) scale(.5);transition:transform var(--gallery-duration) var(--gallery-ease),opacity var(--gallery-duration) var(--gallery-ease),visibility 0s linear var(--gallery-duration);filter:drop-shadow(0 24px 38px rgba(0,0,0,.34));will-change:transform,opacity}
 .project-card.is-visible{visibility:visible;pointer-events:auto;transition:transform var(--gallery-duration) var(--gallery-ease),opacity var(--gallery-duration) var(--gallery-ease),visibility 0s}
@@ -78,8 +73,8 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .ai-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}.ai-orb{width:25%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#F1EBDD,var(--cj-blue) 34%,#071329 72%);box-shadow:0 0 26px rgba(36,91,255,.5)}
 .ai-message,.ai-result{width:83%;display:grid;gap:5px;padding:8px;background:rgba(234,241,255,.07);border:1px solid rgba(234,241,255,.12)}.ai-message i,.ai-message b,.ai-result i{height:4px;border-radius:5px;background:rgba(234,241,255,.3)}.ai-message b{width:65%;background:var(--cj-lime)}
 .ai-side{display:flex;flex-direction:column;gap:8px;padding:7px 0}.ai-side i{height:22%;border:1px solid rgba(234,241,255,.13);background:rgba(234,241,255,.06)}
-.plane-art-app{position:relative;width:100%;height:90%;display:flex;align-items:center;justify-content:space-between;gap:7px;overflow:hidden}.app-copy{position:relative;z-index:2;width:55%}
-.app-copy h3,.game-copy h3{margin:0 0 7px;font:900 clamp(12px,1.6vw,23px)/.9 var(--cj-display);text-transform:uppercase;overflow-wrap:anywhere}.app-copy p,.game-copy p{margin:0;font-size:clamp(7px,.65vw,10px);line-height:1.45}
+.plane-art-app{position:relative;width:100%;height:90%;display:flex;align-items:center;justify-content:space-between;gap:7px;overflow:hidden}
+.app-copy p,
 .app-action{width:44%;height:10px;margin-top:12px;background:var(--cj-orange);border-radius:2px}.app-lines{display:grid;gap:5px;margin-top:12px}.app-lines i{height:4px;width:90%;background:rgba(23,23,23,.2)}.app-lines i:nth-child(2){width:70%}.app-lines i:nth-child(3){width:54%}
 .app-phone{position:relative;z-index:1;width:42%;height:94%;padding:12px 8px;border:3px solid #171717;border-radius:17px;background:#F1EBDD;box-shadow:0 18px 30px rgba(0,0,0,.22)}
 .phone-camera{display:block;width:22%;height:4px;margin:0 auto 8px;border-radius:8px;background:#171717}.phone-hero{display:block;height:36%;margin-bottom:8px;border-radius:5px;background:linear-gradient(140deg,var(--cj-blue),var(--cj-pink) 58%,var(--cj-orange))}
@@ -93,7 +88,7 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .desktop-side{display:flex;flex-direction:column;gap:10px;padding:12px 7px;background:#D8D0C2;border-right:1px solid rgba(23,23,23,.13)}.desktop-side>b{width:60%;height:9px;margin-bottom:9px;background:var(--cj-blue)}.desktop-side>i{height:5px;background:rgba(23,23,23,.2)}
 .desktop-main{display:flex;flex-direction:column;min-width:0;padding:9px}.desktop-tools{display:flex;gap:5px;height:16px}.desktop-tools i{width:13px;height:13px;border-radius:50%;background:var(--cj-orange)}.desktop-tools i:nth-child(2){background:var(--cj-blue)}.desktop-tools i:nth-child(3){background:var(--cj-lime)}
 .desktop-tiles{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:7px 0}.desktop-tiles i{background:linear-gradient(140deg,#F1EBDD,#c9d6eb);border:1px solid rgba(23,23,23,.12)}.desktop-tiles i:nth-child(3n+2){background:linear-gradient(140deg,var(--cj-blue),#a7b9ed)}.desktop-footer{height:13px;background:rgba(23,23,23,.08)}
-.plane-art-game{width:100%;height:88%;display:flex;align-items:center;justify-content:space-between;gap:8px}.game-copy{width:43%;z-index:2}.game-copy h3{color:var(--cj-lime)}.game-copy p{color:#e8d6e8}.game-board{width:min(54%,190px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;background:#0d1020;border:1px solid rgba(255,255,255,.16)}
+.plane-art-game{width:100%;height:88%;display:flex;align-items:center;justify-content:space-between;gap:8px}.game-board{width:min(54%,190px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;background:#0d1020;border:1px solid rgba(255,255,255,.16)}
 .game-board .tile{background:rgba(241,235,221,.12);border:1px solid rgba(241,235,221,.16)}.game-board .tile-1,.game-board .tile-4{background:var(--cj-pink)}.game-board .tile-2{background:var(--cj-lime)}.game-board .tile-3{background:var(--cj-blue)}
 .plane-art-hardware{position:relative;width:100%;height:88%;display:flex;align-items:center;justify-content:center}.hardware-board{position:relative;width:55%;height:75%;border:2px solid var(--cj-lime);background:linear-gradient(135deg,#102650,#071329)}
 .hardware-chip{position:absolute;width:42%;height:35%;left:29%;top:30%;background:#245BFF;border:2px solid #9bb5ff}.hardware-board>i{position:absolute;width:9%;height:9%;background:var(--cj-orange)}.hardware-board>i:nth-of-type(1){left:9%;top:10%}.hardware-board>i:nth-of-type(2){right:9%;top:10%}.hardware-board>i:nth-of-type(3){left:9%;bottom:10%}.hardware-board>i:nth-of-type(4){right:9%;bottom:10%}.hardware-board>span{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(215,255,54,.45)}
@@ -108,7 +103,7 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .project-index-close,.repo-detail-close{flex:none;width:46px;height:46px;border:1px solid rgba(234,241,255,.25);border-radius:50%;background:transparent;color:var(--cj-cream);font:28px/1 var(--cj-body);cursor:pointer}.project-index-close:hover,.repo-detail-close:hover{border-color:var(--cj-lime);color:var(--cj-lime)}
 .project-index-tools{display:grid;grid-template-columns:minmax(210px,.72fr) 1.28fr;gap:22px;align-items:start;margin-bottom:12px}#repo-search{width:100%;min-height:46px;padding:0 14px;border:1px solid rgba(234,241,255,.22);border-radius:2px;background:rgba(234,241,255,.06);color:var(--cj-cream);font:13px var(--cj-body)}#repo-search::placeholder{color:rgba(234,241,255,.5)}#repo-search:focus-visible{outline:2px solid var(--cj-lime);outline-offset:3px}
 .project-filters{display:flex;flex-wrap:wrap;gap:7px 16px}.project-filter{min-height:36px;padding:4px 0;border:0;border-bottom:1px solid transparent;background:transparent;color:rgba(234,241,255,.64);font:10px var(--cj-mono);text-transform:uppercase;cursor:pointer}.project-filter:hover,.project-filter.is-active{color:var(--cj-lime);border-color:var(--cj-lime)}
-.project-index-count{margin:20px 0 8px;color:rgba(234,241,255,.56);font:10px var(--cj-mono);letter-spacing:.12em}.project-index-list{display:flex;flex-direction:column}
+.project-index-list{display:flex;flex-direction:column}
 .project-index-row{width:100%;display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,.8fr) minmax(110px,.55fr) 20px;align-items:center;gap:16px;padding:16px 7px;border:0;border-top:1px solid rgba(234,241,255,.13);background:transparent;color:var(--cj-ink);text-align:left;cursor:pointer;transition:padding 220ms ease,background 220ms ease}.project-index-row:hover{padding-inline:15px;background:rgba(36,91,255,.13)}
 .project-index-copy b{display:block;color:var(--cj-cream);font-size:15px;font-weight:600}.project-index-copy small{display:block;margin-top:4px;color:rgba(234,241,255,.6);font-size:11px;line-height:1.4}.project-index-stack,.project-index-group{color:rgba(234,241,255,.55);font:9px var(--cj-mono)}.project-index-row>i{color:var(--cj-orange);font-style:normal}.project-index-empty{padding:28px 0;color:rgba(234,241,255,.65)}
 .repo-detail-dialog{position:fixed;width:min(780px,calc(100vw - 28px));max-width:none;max-height:88vh;margin:auto;padding:0;border:1px solid rgba(234,241,255,.2);border-radius:3px;background:#071329;color:var(--cj-ink);box-shadow:0 35px 110px rgba(0,0,0,.65)}
@@ -123,7 +118,6 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 .project-index-shell{scrollbar-width:thin;scrollbar-color:#35518b #071329}
 .project-index-row{grid-template-columns:minmax(180px,1fr) minmax(140px,.8fr) minmax(100px,.55fr) 20px}
 .project-index-row:focus-visible,.project-filter:focus-visible{outline:2px solid var(--cj-lime);outline-offset:3px}
-.project-stage.is-paused{--gallery-duration:0ms}
 @media(min-width:1200px) and (max-width:1439px){
  .project-card[data-slot="center"]{width:380px;height:260px}
  .project-card[data-slot="left"],.project-card[data-slot="right"]{width:300px;height:210px}
@@ -292,24 +286,9 @@ body.work-page ::selection{background:var(--cj-orange);color:var(--cj-black)}
 <script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script><main>
 <section class="project-experience" id="project-experience" aria-label="Selected projects">
  <div class="project-stage" id="project-stage" role="region" tabindex="0" aria-label="Project gallery. Focus this region and use the left and right arrow keys to change projects.">
-  <div class="project-stage-top">
-   <p class="project-count"><strong id="project-total">36</strong><span>Projects</span></p>
-   <div class="project-top-actions" role="group" aria-label="Gallery views and animation">
-    <button class="gallery-control" type="button" data-overview>Overview</button>
-    <button class="gallery-control" type="button" data-index-open aria-haspopup="dialog" aria-controls="project-index">Index</button>
-    <button class="gallery-control" type="button" data-gallery-motion aria-pressed="false">Pause motion</button>
-   </div>
-  </div>
+  <div class="project-stage-top"><button class="gallery-control index-trigger" type="button" data-index-open aria-label="Browse all projects" aria-haspopup="dialog" aria-controls="project-index">↗</button></div>
   <div class="project-field" id="project-gallery-field" role="group" aria-label="Visible project cards"></div>
-  <div class="project-stage-bottom">
-   <div class="project-navigation" role="group" aria-label="Project navigation">
-    <button class="gallery-control" type="button" data-project-step="-1" aria-label="Previous project">Previous</button>
-    <span class="project-position" id="project-position" aria-live="off">01 / 36</span>
-    <button class="gallery-control" type="button" data-project-step="1" aria-label="Next project">Next</button>
-   </div>
-   <span class="visually-hidden" id="project-announcement" role="status" aria-live="polite" aria-atomic="true">Selected project: Swarm 2.0</span>
-  </div>
-  <div class="project-progress" role="progressbar" aria-label="Project position" aria-valuemin="1" aria-valuemax="36" aria-valuenow="1" id="project-progressbar"><span id="project-progress"></span></div>
+  <div class="project-stage-bottom"><div class="project-navigation" role="group" aria-label="Project navigation"><button class="gallery-control" type="button" data-project-step="-1" aria-label="Previous project">←</button><button class="gallery-control" type="button" data-project-step="1" aria-label="Next project">→</button></div><span class="visually-hidden" id="project-announcement" role="status" aria-live="polite" aria-atomic="true">Selected project: Swarm 2.0</span></div>
  </div>
 </section>
 <section class="melody train-showcase" id="work" data-cm-reveal="train-showcase" aria-label="Indian Railways electric locomotive showcase">
@@ -1400,7 +1379,7 @@ function frame(ts){
  const readmeUrl=project=>repoUrl(project)+((project.repo==="Sonnet"||project.repo==="ADHD")?"/blob/main/readme.md":"/blob/main/README.md");
  const kind=project=>({"AI & Systems":"ai","Apps & Platforms":"app","Developer Tools":"code","Desktop Utilities":"desktop","Games & Experiments":"game","Hardware & Robotics":"hardware"}[project.group]||"editorial");
  function art(p,i){
-    const type=kind(p),name=esc(p.name),desc=esc(p.tagline);
+    const type=kind(p);
     const code=Array.from({length:8},(_,n)=>'<i style="--line:'+([88,61,76,44,93,55,70,37][(n+i)%8])+'%"></i>').join("");
     const tiles=Array.from({length:16},(_,n)=>'<i class="tile tile-'+((n+i)%5)+'"></i>').join("");
     if(type==="ai")return '<div class="plane-art-ai"><div class="ai-rail"><i></i><i></i><i></i><i></i></div><div class="ai-center"><div class="ai-orb"></div><div class="ai-message"><i></i><i></i><b></b><i></i></div><div class="ai-result"><i></i><i></i><i></i></div></div><div class="ai-side"><i></i><i></i><i></i></div></div>';
