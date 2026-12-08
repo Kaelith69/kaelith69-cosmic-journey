@@ -76,7 +76,7 @@
         spring(state, 'tiltY', tiltYTarget, tiltOmega, delta);
       }
 
-      state.element.style.setProperty('--about-lift', state.lift.toFixed(4));
+      state.element.style.setProperty('--about-lift-y', (-state.lift * 3).toFixed(4) + 'px');
       state.element.style.setProperty('--about-tilt-x', state.tiltX.toFixed(4) + 'deg');
       state.element.style.setProperty('--about-tilt-y', state.tiltY.toFixed(4) + 'deg');
 
@@ -157,7 +157,7 @@
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     states.forEach(state => {
-      state.element.style.removeProperty('--about-lift');
+      state.element.style.removeProperty('--about-lift-y');
       state.element.style.removeProperty('--about-tilt-x');
       state.element.style.removeProperty('--about-tilt-y');
     });
