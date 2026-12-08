@@ -266,6 +266,11 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
  .detail .meta .nav{position:sticky;bottom:0}
 }
 
+
+.detail .doc-footnote{margin-top:10px!important;color:rgba(175,220,247,.48)!important;font-size:10px!important;line-height:1.55!important}
+.detail .doc-stack{display:flex;flex-wrap:wrap;gap:7px}
+.detail .doc-stack span{padding:7px 10px;border:1px solid rgba(105,202,255,.25);background:rgba(9,54,88,.42);color:#bfeaff;font:10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace}
+
 </style>
 </head>
 <body>
@@ -390,18 +395,27 @@ const renderBlueprint=function(flow){
  const nodes=steps.map(function(label,i){const y=top+i*(nodeH+gap);const safe=escapeHTML(label);return (i?'<path d="M360 '+(y-gap+2)+' V'+(y-5)+'" stroke="#65caff" stroke-width="2" fill="none"/><path d="M354 '+(y-12)+' L360 '+(y-4)+' L366 '+(y-12)+'" stroke="#65caff" stroke-width="2" fill="none"/>':'')+'<rect x="50" y="'+y+'" width="'+nodeW+'" height="'+nodeH+'" rx="3" fill="#082e52" stroke="#69caff" stroke-width="1.2"/><path d="M50 '+(y+12)+' h12 M50 '+(y+12)+' v-12 M670 '+(y+12)+' h-12 M670 '+(y+12)+' v-12" stroke="#b5e8ff" stroke-width="1" fill="none"/><text x="72" y="'+(y+33)+'" fill="#e6f6ff" font-family="monospace" font-size="15">'+String(i+1).padStart(2,"0")+'  '+safe+'</text>'}).join("");
  return '<svg class="blueprint-diagram" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Technical process flow diagram"><defs><pattern id="bp-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#69caff" stroke-opacity=".12" stroke-width=".7"/></pattern></defs><rect width="100%" height="100%" fill="#041b31"/><rect width="100%" height="100%" fill="url(#bp-grid)"/>'+nodes+'</svg>';
 };
+
+const renderModuleMap=function(modules){
+ const items=(modules&&modules.length?modules:["Application entry","Core logic","Persistence","User interface"]).map(function(item){const raw=String(item).split(":")[0].trim();const label=raw.split("/").pop()||raw;return label.length>42?label.slice(0,39)+"…":label});
+ const cols=2,rows=Math.ceil(items.length/cols),w=720,h=34+rows*82;
+ const boxes=items.map(function(label,i){const col=i%cols,row=Math.floor(i/cols),x=34+col*326,y=24+row*82;return '<rect x="'+x+'" y="'+y+'" width="294" height="56" rx="2" fill="#082e52" stroke="#69caff" stroke-width="1.2"/><path d="M'+x+' '+(y+12)+' h12 M'+x+' '+(y+12)+' v-12 M'+(x+294)+' '+(y+12)+' h-12 M'+(x+294)+' '+(y+12)+' v-12" stroke="#b5e8ff" stroke-width="1" fill="none"/><text x="'+(x+16)+'" y="'+(y+33)+'" fill="#e6f6ff" font-family="monospace" font-size="13">'+escapeHTML(label)+'</text>'}).join("");
+ return '<svg class="blueprint-diagram" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Component inventory diagram"><defs><pattern id="bp-components-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#69caff" stroke-opacity=".12" stroke-width=".7"/></pattern></defs><rect width="100%" height="100%" fill="#041b31"/><rect width="100%" height="100%" fill="url(#bp-components-grid)"/>'+boxes+'</svg>';
+};
 const renderDocs=function(p){
  const d=projectDocs[p.repo]||{summary:p.description,modules:[],flow:["Project input","Application logic","Project output"],data:"Not documented in the inspected source.",engineering:[],limits:p.note,sources:[]};
  const list=function(items){return '<ul>'+items.map(function(x){return '<li>'+escapeHTML(x)+'</li>'}).join("")+'</ul>'};
  const sourceRepo=p.repo==="Glass"?"CineCommon":p.repo;const sourceLinks=d.sources.map(function(path){return '<a href="https://github.com/Kaelith69/'+encodeURIComponent(sourceRepo)+'/blob/'+(sourceRepo==="flirty"||sourceRepo==="Dad-Jokes-Dad-Smokes"?"master":"main")+'/'+path.replace(/ /g,"%20")+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(path)+'</a>'}).join("");
  return '<section class="doc-section"><div class="doc-kicker">01 / SYSTEM OVERVIEW</div><p>'+escapeHTML(d.summary||p.description)+'</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">02 / EXECUTION FLOW</div>'+renderBlueprint(d.flow)+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">03 / IMPLEMENTATION MAP</div>'+list(d.modules.length?d.modules:p.features)+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">04 / DATA AND PERSISTENCE</div><p>'+escapeHTML(d.data||p.note)+'</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">05 / ENGINEERING NOTES</div>'+list(d.engineering.length?d.engineering:[p.note])+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">06 / LIMITATIONS AND SAFETY</div><p>'+escapeHTML(d.limits||p.note)+'</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">07 / VERIFIED SOURCE FILES</div><div class="doc-sources">'+sourceLinks+'</div></section>'+
- '<section class="doc-section"><div class="doc-kicker">08 / CAPABILITIES</div>'+list(p.features)+'</section>';
+ '<section class="doc-section"><div class="doc-kicker">02 / COMPONENT BLUEPRINT</div>'+renderModuleMap(d.modules)+'<p class="doc-footnote">Component inventory based on repository files. Connections are shown only in the execution flow where the documented runtime sequence is known.</p></section>'+
+ '<section class="doc-section"><div class="doc-kicker">03 / EXECUTION FLOW</div>'+renderBlueprint(d.flow)+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">04 / IMPLEMENTATION MAP</div>'+list(d.modules.length?d.modules:p.features)+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">05 / DATA AND PERSISTENCE</div><p>'+escapeHTML(d.data||p.note)+'</p></section>'+
+ '<section class="doc-section"><div class="doc-kicker">06 / ENGINEERING NOTES</div>'+list(d.engineering.length?d.engineering:[p.note])+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">07 / LIMITATIONS AND SAFETY</div><p>'+escapeHTML(d.limits||p.note)+'</p></section>'+
+ '<section class="doc-section"><div class="doc-kicker">08 / TECHNOLOGY STACK</div><div class="doc-stack">'+p.stack.map(function(x){return '<span>'+escapeHTML(x)+'</span>'}).join("")+'</div></section>'+
+ '<section class="doc-section"><div class="doc-kicker">09 / VERIFIED SOURCE FILES</div><div class="doc-sources">'+sourceLinks+'</div></section>'+
+ '<section class="doc-section"><div class="doc-kicker">10 / CAPABILITIES</div>'+list(p.features)+'</section>';
 };
 const preview=function(p,i){
  const colors=["#062b50","#e7f5ff","#72d5ff"];
