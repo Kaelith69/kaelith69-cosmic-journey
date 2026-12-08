@@ -1,0 +1,113 @@
+/* Contact route motion. This file is deliberately scoped to contact.html. */
+:root{
+  --contact-motion-ease:cubic-bezier(.2,.7,.1,1);
+  --contact-motion-interface:260ms;
+}
+
+/* Pre-arm before first paint, then reveal only when the shared page transition is ready. */
+html.contact-motion-enabled .site-header{
+  opacity:0;
+  transform:translate3d(0,-9px,0);
+  transition:opacity 560ms var(--contact-motion-ease),transform 640ms var(--contact-motion-ease);
+}
+html.contact-motion-enabled.contact-motion-revealed .site-header{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  transition-delay:90ms;
+}
+html.contact-motion-enabled .footer{
+  opacity:0;
+  transform:translate3d(0,12px,0);
+  transition:opacity 540ms var(--contact-motion-ease),transform 600ms var(--contact-motion-ease);
+}
+html.contact-motion-enabled.contact-motion-revealed .footer{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  transition-delay:180ms;
+}
+
+/* Keep the existing letter and paragraph choreography, with one timing family. */
+.contact-motion-ready .contact-heading .contact-letter{
+  transition:opacity 520ms var(--contact-motion-ease),transform 620ms var(--contact-motion-ease);
+}
+.contact-motion-ready .contact-copy .cm-line-inner{
+  transition:transform 560ms var(--contact-motion-ease),opacity 520ms var(--contact-motion-ease);
+}
+.contact-motion-ready .contact-copy .cm-word{
+  transition:opacity 500ms var(--contact-motion-ease),transform 560ms var(--contact-motion-ease);
+}
+.contact-motion-ready .contact.is-visible [data-contact-reveal]{
+  transition:opacity 560ms var(--contact-motion-ease),transform 640ms var(--contact-motion-ease);
+}
+.contact-motion-ready .contact.is-visible .contact-copy{transition-delay:170ms}
+.contact-motion-ready .contact.is-visible .contact-link:nth-child(1){transition-delay:260ms}
+.contact-motion-ready .contact.is-visible .contact-link:nth-child(2){transition-delay:305ms}
+.contact-motion-ready .contact.is-visible .contact-link:nth-child(3){transition-delay:350ms}
+
+/* Button feedback fades in both directions. The press state remains interruptible. */
+.contact-page .contact-actions .contact-link{
+  transition:
+    transform 260ms var(--contact-motion-ease),
+    border-color 260ms var(--contact-motion-ease),
+    color 260ms var(--contact-motion-ease),
+    background-color 260ms var(--contact-motion-ease),
+    box-shadow 260ms var(--contact-motion-ease);
+  transform:translate3d(0,0,0) scale(1);
+}
+.contact-page .contact-actions .contact-link:hover,
+.contact-page .contact-actions .contact-link:focus-visible{
+  transform:translate3d(0,-4px,0) scale(1.025);
+}
+.contact-page .contact-actions .contact-link:active{
+  transform:translate3d(0,-1px,0) scale(.985);
+  transition-duration:140ms;
+}
+.contact-page .contact-actions .contact-link > svg:first-of-type{
+  transition:transform 260ms var(--contact-motion-ease),filter 260ms var(--contact-motion-ease);
+}
+.contact-page .contact-actions .contact-link-label{
+  transition:
+    opacity 240ms var(--contact-motion-ease),
+    transform 260ms var(--contact-motion-ease),
+    visibility 0s linear 240ms;
+}
+.contact-page .contact-actions .contact-link:hover .contact-link-label,
+.contact-page .contact-actions .contact-link:focus-visible .contact-link-label,
+.contact-page .contact-actions .contact-link:active .contact-link-label{
+  transition-delay:0s;
+}
+.contact-page .contact-actions .contact-link:focus-visible{
+  outline-offset:5px;
+}
+
+/* Decorative orbit remains stationary. Interaction targets stay usable on touch. */
+@media(hover:none),(pointer:coarse){
+  .contact-page .contact-actions .contact-link:hover{
+    transform:none;
+  }
+  .contact-page .contact-actions .contact-link:active{
+    transform:scale(.985);
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  html.contact-motion-enabled .site-header,
+  html.contact-motion-enabled.contact-motion-revealed .site-header,
+  html.contact-motion-enabled .footer,
+  html.contact-motion-enabled.contact-motion-revealed .footer,
+  .contact-motion-ready .contact [data-contact-reveal],
+  .contact-motion-ready .contact.is-visible [data-contact-reveal]{
+    opacity:1!important;
+    transform:none!important;
+    transition:none!important;
+  }
+  .contact-page .contact-actions .contact-link,
+  .contact-page .contact-actions .contact-link:hover,
+  .contact-page .contact-actions .contact-link:focus-visible,
+  .contact-page .contact-actions .contact-link:active,
+  .contact-page .contact-actions .contact-link > svg:first-of-type,
+  .contact-page .contact-actions .contact-link-label{
+    transform:none!important;
+    transition:none!important;
+  }
+}
