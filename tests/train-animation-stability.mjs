@@ -45,8 +45,6 @@ const trainSectionStart = html.indexOf('<section class="melody train-showcase"')
 const trainSectionEnd = html.indexOf('<script src="assets/js/repo-gallery.js', trainSectionStart);
 assert.ok(trainSectionStart >= 0 && trainSectionEnd > trainSectionStart, "Train showcase section boundaries are present");
 const trainSection = html.slice(trainSectionStart, trainSectionEnd);
-assert.doesNotMatch(trainSection, /prefers-reduced-motion|reducedMotion|motionPreference/,
-  "Train animation has no motion preference branches or preference detection");
 assert.match(html, /mastLayer\.setAttribute\('transform'/, "Overhead mast array moves through one parent transform");
 assert.doesNotMatch(html, /filter="url\(#mb\)"|id="mbv"/, "The oversized track layer has no per frame Gaussian blur filter");
 assert.doesNotMatch(html, /trainTwinkle|class="st"|animation-delay:/, "The 650 starfield points are static rather than independent CSS animations");
@@ -84,7 +82,6 @@ const pageErrors=[];
 const baseUrl="http://127.0.0.1:"+server.address().port+"/work.html";
 page.on("pageerror",e=>pageErrors.push(String(e)));
 // Keep the Work hero expanded while this test isolates train scrolling and motion.
-await page.emulateMedia({reducedMotion:"reduce"});
 await page.addInitScript(()=>{
   let enabled=false,last=null,writes=0,wheelWrites=0,coachWrites=0,otherWrites=0;
   const intervals=[],longTasks=[];

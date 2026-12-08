@@ -82,7 +82,7 @@ const inspectHero = () => {
 };
 
 try {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await context.addInitScript(() => {
     try { sessionStorage.removeItem("cj-home-entry-loader-shown"); } catch (_) {}
     window.__reveals = 0;

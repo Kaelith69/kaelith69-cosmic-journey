@@ -29,9 +29,9 @@ await new Promise(ok=>server.listen(0,"127.0.0.1",ok));
 const base="http://127.0.0.1:"+server.address().port;
 const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"],...(process.env.PLAYWRIGHT_BROWSER_CHANNEL?{channel:process.env.PLAYWRIGHT_BROWSER_CHANNEL}:{})});
 const failures=[],measurements=[],screenshots=[];
-const audit=async(width,height,path,options={})=>{
+const audit=async(width,height,path)=>{
  const mobile=width<=1024;
- const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:options.reducedMotion||"reduce"});
+ const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
  const errors=[];
  page.on("pageerror",e=>errors.push(String(e)));
  page.on("requestfailed",r=>{if(r.url().startsWith(base))errors.push("request failed "+r.url()+" "+r.failure()?.errorText);});
@@ -122,7 +122,7 @@ try{
   assert.ok((await work.locator("#repo-detail-title").textContent()).trim().length>0,"project detail dialog opens with a title");
  await work.close();
  // Orientation and history/navigation smoke tests.
- const navPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+ const navPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  await navPage.addInitScript(()=>{try{sessionStorage.setItem("cj-home-entry-loader-shown","1")}catch{}});
  await navPage.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
  await navPage.locator('.nav a[href="work.html"]').click();
@@ -133,7 +133,7 @@ try{
  await navPage.setViewportSize({width:390,height:844});
  await navPage.close();
  // Contact has icon-only external actions, including a real mailto destination.
- const contact=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+ const contact=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  await contact.goto(base+"/contact.html",{waitUntil:"domcontentloaded"});
  assert.equal(await contact.locator('.contact-link-email').getAttribute("href"),"mailto:sayanthtm9090@gmail.com");
  assert.equal(await contact.locator(".contact-link").count(),3);

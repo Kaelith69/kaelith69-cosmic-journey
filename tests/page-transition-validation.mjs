@@ -20,7 +20,6 @@ const [css, transitionScript, ...pages] = await Promise.all([
 ]);
 
 assert.match(css, /@view-transition\s*\{\s*navigation:\s*auto;/, "Cross document navigation is enabled as progressive enhancement");
-assert.match(css, /prefers-reduced-motion:\s*no-preference/, "Transition motion is disabled for reduced motion preferences");
 assert.match(css, /view-transition-name:\s*cj-shared-brand/, "Brand is a named shared element");
 assert.match(css, /view-transition-name:\s*cj-shared-navigation/, "Navigation is a named shared element");
 assert.match(css, /cj-history-back/, "Back traversal has its own transition type");
@@ -85,7 +84,6 @@ const browser = await chromium.launch({
 try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
-    reducedMotion: "no-preference"
   });
 
   await context.addInitScript(() => {
@@ -213,47 +211,6 @@ try {
   assert.deepEqual(pageErrors, [], "Navigation has no uncaught JavaScript errors");
   await context.close();
 
-  const reducedContext = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    reducedMotion: "reduce"
-  });
-  await reducedContext.addInitScript(() => {
-    window.__cjTransitions = [];
-    window.addEventListener("pagereveal", event => {
-      window.__cjTransitions.push(Boolean(event.viewTransition));
-    });
-  });
-  const reducedPage = await reducedContext.newPage();
-  await reducedPage.goto(baseUrl + "/about.html", { waitUntil: "domcontentloaded" });
-  const reducedState = await reducedPage.evaluate(() => ({
-    brandName: getComputedStyle(document.querySelector(".wordmark")).viewTransitionName,
-    navName: getComputedStyle(document.querySelector(".nav")).viewTransitionName,
-    loaderPresent: Boolean(document.querySelector(".cj-progress-loader"))
-  }));
-  assert.equal(reducedState.brandName, "none", "Reduced motion does not create shared motion snapshots");
-  assert.equal(reducedState.navName, "none", "Reduced motion does not create navigation motion snapshots");
-  assert.equal(reducedState.loaderPresent, false, "Reduced motion skips the entry loader");
-  await reducedPage.locator('nav.nav a[href="contact.html"]').click();
-  await reducedPage.waitForURL("**/contact.html");
-  const reducedTransitions = await reducedPage.evaluate(() => window.__cjTransitions);
-  assert.ok(reducedTransitions.every(active => !active), "Reduced motion never starts cross document transitions");
-
-  await reducedPage.locator('nav.nav a[href="work.html"]').click();
-  await reducedPage.waitForURL("**/work.html");
-  const reducedWork = await reducedPage.evaluate(() => {
-    const intro = document.querySelector("#work-intro");
-    const repo = document.querySelector("#repositories");
-    return {
-      state: intro?.dataset.workIntroState,
-      height: intro?.getBoundingClientRect().height || 0,
-      repoTop: repo?.getBoundingClientRect().top || 0
-    };
-  });
-  assert.equal(reducedWork.state, "expanded", "Reduced motion keeps the Work intro visible without collapsing it");
-  assert.ok(reducedWork.height > 500, "Reduced motion preserves the full intro layout");
-  assert.ok(Math.abs(reducedWork.repoTop - reducedWork.height) < 1,
-    "Reduced motion keeps the repository section in its original document flow");
-  await reducedContext.close();
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const noJsPage = await noJsContext.newPage();

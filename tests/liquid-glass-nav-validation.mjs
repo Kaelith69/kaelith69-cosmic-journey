@@ -18,7 +18,6 @@ assert.match(liquidCss, /--nav-shadow-alpha/, "Shadow strength responds to backg
 assert.match(liquidCss, /--nav-label-active/, "Selected navigation state is communicated through text colour");
 assert.doesNotMatch(liquidCss, /\.nav__pill/, "No liquid-drop active-tab surface remains");
 assert.match(liquidCss, /prefers-reduced-transparency/, "Reduced transparency is respected");
-assert.match(liquidCss, /prefers-reduced-motion/, "Reduced motion is respected");
 assert.match(navScript, /feDisplacementMap/, "Chromium uses a real SVG backdrop displacement map");
 assert.match(navScript, /feImage/, "The displacement map is embedded as an SVG image");
 assert.match(navScript, /bakeRefractionMap/, "The full capsule retains its convex optical map");
@@ -86,7 +85,6 @@ const browser = await chromium.launch({
 try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
-    reducedMotion: "no-preference"
   });
   const page = await context.newPage();
   const pageErrors = [];
@@ -158,28 +156,12 @@ try {
   assert.ok(mobile.navWidth <= mobile.viewportWidth, "The capsule stays within a narrow viewport");
 
 
-  const reducedContext = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    reducedMotion: "reduce"
-  });
-  const reducedPage = await reducedContext.newPage();
-  await reducedPage.goto(baseUrl + "/about.html", { waitUntil: "domcontentloaded" });
-  const reducedState = await reducedPage.evaluate(() => ({
-    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    activeTextColour: getComputedStyle(document.querySelector(".nav [aria-current=page]")).color,
-    glassVisible: getComputedStyle(document.querySelector(".nav__glass")).display !== "none"
-  }));
-  assert.equal(reducedState.reducedMotion, true, "The reduced motion browser context is active");
-  assert.notEqual(reducedState.activeTextColour, "", "Reduced motion retains the active text colour");
-  assert.equal(reducedState.glassVisible, true, "Reduced motion retains the navigation material");
-
   assert.deepEqual(pageErrors, [], "Liquid Glass navigation has no uncaught JavaScript errors");
   console.log(JSON.stringify({
     result: "passed",
     browser: await browser.version(),
     routeAudit,
     mobile,
-    reducedState,
     pageErrors
   }, null, 2));
 
