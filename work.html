@@ -577,13 +577,14 @@ const renderMarkdown=function(source,repo,branch){
 const loadReadme=function(p){
  const target=$("#readme-content");if(!target)return;
  const repo=p.repo==="Glass"?"CineCommon":p.repo;
+ target.dataset.repo=repo;
  if(readmeCache.has(repo)){target.innerHTML=readmeCache.get(repo);return}
  target.innerHTML='<p class="readme-status">Retrieving the complete repository README…</p>';
  const branches=["main","master"],names=["README.md","readme.md"];
  const attempt=async function(bi,ni){
-  if(bi>=branches.length){target.innerHTML='<p class="readme-status">README could not be retrieved. <a href="'+repoURL(p)+'/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">Open the repository README</a>.</p>';return}
+  if(bi>=branches.length){if(target.dataset.repo!==repo)return;target.innerHTML='<p class="readme-status">README could not be retrieved. <a href="'+repoURL(p)+'/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">Open the repository README</a>.</p>';return}
   const url="https://raw.githubusercontent.com/Kaelith69/"+encodeURIComponent(repo)+"/"+branches[bi]+"/"+names[ni];
-  try{const response=await fetch(url,{cache:"force-cache"});if(!response.ok)throw new Error("README unavailable");const markdown=await response.text();if(!markdown.trim())throw new Error("README empty");const html=renderMarkdown(markdown,repo,branches[bi]);readmeCache.set(repo,html);if($("#readme-content"))$("#readme-content").innerHTML=html}
+  try{const response=await fetch(url,{cache:"force-cache"});if(!response.ok)throw new Error("README unavailable");const markdown=await response.text();if(!markdown.trim())throw new Error("README empty");const html=renderMarkdown(markdown,repo,branches[bi]);readmeCache.set(repo,html);const live=$("#readme-content");if(live&&live.dataset.repo===repo)live.innerHTML=html}
   catch(error){if(ni+1<names.length)attempt(bi,ni+1);else attempt(bi+1,0)}
  };
  attempt(0,0);
