@@ -9,6 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/liquid-glass-nav.css?v=20261206-text-active-v1">
+<link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
+<link rel="stylesheet" href="assets/css/wordmark-interaction.css?v=20261206-wordmark-hover-v1">
 <style>
 :root{color-scheme:dark;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Instrument Serif",Georgia,serif;--ease:cubic-bezier(.2,.7,.1,1);box-sizing:border-box}
 *,*::before,*:after{box-sizing:inherit}
@@ -21,9 +25,9 @@ a{color:inherit}
 .pill:active{transform:scale(.96)}
 .pill:disabled{opacity:.35;pointer-events:none}
 @media(hover:hover){.pill:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.24)}}
-header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(18px + var(--st)) 24px 18px;z-index:5}
-header nav{display:flex;gap:8px;align-items:center}
-.logo{position:absolute;left:50%;transform:translateX(-50%);letter-spacing:.12em;font-size:13px;font-weight:600}
+header.site-header{position:absolute;inset:0 0 auto;height:72px;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:calc(0px + var(--st)) 24px 0;z-index:5;color:#f2f0ec}
+.site-header .wordmark{flex:0 0 auto;font:400 29px/.9 "Bangers","Impact","Arial Black",sans-serif;letter-spacing:.015em;color:#cfe0ff;-webkit-text-stroke:1.15px #03050f;paint-order:stroke fill;text-shadow:3px 3px 0 #3a63ff;transform:rotate(-1.5deg);transform-origin:left center;white-space:nowrap;text-decoration:none}
+.site-header .nav{flex:0 0 auto}
 footer{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:center;padding:20px 24px calc(20px + var(--sb));z-index:5;color:rgba(255,255,255,.6);font-size:12px}
 footer a{color:inherit;text-decoration:none;letter-spacing:.1em}
 .modes{display:flex;gap:4px}
@@ -122,8 +126,8 @@ body.is-index .cap{opacity:0}
 .toast{position:absolute;left:50%;top:76px;transform:translate(-50%,-10px);background:#fff;color:#000;padding:10px 16px;border-radius:99px;opacity:0;transition:.35s;z-index:20;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-header,footer{animation:rise 1.1s var(--ease) .5s both}
-@media(max-width:700px){header{padding:calc(12px + var(--st)) 14px 12px}header nav{gap:5px}.pill{padding:0 11px;font-size:11px}.logo{display:none}.dots{bottom:calc(76px + var(--sb))}.cap{right:14px;bottom:calc(100px + var(--sb));max-width:calc(100vw - 28px)}.index{left:14px;right:14px;top:auto;bottom:calc(72px + var(--sb));width:auto;max-height:min(58vh,560px);transform:translate3d(0,14px,0) scale(.99);transform-origin:center bottom}body.is-index .index{transform:translate3d(0,0,0) scale(1)}.index-list{max-height:calc(min(58vh,560px) - 74px)}body.is-index .dots{opacity:0;pointer-events:none}.meta{flex-direction:column;align-items:flex-start;gap:12px}.meta h2{font-size:32px}.meta .nav{width:100%}.preview-title{font-size:58px}.preview-desc{font-size:14px}.preview-shape{right:35px;width:130px;height:130px}.hint{top:68px;font-size:10px}}
+.site-header,footer{animation:rise 1.1s var(--ease) .5s both}
+@media(max-width:700px){.site-header{height:64px;padding:var(--st) 14px 0;gap:10px}.site-header .wordmark{font-size:clamp(18px,4vw,23px)}.dots{bottom:calc(76px + var(--sb))}.cap{right:14px;bottom:calc(100px + var(--sb));max-width:calc(100vw - 28px)}.index{left:14px;right:14px;top:auto;bottom:calc(72px + var(--sb));width:auto;max-height:min(58vh,560px);transform:translate3d(0,14px,0) scale(.99);transform-origin:center bottom}body.is-index .index{transform:translate3d(0,0,0) scale(1)}.index-list{max-height:calc(min(58vh,560px) - 74px)}body.is-index .dots{opacity:0;pointer-events:none}.meta{flex-direction:column;align-items:flex-start;gap:12px}.meta h2{font-size:32px}.meta .nav{width:100%}.preview-title{font-size:58px}.preview-desc{font-size:14px}.preview-shape{right:35px;width:130px;height:130px}.hint{top:68px;font-size:10px}}
 @media(max-height:520px){.cap,.hint{display:none}.detail{gap:10px}.meta h2{font-size:28px}}
 @media(forced-colors:active){.pill,.index{border:1px solid ButtonText}.card:focus-visible{outline:3px solid Highlight}}
 
@@ -149,10 +153,15 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 </style>
 </head>
 <body>
-<header>
- <nav aria-label="Main navigation"><a class="pill" href="work.html" aria-current="page">Work</a><a class="pill" href="about.html">About</a><a class="pill" href="blog.html">Blog</a></nav>
- <a class="logo" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
- <a class="pill" href="contact.html">Contact</a>
+<header class="site-header">
+ <a class="wordmark" href="index.html" aria-label="KAELITH69 home">KAELITH69</a>
+ <nav class="nav" aria-label="Main navigation">
+  <span class="nav__glass" aria-hidden="true"></span><span class="nav__tint" aria-hidden="true"></span>
+  <a href="index.html" data-nav-tab><span class="nav__label">Home</span></a>
+  <a href="work.html" data-nav-tab aria-current="page"><span class="nav__label">Work</span></a>
+  <a href="about.html" data-nav-tab><span class="nav__label">About</span></a>
+  <a class="nav-contact" href="contact.html" data-nav-tab><span class="nav__label">Contact</span></a>
+ </nav>
 </header>
 <main class="stage" id="stage" tabindex="0" aria-label="Selected projects. Scroll, drag or use arrow keys."><div class="world" id="world"></div></main>
 <section class="index" id="index" aria-label="Project index"><div class="index-head"><input id="project-search" type="search" aria-label="Search projects" placeholder="Search" autocomplete="off"></div><ul class="index-list" id="index-list"></ul></section>
@@ -300,5 +309,6 @@ $("#index").addEventListener("keydown",function(e){if(e.key==="Escape"){mode("ov
 if(N!==36)throw new Error("Expected 36 portfolio projects, found "+N);
 })();
 </script>
+<script src="assets/js/nav-indicator.js?v=20261206-text-active-v1"></script>
 </body>
 </html>
