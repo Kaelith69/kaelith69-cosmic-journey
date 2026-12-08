@@ -28,6 +28,11 @@ html.about-motion-enabled .about-page .footer[data-cm-reveal]:not(.cm-revealed){
 .about-page .cm-line-inner{
   transition-timing-function:var(--about-ease);
 }
+.about-page .about-intro h1 .cm-line-inner,
+.about-page .about-story .section-title .cm-line-inner,
+.about-page .toolkit-title .cm-line-inner{
+  transition:transform 680ms var(--about-ease),text-shadow 680ms var(--about-ease),opacity 520ms var(--about-ease);
+}
 .about-page .cm-word{
   transition:opacity 500ms var(--about-ease),transform 560ms var(--about-ease);
 }
