@@ -54,7 +54,7 @@ html.about-motion-enabled .about-page .footer[data-cm-reveal]:not(.cm-revealed){
   --about-lift:0;
   --about-tilt-x:0deg;
   --about-tilt-y:0deg;
-  transform:perspective(900px) rotateX(var(--about-tilt-y)) rotateY(var(--about-tilt-x)) translate3d(0,calc(var(--about-lift)*-3px),0);
+  transform:perspective(900px) rotateX(var(--about-tilt-y)) rotateY(var(--about-tilt-x)) translate3d(0,var(--about-lift-y,0px),0);
   transition:opacity 520ms var(--about-ease),translate 520ms var(--about-ease),background-color 260ms var(--about-ease),color 260ms var(--about-ease),border-color 260ms var(--about-ease),box-shadow 260ms var(--about-ease);
   transform-origin:center;
   will-change:transform;
@@ -63,7 +63,7 @@ html.about-motion-enabled .about-page .footer[data-cm-reveal]:not(.cm-revealed){
 .about-page .toolkit.cm-revealed .toolkit-item{translate:0 0}
 .about-page .toolkit.cm-revealed .toolkit-item:hover,
 .about-page .toolkit.cm-revealed .toolkit-item:focus-visible{
-  transform:perspective(900px) rotateX(var(--about-tilt-y)) rotateY(var(--about-tilt-x)) translate3d(0,calc(var(--about-lift)*-3px),0);
+  transform:perspective(900px) rotateX(var(--about-tilt-y)) rotateY(var(--about-tilt-x)) translate3d(0,var(--about-lift-y,0px),0);
 }
 
 /* Keep the existing 2D layout and interaction usable without spring motion. */
