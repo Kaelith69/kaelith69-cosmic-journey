@@ -157,7 +157,7 @@
     const target=Math.max(0,Math.min(projects.length-1,index));
     if(mobileMode){activeIndex=target;positionPlanes();return;}
     const top=section.getBoundingClientRect().top+window.scrollY;
-    window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+    window.scrollTo({top:top+target*scrollStep,behavior:"smooth"});
   }
   function measureScene(){
     mobileMode=matchMedia("(max-width: 760px), (pointer: coarse) and (max-width: 1024px)").matches;
@@ -191,7 +191,7 @@
     const button=e.target.closest("[data-jump]");if(!button)return;
     const target=Number(button.dataset.jump);
     if(mobileMode){activeIndex=target;positionPlanes();}
-    else{const top=section.getBoundingClientRect().top+scrollY;window.scrollTo({top:top+target*scrollStep,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+    else{const top=section.getBoundingClientRect().top+scrollY;window.scrollTo({top:top+target*scrollStep,behavior:"smooth"});}
     closeIndex();
   });
   viewButtons.forEach(button=>button.addEventListener("click",()=>button.dataset.view==="index"?openIndex():closeIndex()));
