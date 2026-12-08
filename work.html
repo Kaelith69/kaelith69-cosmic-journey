@@ -347,7 +347,7 @@ body.is-index .cap{opacity:0}
 .detail .readme-status{color:var(--text-muted)!important;font-size:13px!important}
 .detail .meta{grid-template-rows:minmax(0,1fr)}
 .detail .meta>.detail-reading{padding-bottom:112px}
-.detail .meta>.nav{
+.detail .meta>.detail-controls{
  --lg-light-x:72%;--lg-light-y:12%;--lg-pressure:0;
  position:absolute;z-index:5;left:clamp(22px,4.7vw,56px);right:clamp(22px,4.7vw,56px);bottom:22px;
  display:flex;align-items:center;gap:8px;height:58px;min-height:58px;margin:0;padding:7px 8px;
@@ -357,19 +357,19 @@ body.is-index .cap{opacity:0}
  backdrop-filter:blur(.35px) saturate(1.16);
  box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(105,185,222,.2);
 }
-.detail .meta>.nav:before{
+.detail .meta>.detail-controls:before{
  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;border:1px solid transparent;
  background:
   radial-gradient(130% 180% at var(--lg-light-x) var(--lg-light-y),rgba(245,252,255,.48),transparent 30%),
   conic-gradient(from 215deg at 50% 50%,rgba(255,255,255,.05),rgba(190,231,250,.44) 12%,rgba(255,255,255,.04) 23%,rgba(255,255,255,.02) 61%,rgba(177,225,248,.36) 78%,rgba(255,255,255,.05));
  background-clip:padding-box,border-box;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:.9;
 }
-.detail .meta>.nav:after{
+.detail .meta>.detail-controls:after{
  content:"";position:absolute;inset:1px;z-index:0;pointer-events:none;border-radius:inherit;
  background:radial-gradient(125px 42px at var(--lg-light-x) var(--lg-light-y),rgba(241,251,255,calc(.2 + var(--lg-pressure)*.13)),transparent 72%),linear-gradient(180deg,rgba(255,255,255,.13),transparent 30% 72%,rgba(102,181,220,.09));
  box-shadow:inset 0 1px 0 rgba(255,255,255,.17);
 }
-.detail .meta>.nav .pill{
+.detail .meta>.detail-controls .pill{
  position:relative;z-index:1;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
  width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:1px solid rgba(191,226,244,.2);border-radius:50%;
  background:radial-gradient(100% 90% at 28% 0%,rgba(255,255,255,.2),transparent 72%),rgba(13,48,69,.16);
@@ -377,11 +377,11 @@ body.is-index .cap{opacity:0}
  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(112,189,224,.12),0 2px 7px rgba(0,0,0,.12);
  transition:transform .28s cubic-bezier(.2,.8,.2,1),background .28s ease,border-color .28s ease,box-shadow .28s ease;
 }
-.detail .meta>.nav .pill:hover:not(:disabled){transform:translateY(-1px) scale(1.035);border-color:rgba(214,241,253,.48);background:radial-gradient(100% 90% at 28% 0%,rgba(255,255,255,.3),transparent 72%),rgba(40,105,139,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 4px 12px rgba(0,0,0,.16)}
-.detail .meta>.nav .pill:active:not(:disabled){transform:scale(.94)}
-.detail .meta>.nav .pill:disabled{opacity:.32;cursor:not-allowed}
-.detail .meta>.nav #close{width:auto;min-width:70px;height:40px;min-height:40px;margin-left:auto;padding:0 17px;border-radius:999px;border-color:rgba(191,226,244,.3);background:radial-gradient(120% 120% at 28% 0%,rgba(255,255,255,.22),transparent 65%),rgba(18,73,104,.3);font-size:13px;font-weight:650;letter-spacing:.005em}
-.detail .meta>.nav .pill:focus-visible,
+.detail .meta>.detail-controls .pill:hover:not(:disabled){transform:translateY(-1px) scale(1.035);border-color:rgba(214,241,253,.48);background:radial-gradient(100% 90% at 28% 0%,rgba(255,255,255,.3),transparent 72%),rgba(40,105,139,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 4px 12px rgba(0,0,0,.16)}
+.detail .meta>.detail-controls .pill:active:not(:disabled){transform:scale(.94)}
+.detail .meta>.detail-controls .pill:disabled{opacity:.32;cursor:not-allowed}
+.detail .meta>.detail-controls #close{width:auto;min-width:70px;height:40px;min-height:40px;margin-left:auto;padding:0 17px;border-radius:999px;border-color:rgba(191,226,244,.3);background:radial-gradient(120% 120% at 28% 0%,rgba(255,255,255,.22),transparent 65%),rgba(18,73,104,.3);font-size:13px;font-weight:650;letter-spacing:.005em}
+.detail .meta>.detail-controls .pill:focus-visible,
 .detail .repo-link:focus-visible,
 .detail .readme-content a:focus-visible{
  outline:2px solid #a5d9f1;outline-offset:3px;
@@ -399,8 +399,8 @@ body.is-index .cap{opacity:0}
  .detail .project-docs{margin-top:32px}
  .detail .doc-section{padding:26px 0}
  .detail .readme-content{font-size:14px}
- .detail .meta>.nav{height:58px;min-height:58px}
- .detail .meta>.nav .pill{height:40px;min-height:40px}
+ .detail .meta>.detail-controls{height:58px;min-height:58px}
+ .detail .meta>.detail-controls .pill{height:40px;min-height:40px}
 }
 @media(max-width:760px){
  .detail{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,42svh) minmax(0,1fr)}
@@ -421,9 +421,9 @@ body.is-index .cap{opacity:0}
  .detail .readme-content p,.detail .readme-content li{font-size:13px}
  .detail .readme-content pre{padding:14px;font-size:11px}
  .detail .meta>.detail-reading{padding-bottom:104px}
- .detail .meta>.nav{left:19px;right:19px;bottom:calc(10px + var(--sb));height:54px;min-height:54px;padding:6px;gap:7px}
- .detail .meta>.nav .pill{width:38px;height:38px;min-width:38px;min-height:38px}
- .detail .meta>.nav #close{width:auto;min-width:66px;height:38px;min-height:38px;padding:0 14px}
+ .detail .meta>.detail-controls{left:19px;right:19px;bottom:calc(10px + var(--sb));height:54px;min-height:54px;padding:6px;gap:7px}
+ .detail .meta>.detail-controls .pill{width:38px;height:38px;min-width:38px;min-height:38px}
+ .detail .meta>.detail-controls #close{width:auto;min-width:66px;height:38px;min-height:38px;padding:0 14px}
 }
 @media(max-height:520px) and (min-width:761px){
  .detail .meta{padding:16px 22px 12px}
@@ -432,21 +432,21 @@ body.is-index .cap{opacity:0}
  .detail .project-docs{margin-top:22px}
  .detail .doc-section{padding:16px 0}
  .detail .meta>.detail-reading{padding-bottom:94px}
- .detail .meta>.nav{left:22px;right:22px;bottom:12px;height:54px;min-height:54px;padding:6px}
- .detail .meta>.nav .pill{height:38px;min-height:38px}
+ .detail .meta>.detail-controls{left:22px;right:22px;bottom:12px;height:54px;min-height:54px;padding:6px}
+ .detail .meta>.detail-controls .pill{height:38px;min-height:38px}
 }
 @media(prefers-reduced-transparency:reduce){
- .detail .meta>.nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(5,20,33,.96)}
- .detail .meta>.nav:before{opacity:.25}
- .detail .meta>.nav:after{background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 45%)}
+ .detail .meta>.detail-controls{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(5,20,33,.96)}
+ .detail .meta>.detail-controls:before{opacity:.25}
+ .detail .meta>.detail-controls:after{background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 45%)}
 }
 @media(prefers-reduced-motion:reduce){
  .detail:before,.detail .meta,.detail .repo-link,.detail .doc-sources a,
- .detail .meta>.nav .pill,.toast{transition:none}
- .detail .repo-link:hover,.detail .doc-sources a:hover,.detail .meta>.nav .pill:hover{transform:none}
+ .detail .meta>.detail-controls .pill,.toast{transition:none}
+ .detail .repo-link:hover,.detail .doc-sources a:hover,.detail .meta>.detail-controls .pill:hover{transform:none}
 }
 @media(forced-colors:active){
- .detail .meta>.nav .pill,.detail .repo-link,.detail .doc-fact,.detail .doc-sources a{border:1px solid ButtonText}
+ .detail .meta>.detail-controls .pill,.detail .repo-link,.detail .doc-fact,.detail .doc-sources a{border:1px solid ButtonText}
  .detail .meta>.detail-reading:focus-visible{outline:2px solid Highlight}
 }
 </style>
@@ -470,7 +470,7 @@ body.is-index .cap{opacity:0}
 <footer><a href="index.html">KAELITH69</a><div class="modes"><button data-mode="overview" aria-pressed="true">Overview</button><button data-mode="index" aria-pressed="false">Index</button></div></footer>
 <section class="detail" id="detail" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="detail-title">
  <div class="card" id="detail-frame" aria-hidden="true"></div>
- <div class="meta"><div class="detail-reading" role="region" aria-label="Project documentation" tabindex="0"><h2 id="detail-title"></h2><p id="detail-description"></p><div class="stack" id="detail-stack"></div><a class="repo-link" id="detail-repo" target="_blank" rel="noopener noreferrer">View repository ↗</a><div class="project-docs" id="detail-docs"></div></div><div class="nav"><button class="pill" id="previous" aria-label="Previous project">←</button><button class="pill" id="next" aria-label="Next project">→</button><button class="pill" id="close">Close</button></div></div>
+ <div class="meta"><div class="detail-reading" role="region" aria-label="Project documentation" tabindex="0"><h2 id="detail-title"></h2><p id="detail-description"></p><div class="stack" id="detail-stack"></div><a class="repo-link" id="detail-repo" target="_blank" rel="noopener noreferrer">View repository ↗</a><div class="project-docs" id="detail-docs"></div></div><div class="detail-controls"><button class="pill" id="previous" aria-label="Previous project">←</button><button class="pill" id="next" aria-label="Next project">→</button><button class="pill" id="close">Close</button></div></div>
 </section>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p style="position:absolute;top:90px;padding:0 24px">Enable JavaScript to explore the project gallery.</p></noscript>
@@ -1071,7 +1071,7 @@ document.querySelectorAll("[data-mode]").forEach(function(b){b.addEventListener(
    Chromium supports SVG filters in backdrop-filter; other engines retain the
    translucent CSS fallback rather than pretending blur is refraction. */
 function initNavLiquidLens(){
- const host=document.querySelector(".detail .meta>.nav");
+ const host=document.querySelector(".detail .meta>.detail-controls");
  if(!host||!window.ResizeObserver||!window.CSS||!CSS.supports("backdrop-filter","url(#kaelith-liquid-refract)"))return;
  const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");
  svg.setAttribute("aria-hidden","true");svg.setAttribute("width","0");svg.setAttribute("height","0");
