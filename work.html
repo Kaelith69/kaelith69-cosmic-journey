@@ -891,16 +891,18 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
   margin:0;
   border:1px solid rgba(190,222,245,.30);
   background:transparent;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
   border-radius:999px;
 }
 .detail .meta>.nav::before{
   background:rgba(12,31,49,.035);
   -webkit-backdrop-filter:saturate(1.42) contrast(1.045);
-  backdrop-filter:blur(1.15px) saturate(1.42) contrast(1.045);
+  backdrop-filter:saturate(1.42) contrast(1.045);
 }
 .detail .meta>.nav[data-optics="refraction"]::before{
   -webkit-backdrop-filter:url("#cj-controls-liquid-lens") saturate(1.42) contrast(1.045);
-  backdrop-filter:url("#cj-controls-liquid-lens") blur(1.05px) saturate(1.42) contrast(1.045);
+  backdrop-filter:url("#cj-controls-liquid-lens") saturate(1.42) contrast(1.045);
 }
 .detail .meta>.nav::after{
   background:
