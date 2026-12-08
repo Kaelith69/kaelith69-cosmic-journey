@@ -36,6 +36,9 @@ html.contact-motion-enabled.contact-motion-revealed .footer{
 .contact-motion-ready .contact-copy .cm-word{
   transition:opacity 500ms var(--contact-motion-ease),transform 560ms var(--contact-motion-ease);
 }
+.contact-page .contact-copy::before{
+  transition:transform 620ms var(--contact-motion-ease) 120ms;
+}
 .contact-motion-ready .contact.is-visible [data-contact-reveal]{
   transition:opacity 560ms var(--contact-motion-ease),transform 640ms var(--contact-motion-ease);
 }
