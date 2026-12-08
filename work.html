@@ -449,6 +449,14 @@ body.is-index .cap{opacity:0}
  .detail .meta>.detail-controls .pill,.detail .repo-link,.detail .doc-fact,.detail .doc-sources a{border:1px solid ButtonText}
  .detail .meta>.detail-reading:focus-visible{outline:2px solid Highlight}
 }
+
+/* Detail layout correction: reserve space for controls instead of overlaying documentation. */
+.detail .meta{grid-template-rows:minmax(0,1fr) auto!important}
+.detail .meta>.detail-reading{padding-bottom:24px!important}
+.detail .meta>.detail-controls{
+ position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+ width:100%;box-sizing:border-box;margin-top:12px;flex-shrink:0
+}
 </style>
 </head>
 <body>
@@ -1191,7 +1199,8 @@ function fitDetailFrame(){
   const cover=Math.max(width/800,height/600);
   clone.style.transform="translate("+((width-800*cover)/2)+"px,"+((height-600*cover)/2)+"px) scale("+cover+")";
  }
- const scale=Math.max(width/800,height/600);
+ /* Preserve the complete 4:3 artwork. A blurred cover duplicate fills the panel behind it. */
+ const scale=Math.min(width/800,height/600);
  const offsetX=(width-800*scale)/2,offsetY=(height-600*scale)/2;
  inner.style.transform="translate("+offsetX+"px,"+offsetY+"px) scale("+scale+")";
 }
