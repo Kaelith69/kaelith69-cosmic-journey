@@ -1062,7 +1062,7 @@ function initNavLiquidLens(){
  const filter=document.createElementNS(NS,"filter");
  filter.setAttribute("id","kaelith-liquid-refract");filter.setAttribute("filterUnits","userSpaceOnUse");
  filter.setAttribute("primitiveUnits","userSpaceOnUse");filter.setAttribute("color-interpolation-filters","sRGB");
- const imageX=document.createElementNS(NS,"feImage"),imageY=document.createElementNS(NS,"feImage"),imageH=document.createElementNS(NS,"feImage");
+ const imageX=document.createElementNS(NS,"feImage"),imageY=document.createElementNS(NS,"feImage"),imageH=document.createElementNS(NS,"feImage"),imageF=document.createElementNS(NS,"feImage");
  const matrixX=document.createElementNS(NS,"feColorMatrix"),matrixY=document.createElementNS(NS,"feColorMatrix");
  const displaceX=document.createElementNS(NS,"feDisplacementMap"),displaceY=document.createElementNS(NS,"feDisplacementMap");
  const specular=document.createElementNS(NS,"feSpecularLighting"),point=document.createElementNS(NS,"fePointLight");
@@ -1071,25 +1071,31 @@ function initNavLiquidLens(){
  attr(imageX,{x:0,y:0,width:1,height:1,preserveAspectRatio:"none",result:"xMap"});
  attr(imageY,{x:0,y:0,width:1,height:1,preserveAspectRatio:"none",result:"yMap"});
  attr(imageH,{x:0,y:0,width:1,height:1,preserveAspectRatio:"none",result:"heightMap"});
+ attr(imageF,{x:0,y:0,width:1,height:1,preserveAspectRatio:"none",result:"fresnelMap"});
  attr(matrixX,{in:"xMap",type:"matrix",values:"1 0 0 0 0  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1",result:"xField"});
  attr(matrixY,{in:"yMap",type:"matrix",values:"0 0 0 0 .5  1 0 0 0 0  0 0 0 0 .5  0 0 0 0 1",result:"yField"});
  attr(displaceX,{in:"SourceGraphic",in2:"xField",scale:22,xChannelSelector:"R",yChannelSelector:"G",result:"xBent"});
  attr(displaceY,{in:"xBent",in2:"yField",scale:22,xChannelSelector:"R",yChannelSelector:"G",result:"refracted"});
  attr(specular,{in:"heightMap",surfaceScale:3,specularConstant:.48,specularExponent:24,"lighting-color":"#e4f7ff",result:"specularLight"});
  attr(point,{x:1,y:1,z:90});specular.appendChild(point);
- attr(specMask,{in:"specularLight",in2:"heightMap",operator:"in",result:"edgeReflection"});
+ attr(specMask,{in:"specularLight",in2:"fresnelMap",operator:"in",result:"edgeReflection"});
  attr(blend,{in:"refracted",in2:"edgeReflection",mode:"screen"});
- [imageX,imageY,imageH,matrixX,matrixY,displaceX,displaceY,specular,specMask,blend].forEach(n=>filter.appendChild(n));
+ [imageX,imageY,imageH,imageF,matrixX,matrixY,displaceX,displaceY,specular,specMask,blend].forEach(n=>filter.appendChild(n));
  svg.appendChild(filter);document.body.appendChild(svg);
  host.style.setProperty("-webkit-backdrop-filter","url(#kaelith-liquid-refract) blur(.3px) saturate(1.16)");
  host.style.setProperty("backdrop-filter","url(#kaelith-liquid-refract) blur(.3px) saturate(1.16)");
  const clamp01=v=>Math.max(0,Math.min(1,v));
  const smooth=v=>{v=clamp01(v);return v*v*(3-2*v)};
- function displacement(q){
+ // Thin parallel-lens approximation. Snell: n_air sin(theta_i) = n_glass sin(theta_t).
+ // Lateral plate shift: t * sin(theta_i - theta_t) / cos(theta_t).
+ // The capsule surface normal varies radially through the rounded edge.
+ function displacement(q,depth,radius){
   if(q<=1e-5)return 0;
-  const s=1-(1-q)/1.1,u=clamp01((s-.61)/.39),v=clamp01((s-.70)/.30);
-  const profile=(.5*smooth(u)+5*Math.pow(v,5))*1.1,cap=q*1.5;
-  return cap*profile/Math.pow(cap**4+Math.pow(profile,4),.25);
+  const nAir=1,nGlass=1.5,thickness=7.5;
+  const cosI=clamp01(depth/radius),thetaI=Math.acos(cosI);
+  const thetaT=Math.asin(Math.min(1,(nAir/nGlass)*Math.sin(thetaI)));
+  const lateral=thickness*Math.sin(thetaI-thetaT)/Math.max(.05,Math.cos(thetaT));
+  return lateral*smooth(q);
  }
  function mapData(w,h,axis){
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{colorSpace:"srgb"});
@@ -1102,7 +1108,7 @@ function initNavLiquidLens(){
    const dx=xx-cx,dy=yy-h/2,dist=Math.hypot(dx,dy);
    let ox=0,oy=0;
    if(dist>1e-5&&dist<R){
-    const q=clamp01(1-(R-dist)/band),amount=displacement(q)*5.5;
+    const depth=R-dist,q=clamp01(1-depth/band),amount=displacement(q,depth,R);
     ox=-dx/dist*amount;oy=-dy/dist*amount;
     const straight=Math.max(0,Math.min(1,(w-h)/h)),along=1-2*clamp01((xx-h/2)/Math.max(1,w-h));
     ox+=along*amount*.11*straight*smooth(q);
@@ -1112,17 +1118,20 @@ function initNavLiquidLens(){
   }
   ctx.putImageData(data,0,0);return canvas.toDataURL("image/png");
  }
- function heightData(w,h){
+ function surfaceData(w,h,kind){
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{colorSpace:"srgb"});
   const dpr=Math.min(1.5,Math.max(1,window.devicePixelRatio||1));
   canvas.width=Math.max(1,Math.ceil(w*dpr));canvas.height=Math.max(1,Math.ceil(h*dpr));
   const W=canvas.width,H=canvas.height,R=Math.min(h/2,w/2),band=R*.62;
+  const nAir=1,nGlass=1.5,R0=Math.pow((nAir-nGlass)/(nAir+nGlass),2);
   const data=ctx.createImageData(W,H),px=data.data;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    const xx=(x+.5)/dpr,yy=(y+.5)/dpr,cx=Math.max(h/2,Math.min(w-h/2,xx));
-   const dist=Math.hypot(xx-cx,yy-h/2),depth=R-dist;
-   const height=depth>=band?0:depth<=0?1:smooth(1-depth/band);
-   const i=(y*W+x)*4;px[i]=255;px[i+1]=255;px[i+2]=255;px[i+3]=Math.round(height*255);
+   const dist=Math.hypot(xx-cx,yy-h/2),depth=R-dist,q=clamp01(1-depth/band);
+   const surface=depth>=band?0:depth<=0?1:smooth(q);
+   const cosView=clamp01(depth/R),fresnel=R0+(1-R0)*Math.pow(1-cosView,5);
+   const alpha=kind==="fresnel"?surface*fresnel:surface;
+   const i=(y*W+x)*4;px[i]=255;px[i+1]=255;px[i+2]=255;px[i+3]=Math.round(alpha*255);
   }
   ctx.putImageData(data,0,0);return canvas.toDataURL("image/png");
  }
@@ -1133,8 +1142,8 @@ function initNavLiquidLens(){
    if(Math.abs(w-lastW)<.5&&Math.abs(h-lastH)<.5)return;
    lastW=w;lastH=h;
    filter.setAttribute("x","0");filter.setAttribute("y","0");filter.setAttribute("width",String(w));filter.setAttribute("height",String(h));
-   [imageX,imageY,imageH].forEach(n=>{n.setAttribute("x","0");n.setAttribute("y","0");n.setAttribute("width",String(w));n.setAttribute("height",String(h))});
-   imageX.setAttribute("href",mapData(w,h,"x"));imageY.setAttribute("href",mapData(w,h,"y"));imageH.setAttribute("href",heightData(w,h));
+   [imageX,imageY,imageH,imageF].forEach(n=>{n.setAttribute("x","0");n.setAttribute("y","0");n.setAttribute("width",String(w));n.setAttribute("height",String(h))});
+   imageX.setAttribute("href",mapData(w,h,"x"));imageY.setAttribute("href",mapData(w,h,"y"));imageH.setAttribute("href",surfaceData(w,h,"height"));imageF.setAttribute("href",surfaceData(w,h,"fresnel"));
    const r=host.getBoundingClientRect();point.setAttribute("x",String(r.width*.72));point.setAttribute("y",String(r.height*.12));
   });
  }
