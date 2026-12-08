@@ -1128,7 +1128,7 @@ function initNavLiquidLens(){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    const xx=(x+.5)/dpr,yy=(y+.5)/dpr,cx=Math.max(h/2,Math.min(w-h/2,xx));
    const dist=Math.hypot(xx-cx,yy-h/2),depth=R-dist,q=clamp01(1-depth/band);
-   const surface=depth>=band?0:depth<=0?1:smooth(q);
+   const surface=dist>R?0:depth>=band?0:depth<=0?1:smooth(q);
    const cosView=clamp01(depth/R),fresnel=R0+(1-R0)*Math.pow(1-cosView,5);
    const alpha=kind==="fresnel"?surface*fresnel:surface;
    const i=(y*W+x)*4;px[i]=255;px[i+1]=255;px[i+2]=255;px[i+3]=Math.round(alpha*255);
