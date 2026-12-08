@@ -33,7 +33,7 @@ footer a{color:inherit;text-decoration:none;letter-spacing:.1em}
 .stage{position:absolute;inset:0;touch-action:none;perspective:2200px;overflow:hidden;cursor:default;outline-offset:-6px}
 .stage.drag{cursor:grabbing}.stage.over{cursor:pointer}
 .world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
-.card{position:absolute;left:0;top:0;overflow:hidden;border-radius:4px;will-change:transform,opacity;backface-visibility:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 calc(var(--h,0)*1.5px) rgba(255,255,255,.65);cursor:pointer;border:0;padding:0;text-align:left}
+.card{position:absolute;left:0;top:0;overflow:hidden;border-radius:4px;backface-visibility:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 calc(var(--h,0)*1.5px) rgba(255,255,255,.65);cursor:pointer;border:0;padding:0;text-align:left}
 .card::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--d,0);pointer-events:none}
 .card::before{content:"Open " attr(aria-label);position:absolute;left:14px;bottom:14px;z-index:3;padding:8px 14px;border-radius:99px;background:rgba(0,0,0,.8);color:#fff;font:500 12px/1 var(--sans);opacity:var(--h,0);transform:translateY(calc((1 - var(--h,0))*8px));pointer-events:none;white-space:nowrap}
 .in{position:absolute;left:0;top:0;width:800px;height:600px;transform-origin:0 0}
@@ -171,7 +171,7 @@ const preview=function(p,i){
 };
 function cardHTML(p,i){return '<div class="in">'+preview(p,i)+'</div>'}
 const cards=projects.map(function(p,i){
- const e=document.createElement("button");e.type="button";e.className="card";e.setAttribute("aria-label",p.name);e.setAttribute("aria-haspopup","dialog");e.innerHTML=cardHTML(p,i);world.appendChild(e);
+ const e=document.createElement("button");e.type="button";e.className="card";e.style.visibility="hidden";e.setAttribute("aria-label",p.name);e.setAttribute("aria-haspopup","dialog");e.innerHTML=cardHTML(p,i);world.appendChild(e);
  
  const li=document.createElement("li");li.innerHTML='<button type="button"><span>'+escapeHTML(p.name)+'</span><span>'+escapeHTML(p.group)+'</span></button>';li.querySelector("button").addEventListener("click",function(){target=i;manual=true;mode("overview")});li.style.transitionDelay=(Math.min(i,12)*25)+"ms";list.appendChild(li);
  const dot=document.createElement("button");dot.type="button";dot.setAttribute("aria-label","Go to "+p.name);dot.addEventListener("click",function(){target=i;manual=true});dotsEl.appendChild(dot);
@@ -180,6 +180,7 @@ const cards=projects.map(function(p,i){
 const items=Array.from(list.children),dots=Array.from(dotsEl.children);
 let pos=0,target=0,mx=0,my=0,tx=0,ty=0,cur=-1,openI=-1,down=null,downCard=null,moved=0,lastX=0,lastY=0,manual=false,anchorX=0,anchorY=0,hover=-1,last=performance.now(),snapTimer=0,filterText="",opener=null;
 const velocities={pos:0,mx:0,my:0};
+const cardVisible=new Array(N).fill(false);
 const damp=function(current,to,key,stiffness,dt){const omega=2/stiffness,x=omega*dt,decay=1/(1+x+.48*x*x+.235*x*x*x),change=current-to,temp=(velocities[key]+omega*change)*dt;velocities[key]=(velocities[key]-omega*temp)*decay;return to+(change+temp)*decay};
 function fit(el,w){el.style.width=w+"px";el.style.height=(w*.75)+"px";const inner=el.querySelector(".in");if(inner)inner.style.transform="scale("+(w/800)+")"}
 let cardWidth=600;
@@ -193,7 +194,13 @@ function tick(now){
  world.style.transform="translate3d("+(-cardWidth*(mobile?.38:.62))+"px,"+(h*.1)+"px,0) rotateX("+(-my*3)+"deg) rotateY("+(mx*4)+"deg)";
  for(let i=0;i<N;i++){
   const p=i-pos,c=cards[i];let opacity=p<0?1+p*1.1:1-Math.max(0,p-5)*.3;opacity=clamp(opacity,0,1);
-  c.style.opacity=opacity.toFixed(3);c.style.visibility=opacity<.01||i===openI?"hidden":"visible";c.style.pointerEvents=opacity<.3?"none":"auto";
+  const visible=opacity>=.01&&i!==openI;
+  if(!visible){
+   if(cardVisible[i]){c.style.visibility="hidden";c.style.pointerEvents="none";cardVisible[i]=false}
+   continue;
+  }
+  if(!cardVisible[i]){c.style.visibility="visible";cardVisible[i]=true}
+  c.style.opacity=opacity.toFixed(3);c.style.pointerEvents=opacity<.3?"none":"auto";
   c.style.setProperty("--d",clamp(Math.abs(p)*.1,0,.55).toFixed(3));c.style.setProperty("--h",i===hover?1:0);
   c.style.transform="translate3d("+(p*dx).toFixed(1)+"px,"+(-p*dy).toFixed(1)+"px,"+(-p*dz+(i===hover?cardWidth*.08:0)).toFixed(1)+"px) rotateY("+rot+"deg) rotateX(4deg) translate(-50%,-50%)";
  }
