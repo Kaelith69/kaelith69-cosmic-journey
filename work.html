@@ -931,6 +931,53 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
   }
 }
 
+
+/* Compact navigation capsule dimensions. */
+.detail .meta>.nav{
+  box-sizing:border-box;
+  width:min(100%,900px);
+  min-height:66px;
+  margin-inline:auto;
+  padding:8px;
+  gap:9px;
+}
+.detail .meta>.nav #previous,
+.detail .meta>.nav #next{
+  flex-basis:46px;
+  width:46px;
+  min-width:46px;
+  height:46px;
+  min-height:46px;
+}
+.detail .meta>.nav #close{
+  min-width:92px;
+  height:46px;
+  min-height:46px;
+  padding-inline:20px;
+}
+@media(max-width:760px){
+  .detail .meta>.nav{
+    width:100%;
+    min-height:58px;
+    padding:6px;
+    gap:8px;
+  }
+  .detail .meta>.nav #previous,
+  .detail .meta>.nav #next{
+    flex-basis:40px;
+    width:40px;
+    min-width:40px;
+    height:40px;
+    min-height:40px;
+  }
+  .detail .meta>.nav #close{
+    min-width:80px;
+    height:40px;
+    min-height:40px;
+    padding-inline:16px;
+  }
+}
+
 </style>
 </head>
 <body>
