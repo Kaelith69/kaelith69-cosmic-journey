@@ -172,7 +172,7 @@ body.is-index .cap{opacity:0}
  min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;
  overscroll-behavior:contain;scrollbar-width:thin;
  scrollbar-color:rgba(130,196,229,.34) transparent;
- padding:0 14px 34px 0;
+ padding:0 14px 112px 0;
 }
 .detail .meta>.detail-reading::-webkit-scrollbar{width:6px}
 .detail .meta>.detail-reading::-webkit-scrollbar-track{background:transparent}
@@ -1189,7 +1189,7 @@ function fitDetailFrame(){
   const cover=Math.max(rect.width/800,rect.height/600);
   clone.style.transform="translate("+((rect.width-800*cover)/2)+"px,"+((rect.height-600*cover)/2)+"px) scale("+cover+")";
  }
- const scale=Math.min(rect.width/800,rect.height/600);
+ const scale=Math.max(rect.width/800,rect.height/600);
  const offsetX=(rect.width-800*scale)/2,offsetY=(rect.height-600*scale)/2;
  inner.style.transform="translate("+offsetX+"px,"+offsetY+"px) scale("+scale+")";
 }
