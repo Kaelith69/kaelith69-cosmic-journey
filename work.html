@@ -362,9 +362,10 @@ const renderDocs=function(p){
  '<section class="doc-section"><div class="doc-kicker">10 / CAPABILITIES</div>'+list(p.features)+'</section>';
 };
 const preview=function(p,i){
- const colors=["#062b50","#e7f5ff","#72d5ff"];
+ const colors=palette[i]||palette[0];
  const motif="motif-"+(i%8);
- return '<div class="preview '+motif+'" style="--paper:'+colors[0]+';--ink:'+colors[1]+';--accent:'+colors[2]+'"><div class="preview-shape" aria-hidden="true"></div><div class="preview-main"><h3 class="preview-title">'+escapeHTML(p.name)+'</h3></div></div>';
+ const tags=p.stack.slice(0,5).map(function(t){return "<span>"+escapeHTML(t)+"</span>"}).join("");
+ return '<div class="preview '+motif+'" style="--paper:'+colors[0]+';--ink:'+colors[1]+';--accent:'+colors[2]+'"><div class="preview-top"><span>KAELITH69 / SELECTED WORK</span><span>'+String(i+1).padStart(2,"0")+' / '+N+'</span></div><div class="preview-shape"></div><div class="preview-main"><span class="preview-kicker">'+escapeHTML(p.group)+' / '+escapeHTML(p.repo)+'</span><h3 class="preview-title">'+escapeHTML(p.name)+'</h3><div class="preview-desc">'+escapeHTML(p.tagline)+'</div><div class="preview-tags">'+tags+'</div></div><div class="preview-index">'+String(i+1).padStart(2,"0")+'</div></div>';
 };
 function cardHTML(p,i){return '<div class="in">'+preview(p,i)+'</div>'}
 const cards=projects.map(function(p,i){
