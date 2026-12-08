@@ -75,8 +75,8 @@ html.about-motion-enabled .about-page .footer[data-cm-reveal]:not(.cm-revealed){
 @media(hover:none),(pointer:coarse){
   .about-page .toolkit.cm-pending .toolkit-item,
   .about-page .toolkit.cm-revealed .toolkit-item{
-    transform:none;
-    will-change:auto;
+    transform:translate3d(0,var(--about-lift-y,0px),0);
+    will-change:transform;
   }
 }
 @media(prefers-reduced-motion:reduce){
