@@ -1528,7 +1528,7 @@ function apply(id){
   });
 }
 function pick(id){
-  if(reading||busy)return;
+  if(reading)return;
   current=id;apply(id);thud(1);openBook(id);
 }
 
@@ -1544,7 +1544,7 @@ function thud(v){
 
 /* open the book: fly to centre, swing the cover, show the pages */
 const stage=document.getElementById("stage"),fly=document.getElementById("fly");
-let reading=false,busy=false,lastFocus=null,tomeEl=null,closeBtn=null;
+let reading=false,lastFocus=null,tomeEl=null,closeBtn=null;
 /* fixed animation speed: 0.7x of the base timings */
 const K=0.7,T=n=>n*K;
 const LT=a=>`translateZ(2px) rotateY(${a}deg)`;
