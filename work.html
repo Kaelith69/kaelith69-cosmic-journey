@@ -514,6 +514,308 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 @media(prefers-reduced-motion:reduce){
  .detail .meta>.detail-reading{scroll-behavior:auto}
 }
+
+
+/* Editorial reading system: quiet surfaces, generous rhythm, Claude inspired type hierarchy. */
+.detail.open:before{
+ background-color:#061321;
+ background-image:
+  linear-gradient(rgba(113,174,211,.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(113,174,211,.035) 1px,transparent 1px);
+ background-size:52px 52px;
+}
+.detail .meta{
+ background:rgba(4,15,27,.96);
+ border-left:1px solid rgba(128,190,224,.16);
+ color:#dce8f1;
+}
+.detail .meta>.detail-reading{
+ padding:0 clamp(8px,1.15vw,18px) clamp(28px,3vw,44px) 0;
+ scrollbar-color:rgba(139,181,210,.3) transparent;
+}
+.detail .meta #detail-title,
+.detail .readme-content h1,
+.detail .readme-content h2,
+.detail .readme-content h3,
+.detail .readme-content h4{
+ font-family:"Source Serif 4",Georgia,serif;
+ font-weight:400;
+ letter-spacing:-.035em;
+ color:#edf3f8;
+ text-wrap:balance;
+}
+.detail .meta #detail-title{
+ font-size:clamp(36px,3.2vw,52px);
+ line-height:1.02;
+}
+.detail .meta #detail-description,
+.detail .doc-section p,
+.detail .doc-section li,
+.detail .readme-content,
+.detail .readme-content p,
+.detail .readme-content li{
+ font-family:"DM Sans",Arial,sans-serif;
+ color:#b9c9d5;
+}
+.detail .meta #detail-description{
+ max-width:54ch;
+ font-size:15px;
+ line-height:1.75;
+}
+.detail .meta .stack{
+ color:#91a9ba;
+ font:500 11px/1.8 "JetBrains Mono",monospace;
+ letter-spacing:.025em;
+}
+.detail .repo-link{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ width:max-content;
+ max-width:100%;
+ padding:9px 13px;
+ border:1px solid rgba(117,185,222,.24);
+ border-radius:999px;
+ background:rgba(18,48,70,.38);
+ color:#b9e2f7;
+ font:500 12px/1.2 "DM Sans",Arial,sans-serif;
+ text-decoration:none;
+ transition:background .22s ease,border-color .22s ease,transform .22s ease;
+}
+.detail .repo-link:hover{
+ background:rgba(33,82,113,.5);
+ border-color:rgba(117,200,242,.55);
+ transform:translateY(-1px);
+}
+.detail .project-docs{margin-top:34px}
+.detail .doc-section{
+ padding:clamp(22px,2.2vw,32px) 0;
+ border-top:1px solid rgba(142,185,213,.14);
+}
+.detail .doc-kicker{
+ margin:0 0 16px;
+ color:#83c9ec;
+ font:500 10px/1.5 "JetBrains Mono",monospace;
+ letter-spacing:.12em;
+}
+.detail .doc-section p{
+ max-width:64ch;
+ font-size:14px;
+ line-height:1.82;
+}
+.detail .doc-section ul{
+ gap:12px;
+}
+.detail .doc-section li{
+ padding-left:18px;
+ color:#bacbd7;
+ font-size:13px;
+ line-height:1.75;
+}
+.detail .doc-section li:before{
+ left:1px;
+ top:.78em;
+ width:5px;
+ height:5px;
+ border:0;
+ border-radius:50%;
+ background:#70bfe7;
+ transform:none;
+ box-shadow:0 0 0 3px rgba(112,191,231,.09);
+}
+.detail .doc-footnote{
+ color:#8298a8!important;
+ font:12px/1.7 "DM Sans",Arial,sans-serif!important;
+}
+.detail .doc-stack{gap:8px}
+.detail .doc-stack span{
+ padding:7px 11px;
+ border:1px solid rgba(130,185,218,.2);
+ border-radius:999px;
+ background:rgba(17,43,63,.52);
+ color:#b8d8e9;
+ font:500 10px/1.3 "JetBrains Mono",monospace;
+}
+.detail .blueprint-diagram{
+ border:1px solid rgba(112,180,218,.2);
+ border-radius:12px;
+ background:#071827;
+}
+.detail .doc-sources{gap:9px}
+.detail .doc-sources a{
+ color:#91cfee;
+ font:12px/1.65 "JetBrains Mono",monospace;
+ text-decoration:none;
+}
+.detail .doc-sources a:hover{color:#e0f3fc;text-decoration:underline;text-underline-offset:3px}
+.detail .readme-section{padding-top:30px}
+.detail .readme-content{
+ max-width:72ch;
+ color:#bdcbd5;
+ font:400 15px/1.82 "DM Sans",Arial,sans-serif;
+ letter-spacing:0;
+ overflow-wrap:anywhere;
+}
+.detail .readme-content h1{
+ margin:1.5em 0 .65em;
+ font-size:clamp(32px,2.7vw,42px);
+ line-height:1.12;
+}
+.detail .readme-content h2{
+ margin:1.65em 0 .65em;
+ padding:0 0 .42em;
+ border-bottom:1px solid rgba(143,188,216,.17);
+ font-size:clamp(26px,2.15vw,33px);
+ line-height:1.18;
+}
+.detail .readme-content h3{
+ margin:1.45em 0 .55em;
+ font-size:22px;
+ line-height:1.25;
+}
+.detail .readme-content h4{
+ margin:1.25em 0 .45em;
+ font-size:18px;
+ line-height:1.35;
+}
+.detail .readme-content p{
+ max-width:68ch;
+ margin:0 0 1.15em;
+ color:#bac9d4;
+ font-size:14px;
+ line-height:1.85;
+}
+.detail .readme-content ul,
+.detail .readme-content ol{
+ display:grid;
+ gap:10px;
+ margin:.8em 0 1.35em;
+ padding-left:1.45em;
+}
+.detail .readme-content li{
+ padding-left:.22em;
+ color:#bac9d4;
+ font-size:14px;
+ line-height:1.75;
+}
+.detail .readme-content li::marker{color:#75bfe3}
+.detail .readme-content blockquote{
+ margin:1.5em 0;
+ padding:13px 18px;
+ border:0;
+ border-left:2px solid #6eb9df;
+ border-radius:0 10px 10px 0;
+ background:rgba(24,55,77,.32);
+ color:#c4d5df;
+}
+.detail .readme-content a{
+ color:#8dcdf0;
+ text-decoration-color:rgba(141,205,240,.35);
+ text-underline-offset:3px;
+}
+.detail .readme-content a:hover{color:#e5f5ff;text-decoration-color:currentColor}
+.detail .readme-content code{
+ padding:.18em .48em;
+ border:1px solid rgba(131,183,213,.16);
+ border-radius:6px;
+ background:rgba(19,48,68,.58);
+ color:#c5e4f3;
+ font:500 .86em/1.5 "JetBrains Mono",monospace;
+}
+.detail .readme-content pre{
+ margin:1.25em 0;
+ padding:18px 20px;
+ border:1px solid rgba(131,183,213,.18);
+ border-radius:12px;
+ background:#04101b;
+ color:#c9dce8;
+ font:12px/1.8 "JetBrains Mono",monospace;
+}
+.detail .readme-content pre code{
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:none;
+ color:inherit;
+ font:inherit;
+}
+.detail .readme-content img{
+ display:block;
+ max-width:100%;
+ height:auto;
+ margin:1.4em 0;
+ border:1px solid rgba(131,183,213,.18);
+ border-radius:12px;
+}
+.detail .readme-table-wrap{margin:1.3em 0;border:1px solid rgba(131,183,213,.16);border-radius:10px;overflow:auto}
+.detail .readme-content table{width:100%;min-width:100%;border-collapse:collapse;font:13px/1.65 "DM Sans",Arial,sans-serif}
+.detail .readme-content th,.detail .readme-content td{
+ padding:12px 14px;
+ border:0;
+ border-bottom:1px solid rgba(131,183,213,.13);
+ text-align:left;
+ vertical-align:top;
+}
+.detail .readme-content th{background:rgba(22,53,75,.62);color:#e0edf5;font-weight:600}
+.detail .readme-content td{color:#bacbd6}
+.detail .readme-content tr:last-child td{border-bottom:0}
+.detail .readme-content hr{margin:2em 0;border:0;border-top:1px solid rgba(131,183,213,.16)}
+.detail .meta>.nav{
+ gap:10px;
+ min-height:64px;
+ padding:13px 0 2px;
+ border-top:1px solid rgba(131,183,213,.16);
+ background:linear-gradient(180deg,rgba(4,15,27,.9),#040f1b 45%);
+}
+.detail .meta>.nav .pill{
+ min-width:54px;
+ min-height:46px;
+ padding:0 17px;
+ border:1px solid rgba(123,183,215,.25);
+ border-radius:12px;
+ background:rgba(18,48,70,.68);
+ color:#d9eaf4;
+ font:500 13px/1 "DM Sans",Arial,sans-serif;
+ transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+.detail .meta>.nav .pill:hover:not(:disabled){
+ background:rgba(34,79,108,.78);
+ border-color:rgba(133,207,241,.55);
+ transform:translateY(-1px);
+}
+.detail .meta>.nav .pill:focus-visible,
+.detail .repo-link:focus-visible,
+.detail .readme-content a:focus-visible{
+ outline:2px solid #8bd1f2;
+ outline-offset:3px;
+}
+.detail .meta>.nav #close{
+ min-width:86px;
+ border-radius:999px;
+ background:#123957;
+}
+.detail .detail-reading::-webkit-scrollbar-thumb{border-radius:999px;background:rgba(134,181,207,.28)}
+@media(max-width:1100px) and (min-width:761px){
+ .detail .meta{padding:22px 25px 14px}
+ .detail .readme-content{font-size:14px}
+ .detail .doc-section{padding:21px 0}
+}
+@media(max-width:760px){
+ .detail .meta{padding:16px 18px calc(10px + var(--sb))}
+ .detail .meta #detail-title{font-size:clamp(30px,7vw,40px)}
+ .detail .project-docs{margin-top:24px}
+ .detail .doc-section{padding:20px 0}
+ .detail .doc-section p{font-size:13px}
+ .detail .doc-section li{font-size:12px}
+ .detail .readme-content{font-size:14px;line-height:1.75}
+ .detail .readme-content p,.detail .readme-content li{font-size:13px}
+ .detail .readme-content pre{padding:14px;border-radius:10px}
+ .detail .meta>.nav .pill{min-height:42px;border-radius:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .detail .repo-link,.detail .meta>.nav .pill{transition:none}
+}
+
 </style>
 </head>
 <body>
