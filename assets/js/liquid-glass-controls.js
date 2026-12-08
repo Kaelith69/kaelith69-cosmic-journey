@@ -21,7 +21,12 @@
   };
   let filter=null,mapImage=null,mapFrame=0;
   const installFilter=()=>{
-    if(document.getElementById("cj-controls-optics-defs"))return;
+    const existing=document.getElementById("cj-controls-optics-defs");
+    if(existing){
+      filter=existing.querySelector("#cj-controls-liquid-lens");
+      mapImage=existing.querySelector("#cj-controls-liquid-lens feImage");
+      return;
+    }
     const ns="http://www.w3.org/2000/svg";
     const svg=document.createElementNS(ns,"svg");
     svg.id="cj-controls-optics-defs";
@@ -33,6 +38,10 @@
     filter.id="cj-controls-liquid-lens";
     filter.setAttribute("filterUnits","userSpaceOnUse");
     filter.setAttribute("primitiveUnits","userSpaceOnUse");
+    filter.setAttribute("x","-24");
+    filter.setAttribute("y","-24");
+    filter.setAttribute("width","2000");
+    filter.setAttribute("height","256");
     filter.setAttribute("color-interpolation-filters","sRGB");
     mapImage=document.createElementNS(ns,"feImage");
     mapImage.setAttribute("x","0");mapImage.setAttribute("y","0");
@@ -110,10 +119,10 @@
     mapImage.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",url);
     mapImage.setAttribute("x","0");mapImage.setAttribute("y","0");
     mapImage.setAttribute("width",width.toFixed(2));mapImage.setAttribute("height",height.toFixed(2));
-    filter.setAttribute("x",(-width*.08).toFixed(2));
-    filter.setAttribute("y",(-height*.28).toFixed(2));
-    filter.setAttribute("width",(width*1.16).toFixed(2));
-    filter.setAttribute("height",(height*1.56).toFixed(2));
+    filter.setAttribute("x",(-width*.12).toFixed(2));
+    filter.setAttribute("y",(-height*.42).toFixed(2));
+    filter.setAttribute("width",(width*1.24).toFixed(2));
+    filter.setAttribute("height",(height*1.84).toFixed(2));
     const displacement=filter.querySelector("feDisplacementMap");
     if(displacement)displacement.setAttribute("scale",(maxDisplacement*2).toFixed(2));
     bar.dataset.optics="refraction";
