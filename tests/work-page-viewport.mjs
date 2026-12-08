@@ -52,8 +52,8 @@ async function diagnose(viewport,name,mobile=false){
  assert.ok(Math.abs(detail.frame.x)<1&&Math.abs(detail.frame.y)<1,"Artwork panel begins at viewport origin");
  assert.ok(Math.abs(detail.meta.right-detail.viewport.width)<1,"Documentation panel reaches viewport right edge");
  assert.ok(detail.reading.height>0&&detail.nav.height>0,"Documentation and navigation both lay out");
- assert.ok(detail.preview&&detail.preview.x>=detail.frame.x-1&&detail.preview.y>=detail.frame.y-1&&detail.preview.right<=detail.frame.right+1&&detail.preview.bottom<=detail.frame.bottom+1,"Complete project artwork remains inside its panel without clipping");
- assert.ok(parseFloat(detail.readingPaddingBottom)>=100,"Scrollable documentation reserves space for fixed controls");
+ assert.ok(detail.preview&&Math.abs(detail.preview.x-detail.frame.x)<1&&Math.abs(detail.preview.y-detail.frame.y)<1&&Math.abs(detail.preview.width-detail.frame.width)<1&&Math.abs(detail.preview.height-detail.frame.height)<1,"Responsive project artwork fills the complete panel without clipping or letterboxing");
+ assert.ok(parseFloat(detail.readingPaddingBottom)<60&&detail.nav.y>=detail.reading.y+detail.reading.height-1,"Navigation occupies its own layout row and does not cover documentation");
  assert.ok(detail.scroll.htmlWidth<=detail.viewport.width+1,"No horizontal page overflow");
  await context.close();
 }
