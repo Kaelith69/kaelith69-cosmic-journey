@@ -1048,7 +1048,7 @@ function tick(now){
    continue;
   }
   if(!cardVisible[i]){c.style.visibility="visible";cardVisible[i]=true}
-  c.style.opacity=(opacity*introEase).toFixed(3);c.style.pointerEvents=opacity<.3||intro<.98?"none":"auto";
+  c.style.opacity=(opacity*introEase).toFixed(3);c.style.pointerEvents=(i===clamp(Math.round(pos),0,N-1)&&opacity>=.3&&intro>=.98)?"auto":"none";
   const lift=i===hover?hoverAmount:0;
   c.style.setProperty("--d",clamp(Math.abs(p)*.1,0,.55).toFixed(3));c.style.setProperty("--h",lift.toFixed(3));
   c.style.transform="translate3d("+(p*dx).toFixed(1)+"px,"+(-p*dy-(1-introEase)*cardWidth*.16).toFixed(1)+"px,"+(-p*dz-(1-introEase)*cardWidth*1.15+lift*cardWidth*.08).toFixed(1)+"px) rotateY("+rot+"deg) rotateX(4deg) translate(-50%,-50%)";
