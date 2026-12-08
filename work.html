@@ -215,6 +215,145 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 .detail .doc-stack{display:flex;flex-wrap:wrap;gap:7px}
 .detail .doc-stack span{padding:7px 10px;border:1px solid rgba(105,202,255,.25);background:rgba(9,54,88,.42);color:#bfeaff;font:10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace}
 
+
+/* Project dossier: one coherent blueprint surface with a dedicated scroll region. */
+.detail.open:before{
+ background-color:#041321;
+ background-image:
+  linear-gradient(rgba(82,177,225,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(82,177,225,.055) 1px,transparent 1px),
+  linear-gradient(rgba(82,177,225,.025) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(82,177,225,.025) 1px,transparent 1px);
+ background-size:40px 40px,40px 40px,8px 8px,8px 8px;
+ opacity:1;
+}
+.detail .card{
+ background:#061b30;
+ border-right:1px solid rgba(94,196,244,.3);
+ box-shadow:none;
+}
+.detail .card .preview{
+ --paper:#061b30!important;
+ --ink:#e5f4ff!important;
+ --accent:#62caff!important;
+ background-color:#061b30!important;
+ background-image:
+  linear-gradient(rgba(89,184,232,.065) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(89,184,232,.065) 1px,transparent 1px),
+  linear-gradient(rgba(89,184,232,.025) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(89,184,232,.025) 1px,transparent 1px)!important;
+ background-size:40px 40px,40px 40px,8px 8px,8px 8px!important;
+}
+.detail .card .preview:after{display:none}
+.detail .card .preview-top{
+ border-color:rgba(105,202,255,.28);
+ color:#8fcff0;
+ font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.detail .card .preview-top span:last-child{display:none}
+.detail .card .preview-kicker{
+ color:#72cfff;
+ font:600 11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+ letter-spacing:.16em;
+}
+.detail .card .preview-title{
+ color:#e7f5ff;
+ font-family:var(--serif);
+ text-shadow:0 0 28px rgba(75,183,238,.12);
+}
+.detail .card .preview-desc{color:#b8d5e8;opacity:.86}
+.detail .card .preview-tags span{
+ border-color:rgba(105,202,255,.3);
+ border-radius:2px;
+ background:rgba(6,38,64,.58);
+ color:#a9dfff;
+ font:10px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.detail .card .preview-index{display:none}
+.detail .card .preview-shape{opacity:.42}
+.detail .meta{
+ display:grid;
+ grid-template-rows:minmax(0,1fr) auto;
+ min-height:0;
+ padding:clamp(24px,3.5vw,58px);
+ gap:0;
+ overflow:hidden;
+ color:#dceeff;
+ background-color:#041321;
+ background-image:
+  linear-gradient(rgba(82,177,225,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(82,177,225,.055) 1px,transparent 1px);
+ background-size:40px 40px;
+ border-left:1px solid rgba(94,196,244,.3);
+}
+.detail .meta>div:first-child{
+ min-height:0;
+ min-width:0;
+ overflow:auto;
+ overscroll-behavior:contain;
+ padding:0 14px 28px 0;
+ scrollbar-width:thin;
+ scrollbar-color:rgba(93,190,237,.42) transparent;
+}
+.detail .meta>div:first-child::-webkit-scrollbar{width:6px}
+.detail .meta>div:first-child::-webkit-scrollbar-thumb{background:rgba(93,190,237,.38);border-radius:8px}
+.detail .meta h2{color:#e7f5ff}
+.detail .meta p{color:#b8d2e5}
+.detail .meta .stack{color:#83b9d8}
+.detail .repo-link{color:#8fd7ff;border-color:rgba(105,202,255,.55)}
+.detail .project-docs{margin-top:32px}
+.detail .doc-section{padding:22px 0;border-top:1px solid rgba(105,202,255,.2)}
+.detail .doc-kicker{
+ margin-bottom:12px;
+ color:#72cfff;
+ font:600 10px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+ letter-spacing:.12em;
+}
+.detail .doc-section p,.detail .doc-section li{color:#b8d2e5}
+.detail .blueprint-diagram{border-color:rgba(105,202,255,.4);box-shadow:0 0 28px rgba(0,0,0,.16)}
+.detail .doc-stack span{border-radius:2px;background:rgba(8,48,77,.7);color:#bfeaff}
+.detail .doc-sources a{color:#8fd7ff}
+.detail .meta .nav{
+ position:relative;
+ inset:auto;
+ z-index:4;
+ display:flex;
+ flex:none;
+ align-items:center;
+ gap:8px;
+ margin:0;
+ padding:14px 0 0;
+ border-top:1px solid rgba(105,202,255,.22);
+ background:linear-gradient(180deg,rgba(4,19,33,.82),#041321);
+ backdrop-filter:blur(12px);
+}
+.detail .meta .nav .pill{
+ min-width:46px;
+ min-height:42px;
+ border:1px solid rgba(105,202,255,.42);
+ border-radius:3px;
+ background:#082b49;
+ color:#dff4ff;
+}
+.detail .meta .nav .pill:hover{background:#10466f;border-color:#79d2ff}
+.detail .meta .nav #close{margin-left:auto;padding-inline:20px}
+@media(max-width:760px){
+ .detail.open{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,44vh) minmax(0,56vh)}
+ .detail .card{width:100%;height:44vh;border-right:0;border-bottom:1px solid rgba(94,196,244,.3)}
+ .detail .meta{height:56vh;padding:18px 20px calc(14px + var(--sb));border-left:0;border-top:0;gap:0}
+ .detail .meta>div:first-child{padding-right:8px;padding-bottom:18px}
+ .detail .meta h2{font-size:clamp(30px,8vw,42px)}
+ .detail .meta p{font-size:13px;line-height:1.55}
+ .detail .project-docs{margin-top:22px}
+ .detail .doc-section{padding:17px 0}
+ .detail .meta .nav{padding-top:10px}
+}
+@media(max-height:520px) and (min-width:761px){
+ .detail .meta{padding:16px 22px}
+ .detail .meta>div:first-child{padding-bottom:12px}
+ .detail .doc-section{padding:14px 0}
+}
+
 </style>
 </head>
 <body>
@@ -350,16 +489,16 @@ const renderDocs=function(p){
  const d=projectDocs[p.repo]||{summary:p.description,modules:[],flow:["Project input","Application logic","Project output"],data:"Not documented in the inspected source.",engineering:[],limits:p.note,sources:[]};
  const list=function(items){return '<ul>'+items.map(function(x){return '<li>'+escapeHTML(x)+'</li>'}).join("")+'</ul>'};
  const sourceRepo=p.repo==="Glass"?"CineCommon":p.repo;const sourceLinks=d.sources.map(function(path){return '<a href="https://github.com/Kaelith69/'+encodeURIComponent(sourceRepo)+'/blob/'+(sourceRepo==="flirty"||sourceRepo==="Dad-Jokes-Dad-Smokes"?"master":"main")+'/'+path.replace(/ /g,"%20")+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(path)+'</a>'}).join("");
- return '<section class="doc-section"><div class="doc-kicker">01 / SYSTEM OVERVIEW</div><p>'+escapeHTML(d.summary||p.description)+'</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">02 / COMPONENT BLUEPRINT</div>'+renderModuleMap(d.modules)+'<p class="doc-footnote">Component inventory based on repository files. Connections are shown only in the execution flow where the documented runtime sequence is known.</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">03 / EXECUTION FLOW</div>'+renderBlueprint(d.flow)+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">04 / IMPLEMENTATION MAP</div>'+list(d.modules.length?d.modules:p.features)+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">05 / DATA AND PERSISTENCE</div><p>'+escapeHTML(d.data||p.note)+'</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">06 / ENGINEERING NOTES</div>'+list(d.engineering.length?d.engineering:[p.note])+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">07 / LIMITATIONS AND SAFETY</div><p>'+escapeHTML(d.limits||p.note)+'</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">08 / TECHNOLOGY STACK</div><div class="doc-stack">'+p.stack.map(function(x){return '<span>'+escapeHTML(x)+'</span>'}).join("")+'</div></section>'+
- '<section class="doc-section"><div class="doc-kicker">09 / VERIFIED SOURCE FILES</div><div class="doc-sources">'+sourceLinks+'</div></section>'+
- '<section class="doc-section"><div class="doc-kicker">10 / CAPABILITIES</div>'+list(p.features)+'</section>';
+ return '<section class="doc-section"><div class="doc-kicker">OVERVIEW</div><p>'+escapeHTML(d.summary||p.description)+'</p></section>'+
+ '<section class="doc-section"><div class="doc-kicker">ARCHITECTURE</div>'+renderModuleMap(d.modules)+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">EXECUTION</div>'+renderBlueprint(d.flow)+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">IMPLEMENTATION</div>'+list(d.modules.length?d.modules:p.features)+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">DATA</div><p>'+escapeHTML(d.data||p.note)+'</p></section>'+
+ '<section class="doc-section"><div class="doc-kicker">ENGINEERING</div>'+list(d.engineering.length?d.engineering:[p.note])+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">CONSTRAINTS</div><p>'+escapeHTML(d.limits||p.note)+'</p></section>'+
+ '<section class="doc-section"><div class="doc-kicker">STACK</div><div class="doc-stack">'+p.stack.map(function(x){return '<span>'+escapeHTML(x)+'</span>'}).join("")+'</div></section>'+
+ '<section class="doc-section"><div class="doc-kicker">SOURCE FILES</div><div class="doc-sources">'+sourceLinks+'</div></section>'+
+ '<section class="doc-section"><div class="doc-kicker">CAPABILITIES</div>'+list(p.features)+'</section>';
 };
 const preview=function(p,i){
  const colors=palette[i]||palette[0];
