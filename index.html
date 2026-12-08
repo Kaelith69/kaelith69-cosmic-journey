@@ -1528,7 +1528,7 @@ function apply(id){
   });
 }
 function pick(id){
-  if(reading)return;
+  if(reading||busy)return;
   current=id;apply(id);thud(1);openBook(id);
 }
 
@@ -1544,62 +1544,22 @@ function thud(v){
 
 /* open the book: fly to centre, swing the cover, show the pages */
 const stage=document.getElementById("stage"),fly=document.getElementById("fly");
-let reading=false,lastFocus=null,tomeEl=null,closeBtn=null;
+let reading=false,busy=false,lastFocus=null,tomeEl=null,closeBtn=null;
 /* fixed animation speed: 0.7x of the base timings */
 const K=0.7,T=n=>n*K;
+function startT(){
+  const c=document.querySelector(".book.on .cv")||document.querySelector(".book.on");if(!c)return"none";
+  const r=c.getBoundingClientRect(),W=fly.offsetWidth||300,H=fly.offsetHeight||420;
+  return`translate3d(${r.left+r.width/2-innerWidth/2}px,${r.top+r.height/2-innerHeight/2}px,0) scale(${Math.max(.05,r.width/W)},${Math.max(.05,r.height/H)})`;
+}
 const LT=a=>`translateZ(2px) rotateY(${a}deg)`;
 const EASE="cubic-bezier(.37,0,.63,1)";
-const springState={x:0,y:0,sx:1,sy:1,vx:0,vy:0,vsx:0,vsy:0,frame:0,target:null,resolve:null};
-let transitionId=0;
-function renderFly(){fly.style.transform=`translate3d(${springState.x.toFixed(3)}px,${springState.y.toFixed(3)}px,0) scale(${springState.sx.toFixed(5)},${springState.sy.toFixed(5)})`;}
-function springFly(target){
-  springState.target=target;
-  if(springState.resolve){springState.resolve();springState.resolve=null;}
-  return new Promise(resolve=>{
-    springState.resolve=resolve;
-    if(springState.frame)return;
-    let previous=performance.now();
-    const frame=now=>{
-      const elapsed=Math.max(0,(now-previous)/1000);previous=now;
-      let remaining=Math.min(.064,elapsed);
-      while(remaining>0){
-        const dt=Math.min(remaining,1/120),omega=13;
-        for(const key of ["x","y","sx","sy"]){
-          const velocity="v"+key,difference=springState.target[key]-springState[key];
-          const acceleration=omega*omega*difference-2*omega*springState[velocity];
-          springState[velocity]+=acceleration*dt;
-          springState[key]+=springState[velocity]*dt;
-        }
-        remaining-=dt;
-      }
-      renderFly();
-      const targetNow=springState.target;
-      const settled=["x","y","sx","sy"].every(key=>Math.abs(targetNow[key]-springState[key])<.001&&Math.abs(springState["v"+key])<.008);
-      if(settled){
-        for(const key of ["x","y","sx","sy"]){springState[key]=targetNow[key];springState["v"+key]=0;}
-        renderFly();springState.frame=0;
-        const done=springState.resolve;springState.resolve=null;if(done)done();
-        return;
-      }
-      springState.frame=requestAnimationFrame(frame);
-    };
-    springState.frame=requestAnimationFrame(frame);
-  });
-}
-function startState(){
-  const c=document.querySelector(".book.on .cv")||document.querySelector(".book.on");
-  if(!c)return{x:0,y:0,sx:1,sy:1};
-  const r=c.getBoundingClientRect(),w=fly.offsetWidth||300,h=fly.offsetHeight||420;
-  return{x:r.left+r.width/2-innerWidth/2,y:r.top+r.height/2-innerHeight/2,sx:Math.max(.05,r.width/w),sy:Math.max(.05,r.height/h)};
-}
 function swing(leaf,open){
-  const animation=leaf.animate([{transform:LT(open?0:-180)},{transform:LT(open?-180:0)}],{duration:T(1900),easing:EASE,fill:"forwards"});
-  return animation.finished.catch(()=>{});
+  leaf.animate([{transform:LT(open?0:-180)},{transform:LT(open?-180:0)}],{duration:T(1900),easing:EASE,fill:"forwards"});
 }
-async function openBook(id){
-  if(reading||id<0)return;
-  const token=++transitionId;
-  reading=true;lastFocus=document.activeElement;
+function openBook(id){
+  if(reading||busy||id<0)return;
+  busy=reading=true;lastFocus=document.activeElement;
   const r=REPOS[id],col=DARKCOLS[(id*5+2)%DARKCOLS.length];
   const tome=el("div","tome");tome.style.setProperty("--bg",col);
   const pg=el("div","pg"),btns=el("div","btns");
@@ -1607,35 +1567,36 @@ async function openBook(id){
   closeBtn=el("button","open alt","Close the book");closeBtn.type="button";closeBtn.onclick=closeBook;btns.append(a,closeBtn);
   pg.append(el("h4","","The story so far"),el("p","",r.desc),btns,el("div","pn","2"));
   const leaf=el("div","leaf"),fc=el("div","fc");fc.dataset.p=id%4;fc.style.setProperty("--acc","rgba(255,255,255,.4)");
-  const lab=el("div","lab"),ln=el("i","","");const d=el("span","dot");d.style.background=LANG[r.lang]||"#8c7b66";ln.append(d,r.lang+" · "+new Date(r.updated).getFullYear());
+  const lab=el("div","lab"),ln=el("i","","");const d=el("span","dot");d.style.background=LANG[r.lang]||"#8c7b66";ln.append(d,r.lang+" \u00b7 "+new Date(r.updated).getFullYear());
   lab.append(el("b","",r.name),ln);fc.append(lab);
-  const bc=el("div","bc"),bs=el("div","burst","★ "+r.stars.toLocaleString("en-US"));bs.append(el("small","","stars"));
+  const bc=el("div","bc"),bs=el("div","burst","\u2605 "+r.stars.toLocaleString("en-US"));bs.append(el("small","","stars"));
   const dl=el("dl","facts"),dd=el("dd"),dt=el("span","dot");dt.style.background=LANG[r.lang]||"#8c7b66";dd.append(dt,r.lang);
   dl.append(el("dt","","Language"),dd,el("dt","","Updated"),el("dd","",fmt(r.updated)));
   bc.append(el("div","tag","ISSUE NO. "+String(id+1).padStart(2,"0")),el("h3","",r.name),bs,dl,el("div","pn","1"));
   leaf.append(fc,bc);tome.append(el("div","floor"),pg,leaf);tomeEl=tome;
   fly.replaceChildren(tome);
-  Object.assign(springState,startState());springState.vx=springState.vy=springState.vsx=springState.vsy=0;renderFly();
+  const t0=startT();
   stage.classList.remove("leaving");stage.classList.add("show");stage.setAttribute("aria-hidden","false");document.body.classList.add("reading");
+  /* 1. grow from the shelf to the centre, one smooth move */
   thud(.6);
-  await springFly({x:0,y:0,sx:1,sy:1});
-  if(token!==transitionId)return;
-  tome.classList.add("open");
-  await swing(leaf,true);
-  if(token!==transitionId)return;
-  thud(.7);closeBtn.focus();
+    /* 1. grow from the shelf to the centre, 2. the cover opens slowly, overlapping */
+    fly.animate([{transform:t0},{transform:"none"}],{duration:T(1500),easing:EASE});
+    setTimeout(()=>{tome.classList.add("open");swing(leaf,true)},T(1100));
+    setTimeout(()=>thud(.7),T(2800));
+    setTimeout(()=>{busy=false;closeBtn.focus()},T(3300));
 }
-async function closeBook(){
-  if(!reading)return;
-  const token=++transitionId,tome=tomeEl,leaf=tome&&tome.querySelector(".leaf");
-  if(leaf){tome.classList.remove("open");await swing(leaf,false);}
-  if(token!==transitionId)return;
-  thud(.7);stage.classList.add("leaving");
-  await springFly(startState());
-  if(token!==transitionId)return;
-  reading=false;document.body.classList.remove("reading");stage.classList.remove("show","leaving");stage.setAttribute("aria-hidden","true");
-  fly.replaceChildren();tomeEl=null;current=-1;apply(-1);
-  const f=lastFocus;f&&f.focus&&f.focus();
+function closeBook(){
+  if(!reading||busy)return;busy=true;
+  const done=()=>{
+    reading=busy=false;document.body.classList.remove("reading");stage.classList.remove("show","leaving");stage.setAttribute("aria-hidden","true");
+    fly.getAnimations().forEach(a=>a.cancel());fly.replaceChildren();
+    current=-1;apply(-1);
+    const f=lastFocus;f&&f.focus&&f.focus();
+  };
+    tomeEl.classList.remove("open");swing(tomeEl.querySelector(".leaf"),false);
+    setTimeout(()=>thud(.7),T(1800));
+    setTimeout(()=>{stage.classList.add("leaving");fly.animate([{transform:"none"},{transform:startT()}],{duration:T(1500),easing:EASE,fill:"forwards"})},T(1300));
+    setTimeout(done,T(2900));
 }
 stage.addEventListener("click",e=>{if(reading&&!e.target.closest(".tome"))closeBook()});
 stage.addEventListener("keydown",e=>{
