@@ -887,6 +887,55 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 @media(prefers-reduced-motion:reduce){.detail .meta>.nav,.detail .meta>.nav .pill{transition:none}}
 @media(forced-colors:active){.detail .meta>.nav{border:1px solid ButtonText;background:Canvas;box-shadow:none}.detail .meta>.nav::before,.detail .meta>.nav::after{display:none}.detail .meta>.nav .pill{border:1px solid ButtonText;background:Canvas;color:ButtonText;box-shadow:none}}
 
+
+/* Control geometry only: circular arrows and evenly inset Close action. */
+.detail .meta>.nav{
+  min-height:80px;
+  padding:12px;
+}
+.detail .meta>.nav #previous,
+.detail .meta>.nav #next{
+  flex:0 0 54px;
+  width:54px;
+  min-width:54px;
+  height:54px;
+  min-height:54px;
+  padding:0;
+  border-radius:50%;
+}
+.detail .meta>.nav #close{
+  flex:0 0 auto;
+  width:auto;
+  min-width:108px;
+  height:54px;
+  min-height:54px;
+  padding:0 24px;
+  border-radius:999px;
+}
+@media(max-width:760px){
+  .detail .meta>.nav{
+    min-height:64px;
+    padding:8px;
+  }
+  .detail .meta>.nav #previous,
+  .detail .meta>.nav #next{
+    flex-basis:46px;
+    width:46px;
+    min-width:46px;
+    height:46px;
+    min-height:46px;
+    padding:0;
+    border-radius:50%;
+  }
+  .detail .meta>.nav #close{
+    min-width:88px;
+    height:46px;
+    min-height:46px;
+    padding:0 18px;
+    border-radius:999px;
+  }
+}
+
 </style>
 </head>
 <body>
