@@ -866,6 +866,23 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 @media(forced-colors:active){.detail .meta>.nav{border:1px solid ButtonText;background:Canvas;box-shadow:none}.detail .meta>.nav::before,.detail .meta>.nav::after{display:none}.detail .meta>.nav .pill{border:1px solid ButtonText;background:Canvas;color:ButtonText;box-shadow:none}}
 
 
+
+/* Ensure the glass surface is not covered by legacy opaque navigation backgrounds. */
+.detail.open .meta>.nav{
+  background:rgba(4,19,33,.045) !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.detail.open .meta>.nav::before{
+  background:rgba(12,31,49,.025);
+}
+.detail.open .meta>.nav::after{
+  background:
+    radial-gradient(ellipse 34% 115% at var(--lg-x) var(--lg-y),rgba(255,255,255,.22),rgba(210,235,255,.075) 28%,transparent 72%),
+    radial-gradient(ellipse 90% 75% at 50% -24%,rgba(255,255,255,.25),rgba(191,225,250,.065) 38%,transparent 76%),
+    linear-gradient(180deg,rgba(225,243,255,.075) 0%,rgba(105,164,201,.018) 24%,rgba(4,17,31,.025) 58%,rgba(1,8,17,.065) 100%);
+}
+
 /* Control geometry only: circular arrows and evenly inset Close action. */
 .detail .meta>.nav{
   min-height:80px;
