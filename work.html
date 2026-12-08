@@ -407,6 +407,8 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 </section>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p style="position:absolute;top:90px;padding:0 24px">Enable JavaScript to explore the project gallery.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -523,7 +525,24 @@ const inlineMarkdown=function(value){
  out=out.replace(/~~([^~]+)~~/g,"<del>$1</del>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<em>$2</em>");
  return out;
 };
-const renderMarkdown=function(source){
+const renderMarkdown=function(source,repo,branch){
+ if(window.marked&&window.DOMPurify){
+  const parsed=window.marked.parse(String(source||""),{gfm:true,breaks:false});
+  const clean=window.DOMPurify.sanitize(parsed,{USE_PROFILES:{html:true}});
+  const template=document.createElement("template");template.innerHTML=clean;
+  template.content.querySelectorAll("a[href]").forEach(function(a){
+   const href=a.getAttribute("href")||"";
+   if(href.startsWith("#"))return;
+   if(!/^(https?:|mailto:|tel:)/i.test(href))a.href="https://github.com/Kaelith69/"+encodeURIComponent(repo)+"/blob/"+branch+"/"+href.replace(/^\.\//,"");
+   a.target="_blank";a.rel="noopener noreferrer";
+  });
+  template.content.querySelectorAll("img[src]").forEach(function(img){
+   const src=img.getAttribute("src")||"";
+   if(!/^(https?:|data:|blob:)/i.test(src))img.src="https://raw.githubusercontent.com/Kaelith69/"+encodeURIComponent(repo)+"/"+branch+"/"+src.replace(/^\.\//,"");
+   img.loading="lazy";
+  });
+  return template.innerHTML;
+ }
  const lines=String(source||"").replace(/\r/g,"").split("\n"),blocks=[],codeBlocks=[];
  let i=0,paragraph=[],listType="";
  const flushParagraph=function(){if(paragraph.length){blocks.push("<p>"+inlineMarkdown(paragraph.join(" "))+"</p>");paragraph=[]}};
@@ -564,7 +583,7 @@ const loadReadme=function(p){
  const attempt=async function(bi,ni){
   if(bi>=branches.length){target.innerHTML='<p class="readme-status">README could not be retrieved. <a href="'+repoURL(p)+'/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">Open the repository README</a>.</p>';return}
   const url="https://raw.githubusercontent.com/Kaelith69/"+encodeURIComponent(repo)+"/"+branches[bi]+"/"+names[ni];
-  try{const response=await fetch(url,{cache:"force-cache"});if(!response.ok)throw new Error("README unavailable");const markdown=await response.text();if(!markdown.trim())throw new Error("README empty");const html=renderMarkdown(markdown);readmeCache.set(repo,html);if($("#readme-content"))$("#readme-content").innerHTML=html}
+  try{const response=await fetch(url,{cache:"force-cache"});if(!response.ok)throw new Error("README unavailable");const markdown=await response.text();if(!markdown.trim())throw new Error("README empty");const html=renderMarkdown(markdown,repo,branches[bi]);readmeCache.set(repo,html);if($("#readme-content"))$("#readme-content").innerHTML=html}
   catch(error){if(ni+1<names.length)attempt(bi,ni+1);else attempt(bi+1,0)}
  };
  attempt(0,0);
