@@ -27,6 +27,7 @@
     if (revealed) return;
     revealed = true;
     section.classList.add("is-visible");
+    document.documentElement.classList.add("contact-motion-revealed");
     const footer = document.querySelector(".footer");
     if (footer) footer.classList.add("is-visible");
     window.removeEventListener("kaelith:page-revealed", reveal);
@@ -41,9 +42,4 @@
   window.addEventListener("kaelith:page-revealed", reveal, { once: true });
   window.addEventListener("pageshow", () => requestAnimationFrame(reveal), { once: true });
 
-  if (document.readyState !== "loading") {
-    requestAnimationFrame(reveal);
-  } else {
-    document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(reveal), { once: true });
-  }
 })();
