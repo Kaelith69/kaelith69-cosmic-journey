@@ -184,6 +184,62 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
  .detail .meta p{margin-top:8px}
 }
 
+
+/* Blueprint card treatment: retain only the project title and technical artwork. */
+.preview{
+ background-color:#062b50!important;
+ background-image:
+  linear-gradient(rgba(143,211,255,.105) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(143,211,255,.105) 1px,transparent 1px),
+  linear-gradient(rgba(143,211,255,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(143,211,255,.045) 1px,transparent 1px)!important;
+ background-size:80px 80px,80px 80px,16px 16px,16px 16px!important;
+ color:#e7f5ff!important;
+}
+.preview:after{
+ inset:18px!important;
+ border:1px solid rgba(150,218,255,.38);
+ background:
+  linear-gradient(90deg,rgba(130,207,255,.55) 1px,transparent 1px) left top/22px 22px no-repeat,
+  linear-gradient(rgba(130,207,255,.55) 1px,transparent 1px) left top/22px 22px no-repeat,
+  linear-gradient(270deg,rgba(130,207,255,.55) 1px,transparent 1px) right top/22px 22px no-repeat,
+  linear-gradient(rgba(130,207,255,.55) 1px,transparent 1px) right top/22px 22px no-repeat,
+  linear-gradient(90deg,rgba(130,207,255,.55) 1px,transparent 1px) left bottom/22px 22px no-repeat,
+  linear-gradient(0deg,rgba(130,207,255,.55) 1px,transparent 1px) left bottom/22px 22px no-repeat,
+  linear-gradient(270deg,rgba(130,207,255,.55) 1px,transparent 1px) right bottom/22px 22px no-repeat,
+  linear-gradient(0deg,rgba(130,207,255,.55) 1px,transparent 1px) right bottom/22px 22px no-repeat;
+ opacity:1;
+}
+.preview-main{
+ inset:auto auto 66px 58px!important;
+ z-index:2;
+ max-width:58%;
+}
+.preview-title{
+ max-width:100%!important;
+ margin:0!important;
+ color:#f0f9ff!important;
+ font:500 58px/.98 var(--sans)!important;
+ letter-spacing:-.045em!important;
+ text-shadow:0 2px 24px rgba(0,0,0,.2);
+}
+.preview-shape{
+ border-color:rgba(145,220,255,.88)!important;
+ box-shadow:0 0 0 1px rgba(145,220,255,.12),0 0 48px rgba(62,174,255,.12);
+}
+.preview-shape:before,.preview-shape:after{
+ border-color:rgba(145,220,255,.72)!important;
+}
+.preview-shape:after{background:#78d5ff!important;opacity:.14!important}
+.preview.motif-1 .preview-shape,.preview.motif-5 .preview-shape{
+ background-color:rgba(92,190,255,.07)!important;
+}
+.preview.motif-3 .preview-shape{background-color:transparent!important}
+@media(max-width:700px){
+ .preview-main{inset:auto auto 48px 38px!important;max-width:66%}
+ .preview-title{font-size:44px!important}
+}
+
 </style>
 </head>
 <body>
@@ -263,10 +319,9 @@ const clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
 const escapeHTML=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 const repoURL=function(p){return "https://github.com/Kaelith69/"+encodeURIComponent(p.repo)};
 const preview=function(p,i){
- const colors=palette[i]||palette[0];
+ const colors=["#062b50","#e7f5ff","#72d5ff"];
  const motif="motif-"+(i%8);
- const tags=p.stack.slice(0,5).map(function(t){return "<span>"+escapeHTML(t)+"</span>"}).join("");
- return '<div class="preview '+motif+'" style="--paper:'+colors[0]+';--ink:'+colors[1]+';--accent:'+colors[2]+'"><div class="preview-top"><span>KAELITH69 / SELECTED WORK</span><span>'+String(i+1).padStart(2,"0")+' / '+N+'</span></div><div class="preview-shape"></div><div class="preview-main"><span class="preview-kicker">'+escapeHTML(p.group)+' / '+escapeHTML(p.repo)+'</span><h3 class="preview-title">'+escapeHTML(p.name)+'</h3><div class="preview-desc">'+escapeHTML(p.tagline)+'</div><div class="preview-tags">'+tags+'</div></div><div class="preview-index">'+String(i+1).padStart(2,"0")+'</div></div>';
+ return '<div class="preview '+motif+'" style="--paper:'+colors[0]+';--ink:'+colors[1]+';--accent:'+colors[2]+'"><div class="preview-shape" aria-hidden="true"></div><div class="preview-main"><h3 class="preview-title">'+escapeHTML(p.name)+'</h3></div></div>';
 };
 function cardHTML(p,i){return '<div class="in">'+preview(p,i)+'</div>'}
 const cards=projects.map(function(p,i){
