@@ -108,6 +108,8 @@
     const url=canvas.toDataURL("image/png");
     mapImage.setAttribute("href",url);
     mapImage.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",url);
+    mapImage.setAttribute("x","0");mapImage.setAttribute("y","0");
+    mapImage.setAttribute("width",width.toFixed(2));mapImage.setAttribute("height",height.toFixed(2));
     filter.setAttribute("x",(-width*.08).toFixed(2));
     filter.setAttribute("y",(-height*.28).toFixed(2));
     filter.setAttribute("width",(width*1.16).toFixed(2));
