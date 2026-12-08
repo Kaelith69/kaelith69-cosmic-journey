@@ -1283,7 +1283,7 @@ const codeAudit={
  },
  "coco":{
   runtime:"Python webcam application using PyTorch, OpenCV and YAML model metadata, backed by a custom YOLOv5 weights file.",
-  implementation:["coco.py sets the weights path to best1.pt and the dataset metadata path to AIYolov5/data.yaml.","The checked configuration uses camera index zero and a confidence threshold of 0.67.","A worker thread and queue separate image saving from the live camera processing path.","The source includes a Windows compatibility patch for PyTorch PosixPath checkpoints."],
+  implementation:["coco.py sets the weights path to best1.pt and the dataset metadata path to AIYolov5/data.yaml.","The checked configuration uses camera index zero and a confidence threshold of 0.67.","A worker thread and queue separate image saving from the live camera processing path.","The code points at AIYolov5/data.yaml, but that exact path was not present in the inspected repository tree.","The source includes a Windows compatibility patch for PyTorch PosixPath checkpoints."],
   state:"Camera frames are processed in memory. Selected detections are written under the CoconutDetection Pictures output directory with timestamps.",
   delivery:"The repository includes model weights, the YOLOv5 project tree and requirements.txt. GPU availability and the installed PyTorch build affect inference performance.",
   verification:"No dedicated automated test suite was found in the scanned tree.",
@@ -1366,7 +1366,7 @@ const codeAudit={
   runtime:"Flutter application using Dart, dotenv configuration, HTTP requests and a Gemini 1.5 Flash REST endpoint.",
   implementation:["HomeScreen holds the source message, persona selection and generated response state.","ApiService reads API_KEY from flutter_dotenv and builds the Gemini generateContent request.","The two prompt modes return either a flirty or witty response; the app does not maintain a conversation history in the inspected request flow.","The API service uses a single candidate response and the project code applies a 500 character input cap."],
   state:"The input and generated response are held in the current Flutter screen. No application backend or persistent conversation database is present in the inspected source.",
-  delivery:"The repository contains Flutter platform scaffolding, pubspec.yaml, .env.example and a Py? no. Flutter environment setup and platform builds are required.",
+  delivery:"The repository contains Flutter platform scaffolding, pubspec.yaml, .env.example and Flutter environment setup and platform builds are required.",
   verification:"A Flutter test directory is present in the repository tree, but no dedicated API integration test was found.",
   caveats:["The repository tree contains a .env file. Verify it contains no live credential before publishing or sharing the repository; rotate any exposed API key.","A key embedded in a distributed mobile app can be extracted. Use a restricted key or server proxy for production."],
   files:["lib/main.dart","lib/screens/home_screen.dart","lib/services/api_service.dart","lib/const.dart","pubspec.yaml",".env.example"]
