@@ -816,6 +816,33 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
  .detail .repo-link,.detail .meta>.nav .pill{transition:none}
 }
 
+
+/* Editorial technical dossier styling. */
+.detail .doc-overview>p{font:400 clamp(16px,1.15vw,18px)/1.8 var(--doc-sans);max-width:68ch;color:#dcebf6}
+.detail .doc-evidence{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.detail .doc-evidence span{display:inline-flex;align-items:center;min-height:30px;padding:0 11px;border:1px solid rgba(118,190,229,.2);border-radius:999px;background:rgba(11,43,67,.45);color:#9ecce5;font:500 10px/1 var(--doc-mono);letter-spacing:.04em}
+.detail .doc-section{padding:clamp(26px,3vw,38px) 0;border-top:1px solid rgba(105,202,255,.15)}
+.detail .doc-kicker{margin-bottom:18px;color:#8bc8e8;font:600 10px/1.5 var(--doc-mono);letter-spacing:.14em;text-transform:uppercase}
+.detail .doc-section p{max-width:68ch;color:rgba(220,237,248,.82);font:400 14px/1.8 var(--doc-sans)}
+.detail .doc-section ul{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.detail .doc-section li{position:relative;padding-left:19px;color:rgba(220,237,248,.82);font:400 13px/1.75 var(--doc-sans)}
+.detail .doc-section li:before{content:"";position:absolute;left:2px;top:.72em;width:6px;height:6px;border:1px solid #78c8f0;border-radius:50%;background:rgba(120,200,240,.16);transform:none}
+.detail .doc-fact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.detail .doc-fact{min-width:0;padding:18px 19px;border:1px solid rgba(105,202,255,.16);border-radius:13px;background:rgba(8,35,56,.58)}
+.detail .doc-fact>span{display:block;margin-bottom:10px;color:#86c8e8;font:500 9px/1.5 var(--doc-mono);letter-spacing:.12em}
+.detail .doc-fact p{margin:0;color:rgba(222,239,249,.78);font-size:13px;line-height:1.75}
+.detail .doc-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.detail .doc-sources a{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:11px 13px;border:1px solid rgba(105,202,255,.14);border-radius:10px;background:rgba(7,31,50,.48);color:#b4dcf2;text-decoration:none;transition:background .22s ease,border-color .22s ease,transform .22s ease}
+.detail .doc-sources a:hover{background:rgba(14,57,85,.7);border-color:rgba(105,202,255,.4);transform:translateY(-1px)}
+.detail .doc-sources a code{min-width:0;color:inherit;font:11px/1.6 var(--doc-mono);overflow-wrap:anywhere}
+.detail .doc-sources .source-dot{flex:none;width:6px;height:6px;margin-top:6px;border-radius:50%;background:#76c9f0;box-shadow:0 0 10px rgba(118,201,240,.35)}
+.detail .doc-intro{margin:0 0 18px;color:rgba(208,229,241,.56)!important;font-size:12px!important}
+.detail .readme-section{margin-top:12px}
+.detail .readme-content h1,.detail .readme-content h2,.detail .readme-content h3{scroll-margin-top:18px}
+.detail .readme-content hr{border:0;border-top:1px solid rgba(105,202,255,.16);margin:26px 0}
+@media(max-width:900px){.detail .doc-fact-grid{grid-template-columns:1fr}.detail .doc-sources{grid-template-columns:1fr}}
+@media(max-width:760px){.detail .doc-evidence{gap:6px}.detail .doc-evidence span{font-size:9px}.detail .doc-section{padding:23px 0}.detail .doc-section p{font-size:13px}.detail .doc-section li{font-size:12px}.detail .doc-fact{padding:15px}.detail .doc-sources a{padding:10px}}
+@media(prefers-reduced-motion:reduce){.detail .doc-sources a{transition:none}.detail .doc-sources a:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -1014,7 +1041,8 @@ const loadReadme=function(p){
  target.dataset.repo=repo;
  if(readmeCache.has(repo)){target.innerHTML=readmeCache.get(repo);return}
  target.innerHTML='<p class="readme-status">Retrieving the complete repository README…</p>';
- const branches=["main","master"],names=["README.md","readme.md"];
+ const preferred=repoBranches[repo]||"main";
+ const branches=[preferred,...["main","master"].filter(x=>x!==preferred)],names=["README.md","readme.md"];
  const attempt=async function(bi,ni){
   if(bi>=branches.length){if(target.dataset.repo!==repo)return;target.innerHTML='<p class="readme-status">README could not be retrieved. <a href="'+repoURL(p)+'/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">Open the repository README</a>.</p>';return}
   const url="https://raw.githubusercontent.com/Kaelith69/"+encodeURIComponent(repo)+"/"+branches[bi]+"/"+names[ni];
@@ -1023,21 +1051,355 @@ const loadReadme=function(p){
  };
  attempt(0,0);
 };
+const repoBranches={
+ "Emo":"master","SideQuest":"milestone-01","QRE":"master","Ana":"ana-v12",
+ "Dad-Jokes-Dad-Smokes":"master","flirty":"master"
+};
+const codeAudit={
+ "Swarm2.0":{
+  runtime:"Python application with a FastAPI surface and Telegram polling, Telegram webhook and Discord adapters. AgentOrchestrator composes the local llama.cpp runner, optional cloud router, personality, conversation memory and retrieval store.",
+  implementation:["respond_with_route selects a response path and returns route metadata rather than hiding the routing decision.","Separate helpers construct local and cloud prompts, retrieve RAG context, assemble recent history and record completed turns.","The routing path checks retrieval, planning and reasoning signals, can invoke a local Gemma classifier, and has a guarded cloud fallback.","RagStore exposes add_chunks and query, uses SQLite for metadata and dynamically imports its embedding dependencies."],
+  state:"ConversationMemory and RagStore are separate persistence concerns. The inspected design stores conversation turns and retrieval metadata in SQLite and maintains a vector index for document retrieval. Knowledge ingestion is handled by a separate script.",
+  delivery:"The repository includes an end to end exercise, Windows and Raspberry Pi launch scripts, a systemd service, Nginx example configuration, API reference, configuration guide and installation documentation.",
+  verification:"agentic_assistant/scripts/test_agent_end_to_end.py is present. The repository also includes a dedicated end to end check script and operational guides.",
+  caveats:["Cloud routes send the selected message and retrieved context to the configured provider. Keep cloud credentials unset for local only operation.","The project documentation warns that the SQLite connection model is intended for a single Uvicorn worker."],
+  files:["agentic_assistant/src/assistant/orchestrator.py","agentic_assistant/src/assistant/rag/store.py","agentic_assistant/src/assistant/memory.py","agentic_assistant/src/assistant/llm/cloud_router.py","agentic_assistant/scripts/test_agent_end_to_end.py"]
+ },
+ "AnatroC":{
+  runtime:"Python asyncio service with a shared EventBus, FastAPI and Uvicorn interface, Telegram bot and CLI. Startup and dependency wiring live in agent_system/main.py.",
+  implementation:["wire_and_start creates the EventBus and registers the core, reasoning, planning, memory, tools and file creation services.","CoreService handles goal received, plan generated, reasoning complete and observation events.","CoreService keeps per goal task state and sets a MAX_STEPS guard of eight to bound iterative work.","The Telegram, CLI and HTTP interfaces publish work through the event bus instead of directly coupling to every service."],
+  state:"The runtime keeps active goal and task status in the core service. A separate memory service owns contextual memory. The repository exposes event and schema contracts, but the exact backing persistence depends on the configured memory implementation.",
+  delivery:"Dockerfile, docker compose configuration, setup script and non root deployment guidance are present. The app can be launched through the Telegram, CLI or HTTP entry points.",
+  verification:"agent_system/test_system.py is present as a repository level system test. The scanned tree also contains a setup guide and architecture guide.",
+  caveats:["The README warns that the API does not enable authentication by default. Do not expose it publicly without an authentication layer and network restrictions."],
+  files:["agent_system/main.py","agent_system/runtime/event_bus.py","agent_system/modules/core/service.py","agent_system/modules/reasoning/service.py","agent_system/test_system.py"]
+ },
+ "Emo":{
+  runtime:"Flutter mobile application. The inspected entry file imports Material, Google Fonts, the HTTP client, JSON decoding and SharedPreferences. No application server is present in the inspected client flow.",
+  implementation:["The application is organized around MyApp, MyHomePage and its state object, with separate message bubble and drawer widgets.","The chat state composes recent conversation context and sends requests to the Gemini generateContent REST endpoint.","Saved responses are handled through SharedPreferences rather than a project owned backend.","The checked source contains a YOUR_GEMINI_API_KEY placeholder constant, so the checked in value is not a production credential."],
+  state:"Active messages and loading state live in Flutter widget state. Saved responses are written to SharedPreferences on the device.",
+  delivery:"The repository contains Flutter Android, iOS, Windows and Linux project scaffolding plus pubspec.yaml. Platform availability depends on the platform toolchains and plugin support.",
+  verification:"A Flutter widget test file is present at test/widget_test.dart. The scanned repository does not show a dedicated API integration test.",
+  caveats:["Submitted conversation text is sent to Google Gemini. A real API key must be supplied through secure build configuration rather than embedded in a distributed client."],
+  files:["lib/main.dart","pubspec.yaml","test/widget_test.dart"]
+ },
+ "SideQuest":{
+  runtime:"Zero build browser application using ES modules, Firebase Authentication, Cloud Firestore and MapLibre GL. The checked repository default branch is milestone-01.",
+  implementation:["js/tasks.js owns task workflows and imports Firestore authentication state, map helpers and UI notifications.","Task actions cover creating, claiming, editing, completing and rating tasks, with task and wallet state updated through Firestore operations.","firestore.rules defines signed in and ownership checks, category and field validation, task lifecycle transition checks, location checks and balance related validation.","js/map.js provides map markers, map center, user location and distance helpers."],
+  state:"Cloud Firestore holds user profiles, task records, balances and task lifecycle state. The code uses listeners and transactions for live updates and atomic multi record operations.",
+  delivery:"Firebase Hosting configuration, Firebase project alias and Firestore rules are included. The app is served as a browser first static application without a frontend build step.",
+  verification:"The full scanned tree contains no dedicated automated test directory or test file. Firestore rules and the separate function specification are available for manual and rules emulator validation.",
+  caveats:["The deployed Firebase project must use the checked in security rules. Client side balance displays are not an authorization boundary.","Location and profile information are user supplied application data and should be handled under the deployed Firebase access policy."],
+  files:["js/tasks.js","js/auth.js","js/map.js","firestore.rules","FUNCTION_SPEC.md"]
+ },
+ "NutriVision":{
+  runtime:"React and TypeScript application built with Vite. The inspected app is client driven and calls the Google GenAI SDK from a dedicated service.",
+  implementation:["App.tsx restores profile, meal and water state from localStorage and exposes handlers for adding, editing and deleting meals and logging water.","The Gemini service requests food analysis using a declared structured response schema and parses the returned JSON into FoodItem records.","The metabolic service owns target calculations, while separate components own onboarding, dashboard, settings, analytics and camera capture.","CSV export is assembled in the browser from the current meal log."],
+  state:"Profile, meal log and water log are stored under separate localStorage keys. Image persistence is delegated to the local database service. The repository also includes a Firebase service file, but the inspected app state is primarily local first.",
+  delivery:"Vite configuration and Firebase, Netlify and Vercel deployment files are present. The source includes a production workflow and PWA assets.",
+  verification:"The scanned source tree contains no dedicated automated test file. The application has separate architecture, privacy, installation and usage documentation.",
+  caveats:["Food image recognition and derived calories or macros are estimates. They are not a laboratory measurement or clinical nutrition assessment.","The Gemini key may be read from localStorage or the build environment in the client bundle. A key shipped to browsers is extractable."],
+  files:["src/App.tsx","src/services/geminiService.ts","src/services/metabolicService.ts","src/services/db.ts","src/components/CameraModule.tsx","package.json"]
+ },
+ "Glass":{
+  runtime:"Native Android application using Kotlin, Jetpack Compose, Room, coroutines and Flow. The repository is named CineCommon in the implementation and documentation.",
+  implementation:["AppRepository constructs and accesses the Room database and exposes repository operations on coroutine dispatchers.","MainViewModel is an AndroidViewModel and uses viewModelScope and Flow to connect repository state with the Compose screens.","Data is separated into Room entities and DAOs, a repository layer, ViewModel and individual discovery, home, lists, details, onboarding and profile screens.","The source tree includes backup and extraction rules plus Android build configuration."],
+  state:"Room is the local persistence layer for movie catalogue and user generated data. Kotlin Flow and ViewModel state expose changes to the UI. The inspected architecture is local first.",
+  delivery:"Gradle Kotlin build files and GitHub Actions workflows for Android builds and releases are present. The repository also contains build and test reports from previous runs.",
+  verification:"Unit and Android instrumentation test source files exist under app/src/test and app/src/androidTest. CI workflow files build and release Android artifacts.",
+  caveats:["The portfolio entry uses the display name CineCommon while the repository slug is Glass. Source links must resolve to the CineCommon repository."],
+  files:["app/src/main/java/com/example/data/AppRepository.kt","app/src/main/java/com/example/data/Daos.kt","app/src/main/java/com/example/ui/MainViewModel.kt","app/src/main/java/com/example/data/Models.kt","app/src/test/java/com/example/ExampleUnitTest.kt","app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt"]
+ },
+ "Hive":{
+  runtime:"Python data preparation and model training pipeline using Hugging Face Datasets and Transformers, PyTorch, Unsloth and TRL.",
+  implementation:["The extraction and conversion scripts turn exported WhatsApp text into normalized conversation records and training examples.","train.py loads YAML configuration, prepares the dataset, formats prompts with the tokenizer and resolves model precision settings.","FastLanguageModel and SFTTrainer are used for supervised fine tuning with a memory efficient LoRA or QLoRA workflow.","Separate scripts validate and repair generated datasets and export trained model formats."],
+  state:"The pipeline moves from raw chat exports to cleaned text and JSONL training data. The repository includes raw, cleaned and final dataset locations as well as a training configuration file.",
+  delivery:"Training guides cover local and hosted GPU environments including Kaggle, Colab and RunPod. setup.ps1 and requirements.txt provide environment setup.",
+  verification:"validate_dataset.py and fix_dataset.py provide dataset validation and repair routines. The scanned tree does not contain a dedicated unit test suite.",
+  caveats:["WhatsApp exports can contain sensitive messages and personal information. Keep raw, cleaned and derived training data private and obtain consent before using other participants' messages.","A fine tuned model can reproduce sensitive training content. Dataset filtering and output review remain necessary."],
+  files:["extract.py","train.py","validate_dataset.py","fix_dataset.py","export_model.py","training_config.yaml"]
+ },
+ "Prism":{
+  runtime:"Node.js application with an Express server, CORS middleware and Groq SDK. The browser interface is served from index_v2.html.",
+  implementation:["server.js defines the Express application, provider client, allowed origin configuration and text sanitization helper.","buildOutlinePrompt constructs the model instruction for the presentation outline.","buildSVG converts structured visualization data into deterministic SVG, including chart geometry calculated from labels and numeric values.","The design separates model generated slide structure from locally generated visual markup."],
+  state:"No database or durable server side project store appears in the scanned tree. Generated deck state is handled by the browser session and server request flow.",
+  delivery:"The package start script runs node server.js. The package test script is a placeholder that prints an error and exits with status 1; it is not an automated test suite.",
+  verification:"No project test files were found in the scanned tree. npm test is currently a placeholder and should not be represented as passing tests.",
+  caveats:["The application requires a valid Groq API key in its server environment. Keep it server side and review generated slide text and data before presenting."],
+  files:["server.js","index_v2.html","package.json",".env.example"]
+ },
+ "GHFolio":{
+  runtime:"Single page browser application in github-portfolio.html. No framework import or build step appears in the scanned application file.",
+  implementation:["The page maintains a central state object for the GitHub username, repositories, pinned items, gists, organizations, profile, sorting and filters.","Public GitHub API requests populate profile and repository views, language filters, statistics and social links.","Recent lookups and short lived API data are cached separately. The page can also hold an optional GitHub personal access token in sessionStorage.","The UI creates Markdown profile output for copying or reuse."],
+  state:"Recent usernames use localStorage. Per user lookup data and the optional GitHub token use sessionStorage. The source includes storage error handling for restricted browser storage.",
+  delivery:"The repository is a static HTML application with README and SVG architecture assets. No server deployment or build pipeline is required for the core page.",
+  verification:"No dedicated automated test file was found in the scanned tree.",
+  caveats:["The application requests public GitHub data and is subject to GitHub API rate limits. A personal access token is sensitive and should never be shared or stored beyond the intended browser session."],
+  files:["github-portfolio.html","README.md","architecture.svg","components.svg","dataflow.svg"]
+ },
+ "medic":{
+  runtime:"Flutter app with Google ML Kit Text Recognition, image_picker, image cropping screens, Flutter TTS and local notifications.",
+  implementation:["OCRservice obtains an image from the camera and passes it through the image and crop workflow before recognition.","The OCR controller delegates recognition to the OCR service rather than embedding all camera and text recognition logic in the UI.","OutputScreen receives the recognized text, offers text to speech and contains local notification setup and reminder state.","The screens separate image capture, cropping, OCR result presentation and reminder configuration."],
+  state:"The recognized text is passed between screens as application state. The inspected output screen manages its text controller, reminder form and local notification plugin state.",
+  delivery:"Flutter platform folders and pubspec.yaml are present. Android and iOS plugin configuration is required for camera, speech and notification functionality.",
+  verification:"A Flutter widget test file is present at test/widget_test.dart. No dedicated OCR accuracy or device integration test was located in the scanned tree.",
+  caveats:["OCR can misread medicine names, dosages and instructions. Users must verify extracted text against the original packaging or a qualified professional; the app does not validate a prescription."],
+  files:["lib/main.dart","lib/services/ocr_service.dart","lib/controllers/ocr_controller.dart","lib/screens/crop_screen.dart","lib/screens/output_screen.dart","pubspec.yaml"]
+ },
+ "fauna-Animalia":{
+  runtime:"React and TypeScript single page app with Vite, Motion and the Google GenAI SDK.",
+  implementation:["App.tsx coordinates camera capture, identification requests, duplicate detection and navigation between camera, vault, map and achievements views.","The Gemini service sends image data with a typed animal identification schema and parses the model response into an IdentificationResult.","A captured animal is added to the local log after checking for a matching scientific name.","AnimalDetail, Vault, MapView and Achievements are separated UI components."],
+  state:"Sightings are stored in browser localStorage under fauna_logs. The checked source shows local vault state rather than a remote account sync service.",
+  delivery:"Vite, TypeScript, PWA manifest and public application assets are included. The environment requires a Gemini API key at build or runtime according to the Vite configuration.",
+  verification:"No dedicated automated test suite was found in the scanned repository tree.",
+  caveats:["Species identification is model generated and can be wrong, especially when the image is incomplete or the species are visually similar. Location data can be sensitive for wildlife observations."],
+  files:["src/App.tsx","src/services/geminiService.ts","src/components/CameraView.tsx","src/components/Vault.tsx","src/components/MapView.tsx","src/types.ts"]
+ },
+ "skin-cancer-detection":{
+  runtime:"Python training pipeline built with TensorFlow and Keras, NumPy and scikit learn metrics and class weighting.",
+  implementation:["data_preprocessing.py loads class folders through Keras image data generation and creates training and validation inputs.","model.py builds a Sequential VGG style convolutional network with repeated convolution, batch normalization, activation, pooling and dropout blocks.","The configured input shape is 224 by 224 with three channels and the output head targets nine classes.","main.py applies class weights and training callbacks including early stopping, model checkpointing and learning rate reduction, then reports classification metrics."],
+  state:"Training reads labelled images from the dataset directory and writes the trained Keras model to skin_cancer_model.keras. Dataset images and the model artifact are local files.",
+  delivery:"requirements.txt and Python scripts provide a local model training workflow. The repository also contains a large dataset and a checked in virtual environment, which should be excluded from source control in a cleaned release.",
+  verification:"The scanned repository tree does not show a dedicated automated model test suite. main.py reports a classification report, but reproducible model evaluation still depends on the dataset split and training protocol.",
+  caveats:["This is an experimental image classification model, not a diagnostic system. It must not be used to determine whether a lesion is malignant or to delay clinical assessment.","Dataset leakage, class imbalance, acquisition differences and external validation affect reported performance."],
+  files:["data_preprocessing.py","model.py","main.py","requirements.txt","README.md"]
+ },
+ "A.R.T.E.M.I.S.S":{
+  runtime:"Python Telegram bot using python-telegram-bot, PyTorch, OpenCV and Pillow for visual classification, with SQLite persistence and a Flask Socket.IO dashboard.",
+  implementation:["VideoContentAnalyzer loads the configured Falconsai/nsfw_image_detection model and exposes frame and video analysis methods.","Image and video handlers run classification before taking moderation actions; text and administrative commands have separate Telegram handlers.","SQLite helpers initialize the schema, record actions, increment user violations and maintain dashboard statistics.","dashboard.py exposes Flask JSON endpoints for stats, actions and all data, with Socket.IO updates for connected dashboard clients."],
+  state:"SQLite stores violation counts, moderation actions, media counts and dashboard statistics. Cached media evidence is stored in the configured local evidence location.",
+  delivery:"requirements.txt and .env.example define the Python runtime and settings. The bot and Flask dashboard are separate processes or entry points.",
+  verification:"The scanned tree includes a notebook and blueprint documentation but no dedicated automated test suite.",
+  caveats:["Image classifiers produce false positives and false negatives. Moderation thresholds, deletion and bans should be configurable and auditable.","Telegram media, cached evidence and user identifiers require retention and access controls."],
+  files:["artemis_bot.py","dashboard.py","setup_db.py","templates/index.html","requirements.txt","blueprint.md"]
+ },
+ "RedditDNA":{
+  runtime:"React single page application built with Vite. The main analysis component calls Groq using the configured VITE_GROQ_API_KEY and accesses Reddit data through a same origin /reddit request path.",
+  implementation:["Reddit profile metrics are computed separately from model generated narrative analysis.","computeMetrics aggregates post and comment activity by hour and weekday and derives account activity intervals.","normalizeAnalysisProfile reconciles analysis output with fetched account and activity counts.","safeParseJSON guards structured model responses before the UI consumes them."],
+  state:"The inspected component keeps the current profile, analysis results, filters and fetched content in React state. No dedicated application database is present in the scanned tree.",
+  delivery:"Vite scripts provide development, build and preview. The checked source expects a same origin Reddit proxy path; deployments must provide or correctly route that endpoint.",
+  verification:"No dedicated automated test files were found in the scanned tree.",
+  caveats:["Personality, psychological or demographic descriptions are model inferences from public activity and are not verified facts, diagnoses or reliable demographic measurements.","Keep the Groq key private and consider the privacy implications of collecting and analysing another person's public activity."],
+  files:["RedditDNA.jsx","src/main.jsx","package.json",".env.example"]
+ },
+ "GodView":{
+  runtime:"Drop in browser JavaScript module with scoped CSS. The core implementation is a reusable GodView class configured against a host container and schema.",
+  implementation:["The class reads fields through a configurable schema rather than requiring one fixed application data model.","It filters rows, renders summary statistics, creates Leaflet map markers from configured latitude and longitude fields and exports the current data to CSV.","The style sheet scopes visual rules below the GodView container so the module can be embedded in a host page.","The sample page demonstrates setup and data binding; the module itself does not provide a telemetry backend."],
+  state:"The module maintains dashboard data and UI filter state in the browser instance. The host application supplies the records and schema.",
+  delivery:"The core is distributed as static JavaScript and CSS with no build system required for basic integration. The README demonstrates a module import and initialization.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["A demo login or sample data generator is not a production authentication or telemetry source. Integrators must secure their own data endpoint and credentials."],
+  files:["src/godview.js","src/godview.css","index.html","README.md"]
+ },
+ "ModLedger":{
+  runtime:"Static browser application using vanilla JavaScript, HTML and CSS. No server side persistence layer appears in the scanned source.",
+  implementation:["The application initializes an in memory DB from localStorage and writes updates back under modledger_db.","A central State object tracks view, search, status filter, sort column, page, page size and selected rows.","Rendering is divided into statistics, filter pills, sortable table header, paginated table, analytics and settings views.","The application includes bulk selection and status checking actions alongside CSV export described in the README."],
+  state:"Tracked moderation entries and notes are persisted locally in the browser. Clearing site data or changing browsers removes that local ledger unless exported.",
+  delivery:"The repository contains a static index.html, a dedicated JavaScript application file and a stylesheet. No build or server setup is needed for the core UI.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["The ledger is local user supplied tracking data. A live Reddit status check is not an official moderation record and can fail or change."],
+  files:["index.html","js/app.js","css/styles.css","README.md"]
+ },
+ "QRE":{
+  runtime:"Single file browser application in index.html with no package imports or build configuration in the scanned project.",
+  implementation:["The app is organized as a six step editor: Info, Experience, Education, Skills, Projects and Design.","Resume data is stored under resume_builder_v5_data and rendered into a live A4 page preview.","The preview code measures document height and searches for a fit scale so content can be fitted to the page dimensions.","Template and font selection are applied to the current design state; GitHub API integration can populate project information."],
+  state:"The builder saves its editing state in browser localStorage. The resume preview is derived from that state and the selected template.",
+  delivery:"The application is a standalone HTML file hosted as a static page. PDF output uses the browser print workflow rather than a server generated document service.",
+  verification:"No dedicated automated test file was found in the scanned tree.",
+  caveats:["The user must inspect page breaks, text size and exported PDF after changing content. Automatic fit scaling can reduce type size when a resume is unusually long."],
+  files:["index.html","README.md","assets/architecture.svg","assets/dataflow.svg"]
+ },
+ "rogue-markdown-studio-x":{
+  runtime:"Single page static HTML editor with a local Markdown parser fallback and optional client side parsing and rendering libraries.",
+  implementation:["The main script owns editor input, preview output, task list checkbox state, theme, online mode and save status.","configureLibraries installs the enhanced Markdown renderer and code highlighting when the libraries are available.","fallbackParseMarkdown provides a local fallback parser for basic Markdown when enhanced parsing is unavailable.","The interface supports synchronized editor and preview scrolling, file loading and document export flows described in the README."],
+  state:"The editor persists local preferences and document state in browser storage. Drag and drop loads files into the current browser session.",
+  delivery:"The project is a static single file HTML application. The repository includes a static hosting workflow and a description of the editor capabilities.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["Enhanced syntax, math and diagram rendering can depend on optional remote libraries when online. Treat external Markdown and HTML input as untrusted."],
+  files:["index.html","README.md","DESCRIPTION.md","architecture-diagram.svg","data-flow-diagram.svg"]
+ },
+ "WRDHOUND":{
+  runtime:"Static browser word ladder game delivered as a Progressive Web App with a separate word dictionary, game engine, stylesheet and service worker.",
+  implementation:["buildGraph creates a word adjacency graph from the dictionary using letter pattern buckets.","The engine computes shortest distances with breadth first search and stores distance data in typed arrays.","houndStep chooses the computer opponent move, while solve searches player and Hound state transitions to assess puzzle solvability.","makePuzzle chooses start, exit and Hound positions with level dependent difficulty constraints."],
+  state:"Campaign progress, theme, tutorial and keyboard preferences use versioned localStorage keys. The service worker caches the application shell.",
+  delivery:"The repository includes a web app manifest, service worker, GitHub Pages workflows and icon assets.",
+  verification:"tests/core.test.cjs exercises graph construction, shortest paths, generated puzzles and Hound responses using the real game engine in a Node VM harness.",
+  caveats:["Puzzle generation is bounded by search depth and a state cap. Difficulty constraints and generated puzzle solvability depend on the dictionary graph."],
+  files:["hound.js","dictionary.js","tests/core.test.cjs","sw.js","manifest.webmanifest"]
+ },
+ "WRDLiNK-Web":{
+  runtime:"Static browser game using vanilla JavaScript, a bundled word dictionary, CSS, a web manifest and a service worker.",
+  implementation:["The app builds a pattern index so candidate words can be found by replacing one letter position at a time.","Game state validates one letter transitions, shortest routes, scores, hints and campaign progression.","The result sharing workflow prepares a share card in the browser and supports local or Web Share style delivery.","The UI state includes first play guidance, campaign sessions, theme, result preparation and progress recovery."],
+  state:"Campaign progress and first play state are held in browser storage. Theme and service worker cache behaviour are part of the PWA shell.",
+  delivery:"GitHub Pages deployment and build workflows are included. The app is a static browser project with a bundled dictionary.",
+  verification:"tests/game.test.js executes the real game script inside a simulated DOM and tests game rules and campaign behaviour. tests/pwa.test.js checks manifest, service worker and deployment wiring.",
+  caveats:["The dictionary defines the reachable graph and therefore puzzle availability. Offline behaviour depends on successful service worker installation and cache refresh."],
+  files:["app.js","dictionary.js","tests/game.test.js","tests/pwa.test.js","sw.js","manifest.webmanifest"]
+ },
+ "Valley-MailBox":{
+  runtime:"Static Firebase Hosting application using the Firebase JavaScript SDK and Cloud Firestore. The public submission page and admin view are separate HTML files.",
+  implementation:["The public form validates name, contact, category and message length before sending a document to Firestore.","The client creates a persistent browser identifier and uses a delivery animation around the submission flow.","Firestore rules define the public message creation boundary; the admin interface is implemented separately in public/admin.html.","Firebase configuration, hosting setup and Firestore indexes are stored in repository configuration files."],
+  state:"Submitted letters and server timestamps are stored in Cloud Firestore. The browser keeps a lightweight visitor identifier in localStorage.",
+  delivery:"firebase.json and Firestore indexes configure static hosting and database queries. The app requires a configured Firebase project.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["Public submissions can contain personal contact information. Review Firestore rules and the admin access model before deploying; do not expose message reads or deletes unintentionally."],
+  files:["public/index.html","public/admin.html","firestore.rules","firebase.json","firestore.indexes.json"]
+ },
+ "ConverToe":{
+  runtime:"Python desktop app using CustomTkinter, TkinterDnD, Pillow and FFmpeg launched as a local subprocess for audio and video conversion.",
+  implementation:["The ConverToe window class owns file selection, drag and drop, output format selection, output directory and conversion status.","Media helpers identify video and image inputs and check whether FFmpeg is available.","Video conversion probes duration and reports progress through callbacks; image conversion uses Pillow.","A worker queue keeps conversion work separate from UI updates."],
+  state:"The selected input, output directory, conversion format and progress live in the local desktop session. Converted media is written to the chosen output location.",
+  delivery:"The repository includes PyInstaller specification, Inno Setup script, installer build script and prebuilt Windows artifacts. Source installation requires Python dependencies and FFmpeg for video handling.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["FFmpeg availability and supported codecs depend on the installed binary build. The repository contains generated build and distribution artifacts in addition to source."],
+  files:["converter.py","README.md","requirements.txt","ConverToe.spec","build-installer.ps1"]
+ },
+ "Sonnet":{
+  runtime:"Python desktop application using PyQt5, NumPy, librosa, SciPy FFT, Matplotlib, SoundFile and OpenCV.",
+  implementation:["AudioProcessor and ImageToAudioWorker run expensive operations on QThread workers rather than blocking the UI thread.","Audio analysis produces waveform, spectrum and spectrogram views with adjustable FFT settings.","Image extraction helpers derive waveform, spectral and spectrogram representations from image pixels.","reconstruct_audio uses Griffin Lim style iterative reconstruction to create audio from the extracted representations."],
+  state:"Source images, audio input and generated WAV or graph exports are handled as local files. The GUI controls current processing parameters and visualization state.",
+  delivery:"The project is a local PyQt desktop program. The repository contains one main application script and a lowercase readme.md file.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["Image to audio reconstruction is an audio sonification or reconstruction experiment, not a lossless encoding of the original image."],
+  files:["echoLoss.py","readme.md"]
+ },
+ "Slice":{
+  runtime:"Single page browser application with native image, Canvas and Blob APIs. No server request or framework dependency appears in the scanned application file.",
+  implementation:["The application loads a local image through an object URL and stores dimensions, crop box, tile count and output mode in one state object.","The crop editor supports square or tile modes and uses clamped geometry to keep the selection inside the source image.","Canvas resampling creates output tiles. A small ZIP writer builds a downloadable archive and calculates CRC32 checksums directly in JavaScript.","Output names can use a configured prefix and optional zero padding."],
+  state:"Image files are processed in browser memory. Object URLs are created for the local image and released by the interface lifecycle. No server side upload is part of the inspected flow.",
+  delivery:"The complete application is contained in index.html and can be hosted statically.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["Large source images can consume substantial browser memory during canvas processing and archive creation. Output should be checked after download."],
+  files:["index.html","README.md"]
+ },
+ "raw-sorter":{
+  runtime:"Python desktop utility using PyQt6. The main window, drag target, custom buttons, animation and worker thread are implemented in raw_sorter_final.py.",
+  implementation:["scan(folder) discovers candidate media files and prepares the move plan for JPG and RAW destinations.","Mover runs file operations on QThread, emits progress signals and supports cancellation.","unique(path) prevents a destination collision from silently overwriting an existing file.","The UI uses custom painted Qt widgets and property animations for the desktop presentation."],
+  state:"The selected folder and pending move plan are held in application memory. File movement is performed on the local filesystem.",
+  delivery:"The repository includes a second setup entry, Windows and macOS oriented assets and the install shortcut flow described in the source docstring. PyQt6 is required.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["Moving files changes the user's filesystem. Review the planned destinations and keep a separate backup before bulk organization."],
+  files:["raw_sorter_final.py","raw_sorter_setup.pyw","README.md"]
+ },
+ "coco":{
+  runtime:"Python webcam application using PyTorch, OpenCV and YAML model metadata, backed by a custom YOLOv5 weights file.",
+  implementation:["coco.py sets the weights path to best1.pt and the dataset metadata path to AIYolov5/data.yaml.","The checked configuration uses camera index zero and a confidence threshold of 0.67.","A worker thread and queue separate image saving from the live camera processing path.","The source includes a Windows compatibility patch for PyTorch PosixPath checkpoints."],
+  state:"Camera frames are processed in memory. Selected detections are written under the CoconutDetection Pictures output directory with timestamps.",
+  delivery:"The repository includes model weights, the YOLOv5 project tree and requirements.txt. GPU availability and the installed PyTorch build affect inference performance.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["Detection confidence is not a guarantee of correct maturity classification. Camera quality, lighting, distance and model training distribution affect results."],
+  files:["coco.py","requirements.txt","README.md","AIYolov5/data.yaml"]
+ },
+ "wrdlink":{
+  runtime:"Reddit Devvit web application using TypeScript, Hono and the Devvit server runtime. The browser client, server routes, shared types and core game rules are separated.",
+  implementation:["src/server/core/game.ts validates word sequences, calculates hint and completion scores, and finds shortest paths through the word dictionary.","src/server/routes/api.ts owns session creation, ownership checks, request validation, rate limits and server side game mutations.","Session state is associated with the current Reddit user and stored through the Devvit Redis adapter.","The server index also publishes daily puzzle posts and handles install, upgrade and deleted content triggers."],
+  state:"Redis stores game sessions, user to session links, owner keys and daily puzzle publication locks. Daily profiles contain streaks, completed count, aggregate scores and earned badges.",
+  delivery:"devvit.json, package scripts, TypeScript configurations and GitHub Actions for CI and deployment are present.",
+  verification:"The repository includes core tests for game and daily logic, request limits, score comments, score sharing, Reddit review compliance and puzzle data.",
+  caveats:["The server validates game state and ownership, but correct deployment of Devvit permissions and Redis handling remains part of the production boundary."],
+  files:["src/server/core/game.ts","src/server/routes/api.ts","src/server/index.ts","src/server/core/daily.ts","src/server/core/game.test.ts","package.json"]
+ },
+ "piper":{
+  runtime:"Python desktop application using Tkinter, yt-dlp, threading and a queue to keep download progress updates separate from the interface.",
+  implementation:["The UI collects a source URL, download type and destination folder.","progress_hook receives yt-dlp status updates and sends them to the UI polling queue.","download_thread runs the yt-dlp extraction and download work off the main Tk event loop.","The app exposes separate video and audio download choices and destination browsing."],
+  state:"Download selection and progress live in the desktop process. Output files are written to the selected local directory.",
+  delivery:"piper.py is the main application entry point. requirements.txt lists the Python dependency and a PyInstaller specification is included.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["Use yt-dlp only for content you own or are authorized to download and in accordance with the source site's terms."],
+  files:["piper.py","requirements.txt","piper.spec","README.md"]
+ },
+ "Ana":{
+  runtime:"Asynchronous Discord bot built with discord.py, with separate configuration, NLP, profile, joke and keepalive modules.",
+  implementation:["main.py registers Discord event and command handlers and dispatches generated responses through ResponseDispatcher.","The dispatcher and watchdog ensure a message lifecycle is finalized once, avoiding duplicate final responses when generation paths race.","nlp.py provides Groq and Gemini request paths, system prompt construction, fallback handling and response normalization.","Profiles and character context are separated from message handling, while joke triggers and cooldown behaviour are handled by supporting modules."],
+  state:"The application keeps per channel short term context in runtime structures and stores user profile information through profiles.py. Exact persistence depends on the configured profile store.",
+  delivery:"The repository includes .env.example, requirements.txt, a smoke test, keepalive endpoint and an autostart setup script.",
+  verification:"smoke_test.py is present as a lightweight operational check. No separate comprehensive unit test suite was found.",
+  caveats:["Generated replies depend on external model providers and configured API keys. Review what channel messages and profile details are transmitted to those providers."],
+  files:["main.py","nlp.py","profiles.py","config.py","smoke_test.py","requirements.txt"]
+ },
+ "adhd":{
+  runtime:"Python desktop application using OpenCV, MediaPipe, NumPy, Pandas, Joblib and scikit learn with Tkinter interfaces.",
+  implementation:["Eye tracking helpers compute eye aspect ratio, eye and iris centres, blink events, gaze direction and smoothed metrics from MediaPipe landmarks.","EyeTrackerGUI handles live camera tracking and uploaded video processing.","The classification path flattens collected metrics and uses a RandomForest model loaded through Joblib.","A separate DyslexiaAnalyzerGUI handles image based analysis and displays results."],
+  state:"Gaze and analysis metrics are written to local JSON and CSV style artifacts, with a serialized model stored in the repository. Camera and uploaded video processing run on the local machine.",
+  delivery:"The repository includes the model file, requirements.txt, analysis scripts and precomputed metric examples. A 68 point facial landmark model file is also included in the tree.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["This is an exploratory indicator system, not an ADHD or dyslexia diagnostic instrument. Eye movement and handwriting signals are affected by many non clinical factors and require validated clinical protocols."],
+  files:["system.py","detect.py","cam.py","eye.py","graph.py","requirements.txt"]
+ },
+ "invictus":{
+  runtime:"Python desktop application combining Tkinter, OpenCV, MediaPipe Face Mesh, FER emotion recognition, Pandas, Matplotlib and scikit learn.",
+  implementation:["LieDetectorApp manages webcam capture, baseline collection, recording, result analysis and graph display.","EnhancedLieDetector extracts facial landmark and behavioural features including eye aspect ratio, blink rate, eye movement and facial asymmetry.","A RandomForest model maps extracted metrics to a deception probability score and the app can save results and plots.","The UI allows sensitivity adjustment and real time metric monitoring."],
+  state:"Baseline and session measurements are held by the application and can be exported as local result data and graphs. The facial landmark model file is included in the repository.",
+  delivery:"requirements.txt and local model assets support desktop setup. The repository also contains architecture and privacy documentation.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["Facial expression, eye motion and micro expression are not scientifically reliable lie detectors. The output probability must not be treated as evidence of deception or used for consequential decisions."],
+  files:["invictus.py","requirements.txt","README.md","wiki/Architecture.md","wiki/Privacy.md"]
+ },
+ "pickme":{
+  runtime:"Vanilla JavaScript Progressive Web App using Firebase App and Cloud Firestore from the browser.",
+  implementation:["The client generates pickup lines and controls the letter writing, preview, reading and surprise page flows.","Letters are created as Firestore documents and can be retrieved by generated codes or listed in the public wall.","fetchGlobalLetters reads the letters collection and deleteGlobalLetter removes an item by its Firestore document ID.","The public UI uses separate script, style, service worker and page files for the app, letter and surprise views."],
+  state:"Letter records are stored in Firestore. Browser interaction and theme state are handled in the client. The app includes a web manifest and service worker for the PWA shell.",
+  delivery:"Firebase Hosting configuration, Firestore indexes, rules and a GitHub Pages workflow are present. The current deployment configuration must be kept aligned with the repository's hosting structure.",
+  verification:"No dedicated automated test suite was found in the scanned tree. The repository includes a UI and UX audit document.",
+  caveats:["The checked firestore.rules explicitly allow public reads and deletes for the letters collection. Do not store sensitive messages or personal details under these rules without revising access controls."],
+  files:["public/script.js","public/index.html","public/public_letter.html","public/valentine.html","firestore.rules","firebase.json"]
+ },
+ "modglow":{
+  runtime:"Reddit Devvit application using TypeScript, Hono, Devvit web server APIs and a modular core rendering pipeline.",
+  implementation:["The Hono entry point mounts forms and menu routes and starts through the Devvit server adapter.","The announcement core records metadata for managed comments and checks whether a generated image should be regenerated or deleted.","The rendering core parses inline Markdown and rich text, wraps text to fixed SVG dimensions and enforces a maximum announcement character count.","Separate core modules handle markdown conversion, rich text, rasterization, configuration, moderation and announcement formatting."],
+  state:"Announcement metadata is associated with Reddit comment and post identifiers and stored through Devvit application services. The generated announcement image is rendered from structured content rather than a hand edited static asset.",
+  delivery:"devvit.json, build and deployment workflows, route implementation notes and Reddit app submission documentation are present.",
+  verification:"The repository includes focused tests for announcement, configuration, formatting, Markdown, moderation, rasterization, rendering and rich text.",
+  caveats:["The announcement flow depends on moderator permissions and valid subreddit and post context. Deployment permissions must match the intended moderation actions."],
+  files:["src/index.ts","src/routes/forms.ts","src/routes/menu.ts","src/core/announcement.ts","src/core/render.ts","src/core/markdown.test.ts","src/core/moderation.test.ts"]
+ },
+ "Dad-Jokes-Dad-Smokes":{
+  runtime:"Single page static HTML and JavaScript application. The checked repository default branch is master.",
+  implementation:["The page loads its joke collection from dad_jokes_formatted.txt and includes a fallback joke list.","The script manages the current joke, index, history position, favorites and user submitted jokes.","Previous and next navigation, random selection, collection rendering and animated transitions are handled in the page.","Storage helpers validate loaded arrays before using them."],
+  state:"Favorites and user created jokes are stored in localStorage. The current navigation history is maintained by the page runtime.",
+  delivery:"Static HTML with CSV and text joke datasets. No build process or server side API is required for the basic page.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["User submitted jokes and favorites are local to the browser profile and are not synchronized between devices."],
+  files:["index.html","dad_jokes_formatted.txt","dad_jokes_formatted.csv","README.md"]
+ },
+ "flirty":{
+  runtime:"Flutter application using Dart, dotenv configuration, HTTP requests and a Gemini 1.5 Flash REST endpoint.",
+  implementation:["HomeScreen holds the source message, persona selection and generated response state.","ApiService reads API_KEY from flutter_dotenv and builds the Gemini generateContent request.","The two prompt modes return either a flirty or witty response; the app does not maintain a conversation history in the inspected request flow.","The API service uses a single candidate response and the project code applies a 500 character input cap."],
+  state:"The input and generated response are held in the current Flutter screen. No application backend or persistent conversation database is present in the inspected source.",
+  delivery:"The repository contains Flutter platform scaffolding, pubspec.yaml, .env.example and a Py? no. Flutter environment setup and platform builds are required.",
+  verification:"A Flutter test directory is present in the repository tree, but no dedicated API integration test was found.",
+  caveats:["The repository tree contains a .env file. Verify it contains no live credential before publishing or sharing the repository; rotate any exposed API key.","A key embedded in a distributed mobile app can be extracted. Use a restricted key or server proxy for production."],
+  files:["lib/main.dart","lib/screens/home_screen.dart","lib/services/api_service.dart","lib/const.dart","pubspec.yaml",".env.example"]
+ },
+ "simple-obstacle-avoidance-robot":{
+  runtime:"Arduino C++ sketch using NewPing for ultrasonic distance measurement and digital output pins for a two motor drive.",
+  implementation:["The sketch maps motor control to pins 7 through 10 and the ultrasonic trigger and echo to pins 3 and 2.","NewPing is configured with a maximum sensing distance of 200 centimetres and the obstacle threshold is 40 centimetres.","When an obstacle is detected, the controller executes a predefined timed turn sequence rather than calculating a global path.","Turn durations are calibrated constants, including nominal 180, 45 and 25 degree movement intervals."],
+  state:"Sensor measurements and sequence position are held in the Arduino process. The sketch does not persist a map or robot pose.",
+  delivery:"The repository contains the source sketch and README wiring guidance. Build and upload require the Arduino toolchain, NewPing library, motor driver and the documented hardware.",
+  verification:"No dedicated automated test suite was found in the scanned tree.",
+  caveats:["The robot uses reactive threshold behaviour and timed turns. It has no mapping, localization or global path planner; actual turn angles vary with motor speed, battery and floor friction."],
+  files:["super_1.cpp","README.md"]
+ }
+};
 const renderDocs=function(p){
  const d=projectDocs[p.repo]||{summary:p.description,modules:[],flow:["Project input","Application logic","Project output"],data:"Not documented in the inspected source.",engineering:[],limits:p.note,sources:[]};
+ const a=codeAudit[p.repo]||{runtime:"Runtime details were not confirmed in the scanned source.",implementation:[],state:d.data||"Persistence not confirmed in the scanned source.",delivery:"Deployment details were not confirmed in the scanned source.",verification:"No verification result was recorded for this project.",caveats:[],files:[]};
  const list=function(items){return '<ul>'+items.map(function(x){return '<li>'+escapeHTML(x)+'</li>'}).join("")+'</ul>'};
- const sourceRepo=p.repo==="Glass"?"CineCommon":p.repo;const sourceLinks=d.sources.map(function(path){return '<a href="https://github.com/Kaelith69/'+encodeURIComponent(sourceRepo)+'/blob/'+(sourceRepo==="flirty"||sourceRepo==="Dad-Jokes-Dad-Smokes"?"master":"main")+'/'+path.replace(/ /g,"%20")+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(path)+'</a>'}).join("");
- return '<section class="doc-section"><div class="doc-kicker">OVERVIEW</div><p>'+escapeHTML(d.summary||p.description)+'</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">ARCHITECTURE</div>'+renderModuleMap(d.modules)+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">EXECUTION</div>'+renderBlueprint(d.flow)+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">IMPLEMENTATION</div>'+list(d.modules.length?d.modules:p.features)+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">DATA</div><p>'+escapeHTML(d.data||p.note)+'</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">ENGINEERING</div>'+list(d.engineering.length?d.engineering:[p.note])+'</section>'+
- '<section class="doc-section"><div class="doc-kicker">CONSTRAINTS</div><p>'+escapeHTML(d.limits||p.note)+'</p></section>'+
- '<section class="doc-section"><div class="doc-kicker">STACK</div><div class="doc-stack">'+p.stack.map(function(x){return '<span>'+escapeHTML(x)+'</span>'}).join("")+'</div></section>'+
- '<section class="doc-section"><div class="doc-kicker">SOURCE FILES</div><div class="doc-sources">'+sourceLinks+'</div></section>'+
- '<section class="doc-section"><div class="doc-kicker">CAPABILITIES</div>'+list(p.features)+'</section>'+
- '<section class="doc-section readme-section"><div class="doc-kicker">README</div><div class="readme-content" id="readme-content" aria-live="polite"><p class="readme-status">Retrieving the complete repository README…</p></div></section>';
+ const sourceRepo=p.repo==="Glass"?"CineCommon":p.repo,branch=repoBranches[sourceRepo]||"main";
+ const paths=Array.from(new Set([...(d.sources||[]),...(a.files||[])]));
+ const sourceLinks=paths.map(function(path){const href="https://github.com/Kaelith69/"+encodeURIComponent(sourceRepo)+"/blob/"+branch+"/"+path.split("/").map(encodeURIComponent).join("/");return '<a href="'+href+'" target="_blank" rel="noopener noreferrer"><span class="source-dot" aria-hidden="true"></span><code>'+escapeHTML(path)+'</code></a>'}).join("");
+ const engineering=[...(a.implementation||[]),...(d.engineering||[])];
+ const caveats=[...(a.caveats||[]),d.limits||p.note].filter(Boolean);
+ return '<section class="doc-section doc-overview"><div class="doc-kicker">Technical case study</div><p>'+escapeHTML(d.summary||p.description)+'</p><div class="doc-evidence"><span>'+paths.length+' inspected source references</span><span>'+escapeHTML(p.group)+'</span><span>'+p.stack.length+' core technologies</span></div></section>'+
+ '<section class="doc-section"><div class="doc-kicker">System architecture</div>'+renderModuleMap(d.modules)+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">Execution flow</div>'+renderBlueprint(d.flow)+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">Code inspection</div>'+list(engineering.length?engineering:d.modules)+'</section>'+
+ '<section class="doc-section doc-runtime"><div class="doc-kicker">Runtime and integrations</div><p>'+escapeHTML(a.runtime)+'</p><div class="doc-fact-grid"><div class="doc-fact"><span>STATE AND PERSISTENCE</span><p>'+escapeHTML(a.state||d.data||"Not confirmed in the scanned source.")+'</p></div><div class="doc-fact"><span>BUILD AND DELIVERY</span><p>'+escapeHTML(a.delivery||"Not confirmed in the scanned source.")+'</p></div></div></section>'+
+ '<section class="doc-section"><div class="doc-kicker">Verification</div><p>'+escapeHTML(a.verification||"No verification details were recorded.")+'</p></section>'+
+ '<section class="doc-section"><div class="doc-kicker">Boundaries and risks</div>'+list(caveats.length?caveats:["No additional project specific caveat was recorded in the scanned files."])+'</section>'+
+ '<section class="doc-section"><div class="doc-kicker">Technology</div><div class="doc-stack">'+p.stack.map(function(x){return '<span>'+escapeHTML(x)+'</span>'}).join("")+'</div></section>'+
+ '<section class="doc-section"><div class="doc-kicker">Source index</div><div class="doc-sources">'+sourceLinks+'</div></section>'+
+ '<section class="doc-section readme-section"><div class="doc-kicker">Repository README</div><p class="doc-intro">The complete project authored README, retained as the repository reference.</p><div class="readme-content" id="readme-content" aria-live="polite"><p class="readme-status">Retrieving the complete repository README…</p></div></section>';
 };
 const preview=function(p,i){
  const colors=palette[i]||palette[0];
