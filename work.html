@@ -1015,7 +1015,7 @@ const preview=function(p,i){
 };
 function cardHTML(p,i){return '<div class="in">'+preview(p,i)+'</div>'}
 const cards=projects.map(function(p,i){
- const e=document.createElement("button");e.type="button";e.className="card";e.style.visibility="hidden";e.setAttribute("aria-label",p.name);e.setAttribute("aria-haspopup","dialog");e.innerHTML=cardHTML(p,i);e.addEventListener("click",function(event){if(event.detail===0)openCase(i)});world.appendChild(e);
+ const e=document.createElement("button");e.type="button";e.className="card";e.style.visibility="hidden";e.setAttribute("aria-label",p.name);e.setAttribute("aria-haspopup","dialog");e.innerHTML=cardHTML(p,i);e.addEventListener("click",function(event){if(event.detail===0||moved<7)openCase(i)});world.appendChild(e);
  
  const li=document.createElement("li");li.innerHTML='<button type="button"><span class="index-number">'+String(i+1).padStart(2,"0")+'</span><span>'+escapeHTML(p.name)+'</span></button>';li.querySelector("button").addEventListener("click",function(){manual=true;cursorInside=false;hover=-1;pos=target=i;velocities.pos=0;mode("overview");requestAnimationFrame(function(){openCase(i)})});li.style.transitionDelay=(Math.min(i,35)*45)+"ms";list.appendChild(li);
  const dot=document.createElement("button");dot.type="button";dot.setAttribute("aria-label","Go to "+p.name);dot.addEventListener("click",function(){target=i;manual=true});dotsEl.appendChild(dot);
@@ -1179,22 +1179,18 @@ function initNavLiquidLens(){
  return ()=>{observer.disconnect();cancelAnimationFrame(frame);svg.remove()};
 }
 function fitDetailFrame(){
- const inner=frame.querySelector(".in");
- // Read untransformed layout dimensions. getBoundingClientRect() includes the
- // card's in-flight FLIP transform while opening and can report its thumbnail
- // size instead of the full viewport panel size.
- const width=frame.clientWidth,height=frame.clientHeight;
- if(!inner||!width||!height)return;
+ const inner=frame.querySelector(".in"),rect=frame.getBoundingClientRect();
+ if(!inner||!rect.width||!rect.height)return;
  const preview=inner.querySelector(".preview");
  if(preview){
   let backdrop=frame.querySelector(".detail-backdrop");
   if(!backdrop){backdrop=document.createElement("div");backdrop.className="detail-backdrop";backdrop.setAttribute("aria-hidden","true");frame.insertBefore(backdrop,inner)}
   const clone=preview.cloneNode(true);backdrop.replaceChildren(clone);
-  const cover=Math.max(width/800,height/600);
-  clone.style.transform="translate("+((width-800*cover)/2)+"px,"+((height-600*cover)/2)+"px) scale("+cover+")";
+  const cover=Math.max(rect.width/800,rect.height/600);
+  clone.style.transform="translate("+((rect.width-800*cover)/2)+"px,"+((rect.height-600*cover)/2)+"px) scale("+cover+")";
  }
- const scale=Math.max(width/800,height/600);
- const offsetX=(width-800*scale)/2,offsetY=(height-600*scale)/2;
+ const scale=Math.max(rect.width/800,rect.height/600);
+ const offsetX=(rect.width-800*scale)/2,offsetY=(rect.height-600*scale)/2;
  inner.style.transform="translate("+offsetX+"px,"+offsetY+"px) scale("+scale+")";
 }
 function show(i,resetScroll){const p=projects[i];frame.innerHTML=cardHTML(p,i);fitDetailFrame();$("#detail-title").textContent=p.name;$("#detail-description").textContent=p.description;$("#detail-stack").textContent=p.stack.join(" · ");$("#detail-repo").href=repoURL(p);$("#detail-docs").innerHTML=renderDocs(p);if(resetScroll!==false){const reading=$(".detail-reading");if(reading)reading.scrollTop=0}loadReadme(p);$("#previous").disabled=i<=0;$("#next").disabled=i>=N-1}
@@ -1213,7 +1209,7 @@ $("#close").addEventListener("click",closeCase);$("#previous").addEventListener(
 function go(d){target=clamp(Math.round(target)+d,0,N-1);manual=true;anchorX=cursorX;anchorY=cursorY;cursorInside=false;settle(110)}
 function settle(delay){clearTimeout(snapTimer);snapPending=true;hover=-1;snapTimer=setTimeout(function(){target=clamp(Math.round(target),0,N-1);snapPending=false},delay==null?140:delay)}
 stage.addEventListener("wheel",function(e){if(e.ctrlKey)return;e.preventDefault();const delta=(e.deltaY+e.deltaX)*(e.deltaMode?32:1);const raw=target+delta/100;if(raw<0)edgePull=clamp(edgePull+raw*.16,-1,1);else if(raw>N-1)edgePull=clamp(edgePull+(raw-(N-1))*.16,-1,1);target=clamp(raw,0,N-1);manual=true;anchorX=cursorX;anchorY=cursorY;cursorInside=false;hover=-1;settle(130)},{passive:false});
-stage.addEventListener("pointerdown",function(e){if(e.button>0)return;down={x:e.clientX,y:e.clientY};lastX=e.clientX;lastY=e.clientY;anchorX=e.clientX;anchorY=e.clientY;lastPointerTime=performance.now();dragVelocity=0;moved=0;downCard=e.target.closest(".card");try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+stage.addEventListener("pointerdown",function(e){if(e.button>0)return;down={x:e.clientX,y:e.clientY};lastX=e.clientX;lastY=e.clientY;anchorX=e.clientX;anchorY=e.clientY;lastPointerTime=performance.now();dragVelocity=0;moved=0;downCard=e.target.closest(".card");try{(downCard||stage).setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"){cursorInside=true;cursorX=e.clientX;cursorY=e.clientY;tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2;hover=-1;stage.classList.remove("over");if(!down&&openI<0){if(manual&&Math.hypot(e.clientX-anchorX,e.clientY-anchorY)>48)manual=false;if(!manual){const u=clamp((.85*e.clientX/innerWidth+.15*(1-e.clientY/innerHeight)-.143)/.72,0,1)*(N-1);target=u-.55*Math.sin(2*Math.PI*u)/(2*Math.PI);settle(110)}}}if(!down)return;const delta=(lastX-e.clientX)+(lastY-e.clientY),now=performance.now(),elapsed=Math.max(8,now-lastPointerTime)/1000;moved+=Math.abs(delta);dragVelocity=(delta/320)/elapsed;if(moved>5){manual=true;anchorX=e.clientX;anchorY=e.clientY;cursorInside=false;stage.classList.add("drag");const raw=target+delta/320;if(raw<0)edgePull=clamp(edgePull+raw*.12,-1,1);else if(raw>N-1)edgePull=clamp(edgePull+(raw-(N-1))*.12,-1,1);target=clamp(raw,0,N-1);snapPending=true;hover=-1}lastX=e.clientX;lastY=e.clientY;lastPointerTime=now});
 stage.addEventListener("pointerup",function(e){if(!down)return;const wasClick=moved<7,clickedCard=downCard;down=null;downCard=null;stage.classList.remove("drag");if(wasClick&&clickedCard){const i=cards.indexOf(clickedCard);if(i>=0)openCase(i)}else if(moved>=7){target=clamp(target+clamp(dragVelocity*.16,-2.2,2.2)+(lastY-e.clientY)/320,0,N-1);settle(110)}else if(e.pointerType==="mouse")settle()});
 stage.addEventListener("pointercancel",function(){down=null;stage.classList.remove("drag");cursorInside=false;settle()});
