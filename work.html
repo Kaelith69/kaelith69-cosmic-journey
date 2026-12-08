@@ -229,7 +229,7 @@ function cardHTML(p,i){return '<div class="in">'+preview(p,i)+'</div>'}
 const cards=projects.map(function(p,i){
  const e=document.createElement("button");e.type="button";e.className="card";e.style.visibility="hidden";e.setAttribute("aria-label",p.name);e.setAttribute("aria-haspopup","dialog");e.innerHTML=cardHTML(p,i);world.appendChild(e);
  
- const li=document.createElement("li");li.innerHTML='<button type="button"><span class="index-number">'+String(i+1).padStart(2,"0")+'</span><span>'+escapeHTML(p.name)+'</span></button>';li.querySelector("button").addEventListener("click",function(){target=i;manual=true;mode("overview")});li.style.transitionDelay=(Math.min(i,35)*45)+"ms";list.appendChild(li);
+ const li=document.createElement("li");li.innerHTML='<button type="button"><span class="index-number">'+String(i+1).padStart(2,"0")+'</span><span>'+escapeHTML(p.name)+'</span></button>';li.querySelector("button").addEventListener("click",function(){manual=true;cursorInside=false;hover=-1;pos=target=i;velocities.pos=0;mode("overview");requestAnimationFrame(function(){openCase(i)})});li.style.transitionDelay=(Math.min(i,35)*45)+"ms";list.appendChild(li);
  const dot=document.createElement("button");dot.type="button";dot.setAttribute("aria-label","Go to "+p.name);dot.addEventListener("click",function(){target=i;manual=true});dotsEl.appendChild(dot);
  return e;
 });
