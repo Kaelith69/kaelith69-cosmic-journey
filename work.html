@@ -1179,18 +1179,22 @@ function initNavLiquidLens(){
  return ()=>{observer.disconnect();cancelAnimationFrame(frame);svg.remove()};
 }
 function fitDetailFrame(){
- const inner=frame.querySelector(".in"),rect=frame.getBoundingClientRect();
- if(!inner||!rect.width||!rect.height)return;
+ const inner=frame.querySelector(".in");
+ // Read untransformed layout dimensions. getBoundingClientRect() includes the
+ // card's in-flight FLIP transform while opening and can report its thumbnail
+ // size instead of the full viewport panel size.
+ const width=frame.clientWidth,height=frame.clientHeight;
+ if(!inner||!width||!height)return;
  const preview=inner.querySelector(".preview");
  if(preview){
   let backdrop=frame.querySelector(".detail-backdrop");
   if(!backdrop){backdrop=document.createElement("div");backdrop.className="detail-backdrop";backdrop.setAttribute("aria-hidden","true");frame.insertBefore(backdrop,inner)}
   const clone=preview.cloneNode(true);backdrop.replaceChildren(clone);
-  const cover=Math.max(rect.width/800,rect.height/600);
-  clone.style.transform="translate("+((rect.width-800*cover)/2)+"px,"+((rect.height-600*cover)/2)+"px) scale("+cover+")";
+  const cover=Math.max(width/800,height/600);
+  clone.style.transform="translate("+((width-800*cover)/2)+"px,"+((height-600*cover)/2)+"px) scale("+cover+")";
  }
- const scale=Math.max(rect.width/800,rect.height/600);
- const offsetX=(rect.width-800*scale)/2,offsetY=(rect.height-600*scale)/2;
+ const scale=Math.max(width/800,height/600);
+ const offsetX=(width-800*scale)/2,offsetY=(height-600*scale)/2;
  inner.style.transform="translate("+offsetX+"px,"+offsetY+"px) scale("+scale+")";
 }
 function show(i,resetScroll){const p=projects[i];frame.innerHTML=cardHTML(p,i);fitDetailFrame();$("#detail-title").textContent=p.name;$("#detail-description").textContent=p.description;$("#detail-stack").textContent=p.stack.join(" · ");$("#detail-repo").href=repoURL(p);$("#detail-docs").innerHTML=renderDocs(p);if(resetScroll!==false){const reading=$(".detail-reading");if(reading)reading.scrollTop=0}loadReadme(p);$("#previous").disabled=i<=0;$("#next").disabled=i>=N-1}
