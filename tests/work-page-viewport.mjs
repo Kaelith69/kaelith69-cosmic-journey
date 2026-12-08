@@ -41,8 +41,8 @@ async function diagnose(viewport,name,mobile=false){
  await page.waitForTimeout(800);
  const detail=await page.evaluate(()=>{
   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}};
-  const detail=document.querySelector("#detail"),frame=document.querySelector("#detail-frame"),meta=document.querySelector("#detail .meta"),reading=document.querySelector("#detail .detail-reading"),nav=document.querySelector("#detail .meta>.detail-controls"),preview=frame.querySelector(".preview"),backdrop=frame.querySelector(".detail-backdrop");
-  return {viewport:{width:innerWidth,height:innerHeight},detail:rect(detail),frame:rect(frame),meta:rect(meta),reading:rect(reading),nav:rect(nav),preview:preview?rect(preview):null,backdrop:backdrop?rect(backdrop):null,grid:getComputedStyle(detail).gridTemplateColumns+" / "+getComputedStyle(detail).gridTemplateRows,scroll:{htmlWidth:document.documentElement.scrollWidth,htmlHeight:document.documentElement.scrollHeight,bodyWidth:document.body.scrollWidth,bodyHeight:document.body.scrollHeight},open:detail.classList.contains("open")};
+  const detail=document.querySelector("#detail"),frame=document.querySelector("#detail-frame"),meta=document.querySelector("#detail .meta"),reading=document.querySelector("#detail .detail-reading"),nav=document.querySelector("#detail .meta>.detail-controls"),preview=frame.querySelector(".in .preview"),backdrop=frame.querySelector(".detail-backdrop");
+  return {viewport:{width:innerWidth,height:innerHeight},detail:rect(detail),frame:rect(frame),meta:rect(meta),reading:rect(reading),nav:rect(nav),preview:preview?rect(preview):null,backdrop:backdrop?rect(backdrop):null,readingPaddingBottom:getComputedStyle(reading).paddingBottom,grid:getComputedStyle(detail).gridTemplateColumns+" / "+getComputedStyle(detail).gridTemplateRows,scroll:{htmlWidth:document.documentElement.scrollWidth,htmlHeight:document.documentElement.scrollHeight,bodyWidth:document.body.scrollWidth,bodyHeight:document.body.scrollHeight},open:detail.classList.contains("open")};
  });
  await page.screenshot({path:resolve(artifacts,name+"-detail.png")});
  console.log(JSON.stringify({name,overview,detail}));
@@ -52,6 +52,8 @@ async function diagnose(viewport,name,mobile=false){
  assert.ok(Math.abs(detail.frame.x)<1&&Math.abs(detail.frame.y)<1,"Artwork panel begins at viewport origin");
  assert.ok(Math.abs(detail.meta.right-detail.viewport.width)<1,"Documentation panel reaches viewport right edge");
  assert.ok(detail.reading.height>0&&detail.nav.height>0,"Documentation and navigation both lay out");
+ assert.ok(detail.preview&&detail.preview.width>=detail.frame.width-1&&detail.preview.height>=detail.frame.height-1,"Artwork cover fit fills its entire panel without letterboxing");
+ assert.ok(parseFloat(detail.readingPaddingBottom)>=100,"Scrollable documentation reserves space for fixed controls");
  assert.ok(detail.scroll.htmlWidth<=detail.viewport.width+1,"No horizontal page overflow");
  await context.close();
 }
