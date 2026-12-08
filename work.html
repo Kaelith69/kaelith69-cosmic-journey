@@ -178,6 +178,7 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 #detail-stack{display:flex;flex-wrap:wrap;gap:8px}
 #detail-stack span{padding:8px 11px;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.72);font-size:10px;letter-spacing:.04em}
 .thesis-note{display:grid;grid-template-columns:190px minmax(0,1fr);gap:32px;margin-top:4px;padding:22px 0;border-top:1px solid rgba(255,255,255,.13);border-bottom:1px solid rgba(255,255,255,.13)}
+.thesis-note[hidden]{display:none}
 .thesis-note p{font-size:13px;color:rgba(255,255,255,.58)}
 .thesis-foot{position:sticky;bottom:0;z-index:4;min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid rgba(255,255,255,.15);background:rgba(8,8,8,.92);backdrop-filter:blur(18px)}
 .thesis-repo{color:#dce8ff;text-decoration:none;font-size:12px;border-bottom:1px solid rgba(220,232,255,.5);padding:8px 0}
@@ -353,7 +354,7 @@ function mode(m){document.body.classList.toggle("is-index",m==="index");document
 document.querySelectorAll("[data-mode]").forEach(function(b){b.addEventListener("click",function(){mode(b.dataset.mode)})});
 function show(i){const p=projects[i];$("#detail-title").textContent=p.name;$("#detail-group").textContent=p.group;$("#detail-index").textContent="PROJECT "+String(i+1).padStart(2,"0");$("#detail-number").textContent=String(i+1).padStart(2,"0")+" / "+String(N).padStart(2,"0");$("#detail-pagination").textContent=String(i+1).padStart(2,"0")+" / "+String(N).padStart(2,"0");$("#detail-tagline").textContent=p.tagline;$("#detail-description").textContent=p.description;$("#detail-stack").innerHTML=p.stack.map(function(x){return "<span>"+escapeHTML(x)+"</span>"}).join("");$("#detail-features").innerHTML=(p.features||[]).map(function(x){return "<li>"+escapeHTML(x)+"</li>"}).join("");$("#detail-note").textContent=p.note||"";$("#detail-note-wrap").hidden=!p.note;$("#detail-repo").href=repoURL(p);$("#previous").disabled=i<=0;$("#next").disabled=i>=N-1}
 function flip(i){const r=cards[i].getBoundingClientRect(),f=frame.getBoundingClientRect();return "translate("+ (r.left+r.width/2-f.left-f.width/2)+"px,"+(r.top+r.height/2-f.top-f.height/2)+"px) scale("+(r.width/f.width)+")"}
-function setInert(v){[...document.querySelectorAll("header,main,footer,#index,#cap,#dots,.hint")].forEach(function(e){e.inert=v})}
+function setInert(v){[...document.querySelectorAll("body > header,body > main,body > footer,#index,#cap,#dots,.hint")].forEach(function(e){e.inert=v})}
 function openCase(i){if(i<0||i>=N||openI===i)return;openI=i;target=i;show(i);opener=document.activeElement;detail.scrollTop=0;detail.classList.add("open");detail.setAttribute("aria-hidden","false");setInert(true);requestAnimationFrame(function(){$("#close").focus({preventScroll:true})})}
 function closeCase(){if(openI<0)return;detail.classList.remove("open");detail.setAttribute("aria-hidden","true");openI=-1;setInert(false);if(opener&&opener.isConnected)opener.focus({preventScroll:true});else stage.focus({preventScroll:true})}
 function swap(d){const i=openI+d;if(i<0||i>=N)return;openI=i;target=pos=i;const body=$("#thesis-document");body.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.2,.7,.1,1)"});show(i);detail.scrollTo({top:0,behavior:"smooth"})}
