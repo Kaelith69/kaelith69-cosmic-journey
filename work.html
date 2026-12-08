@@ -56,7 +56,7 @@ body.is-index .index{opacity:1;visibility:visible;transform:none;transition:opac
 .index-head{position:sticky;top:0;z-index:2;padding:12px 14px 14px;background:rgba(10,10,10,.94);border-bottom:1px solid rgba(255,255,255,.1)}
 .index-head label{display:block;margin-bottom:8px;color:rgba(255,255,255,.55);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
 .index-head input{width:100%;min-height:40px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:2px;background:rgba(255,255,255,.06);color:#fff;font:13px var(--sans)}
-.index-list{padding:6px 0}
+.index-list{padding:6px 0;margin:0;list-style:none}
 .index li{opacity:0;transform:translateY(8px);transition:opacity .35s var(--ease),transform .45s var(--ease)}
 body.is-index .index li{opacity:1;transform:none}
 .index li button{display:flex;width:100%;justify-content:space-between;gap:16px;padding:9px 14px;color:rgba(255,255,255,.64);font-size:12px;text-align:left;transition:.25s}
@@ -100,7 +100,7 @@ header,footer{animation:rise 1.1s var(--ease) .5s both}
  <a class="pill" href="contact.html">Contact</a>
 </header>
 <main class="stage" id="stage" tabindex="0" aria-label="Selected projects. Scroll, drag or use arrow keys."><div class="world" id="world"></div></main>
-<section class="index" id="index" aria-label="Project index"><div class="index-head"><label for="project-search">Find a project</label><input id="project-search" type="search" placeholder="Search projects, tools or technologies" autocomplete="off"><div id="index-count" style="padding-top:8px;color:#777;font-size:10px"></div></li><div class="index-list" id="index-list"></div></ul></section>
+<section class="index" id="index" aria-label="Project index"><div class="index-head"><label for="project-search">Find a project</label><input id="project-search" type="search" placeholder="Search projects, tools or technologies" autocomplete="off"><div id="index-count" style="padding-top:8px;color:#777;font-size:10px"></div></div><ul class="index-list" id="index-list"></ul></section>
 <div class="cap" id="cap" aria-live="polite"></div>
 <div class="dots" id="dots" aria-label="Project navigation"></div>
 <div class="hint" id="hint">Move your cursor, scroll or drag to explore. Select a card to open.</div>
