@@ -41,7 +41,7 @@ async function diagnose(viewport,name,mobile=false){
  await page.waitForTimeout(800);
  const detail=await page.evaluate(()=>{
   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}};
-  const detail=document.querySelector("#detail"),frame=document.querySelector("#detail-frame"),meta=document.querySelector("#detail .meta"),reading=document.querySelector("#detail .detail-reading"),nav=document.querySelector("#detail .meta>.nav"),preview=frame.querySelector(".preview"),backdrop=frame.querySelector(".detail-backdrop");
+  const detail=document.querySelector("#detail"),frame=document.querySelector("#detail-frame"),meta=document.querySelector("#detail .meta"),reading=document.querySelector("#detail .detail-reading"),nav=document.querySelector("#detail .meta>.detail-controls"),preview=frame.querySelector(".preview"),backdrop=frame.querySelector(".detail-backdrop");
   return {viewport:{width:innerWidth,height:innerHeight},detail:rect(detail),frame:rect(frame),meta:rect(meta),reading:rect(reading),nav:rect(nav),preview:preview?rect(preview):null,backdrop:backdrop?rect(backdrop):null,grid:getComputedStyle(detail).gridTemplateColumns+" / "+getComputedStyle(detail).gridTemplateRows,scroll:{htmlWidth:document.documentElement.scrollWidth,htmlHeight:document.documentElement.scrollHeight,bodyWidth:document.body.scrollWidth,bodyHeight:document.body.scrollHeight},open:detail.classList.contains("open")};
  });
  await page.screenshot({path:resolve(artifacts,name+"-detail.png")});
