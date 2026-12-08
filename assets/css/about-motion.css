@@ -1,0 +1,94 @@
+/* About page motion contract. Scoped to this route only. */
+:root{
+  --cm-ease:cubic-bezier(.2,.7,.1,1);
+  --about-ease:cubic-bezier(.2,.7,.1,1);
+}
+
+/* Shared page chrome enters after the page transition has completed. */
+.about-page .site-header{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  transition:opacity 560ms var(--about-ease) .12s,transform 620ms var(--about-ease) .12s;
+}
+html.about-motion-enabled:not(.about-motion-revealed) .about-page .site-header{
+  opacity:0;
+  transform:translate3d(0,-9px,0);
+}
+.about-page .footer[data-cm-reveal]{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  transition:opacity 540ms var(--about-ease),transform 600ms var(--about-ease);
+}
+html.about-motion-enabled .about-page .footer[data-cm-reveal]:not(.cm-revealed){
+  opacity:0;
+  transform:translate3d(0,14px,0);
+}
+
+/* Editorial text uses the same easing family and fades as it rises. */
+.about-page .cm-line-inner{
+  transition-timing-function:var(--about-ease);
+}
+.about-page .cm-word{
+  transition:opacity 500ms var(--about-ease),transform 560ms var(--about-ease);
+}
+.about-page .about-intro.cm-pending h1 .cm-line-inner,
+.about-page .about-story.cm-pending .section-title .cm-line-inner,
+.about-page .about-story.cm-pending .story-copy .cm-line-inner,
+.about-page .toolkit.cm-pending .toolkit-title .cm-line-inner{
+  opacity:0;
+}
+.about-page .about-intro.cm-revealed h1 .cm-line-inner,
+.about-page .about-story.cm-revealed .section-title .cm-line-inner,
+.about-page .about-story.cm-revealed .story-copy .cm-line-inner,
+.about-page .toolkit.cm-revealed .toolkit-title .cm-line-inner{
+  opacity:1;
+}
+.about-page .about-story .story-copy .cm-line-inner{
+  transition:transform 560ms var(--about-ease),opacity 520ms var(--about-ease);
+}
+
+/* Toolkit entries use a true critically damped spring for hover and focus.
+   The independent translate property handles the entrance cascade. */
+.about-page .toolkit.cm-pending .toolkit-item,
+.about-page .toolkit.cm-revealed .toolkit-item{
+  --about-lift:0;
+  --about-tilt-x:0deg;
+  --about-tilt-y:0deg;
+  transform:perspective(900px) rotateX(var(--about-tilt-y)) rotateY(var(--about-tilt-x)) translate3d(0,calc(var(--about-lift)*-3px),0);
+  transition:opacity 520ms var(--about-ease),translate 520ms var(--about-ease),background-color 260ms var(--about-ease),color 260ms var(--about-ease),border-color 260ms var(--about-ease),box-shadow 260ms var(--about-ease);
+  transform-origin:center;
+  will-change:transform;
+}
+.about-page .toolkit.cm-pending .toolkit-item{translate:0 12px}
+.about-page .toolkit.cm-revealed .toolkit-item{translate:0 0}
+.about-page .toolkit.cm-revealed .toolkit-item:hover,
+.about-page .toolkit.cm-revealed .toolkit-item:focus-visible{
+  transform:perspective(900px) rotateX(var(--about-tilt-y)) rotateY(var(--about-tilt-x)) translate3d(0,calc(var(--about-lift)*-3px),0);
+}
+
+/* Keep the existing 2D layout and interaction usable without spring motion. */
+@media(hover:none),(pointer:coarse){
+  .about-page .toolkit.cm-pending .toolkit-item,
+  .about-page .toolkit.cm-revealed .toolkit-item{
+    transform:none;
+    will-change:auto;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html.about-motion-enabled .about-page .site-header,
+  html.about-motion-enabled:not(.about-motion-revealed) .about-page .site-header,
+  .about-page .footer[data-cm-reveal],
+  html.about-motion-enabled .about-page .footer[data-cm-reveal]:not(.cm-revealed){
+    opacity:1!important;
+    transform:none!important;
+    transition:none!important;
+  }
+  .about-page .toolkit.cm-pending .toolkit-item,
+  .about-page .toolkit.cm-revealed .toolkit-item,
+  .about-page .toolkit.cm-revealed .toolkit-item:hover,
+  .about-page .toolkit.cm-revealed .toolkit-item:focus-visible{
+    transform:none!important;
+    translate:none!important;
+    will-change:auto;
+  }
+}
