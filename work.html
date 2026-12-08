@@ -47,6 +47,39 @@ footer a{color:inherit;text-decoration:none;letter-spacing:.1em}
 .preview-desc{max-width:490px;font-size:17px;line-height:1.5;opacity:.72}
 .preview-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:27px;max-width:600px}
 .preview-tags span{padding:8px 12px;border:1px solid color-mix(in srgb,var(--ink) 24%,transparent);border-radius:99px;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+
+/* Individual project art direction. Motifs rotate through distinct geometric systems. */
+.preview-shape{right:82px;top:132px;width:205px;height:205px;border-radius:50%;opacity:.82;transition:transform .8s var(--ease)}
+.preview-shape:before,.preview-shape:after{border-radius:50%}
+.preview.motif-0 .preview-shape{border:1px solid var(--accent);box-shadow:0 0 0 18px color-mix(in srgb,var(--accent) 10%,transparent),0 0 0 42px color-mix(in srgb,var(--accent) 7%,transparent)}
+.preview.motif-0 .preview-shape:before{inset:28px;border-style:dashed}
+.preview.motif-0 .preview-shape:after{inset:76px}
+.preview.motif-1 .preview-shape{border:0;border-radius:0;background:repeating-linear-gradient(0deg,transparent 0 17px,color-mix(in srgb,var(--accent) 34%,transparent) 18px 19px),repeating-linear-gradient(90deg,transparent 0 17px,color-mix(in srgb,var(--accent) 34%,transparent) 18px 19px);transform:rotate(12deg) scale(.9)}
+.preview.motif-1 .preview-shape:before{inset:24px;border:1px solid var(--accent);border-radius:0;transform:rotate(45deg)}
+.preview.motif-1 .preview-shape:after{inset:76px;border-radius:0;background:var(--accent);opacity:.22}
+.preview.motif-2 .preview-shape{border:1px solid var(--accent);border-radius:2px;transform:rotate(45deg) scale(.78)}
+.preview.motif-2 .preview-shape:before{inset:22px;border-radius:2px;transform:rotate(22deg)}
+.preview.motif-2 .preview-shape:after{inset:58px;border-radius:2px;transform:rotate(23deg);background:var(--accent);opacity:.18}
+.preview.motif-3 .preview-shape{border:0;border-radius:0;background:repeating-linear-gradient(135deg,var(--accent) 0 2px,transparent 2px 15px);clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.28}
+.preview.motif-3 .preview-shape:before{inset:34px;border:1px solid var(--accent);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.preview.motif-3 .preview-shape:after{inset:82px;border-radius:0;background:var(--accent);clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.3}
+.preview.motif-4 .preview-shape{border:1px solid var(--accent);border-radius:50% 50% 4px 4px;transform:rotate(-18deg);box-shadow:inset 0 0 0 16px color-mix(in srgb,var(--accent) 9%,transparent)}
+.preview.motif-4 .preview-shape:before{inset:34px 14px;border-radius:50% 50% 4px 4px;border-color:var(--accent)}
+.preview.motif-4 .preview-shape:after{inset:72px 42px;border-radius:50% 50% 4px 4px;background:var(--accent);opacity:.2}
+.preview.motif-5 .preview-shape{border:0;border-radius:0;background:repeating-linear-gradient(90deg,var(--accent) 0 7px,transparent 7px 23px);height:145px;top:165px;opacity:.3;transform:skewY(-18deg)}
+.preview.motif-5 .preview-shape:before{inset:24px 0;border:1px solid var(--accent);border-radius:0}
+.preview.motif-5 .preview-shape:after{inset:48px 28px;border:1px solid var(--accent);border-radius:0;background:transparent;opacity:1}
+.preview.motif-6 .preview-shape{border:1px solid var(--accent);border-radius:50%;background:radial-gradient(circle,var(--accent) 0 3px,transparent 4px 28px,color-mix(in srgb,var(--accent) 22%,transparent) 29px 30px,transparent 31px);box-shadow:0 0 0 24px color-mix(in srgb,var(--accent) 8%,transparent)}
+.preview.motif-6 .preview-shape:before{inset:-22px;border:1px dashed var(--accent);transform:rotate(35deg)}
+.preview.motif-6 .preview-shape:after{inset:62px;background:var(--accent);opacity:.18}
+.preview.motif-7 .preview-shape{border:0;border-radius:0;background:linear-gradient(180deg,transparent 48%,color-mix(in srgb,var(--accent) 65%,transparent) 49%,transparent 50%),repeating-linear-gradient(90deg,transparent 0 14px,color-mix(in srgb,var(--accent) 28%,transparent) 15px 16px);clip-path:polygon(0 55%,12% 55%,20% 20%,28% 82%,38% 38%,48% 65%,58% 12%,68% 78%,78% 44%,88% 55%,100% 55%,100% 58%,88% 58%,78% 47%,68% 82%,58% 16%,48% 69%,38% 42%,28% 86%,20% 24%,12% 59%,0 59%);opacity:.75}
+.preview.motif-7 .preview-shape:before,.preview.motif-7 .preview-shape:after{display:none}
+.preview.motif-1 .preview-shape{right:62px;top:155px}
+.preview.motif-2 .preview-shape{right:110px;top:115px}
+.preview.motif-4 .preview-shape{right:55px;top:145px}
+.preview.motif-6 .preview-shape{right:105px;top:125px}
+.preview.motif-7 .preview-shape{right:55px;top:170px}
+
 .preview-index{position:absolute;right:48px;bottom:46px;font:400 110px/.8 var(--serif);opacity:.16}
 .preview-shape{position:absolute;right:90px;top:145px;width:190px;height:190px;border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);border-radius:50%;opacity:.7}
 .preview-shape:before,.preview-shape:after{content:"";position:absolute;inset:18px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:50%}
@@ -158,16 +191,17 @@ const allProjects = [
     {name:"Simple Obstacle Avoidance Robot",repo:"simple-obstacle-avoidance-robot",group:"Hardware & Robotics",stack:["Arduino","C++","Ultrasonic Sensor"],tagline:"An Arduino robot that detects obstacles and steers around them.",description:"Super Ultra 1 is an autonomous obstacle avoidance robot. An ultrasonic sensor measures distance ahead and an Arduino controls two DC motors through a motor driver. When an obstacle is detected, the robot performs predefined turns to avoid collision.",features:["Arduino based control","Ultrasonic distance measurement","Two DC motor drive","Motor driver direction control","Documented pin mapping and circuit connections","Predefined obstacle avoidance movement algorithm"],note:"The README documents the hardware components, pin configuration and power supply requirements."}
   ];
 const projects=allProjects.map(function(p){return Object.assign({},p,{n:p.name,r:p.group,d:p.description,c:p.group==="AI & Systems"?"forest":p.group==="Apps & Platforms"?"cream":p.group==="Developer Tools"?"bw":p.group==="Games & Experiments"?"burg":p.group==="Desktop Utilities"?"light":"dark"});});
-const palette={forest:["#17231d","#e9eee5","#a8c49d"],cream:["#e9e1d7","#2a1c14","#a86b4c"],bw:["#f0f0ed","#171717","#647d9a"],burg:["#28191b","#f3e5dd","#d08c72"],light:["#e9e8e2","#252522","#7e8c78"],dark:["#151719","#f0f0ec","#9bb7c1"]};
+const palette=[["#101d2c","#e8f1ff","#63c7ff"],["#24151d","#f8e9ec","#ef7899"],["#f2e8d8","#28201b","#d56b43"],["#102c2b","#e4f4ed","#69d7b5"],["#1c1838","#f0edff","#a99aff"],["#f1eddf","#222b36","#d39a42"],["#202a16","#f0f3df","#c5d86d"],["#291b35","#f6eafa","#d68cf0"],["#101b22","#e5f2f4","#65aebb"],["#332016","#fff0df","#f0a15e"],["#172b43","#eaf1fa","#7ca6ed"],["#2a2020","#f8ece5","#d78370"],["#141b29","#e9edf7","#e3b45d"],["#29251b","#f4f0e4","#b4a06b"],["#162b24","#e5f2e8","#80c79a"],["#271a27","#f5e9f3","#d49bc9"],["#19242e","#eaf0f5","#8aa9c8"],["#352019","#fff0df","#e18d57"],["#1b233a","#eff1ff","#a2a9ff"],["#f0e6d7","#2c2923","#c66e58"],["#102b38","#e8f3f5","#69bfd0"],["#30241b","#f5eee2","#d4aa70"],["#202b30","#e7f0ee","#9fc7b8"],["#2d1b22","#f7e9eb","#e58b9b"],["#171d34","#edf0ff","#8f9df2"],["#34231a","#fff0df","#e5b16b"],["#182b29","#e9f4ef","#84c8b2"],["#271c39","#f1eaff","#b99af0"],["#18232b","#eaf0f2","#82b8c7"],["#302019","#fff0e4","#dc9b68"],["#24251a","#f4f1e5","#c7bc72"],["#1a2834","#eaf1f7","#80b2d9"],["#30202a","#f6eaf0","#d68bab"],["#1d2b1b","#eff3e6","#a3c77e"],["#252525","#f1f1ec","#c0a7ff"],["#16262d","#eaf3f5","#70c9dc"]];
 const $=function(s){return document.querySelector(s)};
 const N=projects.length,world=$("#world"),stage=$("#stage"),idx=$("#index"),list=$("#index-list"),cap=$("#cap"),dotsEl=$("#dots"),detail=$("#detail"),frame=$("#detail-frame");
 const clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
 const escapeHTML=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 const repoURL=function(p){return "https://github.com/Kaelith69/"+encodeURIComponent(p.repo)};
 const preview=function(p,i){
- const colors=palette[p.c]||palette.dark;
+ const colors=palette[i]||palette[0];
+ const motif="motif-"+(i%8);
  const tags=p.stack.slice(0,5).map(function(t){return "<span>"+escapeHTML(t)+"</span>"}).join("");
- return '<div class="preview" style="--paper:'+colors[0]+';--ink:'+colors[1]+';--accent:'+colors[2]+'"><div class="preview-top"><span>KAELITH69 / SELECTED WORK</span><span>'+String(i+1).padStart(2,"0")+' / '+N+'</span></div><div class="preview-shape"></div><div class="preview-main"><span class="preview-kicker">'+escapeHTML(p.group)+' / '+escapeHTML(p.repo)+'</span><h3 class="preview-title">'+escapeHTML(p.name)+'</h3><div class="preview-desc">'+escapeHTML(p.tagline)+'</div><div class="preview-tags">'+tags+'</div></div><div class="preview-index">'+String(i+1).padStart(2,"0")+'</div></div>';
+ return '<div class="preview '+motif+'" style="--paper:'+colors[0]+';--ink:'+colors[1]+';--accent:'+colors[2]+'"><div class="preview-top"><span>KAELITH69 / SELECTED WORK</span><span>'+String(i+1).padStart(2,"0")+' / '+N+'</span></div><div class="preview-shape"></div><div class="preview-main"><span class="preview-kicker">'+escapeHTML(p.group)+' / '+escapeHTML(p.repo)+'</span><h3 class="preview-title">'+escapeHTML(p.name)+'</h3><div class="preview-desc">'+escapeHTML(p.tagline)+'</div><div class="preview-tags">'+tags+'</div></div><div class="preview-index">'+String(i+1).padStart(2,"0")+'</div></div>';
 };
 function cardHTML(p,i){return '<div class="in">'+preview(p,i)+'</div>'}
 const cards=projects.map(function(p,i){
