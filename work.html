@@ -144,7 +144,7 @@ body.is-index .cap{opacity:0}
 .detail.open:before{opacity:1}
 .detail .card{
  position:relative;z-index:1;align-self:stretch;
- width:var(--visual-w,38vw);height:100%;min-width:0;min-height:0;
+ width:100%;height:100%;min-width:0;min-height:0;
  max-width:none;max-height:none;margin:0;overflow:hidden;
  border:0;border-right:1px solid var(--line);
  border-radius:0;background:var(--ink-950);box-shadow:none;
@@ -384,7 +384,7 @@ body.is-index .cap{opacity:0}
  .detail .meta>.nav .pill{min-height:52px}
 }
 @media(max-width:760px){
- .detail.open{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,38vh) minmax(0,1fr);grid-template-rows:minmax(0,38dvh) minmax(0,1fr)}
+ .detail{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,38dvh) minmax(0,1fr)}
  .detail .card{width:100%;height:100%;min-height:0;border-right:0;border-bottom:1px solid var(--line)}
  .detail .meta{height:100%;min-height:0;padding:17px 19px calc(10px + var(--sb))}
  .detail .meta>.detail-reading{padding:0 5px 24px 0}
@@ -1004,13 +1004,13 @@ const cardVisible=new Array(N).fill(false);
 const damp=function(current,to,key,stiffness,dt){const omega=2/stiffness,x=omega*dt,decay=1/(1+x+.48*x*x+.235*x*x*x),change=current-to,temp=(velocities[key]+omega*change)*dt;velocities[key]=(velocities[key]-omega*temp)*decay;return to+(change+temp)*decay};
 function fit(el,w){el.style.width=w+"px";el.style.height=(w*.75)+"px";const inner=el.querySelector(".in");if(inner)inner.style.transform="scale("+(w/800)+")"}
 let cardWidth=600;
-function layout(){const w=innerWidth;cardWidth=w<700?w*.68:clamp(w*.42,300,660);cards.forEach(function(c){fit(c,cardWidth)});if(openI>-1)show(openI,false)}
+function layout(){const w=innerWidth;cardWidth=w<=760?Math.min(w*.88,660):clamp(w*.42,300,660);cards.forEach(function(c){fit(c,cardWidth)});if(openI>-1)show(openI,false)}
 layout();addEventListener("resize",layout);
 function setActive(i){if(i===cur)return;cur=i;cards.forEach(function(c,k){c.classList.toggle("on",k===i)});items.forEach(function(l,k){l.classList.toggle("on",k===i)});dots.forEach(function(d,k){d.classList.toggle("on",k===i);if(k===i)d.setAttribute("aria-current","true");else d.removeAttribute("aria-current")});cap.innerHTML="<b>"+escapeHTML(projects[i].name)+"</b><span>"+escapeHTML(projects[i].group)+" · "+(i+1)+" of "+N+"</span>";cap.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"translateY(0)"}],{duration:550,easing:"cubic-bezier(.2,.7,.1,1)"});}
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  pos=damp(pos,target,"pos",.34,dt);mx=damp(mx,tx,"mx",.55,dt);my=damp(my,ty,"my",.55,dt);
- const mobile=innerWidth<700,h=innerHeight,dx=cardWidth*(mobile?.22:.38),dy=cardWidth*(mobile?.105:.17),dz=cardWidth*.3,rot=mobile?-34:-48;
+ const mobile=innerWidth<=760,h=innerHeight,dx=cardWidth*(mobile?.22:.38),dy=cardWidth*(mobile?.105:.17),dz=cardWidth*.3,rot=mobile?-34:-48;
  edgePull=damp(edgePull,0,"edge",.24,dt);
  world.style.transform="translate3d("+(-cardWidth*(mobile?.38:.62)+edgePull*18)+"px,"+(h*.1)+"px,0) scaleX("+(1+Math.abs(edgePull)*.014)+") rotateX("+(-my*3)+"deg) rotateY("+(mx*4)+"deg)";
  for(let i=0;i<N;i++){
@@ -1037,7 +1037,8 @@ function tick(now){
 requestAnimationFrame(tick);
 function mode(m){document.body.classList.toggle("is-index",m==="index");document.querySelectorAll("[data-mode]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.mode===m)});if(m==="index")requestAnimationFrame(function(){$("#project-search").focus({preventScroll:true})})}
 document.querySelectorAll("[data-mode]").forEach(function(b){b.addEventListener("click",function(){mode(b.dataset.mode)})});
-function show(i,resetScroll){const p=projects[i];frame.innerHTML=cardHTML(p,i);const mobile=innerWidth<=760;const visualW=mobile?innerWidth:Math.max(280,Math.round(innerWidth*.38));const visualH=mobile?Math.round(innerHeight*.38):innerHeight;detail.style.setProperty("--visual-w",visualW+"px");fit(frame,visualW);frame.style.width=visualW+"px";frame.style.height=visualH+"px";const inner=frame.querySelector(".in");if(inner){const scale=Math.min(visualW/800,visualH/600);const offsetX=mobile?0:(visualW-800*scale)/2;const offsetY=mobile?0:(visualH-600*scale)/2;inner.style.transform="translate("+offsetX+"px,"+offsetY+"px) scale("+scale+")"}$("#detail-title").textContent=p.name;$("#detail-description").textContent=p.description;$("#detail-stack").textContent=p.stack.join(" · ");$("#detail-repo").href=repoURL(p);$("#detail-docs").innerHTML=renderDocs(p);if(resetScroll!==false){const reading=$(".detail-reading");if(reading)reading.scrollTop=0}loadReadme(p);$("#previous").disabled=i<=0;$("#next").disabled=i>=N-1}
+function fitDetailFrame(){const inner=frame.querySelector(".in"),rect=frame.getBoundingClientRect();if(!inner||!rect.width||!rect.height)return;const scale=Math.min(rect.width/800,rect.height/600),offsetX=(rect.width-800*scale)/2,offsetY=(rect.height-600*scale)/2;inner.style.transform="translate("+offsetX+"px,"+offsetY+"px) scale("+scale+")"}
+function show(i,resetScroll){const p=projects[i];frame.innerHTML=cardHTML(p,i);fitDetailFrame();$("#detail-title").textContent=p.name;$("#detail-description").textContent=p.description;$("#detail-stack").textContent=p.stack.join(" · ");$("#detail-repo").href=repoURL(p);$("#detail-docs").innerHTML=renderDocs(p);if(resetScroll!==false){const reading=$(".detail-reading");if(reading)reading.scrollTop=0}loadReadme(p);$("#previous").disabled=i<=0;$("#next").disabled=i>=N-1}
 function flip(i){const r=cards[i].getBoundingClientRect(),f=frame.getBoundingClientRect();return "translate("+ (r.left+r.width/2-f.left-f.width/2)+"px,"+(r.top+r.height/2-f.top-f.height/2)+"px) scale("+(r.width/f.width)+")"}
 function setInert(v){[...document.querySelectorAll("header,main,footer,#index,#cap,#dots,.hint")].forEach(function(e){e.inert=v})}
 function openCase(i){if(i<0||i>=N||openI===i)return;openI=i;target=i;show(i);frame.style.transition="none";frame.style.transform=flip(i);detail.classList.add("open");detail.setAttribute("aria-hidden","false");frame.offsetWidth;frame.style.transition="";frame.style.transform="none";opener=document.activeElement;setInert(true);$("#close").focus()}
