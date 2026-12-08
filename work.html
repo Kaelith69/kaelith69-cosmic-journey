@@ -8,8 +8,7 @@
 <title>Work | KAELITH69</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/liquid-glass-nav.css?v=20261206-text-active-v1">
 <link rel="stylesheet" href="assets/css/responsive.css?v=20261205-responsive-v9">
 <link rel="stylesheet" href="assets/css/wordmark-interaction.css?v=20261206-wordmark-hover-v1">
@@ -354,6 +353,35 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
  .detail .doc-section{padding:14px 0}
 }
 
+
+.detail .meta{--doc-sans:"DM Sans",Arial,sans-serif;--doc-serif:"Source Serif 4",Georgia,serif;--doc-mono:"JetBrains Mono",monospace}
+.detail .meta,.detail .meta p,.detail .meta li{font-family:var(--doc-sans)}
+.detail .meta h2,.detail .readme-content h1,.detail .readme-content h2,.detail .readme-content h3,.detail .readme-content h4{font-family:var(--doc-serif);font-weight:400;letter-spacing:-.025em}
+.detail .doc-kicker,.detail .doc-sources a,.detail .doc-stack span,.detail .readme-content code,.detail .readme-content pre{font-family:var(--doc-mono)}
+.detail .readme-section{padding-bottom:clamp(30px,4vw,58px)}
+.detail .readme-content{color:#d8e9f5;font:400 14px/1.78 var(--doc-sans);overflow-wrap:anywhere}
+.detail .readme-content>*:first-child{margin-top:0}
+.detail .readme-content h1{font-size:clamp(30px,3vw,42px);line-height:1.12;margin:1.5em 0 .65em;color:#f0f7ff}
+.detail .readme-content h2{font-size:clamp(24px,2.3vw,32px);line-height:1.2;margin:1.65em 0 .65em;padding-bottom:.35em;border-bottom:1px solid rgba(105,202,255,.2);color:#eaf5ff}
+.detail .readme-content h3{font-size:21px;line-height:1.3;margin:1.45em 0 .55em;color:#dceeff}
+.detail .readme-content h4{font-size:17px;margin:1.3em 0 .45em}
+.detail .readme-content p{max-width:76ch;margin:0 0 1em;color:rgba(224,242,255,.82);font-size:14px;line-height:1.8}
+.detail .readme-content ul,.detail .readme-content ol{display:grid;gap:8px;margin:.6em 0 1.2em;padding-left:1.5em}
+.detail .readme-content li{padding-left:.2em;color:rgba(224,242,255,.8);font-size:13px;line-height:1.7}
+.detail .readme-content li::marker{color:#69caff}
+.detail .readme-content a{color:#8bd8ff;text-decoration:underline;text-decoration-color:rgba(139,216,255,.35);text-underline-offset:3px}
+.detail .readme-content blockquote{margin:1.2em 0;padding:4px 0 4px 18px;border-left:2px solid #69caff;color:#b9d6e8}
+.detail .readme-content code{padding:.15em .4em;border:1px solid rgba(105,202,255,.18);background:rgba(5,40,67,.72);color:#bce8ff;font-size:.88em}
+.detail .readme-content pre{max-width:100%;overflow:auto;padding:18px;border:1px solid rgba(105,202,255,.25);background:#03101d;color:#c9eaff;font-size:12px;line-height:1.7;tab-size:2}
+.detail .readme-content pre code{padding:0;border:0;background:none;color:inherit;font-size:inherit}
+.detail .readme-content img{max-width:100%;height:auto;border:1px solid rgba(105,202,255,.2);background:#061b30}
+.detail .readme-table-wrap{max-width:100%;overflow-x:auto;margin:1em 0}
+.detail .readme-content table{width:100%;border-collapse:collapse;font-size:12px}
+.detail .readme-content th,.detail .readme-content td{padding:10px 12px;border:1px solid rgba(105,202,255,.22);text-align:left;vertical-align:top}
+.detail .readme-content th{background:#082b49;color:#e5f5ff;font-weight:600}
+.detail .readme-content td{color:#c6dce9}
+.detail .readme-status{color:rgba(224,242,255,.6)!important;font-size:13px!important}
+@media(max-width:760px){.detail .readme-content{font-size:13px}.detail .readme-content p{font-size:13px}.detail .readme-content li{font-size:12px}.detail .readme-content pre{font-size:11px;padding:13px}}
 </style>
 </head>
 <body>
@@ -485,6 +513,62 @@ const renderModuleMap=function(modules){
  const boxes=items.map(function(label,i){const col=i%cols,row=Math.floor(i/cols),x=34+col*326,y=24+row*82;return '<rect x="'+x+'" y="'+y+'" width="294" height="56" rx="2" fill="#082e52" stroke="#69caff" stroke-width="1.2"/><path d="M'+x+' '+(y+12)+' h12 M'+x+' '+(y+12)+' v-12 M'+(x+294)+' '+(y+12)+' h-12 M'+(x+294)+' '+(y+12)+' v-12" stroke="#b5e8ff" stroke-width="1" fill="none"/><text x="'+(x+16)+'" y="'+(y+33)+'" fill="#e6f6ff" font-family="monospace" font-size="13">'+escapeHTML(label)+'</text>'}).join("");
  return '<svg class="blueprint-diagram" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Component inventory diagram"><defs><pattern id="bp-components-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#69caff" stroke-opacity=".12" stroke-width=".7"/></pattern></defs><rect width="100%" height="100%" fill="#041b31"/><rect width="100%" height="100%" fill="url(#bp-components-grid)"/>'+boxes+'</svg>';
 };
+const readmeCache=new Map();
+const inlineMarkdown=function(value){
+ let out=escapeHTML(value);
+ out=out.replace(new RegExp("\\x60([^\\x60]+)\\x60","g"),"<code>$1</code>");
+ out=out.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+[^)]*)?\)/g,'<img loading="lazy" alt="$1" src="$2">');
+ out=out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)(?:\s+[^)]*)?\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+ out=out.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/__([^_]+)__/g,"<strong>$1</strong>");
+ out=out.replace(/~~([^~]+)~~/g,"<del>$1</del>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<em>$2</em>");
+ return out;
+};
+const renderMarkdown=function(source){
+ const lines=String(source||"").replace(/\r/g,"").split("\n"),blocks=[],codeBlocks=[];
+ let i=0,paragraph=[],listType="";
+ const flushParagraph=function(){if(paragraph.length){blocks.push("<p>"+inlineMarkdown(paragraph.join(" "))+"</p>");paragraph=[]}};
+ const flushList=function(){if(listType){blocks.push("</"+listType+">");listType=""}};
+ const triple=String.fromCharCode(96).repeat(3);
+ while(i<lines.length){
+  const trim=lines[i].trim();
+  if(trim.startsWith(triple)||trim.startsWith("~~~")){
+   flushParagraph();flushList();const fence=trim.slice(0,3),lang=trim.slice(3).trim();i++;const code=[];
+   while(i<lines.length&&!lines[i].trim().startsWith(fence)){code.push(lines[i]);i++}
+   codeBlocks.push('<pre><code'+(lang?' class="language-'+escapeHTML(lang)+'"':'')+'>'+escapeHTML(code.join("\n"))+'</code></pre>');blocks.push("%%CODE"+(codeBlocks.length-1)+"%%");i++;continue;
+  }
+  if(!trim){flushParagraph();flushList();i++;continue}
+  if(/^#{1,6}\s/.test(trim)){flushParagraph();flushList();const level=trim.match(/^#+/)[0].length;blocks.push("<h"+level+">"+inlineMarkdown(trim.slice(level).trim())+"</h"+level+">");i++;continue}
+  if(/^([-*_])\1{2,}\s*$/.test(trim)){flushParagraph();flushList();blocks.push("<hr>");i++;continue}
+  if(/^>\s?/.test(trim)){flushParagraph();flushList();const quote=[];while(i<lines.length&&/^>\s?/.test(lines[i].trim())){quote.push(lines[i].trim().replace(/^>\s?/,""));i++}blocks.push("<blockquote>"+renderMarkdown(quote.join("\n"))+"</blockquote>");continue}
+  if(/^\|.*\|$/.test(trim)&&i+1<lines.length&&/^\|?\s*:?-{3,}/.test(lines[i+1].trim())){
+   flushParagraph();flushList();const row=function(v){return v.trim().replace(/^\||\|$/g,"").split("|").map(x=>x.trim())};
+   const heads=row(trim);i+=2;let table='<div class="readme-table-wrap"><table><thead><tr>'+heads.map(x=>"<th>"+inlineMarkdown(x)+"</th>").join("")+"</tr></thead><tbody>";
+   while(i<lines.length&&/^\|.*\|$/.test(lines[i].trim())){table+="<tr>"+row(lines[i]).map(x=>"<td>"+inlineMarkdown(x)+"</td>").join("")+"</tr>";i++}
+   blocks.push(table+"</tbody></table></div>");continue;
+  }
+  if(/^[-*+]\s+/.test(trim)||/^\d+[.)]\s+/.test(trim)){
+   flushParagraph();const type=/^\d/.test(trim)?"ol":"ul";if(listType!==type){flushList();listType=type;blocks.push("<"+type+">")}
+   blocks.push("<li>"+inlineMarkdown(trim.replace(/^([-*+]\s+|\d+[.)]\s+)/,""))+"</li>");i++;continue;
+  }
+  if(listType)flushList();paragraph.push(trim);i++;
+ }
+ flushParagraph();flushList();
+ return blocks.join("").replace(/%%CODE(\d+)%%/g,(_,n)=>codeBlocks[Number(n)]);
+};
+const loadReadme=function(p){
+ const target=$("#readme-content");if(!target)return;
+ const repo=p.repo==="Glass"?"CineCommon":p.repo;
+ if(readmeCache.has(repo)){target.innerHTML=readmeCache.get(repo);return}
+ target.innerHTML='<p class="readme-status">Retrieving the complete repository README…</p>';
+ const branches=["main","master"],names=["README.md","readme.md"];
+ const attempt=async function(bi,ni){
+  if(bi>=branches.length){target.innerHTML='<p class="readme-status">README could not be retrieved. <a href="'+repoURL(p)+'/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">Open the repository README</a>.</p>';return}
+  const url="https://raw.githubusercontent.com/Kaelith69/"+encodeURIComponent(repo)+"/"+branches[bi]+"/"+names[ni];
+  try{const response=await fetch(url,{cache:"force-cache"});if(!response.ok)throw new Error("README unavailable");const markdown=await response.text();if(!markdown.trim())throw new Error("README empty");const html=renderMarkdown(markdown);readmeCache.set(repo,html);if($("#readme-content"))$("#readme-content").innerHTML=html}
+  catch(error){if(ni+1<names.length)attempt(bi,ni+1);else attempt(bi+1,0)}
+ };
+ attempt(0,0);
+};
 const renderDocs=function(p){
  const d=projectDocs[p.repo]||{summary:p.description,modules:[],flow:["Project input","Application logic","Project output"],data:"Not documented in the inspected source.",engineering:[],limits:p.note,sources:[]};
  const list=function(items){return '<ul>'+items.map(function(x){return '<li>'+escapeHTML(x)+'</li>'}).join("")+'</ul>'};
@@ -498,7 +582,8 @@ const renderDocs=function(p){
  '<section class="doc-section"><div class="doc-kicker">CONSTRAINTS</div><p>'+escapeHTML(d.limits||p.note)+'</p></section>'+
  '<section class="doc-section"><div class="doc-kicker">STACK</div><div class="doc-stack">'+p.stack.map(function(x){return '<span>'+escapeHTML(x)+'</span>'}).join("")+'</div></section>'+
  '<section class="doc-section"><div class="doc-kicker">SOURCE FILES</div><div class="doc-sources">'+sourceLinks+'</div></section>'+
- '<section class="doc-section"><div class="doc-kicker">CAPABILITIES</div>'+list(p.features)+'</section>';
+ '<section class="doc-section"><div class="doc-kicker">CAPABILITIES</div>'+list(p.features)+'</section>'+
+ '<section class="doc-section readme-section"><div class="doc-kicker">README</div><div class="readme-content" id="readme-content" aria-live="polite"><p class="readme-status">Retrieving the complete repository README…</p></div></section>';
 };
 const preview=function(p,i){
  const colors=palette[i]||palette[0];
@@ -556,7 +641,7 @@ function tick(now){
 requestAnimationFrame(tick);
 function mode(m){document.body.classList.toggle("is-index",m==="index");document.querySelectorAll("[data-mode]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.mode===m)});if(m==="index")requestAnimationFrame(function(){$("#project-search").focus({preventScroll:true})})}
 document.querySelectorAll("[data-mode]").forEach(function(b){b.addEventListener("click",function(){mode(b.dataset.mode)})});
-function show(i){const p=projects[i];frame.innerHTML=cardHTML(p,i);const mobile=innerWidth<=760;const visualW=mobile?innerWidth:Math.round(innerWidth*.5);detail.style.setProperty("--visual-w",visualW+"px");fit(frame,visualW);frame.style.height=(mobile?Math.round(innerHeight*.56):innerHeight)+"px";const inner=frame.querySelector(".in");if(inner){const visualH=mobile?innerHeight*.56:innerHeight;const scale=Math.max(visualW/800,visualH/600);inner.style.transform="scale("+scale+")"}$("#detail-title").textContent=p.name;$("#detail-description").textContent=p.description;$("#detail-stack").textContent=p.stack.join(" · ");$("#detail-repo").href=repoURL(p);$("#detail-docs").innerHTML=renderDocs(p);$("#previous").disabled=i<=0;$("#next").disabled=i>=N-1}
+function show(i){const p=projects[i];frame.innerHTML=cardHTML(p,i);const mobile=innerWidth<=760;const visualW=mobile?innerWidth:Math.round(innerWidth*.5);detail.style.setProperty("--visual-w",visualW+"px");fit(frame,visualW);frame.style.height=(mobile?Math.round(innerHeight*.56):innerHeight)+"px";const inner=frame.querySelector(".in");if(inner){const visualH=mobile?innerHeight*.56:innerHeight;const scale=Math.max(visualW/800,visualH/600);inner.style.transform="scale("+scale+")"}$("#detail-title").textContent=p.name;$("#detail-description").textContent=p.description;$("#detail-stack").textContent=p.stack.join(" · ");$("#detail-repo").href=repoURL(p);$("#detail-docs").innerHTML=renderDocs(p);loadReadme(p);$("#previous").disabled=i<=0;$("#next").disabled=i>=N-1}
 function flip(i){const r=cards[i].getBoundingClientRect(),f=frame.getBoundingClientRect();return "translate("+ (r.left+r.width/2-f.left-f.width/2)+"px,"+(r.top+r.height/2-f.top-f.height/2)+"px) scale("+(r.width/f.width)+")"}
 function setInert(v){[...document.querySelectorAll("header,main,footer,#index,#cap,#dots,.hint")].forEach(function(e){e.inert=v})}
 function openCase(i){if(i<0||i>=N||openI===i)return;openI=i;target=i;show(i);frame.style.transition="none";frame.style.transform=flip(i);detail.classList.add("open");detail.setAttribute("aria-hidden","false");frame.offsetWidth;frame.style.transition="";frame.style.transform="none";opener=document.activeElement;setInert(true);$("#close").focus()}
