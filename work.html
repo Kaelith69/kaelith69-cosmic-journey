@@ -348,8 +348,8 @@ body.is-index .cap{opacity:0}
  display:flex;align-items:center;gap:8px;height:58px;min-height:58px;margin:0;padding:7px 8px;
  overflow:hidden;isolation:auto;border:1px solid rgba(174,220,244,.26);border-radius:999px;
  background:rgba(5,20,33,.18);
- -webkit-backdrop-filter:url(#kaelith-liquid-refract) blur(.35px) saturate(1.16);
- backdrop-filter:url(#kaelith-liquid-refract) blur(.35px) saturate(1.16);
+ -webkit-backdrop-filter:blur(.35px) saturate(1.16);
+ backdrop-filter:blur(.35px) saturate(1.16);
  box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(105,185,222,.2);
 }
 .detail .meta>.nav:before{
@@ -1062,17 +1062,27 @@ function initNavLiquidLens(){
  const filter=document.createElementNS(NS,"filter");
  filter.setAttribute("id","kaelith-liquid-refract");filter.setAttribute("filterUnits","userSpaceOnUse");
  filter.setAttribute("primitiveUnits","userSpaceOnUse");filter.setAttribute("color-interpolation-filters","sRGB");
- const imageX=document.createElementNS(NS,"feImage"),imageY=document.createElementNS(NS,"feImage");
+ const imageX=document.createElementNS(NS,"feImage"),imageY=document.createElementNS(NS,"feImage"),imageH=document.createElementNS(NS,"feImage");
  const matrixX=document.createElementNS(NS,"feColorMatrix"),matrixY=document.createElementNS(NS,"feColorMatrix");
  const displaceX=document.createElementNS(NS,"feDisplacementMap"),displaceY=document.createElementNS(NS,"feDisplacementMap");
+ const specular=document.createElementNS(NS,"feSpecularLighting"),point=document.createElementNS(NS,"fePointLight");
+ const specMask=document.createElementNS(NS,"feComposite"),blend=document.createElementNS(NS,"feBlend");
  function attr(node,values){Object.keys(values).forEach(k=>node.setAttribute(k,String(values[k])))}
  attr(imageX,{x:0,y:0,width:1,height:1,preserveAspectRatio:"none",result:"xMap"});
  attr(imageY,{x:0,y:0,width:1,height:1,preserveAspectRatio:"none",result:"yMap"});
+ attr(imageH,{x:0,y:0,width:1,height:1,preserveAspectRatio:"none",result:"heightMap"});
  attr(matrixX,{in:"xMap",type:"matrix",values:"1 0 0 0 0  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1",result:"xField"});
  attr(matrixY,{in:"yMap",type:"matrix",values:"0 0 0 0 .5  1 0 0 0 0  0 0 0 0 .5  0 0 0 0 1",result:"yField"});
  attr(displaceX,{in:"SourceGraphic",in2:"xField",scale:22,xChannelSelector:"R",yChannelSelector:"G",result:"xBent"});
- attr(displaceY,{in:"xBent",in2:"yField",scale:22,xChannelSelector:"R",yChannelSelector:"G"});
- [imageX,imageY,matrixX,matrixY,displaceX,displaceY].forEach(n=>filter.appendChild(n));svg.appendChild(filter);document.body.appendChild(svg);
+ attr(displaceY,{in:"xBent",in2:"yField",scale:22,xChannelSelector:"R",yChannelSelector:"G",result:"refracted"});
+ attr(specular,{in:"heightMap",surfaceScale:3,specularConstant:.48,specularExponent:24,"lighting-color":"#e4f7ff",result:"specularLight"});
+ attr(point,{x:1,y:1,z:90});specular.appendChild(point);
+ attr(specMask,{in:"specularLight",in2:"heightMap",operator:"in",result:"edgeReflection"});
+ attr(blend,{in:"refracted",in2:"edgeReflection",mode:"screen"});
+ [imageX,imageY,imageH,matrixX,matrixY,displaceX,displaceY,specular,specMask,blend].forEach(n=>filter.appendChild(n));
+ svg.appendChild(filter);document.body.appendChild(svg);
+ host.style.setProperty("-webkit-backdrop-filter","url(#kaelith-liquid-refract) blur(.3px) saturate(1.16)");
+ host.style.setProperty("backdrop-filter","url(#kaelith-liquid-refract) blur(.3px) saturate(1.16)");
  const clamp01=v=>Math.max(0,Math.min(1,v));
  const smooth=v=>{v=clamp01(v);return v*v*(3-2*v)};
  function displacement(q){
@@ -1085,7 +1095,7 @@ function initNavLiquidLens(){
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{colorSpace:"srgb"});
   const dpr=Math.min(1.5,Math.max(1,window.devicePixelRatio||1));
   canvas.width=Math.max(1,Math.ceil(w*dpr));canvas.height=Math.max(1,Math.ceil(h*dpr));
-  const W=canvas.width,H=canvas.height,R=Math.min(h/2,w/2)*dpr,band=R*.62,scale=22;
+  const W=canvas.width,H=canvas.height,R=Math.min(h/2,w/2),band=R*.62,scale=22;
   const data=ctx.createImageData(W,H),px=data.data;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    const xx=(x+.5)/dpr,yy=(y+.5)/dpr,cx=Math.max(h/2,Math.min(w-h/2,xx));
@@ -1102,6 +1112,20 @@ function initNavLiquidLens(){
   }
   ctx.putImageData(data,0,0);return canvas.toDataURL("image/png");
  }
+ function heightData(w,h){
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{colorSpace:"srgb"});
+  const dpr=Math.min(1.5,Math.max(1,window.devicePixelRatio||1));
+  canvas.width=Math.max(1,Math.ceil(w*dpr));canvas.height=Math.max(1,Math.ceil(h*dpr));
+  const W=canvas.width,H=canvas.height,R=Math.min(h/2,w/2),band=R*.62;
+  const data=ctx.createImageData(W,H),px=data.data;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const xx=(x+.5)/dpr,yy=(y+.5)/dpr,cx=Math.max(h/2,Math.min(w-h/2,xx));
+   const dist=Math.hypot(xx-cx,yy-h/2),depth=R-dist;
+   const height=depth>=band?0:depth<=0?1:smooth(1-depth/band);
+   const i=(y*W+x)*4;px[i]=255;px[i+1]=255;px[i+2]=255;px[i+3]=Math.round(height*255);
+  }
+  ctx.putImageData(data,0,0);return canvas.toDataURL("image/png");
+ }
  let lastW=0,lastH=0,frame=0;
  function update(){
   cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
@@ -1109,8 +1133,9 @@ function initNavLiquidLens(){
    if(Math.abs(w-lastW)<.5&&Math.abs(h-lastH)<.5)return;
    lastW=w;lastH=h;
    filter.setAttribute("x","0");filter.setAttribute("y","0");filter.setAttribute("width",String(w));filter.setAttribute("height",String(h));
-   [imageX,imageY].forEach(n=>{n.setAttribute("x","0");n.setAttribute("y","0");n.setAttribute("width",String(w));n.setAttribute("height",String(h))});
-   imageX.setAttribute("href",mapData(w,h,"x"));imageY.setAttribute("href",mapData(w,h,"y"));
+   [imageX,imageY,imageH].forEach(n=>{n.setAttribute("x","0");n.setAttribute("y","0");n.setAttribute("width",String(w));n.setAttribute("height",String(h))});
+   imageX.setAttribute("href",mapData(w,h,"x"));imageY.setAttribute("href",mapData(w,h,"y"));imageH.setAttribute("href",heightData(w,h));
+   const r=host.getBoundingClientRect();point.setAttribute("x",String(r.width*.72));point.setAttribute("y",String(r.height*.12));
   });
  }
  const observer=new ResizeObserver(update);observer.observe(host);update();
@@ -1119,8 +1144,12 @@ function initNavLiquidLens(){
   host.style.setProperty("--lg-light-x",(x*100).toFixed(2)+"%");
   host.style.setProperty("--lg-light-y",(y*100).toFixed(2)+"%");
   host.style.setProperty("--lg-pressure",e.buttons?".7":"0");
+  point.setAttribute("x",String(x*r.width));point.setAttribute("y",String(y*r.height));
  });
- host.addEventListener("pointerleave",()=>{host.style.setProperty("--lg-light-x","72%");host.style.setProperty("--lg-light-y","12%");host.style.setProperty("--lg-pressure","0")});
+ host.addEventListener("pointerleave",()=>{
+  host.style.setProperty("--lg-light-x","72%");host.style.setProperty("--lg-light-y","12%");host.style.setProperty("--lg-pressure","0");
+  point.setAttribute("x",String(lastW*.72));point.setAttribute("y",String(lastH*.12));
+ });
  return ()=>{observer.disconnect();cancelAnimationFrame(frame);svg.remove()};
 }
 function fitDetailFrame(){const inner=frame.querySelector(".in"),rect=frame.getBoundingClientRect();if(!inner||!rect.width||!rect.height)return;const scale=Math.min(rect.width/800,rect.height/600),offsetX=(rect.width-800*scale)/2,offsetY=(rect.height-600*scale)/2;inner.style.transform="translate("+offsetX+"px,"+offsetY+"px) scale("+scale+")"}
