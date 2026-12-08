@@ -93,24 +93,4 @@ html.contact-motion-enabled.contact-motion-revealed .footer{
   }
 }
 
-@media(prefers-reduced-motion:reduce){
-  html.contact-motion-enabled .site-header,
-  html.contact-motion-enabled.contact-motion-revealed .site-header,
-  html.contact-motion-enabled .footer,
-  html.contact-motion-enabled.contact-motion-revealed .footer,
-  .contact-motion-ready .contact [data-contact-reveal],
-  .contact-motion-ready .contact.is-visible [data-contact-reveal]{
-    opacity:1!important;
-    transform:none!important;
-    transition:none!important;
-  }
-  .contact-page .contact-actions .contact-link,
-  .contact-page .contact-actions .contact-link:hover,
-  .contact-page .contact-actions .contact-link:focus-visible,
-  .contact-page .contact-actions .contact-link:active,
-  .contact-page .contact-actions .contact-link > svg:first-of-type,
-  .contact-page .contact-actions .contact-link-label{
-    transform:none!important;
-    transition:none!important;
-  }
-}
+

@@ -5,7 +5,6 @@
   const root = document.documentElement;
   if (!page.classList.contains('about-page')) return;
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const entries = [...document.querySelectorAll('.toolkit-item')];
 
   /* The existing reveal observer owns visibility. This only aligns its cascade. */
@@ -17,7 +16,7 @@
   window.addEventListener('kaelith:page-revealed', revealChrome);
   window.addEventListener('pageshow', revealChrome, { once: true });
 
-  if (reducedMotion.matches || !entries.length) return;
+  if (!entries.length) return;
 
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const liftOmega = 4 / 0.24;
@@ -152,14 +151,4 @@
     requestMotion();
   }, { passive: true });
 
-  reducedMotion.addEventListener?.('change', event => {
-    if (!event.matches) return;
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
-    states.forEach(state => {
-      state.element.style.removeProperty('--about-lift-y');
-      state.element.style.removeProperty('--about-tilt-x');
-      state.element.style.removeProperty('--about-tilt-y');
-    });
-  });
 })();

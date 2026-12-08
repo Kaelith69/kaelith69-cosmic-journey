@@ -430,26 +430,9 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .contact::before, .contact::after { transform: translateY(-50%); }
-  .contact-motion-ready .contact [data-contact-reveal],
-  .contact-motion-ready .contact.is-visible [data-contact-reveal],
-  .contact-motion-ready .footer,
-  .contact-motion-ready .footer.is-visible {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .contact-link, .contact-link > svg, .contact-link-arrow { transition: none; }
-  .contact-link { -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 
-@media(prefers-reduced-motion:reduce){
- .contact-copy::before{transform:scaleY(1)!important;transition:none!important}
- .contact-link,.contact-link:hover,.contact-link:focus-visible,.contact-link:active,
- .contact-link>svg:first-of-type{transform:none!important;transition:none!important}
-}
+
+
 
 
 /* Contact links: quiet, high contrast controls with tactile feedback. */
@@ -548,13 +531,7 @@ a:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
   visibility: visible;
   transform: translate(-50%, 0);
 }
-@media (prefers-reduced-motion: reduce) {
-  .contact-actions .contact-link,
-  .contact-actions .contact-link > svg:first-of-type,
-  .contact-actions .contact-link-label {
-    transition: none;
-  }
-}
+
 @media (prefers-reduced-transparency: reduce) {
   .contact-actions .contact-link {
     background: #071a38;

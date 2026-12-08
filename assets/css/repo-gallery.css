@@ -78,7 +78,7 @@
  .repo-detail-dialog{width:calc(100vw - 20px);max-height:calc(100svh - 24px)}.repo-detail-shell{max-height:calc(100svh - 24px);padding:22px 18px}
 }
 @media(max-width:420px){.site-header{padding-inline:12px}.site-header .wordmark{font-size:19px}.site-header .nav a{padding-inline:7px;font-size:9px}.project-plane{width:82vw}.plane-composition{padding:12px;gap:6px}.plane-copy h2{font-size:clamp(22px,7vw,32px)}.plane-copy p{font-size:8px}.project-stage-controls button{min-width:67px;padding-inline:10px}.project-mobile-controls{bottom:53px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-plane,.plane-screen,.plane-caption,.project-stage-controls button,.project-index-row,.project-index-close,.repo-detail-close{transition:none!important}.project-plane{will-change:auto}}
+
 @media(prefers-reduced-transparency:reduce){.site-header .nav,.project-stage-controls{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(7,19,41,.96)}}
 @media(forced-colors:active){.project-plane,.plane-screen,.project-stage-controls,.project-index,.repo-detail-dialog{border:1px solid CanvasText}.plane-caption{opacity:1;transform:none;background:Canvas;color:CanvasText}.project-stage-controls button.is-active{outline:2px solid Highlight}}
 

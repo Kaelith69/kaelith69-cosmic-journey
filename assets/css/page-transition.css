@@ -1,93 +1,5 @@
 /* Central motion contract for all four static routes. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
 
-  :root {
-    --cj-page-duration: 320ms;
-    --cj-shared-duration: 380ms;
-    --cj-page-ease: cubic-bezier(.22, .61, .36, 1);
-    --cj-page-exit-ease: cubic-bezier(.4, 0, 1, 1);
-  }
-
-  /* These are the only elements shared by every route. */
-  .wordmark {
-    view-transition-name: cj-shared-brand;
-  }
-
-  .nav {
-    view-transition-name: cj-shared-navigation;
-  }
-
-  ::view-transition-group(root) {
-    animation-duration: var(--cj-page-duration);
-    animation-timing-function: var(--cj-page-ease);
-  }
-
-  ::view-transition-old(root) {
-    animation: cj-page-out 160ms var(--cj-page-exit-ease) both;
-  }
-
-  ::view-transition-new(root) {
-    animation: cj-page-in var(--cj-page-duration) var(--cj-page-ease) both;
-  }
-
-  ::view-transition-group(cj-shared-brand),
-  ::view-transition-group(cj-shared-navigation) {
-    animation-duration: var(--cj-shared-duration);
-    animation-timing-function: var(--cj-page-ease);
-  }
-
-  ::view-transition-image-pair(cj-shared-brand),
-  ::view-transition-image-pair(cj-shared-navigation) {
-    isolation: isolate;
-  }
-
-  /* Direction is applied only to real history traversal, never to peer links. */
-  html:active-view-transition-type(cj-history-back)::view-transition-old(root) {
-    animation-name: cj-page-out-to-right;
-  }
-
-  html:active-view-transition-type(cj-history-back)::view-transition-new(root) {
-    animation-name: cj-page-in-from-left;
-  }
-
-  html:active-view-transition-type(cj-history-forward)::view-transition-old(root) {
-    animation-name: cj-page-out-to-left;
-  }
-
-  html:active-view-transition-type(cj-history-forward)::view-transition-new(root) {
-    animation-name: cj-page-in-from-right;
-  }
-
-  @keyframes cj-page-out {
-    to { opacity: 0; }
-  }
-
-  @keyframes cj-page-in {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes cj-page-out-to-left {
-    to { opacity: 0; transform: translateX(-12px); }
-  }
-
-  @keyframes cj-page-out-to-right {
-    to { opacity: 0; transform: translateX(12px); }
-  }
-
-  @keyframes cj-page-in-from-left {
-    from { opacity: 0; transform: translateX(-12px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes cj-page-in-from-right {
-    from { opacity: 0; transform: translateX(12px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-}
 
 .cj-progress-loader {
   position: fixed; inset: 0; z-index: 2147483647;
@@ -112,6 +24,4 @@ html.cj-loading-dismiss .cj-progress-loader {
   letter-spacing: .16em; text-align: center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cj-progress-loader { transition: none; }
-}
+

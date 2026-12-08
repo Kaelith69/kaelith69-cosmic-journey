@@ -30,13 +30,9 @@
     return true;
   };
 
-  const prefersReducedMotion =
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Claim the first home visit even when reduced motion skips the visual loader.
+  // Claim the first home visit and show its entry loader once per session.
   const firstHomeVisit = claimHomeEntryLoader();
-  const showEntryLoader = firstHomeVisit && !prefersReducedMotion;
+  const showEntryLoader = firstHomeVisit;
 
   const historyTransitionType = activation => {
     if (!activation || activation.navigationType !== "traverse") return null;

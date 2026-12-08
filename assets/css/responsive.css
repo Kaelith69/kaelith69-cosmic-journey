@@ -810,11 +810,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .train-showcase .scroll {
-    scroll-behavior: auto;
-  }
-}
+
 
 /* Evidence based narrow viewport corrections */
 @media (max-width: 620px) {

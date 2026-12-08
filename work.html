@@ -512,9 +512,7 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
  .detail .readme-content p{font-size:14px}
  .detail .readme-content li{font-size:13px}
 }
-@media(prefers-reduced-motion:reduce){
- .detail .meta>.detail-reading{scroll-behavior:auto}
-}
+
 
 
 /* Editorial reading system: quiet surfaces, generous rhythm, Claude inspired type hierarchy. */
@@ -813,9 +811,7 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
  .detail .readme-content pre{padding:14px;border-radius:10px}
  .detail .meta>.nav .pill{min-height:42px;border-radius:11px}
 }
-@media(prefers-reduced-motion:reduce){
- .detail .repo-link,.detail .meta>.nav .pill{transition:none}
-}
+
 
 
 /* Editorial technical dossier styling. */
@@ -843,7 +839,7 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 .detail .readme-content hr{border:0;border-top:1px solid rgba(105,202,255,.16);margin:26px 0}
 @media(max-width:900px){.detail .doc-fact-grid{grid-template-columns:1fr}.detail .doc-sources{grid-template-columns:1fr}}
 @media(max-width:760px){.detail .doc-evidence{gap:6px}.detail .doc-evidence span{font-size:9px}.detail .doc-section{padding:23px 0}.detail .doc-section p{font-size:13px}.detail .doc-section li{font-size:12px}.detail .doc-fact{padding:15px}.detail .doc-sources a{padding:10px}}
-@media(prefers-reduced-motion:reduce){.detail .doc-sources a{transition:none}.detail .doc-sources a:hover{transform:none}}
+
 
 /* Liquid Glass project controls. One continuous optical surface, not stacked glass buttons. */
 .detail .meta>.nav{--lg-x:50%;--lg-y:0%;position:sticky;isolation:isolate;overflow:hidden;min-height:78px;margin:0 -1px -1px;padding:12px 10px calc(10px + var(--sb));gap:12px;align-items:center;border:1px solid rgba(190,222,245,.30);border-radius:999px;background:rgba(5,17,31,.10);box-shadow:0 18px 48px rgba(0,0,0,.34),0 4px 14px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.56),inset 0 2px 7px rgba(255,255,255,.12),inset 0 -2px 5px rgba(0,0,0,.34);transition:border-color .35s ease,box-shadow .45s cubic-bezier(.2,.7,.1,1)}
@@ -863,7 +859,7 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 .detail .meta>.nav[data-tone="light"] #close{color:#fff;background:linear-gradient(180deg,rgba(40,101,146,.88),rgba(16,57,89,.94))}
 @media(max-width:760px){.detail .meta>.nav{min-height:66px;padding:8px 8px calc(8px + var(--sb));gap:9px}.detail .meta>.nav .pill{min-width:54px;min-height:46px;padding:0 15px;border-radius:14px}.detail .meta>.nav #close{min-width:88px;border-radius:999px}}
 @media(prefers-reduced-transparency:reduce){.detail .meta>.nav{background:rgba(7,23,38,.97);border-color:rgba(190,222,245,.52)}.detail .meta>.nav::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent}.detail .meta>.nav::after{background:linear-gradient(180deg,rgba(45,82,111,.98),rgba(5,18,31,.99))}}
-@media(prefers-reduced-motion:reduce){.detail .meta>.nav,.detail .meta>.nav .pill{transition:none}}
+
 @media(forced-colors:active){.detail .meta>.nav{border:1px solid ButtonText;background:Canvas;box-shadow:none}.detail .meta>.nav::before,.detail .meta>.nav::after{display:none}.detail .meta>.nav .pill{border:1px solid ButtonText;background:Canvas;color:ButtonText;box-shadow:none}}
 
 

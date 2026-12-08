@@ -29,8 +29,4 @@
   border-radius: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .wordmark {
-    transition: none;
-  }
-}
+

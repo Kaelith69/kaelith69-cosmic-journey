@@ -169,12 +169,7 @@
 
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nav a,
-  .nav-contact-icon {
-    transition: none;
-  }
-}
+
 
 @media (forced-colors: active) {
   .nav {

@@ -79,21 +79,4 @@ html.about-motion-enabled .about-page .footer[data-cm-reveal]:not(.cm-revealed){
     will-change:transform;
   }
 }
-@media(prefers-reduced-motion:reduce){
-  html.about-motion-enabled .about-page .site-header,
-  html.about-motion-enabled:not(.about-motion-revealed) .about-page .site-header,
-  .about-page .footer[data-cm-reveal],
-  html.about-motion-enabled .about-page .footer[data-cm-reveal]:not(.cm-revealed){
-    opacity:1!important;
-    transform:none!important;
-    transition:none!important;
-  }
-  .about-page .toolkit.cm-pending .toolkit-item,
-  .about-page .toolkit.cm-revealed .toolkit-item,
-  .about-page .toolkit.cm-revealed .toolkit-item:hover,
-  .about-page .toolkit.cm-revealed .toolkit-item:focus-visible{
-    transform:none!important;
-    translate:none!important;
-    will-change:auto;
-  }
-}
+

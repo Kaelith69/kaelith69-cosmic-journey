@@ -3,9 +3,8 @@
   const section = document.querySelector(".contact");
   if (!section) return;
 
-  const motionReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const heading = section.querySelector(".contact-heading");
-  if (heading && !motionReduced.matches) {
+  if (heading) {
     heading.querySelectorAll(".contact-line").forEach((line, lineIndex) => {
       const original = line.textContent;
       line.replaceChildren();
@@ -19,7 +18,7 @@
     });
   }
   const copy = section.querySelector(".contact-copy");
-  if (copy && window.KaelithContentMotion && typeof window.KaelithContentMotion.prepareParagraph === "function" && !motionReduced.matches) {
+  if (copy && window.KaelithContentMotion && typeof window.KaelithContentMotion.prepareParagraph === "function") {
     window.KaelithContentMotion.prepareParagraph(copy, {lineClip:true,wordStagger:true,baseDelay:120,wordDelay:26});
   }
   let revealed = false;
@@ -32,11 +31,6 @@
     if (footer) footer.classList.add("is-visible");
     window.removeEventListener("kaelith:page-revealed", reveal);
   };
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    reveal();
-    return;
-  }
 
   document.documentElement.classList.add("contact-motion-ready");
   window.addEventListener("kaelith:page-revealed", reveal, { once: true });

@@ -203,10 +203,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
  .project h3{font-size:48px}.contact h2{font-size:19vw}
  .footer{align-items:flex-start;flex-direction:column}
 }
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
+
 
 /* Layout, interaction and responsive refinements */
 .site-header{gap:24px}
@@ -835,10 +832,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   .record-detail-meta{font-size:8px}
   .record-github{width:26px;height:26px}
 }
-@media(prefers-reduced-motion:reduce){
-  .record-sleeve,.record-vinyl,.record-sleeve-details{transition:none!important}
-  .record-disc{animation:none!important}
-}
+
 
 /* Hover first interaction: preview the record without a click */
 .record-unit{transition:z-index .01s}
@@ -884,10 +878,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 @media(hover:none){
   .record-sleeve:hover{transform:none;filter:none}
 }
-@media(prefers-reduced-motion:reduce){
-  .record-sleeve:hover .record-disc,
-  .record-sleeve:focus-visible .record-disc{animation:none!important}
-}
+
 
 /* Focused record interaction, retained without legacy light palette overrides */
 .record-unit:has(.record-sleeve:hover),
@@ -951,9 +942,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 }
 .record-sleeve.is-selected .record-disc,
 .record-sleeve:hover .record-disc{animation:record-spin 3.2s linear infinite}
-@media(prefers-reduced-motion:reduce){
-  .record-sleeve:hover .record-disc,.record-sleeve.is-selected .record-disc{animation:none!important}
-}
+
 .vinyl-record{
   background:
     radial-gradient(circle at 50% 50%,#050505 0 7.2%,#101114 7.5% 26%,transparent 26.4%),
@@ -1129,8 +1118,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 }
 @media(prefers-reduced-transparency:reduce){
 }
-@media(prefers-reduced-motion:reduce){
-}
+
 
 
 /* Hero description: restrained word-by-word editorial reveal.
@@ -1174,16 +1162,7 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-description.is-primed .hero-description-word,
-  .hero-description.is-revealed .hero-description-word {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    animation: none;
-    will-change: auto;
-  }
-}
+
 
 </style>
 <link rel="stylesheet" href="assets/css/page-transition.css?v=20261204-unified-page-transitions">
@@ -2067,18 +2046,16 @@ loadRepositories();
   const pink = document.querySelector(".hero-disc");
   if (!blue || !ring || !pink) return;
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0;
 
   const renderScrollRotation = () => {
     frame = 0;
     const scrollingElement = document.scrollingElement;
     const distance = Math.max(0, scrollingElement ? scrollingElement.scrollTop : window.pageYOffset || 0);
-    const motionScale = reducedMotion.matches ? 0.45 : 1;
 
-    blue.style.setProperty("--blue-spin", `${distance * 0.05 * motionScale}deg`);
-    ring.style.rotate = `${distance * -0.10 * motionScale}deg`;
-    pink.style.rotate = `${distance * 0.18 * motionScale}deg`;
+    blue.style.setProperty("--blue-spin", `${distance * 0.05}deg`);
+    ring.style.rotate = `${distance * -0.10}deg`;
+    pink.style.rotate = `${distance * 0.18}deg`;
   };
 
   const scheduleRotation = () => {
@@ -2090,7 +2067,6 @@ loadRepositories();
   document.addEventListener("scroll", scheduleRotation, { passive: true });
   window.addEventListener("pageshow", scheduleRotation);
   window.addEventListener("resize", scheduleRotation, { passive: true });
-  reducedMotion.addEventListener?.("change", scheduleRotation);
   scheduleRotation();
 })();
 </script>
@@ -2136,9 +2112,6 @@ loadRepositories();
   // without JavaScript and is revealed only after the page entry is complete.
   window.addEventListener("kaelith:page-revealed", reveal, { once: true });
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    reveal();
-  }
 })();
 </script>
 
