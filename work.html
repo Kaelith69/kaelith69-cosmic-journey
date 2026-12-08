@@ -430,6 +430,11 @@ body.is-index .cap{opacity:0}
  .detail .meta>.nav{left:22px;right:22px;bottom:12px;height:54px;min-height:54px;padding:6px}
  .detail .meta>.nav .pill{height:38px;min-height:38px}
 }
+@media(prefers-reduced-transparency:reduce){
+ .detail .meta>.nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(5,20,33,.96)}
+ .detail .meta>.nav:before{opacity:.25}
+ .detail .meta>.nav:after{background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 45%)}
+}
 @media(prefers-reduced-motion:reduce){
  .detail:before,.detail .meta,.detail .repo-link,.detail .doc-sources a,
  .detail .meta>.nav .pill,.toast{transition:none}
@@ -1053,6 +1058,13 @@ function tick(now){
 requestAnimationFrame(tick);
 function mode(m){document.body.classList.toggle("is-index",m==="index");document.querySelectorAll("[data-mode]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.mode===m)});if(m==="index")requestAnimationFrame(function(){$("#project-search").focus({preventScroll:true})})}
 document.querySelectorAll("[data-mode]").forEach(function(b){b.addEventListener("click",function(){mode(b.dataset.mode)})});
+/* Live web Liquid Glass approximation.
+   Backdrop pixels are displaced through an SVG feDisplacementMap using a
+   rounded-capsule normal field. Refraction uses Snell's law and parallel
+   plate lateral shift; edge reflectance uses Schlick's Fresnel approximation
+   and an SVG specular light. This is not Apple's private native renderer.
+   Chromium supports SVG filters in backdrop-filter; other engines retain the
+   translucent CSS fallback rather than pretending blur is refraction. */
 function initNavLiquidLens(){
  const host=document.querySelector(".detail .meta>.nav");
  if(!host||!window.ResizeObserver||!window.CSS||!CSS.supports("backdrop-filter","url(#kaelith-liquid-refract)"))return;
