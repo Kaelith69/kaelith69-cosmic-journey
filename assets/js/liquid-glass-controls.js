@@ -152,7 +152,7 @@
     bar.dataset.tone=luminance>.42?"light":"dark";
   };
   installFilter();
-  const supported=window.CSS&&CSS.supports("backdrop-filter",'url("#cj-controls-liquid-lens") blur(1px)');
+  const supported=window.CSS&&CSS.supports("backdrop-filter",'url("#cj-controls-liquid-lens") saturate(1.42) contrast(1.045)');
   if(!supported)bar.dataset.optics="frosted";
   scheduleBake();sampleTone();
   if(window.ResizeObserver){const observer=new ResizeObserver(()=>{scheduleBake();sampleTone();});observer.observe(bar);}
