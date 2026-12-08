@@ -971,9 +971,9 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 /* Compact navigation capsule dimensions. */
 .detail .meta>.nav{
   box-sizing:border-box;
-  width:min(100%,900px);
+  width:auto;
   min-height:66px;
-  margin-inline:auto;
+  margin:0;
   padding:8px;
   gap:9px;
 }
@@ -993,8 +993,9 @@ body.is-index .index{transition:opacity .48s var(--ease),transform .58s var(--ea
 }
 @media(max-width:760px){
   .detail .meta>.nav{
-    width:100%;
+    width:auto;
     min-height:58px;
+    margin:0;
     padding:6px;
     gap:8px;
   }
