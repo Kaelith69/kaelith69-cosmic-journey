@@ -50,3 +50,28 @@
 @media(max-width:480px){.cj-nav-tools{gap:2px}.cj-icon-button,.cj-search,.cj-search button{width:34px;height:34px;min-width:34px;min-height:34px}.nav{max-width:calc(100vw - 98px)}.cj-search:focus-within,.cj-search.is-open{width:112px}.cj-origin-menu{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}.cj-origin-menu button{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.nav[data-cj-origin="true"],.cj-heart[aria-pressed="true"] path{animation:none!important}.nav a::after,.cj-icon-button,.cj-search,.cj-origin-menu,.cj-heart,.cj-heart path,.cj-squash{transition:none!important}.cj-tilt,.cj-tilt.is-tilting{transform:none!important;transition:none!important}}
 @media(forced-colors:active){.cj-icon-button,.cj-search,.cj-origin-menu,.cj-heart{border:1px solid ButtonText;background:Canvas;color:ButtonText}.cj-origin-menu button{border:1px solid ButtonText;color:ButtonText}}
+
+
+/* Magnetic controls use a small bounded translation, never layout reflow. */
+.cj-magnetic{transform:translate3d(var(--cj-mx,0px),var(--cj-my,0px),0) rotate(var(--cj-tilt,0deg));transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .2s;will-change:transform}
+.cj-magnetic.cj-magnetic-pressed{filter:brightness(1.12);transition-duration:.08s}
+.cj-skeleton-handoff{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;background:var(--cobalt,#f1ebdd);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility .16s}
+.cj-skeleton-handoff[data-active="true"]{opacity:1;visibility:visible}
+.cj-skeleton-panel{position:relative;width:min(360px,76vw);min-height:210px;padding:30px;border:1px solid rgba(25,25,25,.12);border-radius:22px;background:rgba(255,255,255,.52);box-shadow:0 24px 70px rgba(25,25,25,.12);overflow:hidden}
+.cj-skeleton-kicker{display:block;margin-bottom:24px;font:800 10px/1 Arial,sans-serif;letter-spacing:.2em;color:var(--blue,#244bff)}
+.cj-skeleton-line{display:block;width:76%;height:11px;margin:12px 0;border-radius:99px;background:rgba(25,25,25,.12);overflow:hidden}
+.cj-skeleton-line-wide{width:100%;height:17px}
+.cj-skeleton-line-short{width:48%}
+.cj-skeleton-line::after{content:"";display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-110%);animation:cj-skeleton-shimmer 1s ease-in-out infinite}
+@keyframes cj-skeleton-shimmer{to{transform:translateX(250%)}}
+.cj-skeleton-orbit{position:absolute;right:25px;bottom:25px;width:34px;height:34px;border:2px solid rgba(36,75,255,.18);border-top-color:var(--blue,#244bff);border-radius:50%;animation:cj-skeleton-spin .8s linear infinite}
+@keyframes cj-skeleton-spin{to{transform:rotate(360deg)}}
+.cj-progress-button{position:fixed;left:clamp(16px,3vw,34px);bottom:clamp(16px,3vw,34px);z-index:899;width:46px;height:46px;padding:0;border:1px solid rgba(25,25,25,.18);border-radius:50%;display:grid;place-items:center;background:rgba(241,235,221,.82);color:var(--navy,#171717);box-shadow:0 8px 25px rgba(0,0,0,.12);backdrop-filter:blur(12px);cursor:pointer;transition:transform .2s,opacity .2s}
+.cj-progress-button:hover{transform:translateY(-3px)}
+.cj-progress-button[data-scrolled="false"]{opacity:.72}
+.cj-progress-button svg{width:38px;height:38px;overflow:visible}
+.cj-progress-button circle{fill:none;stroke-width:2.5}
+.cj-progress-track{stroke:rgba(25,25,25,.13)}
+.cj-progress-value{stroke:var(--blue,#244bff);stroke-linecap:round;transform:rotate(-90deg);transform-origin:22px 22px}
+.cj-progress-button path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){.cj-magnetic{transform:none!important;transition:none!important}.cj-skeleton-handoff{transition:none}.cj-skeleton-line::after,.cj-skeleton-orbit{animation:none}.cj-progress-button{transition:none}}

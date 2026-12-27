@@ -118,3 +118,88 @@
   document.body.appendChild(heart);
   // Click outside and the Escape key close floating layers without trapping navigation.
 })();
+
+/* Physical magnetic pull, skeleton handoff and scroll progress control. */
+(() => {
+  "use strict";
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+  // Magnetic attraction is bounded, follows the pointer, and always resets cleanly.
+  if (!reduce && finePointer) {
+    document.querySelectorAll(".hero-link,.project-arrow,.contact-link,.more-work,.cj-icon-button").forEach(el => {
+      if (el.classList.contains("cj-magnetic")) return;
+      el.classList.add("cj-magnetic");
+      const strength = el.matches(".contact-link") ? 10 : 7;
+      el.addEventListener("pointermove", event => {
+        const r = el.getBoundingClientRect();
+        const dx = (event.clientX - (r.left + r.width / 2)) / Math.max(1, r.width / 2);
+        const dy = (event.clientY - (r.top + r.height / 2)) / Math.max(1, r.height / 2);
+        el.style.setProperty("--cj-mx", (dx * strength) + "px");
+        el.style.setProperty("--cj-my", (dy * strength) + "px");
+        el.style.setProperty("--cj-tilt", (dx * 2.2) + "deg");
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.removeProperty("--cj-mx");
+        el.style.removeProperty("--cj-my");
+        el.style.removeProperty("--cj-tilt");
+      });
+      el.addEventListener("pointerdown", () => el.classList.add("cj-magnetic-pressed"));
+      ["pointerup","pointercancel"].forEach(type => el.addEventListener(type, () => el.classList.remove("cj-magnetic-pressed")));
+    });
+  }
+
+  // Skeleton handoff covers the outgoing document only while a same-site route changes.
+  const handoff = document.createElement("div");
+  handoff.className = "cj-skeleton-handoff";
+  handoff.setAttribute("aria-hidden","true");
+  handoff.innerHTML = '<div class="cj-skeleton-panel"><span class="cj-skeleton-kicker">TRANSFERRING</span><span class="cj-skeleton-line cj-skeleton-line-wide"></span><span class="cj-skeleton-line"></span><span class="cj-skeleton-line cj-skeleton-line-short"></span><span class="cj-skeleton-orbit"></span></div>';
+  document.body.appendChild(handoff);
+  let handoffStarted = false;
+  const beginHandoff = href => {
+    if (handoffStarted || reduce) { window.location.assign(href); return; }
+    handoffStarted = true;
+    handoff.dataset.active = "true";
+    document.documentElement.classList.add("cj-handoff-active");
+    window.setTimeout(() => window.location.assign(href), 190);
+  };
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const anchor = event.target.closest("a[href]");
+    if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+    const raw = anchor.getAttribute("href");
+    if (!raw || raw.startsWith("#") || raw.startsWith("mailto:") || raw.startsWith("tel:") || raw.startsWith("javascript:")) return;
+    let url;
+    try { url = new URL(raw, window.location.href); } catch (_) { return; }
+    if (url.origin !== window.location.origin || url.pathname === window.location.pathname && url.search === window.location.search) return;
+    event.preventDefault();
+    beginHandoff(url.href);
+  }, true);
+
+  // Scroll progress is both a readout and a working return-to-top control.
+  const progress = document.createElement("button");
+  progress.type = "button";
+  progress.className = "cj-progress-button";
+  progress.setAttribute("aria-label","Reading progress 0 percent. Return to top");
+  progress.title = "Reading progress";
+  progress.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="cj-progress-track" cx="22" cy="22" r="18"></circle><circle class="cj-progress-value" cx="22" cy="22" r="18"></circle><path d="M22 29V15m-6 6 6-6 6 6"></path></svg>';
+  document.body.appendChild(progress);
+  const ring = progress.querySelector(".cj-progress-value");
+  const circumference = 2 * Math.PI * 18;
+  ring.style.strokeDasharray = String(circumference);
+  ring.style.strokeDashoffset = String(circumference);
+  let progressFrame = 0;
+  const updateProgress = () => {
+    progressFrame = 0;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const amount = Math.min(1, Math.max(0, window.scrollY / max));
+    ring.style.strokeDashoffset = String(circumference * (1 - amount));
+    progress.setAttribute("aria-label","Reading progress " + Math.round(amount * 100) + " percent. Return to top");
+    progress.dataset.scrolled = String(amount > 0.03);
+  };
+  const scheduleProgress = () => { if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress); };
+  window.addEventListener("scroll",scheduleProgress,{passive:true});
+  window.addEventListener("resize",scheduleProgress,{passive:true});
+  progress.addEventListener("click",() => window.scrollTo({top:0,behavior:reduce?"auto":"smooth"}));
+  updateProgress();
+})();
