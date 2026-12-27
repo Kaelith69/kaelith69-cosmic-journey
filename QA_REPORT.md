@@ -68,3 +68,15 @@ These are measurements from one automated browser run, not a guarantee of 60 FPS
 - The work page does not currently implement a reduced motion alternative. This behavior is intentionally left unchanged by this optimization pass.
 - Screen reader behavior and a full keyboard accessibility audit have not been completed.
 - Browser heap bytes and cross browser frame pacing have not been measured.
+
+
+## Interaction and maintenance cleanup
+
+- The shared content motion controller remains the single owner of pointer tilt for home focus cards and repository cards. The competing tilt implementation in the cosmic interaction controller was removed.
+- Navigation ripple feedback was removed because the existing Liquid Glass navigation already owns active pill movement and feedback.
+- Contact links retain their dedicated contact page interaction styling. They are no longer enrolled in generic squash and magnetic transforms.
+- The extra skeleton navigation overlay was removed because it intercepted native links and duplicated the existing cross document View Transition system.
+- The reading progress control remains because it reports scroll position and provides a distinct return to top action.
+- The liquid heart toggle now persists its state locally in the current browser.
+- The home hero visibility test was moved into the consolidated portfolio validation workflow. The separate home hero and Liquid Glass workflows were removed because their browser checks are covered by the consolidated workflow.
+- The responsive audit, work page viewport regression and GitHub Pages deployment workflows remain separate because they cover distinct jobs.

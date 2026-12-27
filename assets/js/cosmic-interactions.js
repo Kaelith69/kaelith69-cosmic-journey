@@ -4,7 +4,6 @@
   const nav = document.querySelector(".site-header .nav");
   if (!nav || nav.dataset.cjInteractions === "ready") return;
   nav.dataset.cjInteractions = "ready";
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const routes = [
     {label:"Home",href:"index.html"},
     {label:"Work",href:"work.html"},
@@ -94,27 +93,25 @@
     anchor.addEventListener("pointerup",clearHold);
     anchor.addEventListener("pointercancel",clearHold);
     anchor.addEventListener("click",event=>{if(anchor.dataset.cjSuppressClick==="true"){event.preventDefault();delete anchor.dataset.cjSuppressClick;}});
-    anchor.addEventListener("click",()=>{const r=anchor.getBoundingClientRect();anchor.style.setProperty("--cj-ripple-x","50%");anchor.style.setProperty("--cj-ripple-y","50%");anchor.classList.add("is-rippling");setTimeout(()=>anchor.classList.remove("is-rippling"),480);});
   });
   // All prominent actions compress briefly on activation, then spring back.
-  document.querySelectorAll(".hero-link,.project-arrow,.contact-link,.more-work").forEach(el=>{
+  document.querySelectorAll(".hero-link,.project-arrow,.more-work").forEach(el=>{
     el.classList.add("cj-squash");el.addEventListener("pointerdown",()=>el.classList.add("is-squashed"));
     ["pointerup","pointercancel","pointerleave"].forEach(type=>el.addEventListener(type,()=>el.classList.remove("is-squashed")));
   });
-  // Tilt follows the pointer, never device orientation. Touch and reduced motion stay flat.
-  if(!reduced.matches&&matchMedia("(hover:hover) and (pointer:fine)").matches){
-    document.querySelectorAll(".home-focus-card,.repo-card,.project").forEach(card=>{
-      card.classList.add("cj-tilt");
-      card.addEventListener("pointermove",event=>{
-        const r=card.getBoundingClientRect(),x=(event.clientX-r.left)/r.width,y=(event.clientY-r.top)/r.height;
-        card.classList.add("is-tilting");card.style.transform="perspective(900px) rotateX("+((.5-y)*5).toFixed(2)+"deg) rotateY("+((x-.5)*6).toFixed(2)+"deg) translateY(-2px)";
-      });
-      card.addEventListener("pointerleave",()=>{card.classList.remove("is-tilting");card.style.removeProperty("transform");});
-    });
-  }
+  // Card tilt is owned by the shared content motion controller.
   // Liquid heart is a local, persistent-in-view appreciation toggle, not a network action.
   const heart=button("Like this portfolio",["M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.6 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"],"cj-heart");
-  heart.setAttribute("aria-pressed","false");heart.addEventListener("click",()=>{const active=heart.getAttribute("aria-pressed")!=="true";heart.setAttribute("aria-pressed",String(active));heart.setAttribute("aria-label",active?"Unlike this portfolio":"Like this portfolio");});
+  let liked=false;
+  try{liked=window.localStorage.getItem("cj-portfolio-liked")==="true";}catch(_){}
+  heart.setAttribute("aria-pressed",String(liked));
+  heart.setAttribute("aria-label",liked?"Unlike this portfolio":"Like this portfolio");
+  heart.addEventListener("click",()=>{
+    liked=!liked;
+    heart.setAttribute("aria-pressed",String(liked));
+    heart.setAttribute("aria-label",liked?"Unlike this portfolio":"Like this portfolio");
+    try{window.localStorage.setItem("cj-portfolio-liked",String(liked));}catch(_){}
+  });
   document.body.appendChild(heart);
   // Click outside and the Escape key close floating layers without trapping navigation.
 })();
@@ -127,10 +124,10 @@
 
   // Magnetic attraction is bounded, follows the pointer, and always resets cleanly.
   if (!reduce && finePointer) {
-    document.querySelectorAll(".hero-link,.project-arrow,.contact-link,.more-work,.cj-icon-button").forEach(el => {
+    document.querySelectorAll(".hero-link,.project-arrow,.more-work,.cj-icon-button").forEach(el => {
       if (el.classList.contains("cj-magnetic")) return;
       el.classList.add("cj-magnetic");
-      const strength = el.matches(".contact-link") ? 10 : 7;
+      const strength = 7;
       el.addEventListener("pointermove", event => {
         const r = el.getBoundingClientRect();
         const dx = (event.clientX - (r.left + r.width / 2)) / Math.max(1, r.width / 2);
@@ -148,33 +145,6 @@
       ["pointerup","pointercancel"].forEach(type => el.addEventListener(type, () => el.classList.remove("cj-magnetic-pressed")));
     });
   }
-
-  // Skeleton handoff covers the outgoing document only while a same-site route changes.
-  const handoff = document.createElement("div");
-  handoff.className = "cj-skeleton-handoff";
-  handoff.setAttribute("aria-hidden","true");
-  handoff.innerHTML = '<div class="cj-skeleton-panel"><span class="cj-skeleton-kicker">TRANSFERRING</span><span class="cj-skeleton-line cj-skeleton-line-wide"></span><span class="cj-skeleton-line"></span><span class="cj-skeleton-line cj-skeleton-line-short"></span><span class="cj-skeleton-orbit"></span></div>';
-  document.body.appendChild(handoff);
-  let handoffStarted = false;
-  const beginHandoff = href => {
-    if (handoffStarted || reduce) { window.location.assign(href); return; }
-    handoffStarted = true;
-    handoff.dataset.active = "true";
-    document.documentElement.classList.add("cj-handoff-active");
-    window.setTimeout(() => window.location.assign(href), 190);
-  };
-  document.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const anchor = event.target.closest("a[href]");
-    if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
-    const raw = anchor.getAttribute("href");
-    if (!raw || raw.startsWith("#") || raw.startsWith("mailto:") || raw.startsWith("tel:") || raw.startsWith("javascript:")) return;
-    let url;
-    try { url = new URL(raw, window.location.href); } catch (_) { return; }
-    if (url.origin !== window.location.origin || url.pathname === window.location.pathname && url.search === window.location.search) return;
-    event.preventDefault();
-    beginHandoff(url.href);
-  }, true);
 
   // Scroll progress is both a readout and a working return-to-top control.
   const progress = document.createElement("button");

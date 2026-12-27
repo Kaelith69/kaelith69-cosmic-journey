@@ -24,6 +24,7 @@ on:
       - assets/js/page-transition.js
       - tests/page-transition-validation.mjs
       - tests/home-hero-animation.mjs
+      - tests/home-hero-visibility.mjs
       - tests/liquid-glass-nav-validation.mjs
       - tests/repo-gallery-validation.mjs
       - tests/train-animation-stability.mjs
@@ -70,6 +71,7 @@ jobs:
           node tests/train-animation-stability.mjs || failures=1
           node tests/page-transition-validation.mjs || failures=1
           node tests/home-hero-animation.mjs || failures=1
+          node tests/home-hero-visibility.mjs || failures=1
           node tests/liquid-glass-nav-validation.mjs || failures=1
           node tests/cosmic-interactions-validation.mjs || failures=1
           exit "$failures"
