@@ -27,6 +27,9 @@ on:
       - tests/liquid-glass-nav-validation.mjs
       - tests/repo-gallery-validation.mjs
       - tests/train-animation-stability.mjs
+      - assets/css/cosmic-interactions.css
+      - assets/js/cosmic-interactions.js
+      - tests/cosmic-interactions-validation.mjs
 
 permissions:
   contents: read
@@ -68,6 +71,7 @@ jobs:
           node tests/page-transition-validation.mjs || failures=1
           node tests/home-hero-animation.mjs || failures=1
           node tests/liquid-glass-nav-validation.mjs || failures=1
+          node tests/cosmic-interactions-validation.mjs || failures=1
           exit "$failures"
 
       - name: Upload browser report and screenshots
